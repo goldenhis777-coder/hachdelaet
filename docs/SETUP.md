@@ -8,7 +8,7 @@
 1. Пустой приватный репозиторий на GitHub (owner/repo), подключённый к этой сессии с правом push.
 2. Канал: название серии (для плашки «<СЕРИЯ> · №N»), ниша и тон, язык (по умолчанию русский), примеры уже вышедших тем (чтобы не повторять).
 3. Аккаунты (каждый — свой, не чужой):
-   - **ElevenLabs** (elevenlabs.io) — платный тариф (Starter и выше), API-ключ (Developers → API Keys; права: Text to Speech, Voices read/write) → секрет `ELEVENLABS_API_KEY`. Голос по умолчанию — «Artem», можно выбрать другой (`voice_id` в `config/voice.json`).
+   - **Lumean** (lumean.app) — API-ключ для озвучки ElevenLabs → секрет `LUMEAN_API_KEY`. Голос по умолчанию — «Artem», можно выбрать другой (`config/voice.json`).
    - **Telegram-бот** через @BotFather → токен в секрет `TELEGRAM_BOT_TOKEN`. Владелец должен написать боту /start; свой chat id он узнаёт у @userinfobot → в `config/telegram.json`.
    - **Upload-Post** (upload-post.com) — подключить в кабинете Instagram (профессиональный аккаунт), Facebook (именно СТРАНИЦУ, не личный профиль — иначе публикация в Facebook не пройдёт), Threads, YouTube → API-ключ в секрет `UPLOAD_POST_API_KEY`. На бесплатном тарифе мало загрузок в месяц — предупреди владельца.
    Секреты добавляются так: репозиторий → Settings → Secrets and variables → Actions → New repository secret.
@@ -26,7 +26,7 @@
 ## 3. Проверить интеграции (после того как владелец добавил секреты)
 - **Upload-Post**: `gh api -X POST repos/<owner>/<repo>/actions/workflows/publish.yml/dispatches -f ref=main -F 'inputs[check]=true'` → дождись запуска → аннотации (`gh api repos/<owner>/<repo>/check-runs/<job_id>/annotations`) покажут профиль и подключённые площадки; отчёт придёт и в Telegram. Если площадки не подключены или Facebook — не страница, скажи владельцу, что исправить.
 - **Telegram**: `python3 pipeline/deliver.py --title "Тест доставки" --slug test --note "Пайплайн подключён"` → `gh run list --workflow telegram.yml -L 3`.
-- **Озвучка**: проверится на первом выпуске (шаг 4). Первый запуск добавит библиотечный голос в аккаунт ElevenLabs (если его там нет).
+- **Озвучка**: проверится на первом выпуске (шаг 4). Первый запуск создаст шаблон в Lumean и запишет `template_id` в `config/voice.json`.
 - Логи GitHub Actions из облачной сессии могут быть недоступны — читай аннотации запусков (скрипты пишут итоги в `::notice::`).
 
 ## 4. Первый выпуск вручную (полный цикл, всё по `docs/format.md`)

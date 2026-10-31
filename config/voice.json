@@ -1,19 +1,21 @@
 {
-  "_note": "Озвучка напрямую через ElevenLabs API (ключ — только в секрете ELEVENLABS_API_KEY). voice_id — любой голос из вашего аккаунта или библиотеки ElevenLabs; библиотечный голос (с public_owner_id) добавится в «My Voices» автоматически при первом запуске. speed: 0.7–1.2.",
+  "template_name": "Shorts narrator (auto-created on first TTS run)",
   "voice_name": "Artem - Friendly & Professional",
-  "voice_id": "WTn2eCRCpoFAC50VD351",
-  "public_owner_id": "3926e925adae4799b201af2534fad85e8d183618dcbcb27abf8aefaec2f75d00",
-  "model_id": "eleven_v4",
-  "fallback_model_id": "eleven_multilingual_v2",
-  "language_code": "ru",
-  "apply_text_normalization": "auto",
-  "output_format": "mp3_44100_128",
-  "voice_settings": {
-    "stability": 0.5,
-    "similarity_boost": 0.75,
-    "style": 0.35,
-    "use_speaker_boost": true,
-    "speed": 1.12
+  "tts_settings": {
+    "mode": "mode_v1",
+    "model_id": "eleven_v4",
+    "language_code": "ru",
+    "advanced_voice_settings": true,
+    "apply_text_normalization": "auto",
+    "voice_settings": {
+      "stability": 0.5,
+      "similarity_boost": 0.75,
+      "style": 0.35,
+      "use_speaker_boost": true,
+      "speed": 1.12
+    },
+    "voice_id": "WTn2eCRCpoFAC50VD351",
+    "public_owner_id": "3926e925adae4799b201af2534fad85e8d183618dcbcb27abf8aefaec2f75d00"
   },
   "post": {
     "max_gap_s": 0.42,
