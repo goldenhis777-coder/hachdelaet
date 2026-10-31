@@ -3,6 +3,8 @@ on:
   push:
     paths: ["episodes/**/voiceover.txt", "config/voice.json"]
   workflow_dispatch:
+    inputs:
+      check: { description: 'только проверить ключ', type: boolean, default: false }
 permissions:
   contents: write
 concurrency: { group: lumean, cancel-in-progress: false }
@@ -12,7 +14,13 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      - name: Check key
+        if: ${{ inputs.check }}
+        env:
+          LUMEAN_API_KEY: ${{ secrets.LUMEAN_API_KEY }}
+        run: python3 pipeline/lumean_check.py
       - name: Generate voiceover
+        if: ${{ !inputs.check }}
         env:
           LUMEAN_API_KEY: ${{ secrets.LUMEAN_API_KEY }}
         run: |
@@ -21,7 +29,7 @@ jobs:
           tail -n 3 tts.log | tr '\n' ' ' | cut -c1-600 | sed 's/^/::notice::TTS: /'; echo
           exit $rc
       - name: Commit results
-        if: always()
+        if: ${{ always() && !inputs.check }}
         run: |
           mkdir -p out && mv tts.log out/tts_log.txt || true
           git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
