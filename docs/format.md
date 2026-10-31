@@ -1,6 +1,6 @@
 # Формат роликов и движок Lux v2
 
-Вертикальные ролики 9:16 (1080×1920, 30 fps), 60–76 с: реальная история про деньги (или другая ниша владельца — см. `docs/channel.md`, его заполняет Claude при настройке). Без персонажа: золотая типографика, документы, графики, реквизит на тёмном «нуарном» фоне, субтитры в стиле CapCut Pro, голос ElevenLabs через Lumean.
+Вертикальные ролики 9:16 (1080×1920, 30 fps), 60–76 с: реальная история про деньги (или другая ниша владельца — см. `docs/channel.md`, его заполняет Claude при настройке). Без персонажа: золотая типографика, документы, графики, реквизит на тёмном «нуарном» фоне, субтитры в стиле CapCut Pro, голос ElevenLabs (прямой API).
 
 Готовые образцы (с озвучкой, можно сразу рендерить): `episodes/example_barings` и `episodes/example_netflix`.
 
@@ -21,8 +21,8 @@
 - Длинные цифровые последовательности в субтитрах показывать цифрами (см. патч `result_final.json` в `episodes/example_barings/render.py`).
 
 ## Озвучка
-- Голос и настройки — `config/voice.json` (по умолчанию ElevenLabs «Artem – Friendly & Professional», eleven_v4, ru, speed 1.12). Шаблон в Lumean создаётся автоматически при первом запуске, `template_id` записывается в конфиг.
-- Озвучка делается в GitHub Actions: push изменённого `episodes/storyNN/voiceover.txt` → workflow `tts` → коммит `audio/` (voice.mp3, result.json с таймингами слов). Секрет `LUMEAN_API_KEY`.
+- Голос и настройки — `config/voice.json` (по умолчанию ElevenLabs «Artem – Friendly & Professional», eleven_v4, ru, speed 1.12). Библиотечный голос при первом запуске автоматически добавляется в «My Voices» аккаунта; если модель недоступна — откат на `fallback_model_id`.
+- Озвучка делается в GitHub Actions: push изменённого `episodes/storyNN/voiceover.txt` → workflow `tts` → коммит `audio/` (voice.mp3, result.json с таймингами слов). Секрет `ELEVENLABS_API_KEY`. Итоги запуска — в аннотациях (`::notice::`/`::error::`).
 - Идемпотентно: хэш текста+настроек в `audio/meta.json`, повторно за тот же текст не платим. Если два пуша пришли одновременно и коммит результата упал — перезапустить: `gh api -X POST repos/<owner>/<repo>/actions/workflows/tts.yml/dispatches -f ref=main`.
 - Потом локально: `python3 pipeline/tighten.py episodes/storyNN` (сокращает паузы, темп ×1.15, пересчитывает тайминги → `audio/voice_final.wav`, `audio/result_final.json`).
 

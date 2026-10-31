@@ -22,6 +22,6 @@ First-time setup: `docs/SETUP.md`.
 - Publishing is public and immediate: only finished, checked videos, and never the same video twice.
 
 ## Secrets (GitHub → Settings → Secrets and variables → Actions) — never in files, commits, logs or chat
-- `LUMEAN_API_KEY` — TTS (ElevenLabs via Lumean)
+- `ELEVENLABS_API_KEY` — TTS (ElevenLabs API directly, `pipeline/tts.py`)
 - `TELEGRAM_BOT_TOKEN` — delivery bot
 - `UPLOAD_POST_API_KEY` — publishing
