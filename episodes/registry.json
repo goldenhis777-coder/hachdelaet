@@ -1,6 +1,15 @@
 {
- "series": "<НАЗВАНИЕ СЕРИИ>",
- "channel": "<КАНАЛ>",
+ "series": "ДЕНЬГИ ПО ФАКТАМ (рабочее)",
+ "channel": "новый аккаунт владельца (имя уточняется)",
  "note": "channel_no = номер на плашке = порядок выхода. Новый выпуск: folder = следующий storyNN (story01, story02, ...), channel_no = max+1. Темы не повторять.",
- "episodes": []
+ "episodes": [
+  {
+   "folder": "story01",
+   "channel_no": 1,
+   "slug": "buy-borrow-die",
+   "topic": "«Купи, займи, умри»: Безос, Баффетт и налог на доход",
+   "status": "in_progress",
+   "started": "2026-10-31T22:47+03:00"
+  }
+ ]
 }
