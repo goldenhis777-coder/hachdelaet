@@ -12,3 +12,13 @@ try:
     _, u = call("GET", "/subscriptions"); print("::notice::LUMEAN BILLING: " + json.dumps(u.get("data"), ensure_ascii=False)[:500])
 except ApiError as e:
     print("::notice::LUMEAN BILLING: " + str(e)[:300])
+
+if os.environ.get("LIST_VOICES"):
+    for g in ("male", "female"):
+        try:
+            _, v = call("GET", "/voices/elevenlabs/library", query={"required_languages": "ru", "gender": g, "age": "young", "page_size": 12, "sort": "trending"})
+            vs = (v.get("data") or {}).get("voices") or []
+            line = " | ".join(f"{x.get('name')}#{x.get('voice_id')}#{x.get('public_owner_id')}#{x.get('use_case') or ''}#{(x.get('description') or '')[:40]}" for x in vs)
+            print(f"::notice::VOICES {g}: " + line[:3500])
+        except ApiError as e:
+            print(f"::notice::VOICES {g}: " + str(e)[:300])

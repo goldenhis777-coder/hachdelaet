@@ -18,6 +18,7 @@ jobs:
         if: ${{ inputs.check }}
         env:
           LUMEAN_API_KEY: ${{ secrets.LUMEAN_API_KEY }}
+          LIST_VOICES: "1"
         run: python3 pipeline/lumean_check.py
       - name: Generate voiceover
         if: ${{ !inputs.check }}
