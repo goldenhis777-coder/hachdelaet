@@ -35,7 +35,7 @@ put(img, stamp("В ЗАЛОГЕ", STAMP_RED).rotate(14, Image.BICUBIC, expand=Tr
 put(img, shadowed(money_bundle(**USD), 16, 10, .7), 830, 1290, 1, 0, .9, 8)
 put(img, shadowed(money_bundle(**USD), 16, 10, .7), 880, 1210, 1, 0, .8, -6)
 from flat import Cast
-sp = Cast().sprite("point_up", 820)
+sp = Cast().sprite("point", 820)
 put(img, sp, W / 2 + 10, 1700 - sp.height / 2)
 
 put(img, word_sprite("$0 НАЛОГА НА ДОХОД", 66, "box_red"), W / 2, 1560)
