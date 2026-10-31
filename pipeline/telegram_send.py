@@ -31,6 +31,7 @@ def api(method, fields, files=None):
             except Exception: d = {"ok": False, "description": f"HTTP {e.code}"}
             ra = (d.get("parameters") or {}).get("retry_after")
             if ra: time.sleep(int(ra) + 1); continue
+            if e.code >= 500 and attempt < 2: err = f"HTTP {e.code}"; time.sleep(15 * (attempt + 1)); continue   # 502/504 у Telegram — временно
             return d
         except Exception as e:                                   # network hiccup -> retry
             err = str(e).replace(TOKEN, "***"); time.sleep(4 * (attempt + 1))
@@ -67,8 +68,11 @@ def send_item(chat, d, it):
             if not r.get("ok"): return r
         return r
     if t == "video":
-        return api("sendVideo", {"chat_id": chat, "caption": it.get("caption"), "supports_streaming": "true", "width": it.get("width"),
-                                 "height": it.get("height"), "duration": it.get("duration")}, {"video": p})
+        r = api("sendVideo", {"chat_id": chat, "caption": it.get("caption"), "supports_streaming": "true", "width": it.get("width"),
+                              "height": it.get("height"), "duration": it.get("duration")}, {"video": p})
+        if r.get("ok") or "Forbidden" in str(r.get("description")) or "chat not found" in str(r.get("description")): return r
+        print(f"::warning::sendVideo: {r.get('description')} — отправляю файлом")
+        return api("sendDocument", {"chat_id": chat, "caption": it.get("caption")}, {"document": p})
     if t == "photo": return api("sendPhoto", {"chat_id": chat, "caption": it.get("caption")}, {"photo": p})
     return api("sendDocument", {"chat_id": chat, "caption": it.get("caption"), "disable_content_type_detection": "true"}, {"document": p})
 
