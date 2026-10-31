@@ -1,0 +1,14 @@
+{
+ "hash": "5c7adeaf6157b4daeab8f8156d12ff9c218f69de3d6e9e2c7671a387e87ba7ba",
+ "order_id": "01a193a8-3f55-70ac-83da-b87a1488e833",
+ "duration_ms": 78576,
+ "price_lmc": 0.05060271,
+ "files": [
+  "alignment.csv",
+  "voice.mp3",
+  "subtitles.srt",
+  "subtitles.lrc",
+  "subtitles.vtt",
+  "result.json"
+ ]
+}
