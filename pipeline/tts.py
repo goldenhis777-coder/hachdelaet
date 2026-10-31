@@ -59,5 +59,59 @@ def run(ep_dir):
               open(meta_p, "w"), ensure_ascii=False, indent=1)
     print("saved:", os.listdir(out))
 
-for ep in sorted(glob.glob("episodes/*/voiceover.txt")):
-    run(os.path.dirname(ep))
+def ensure_template_b():
+    b = cfg["dialogue"]["B"]
+    if b.get("template_id"): return b["template_id"]
+    _, r = call("POST", "/templates", {"service_key": "elevenlabs", "name": b.get("template_name", "asker"),
+                                       "config": {"tts_settings": b["tts_settings"]}})
+    b["template_id"] = r["data"]["id"]; json.dump(cfg, open(CFG, "w"), ensure_ascii=False, indent=2)
+    print("template B created:", b["template_id"]); return b["template_id"]
+
+
+def wait(oid):
+    retried, t0 = False, time.time()
+    while True:
+        time.sleep(8)
+        _, s = call("GET", f"/orders/{oid}"); d = s["data"]; st = d["status"]
+        if st in TERMINAL: break
+        if st == "partially_completed":
+            failed = [i for i in d.get("items", []) if i.get("status") == "failed"]
+            if any(i.get("status") == "policy_flagged" for i in d.get("items", [])): raise ApiError("policy_flagged")
+            if failed and not retried: call("POST", f"/orders/{oid}/items/retry-failed", {}); retried = True
+        if time.time() - t0 > 30 * 60: raise ApiError("timeout waiting for order")
+    if st not in ("completed", "result_delivered"): raise ApiError(f"order {oid} ended with status {st}")
+    return d
+
+
+def run_dialogue(ep_dir):
+    """dialogue.txt: строки «A: текст» (главный) / «B: текст» (спрашивает). Каждая реплика — свой заказ, кэш по хэшу."""
+    lines = [l.strip() for l in open(os.path.join(ep_dir, "dialogue.txt"), encoding="utf-8") if l.strip() and l[:2] in ("A:", "B:")]
+    tpl = {"A": ensure_template(), "B": ensure_template_b()}
+    sets = {"A": cfg["tts_settings"], "B": cfg["dialogue"]["B"]["tts_settings"]}
+    root = os.path.join(ep_dir, "audio", "lines"); os.makedirs(root, exist_ok=True)
+    keep, pending = set(), []
+    for i, l in enumerate(lines):
+        spk, text = l[0], l[2:].strip()
+        d = os.path.join(root, f"{i:02d}_{spk}"); keep.add(os.path.basename(d))
+        h = hashlib.sha256((spk + text + json.dumps(sets[spk], sort_keys=True)).encode()).hexdigest()
+        mp = os.path.join(d, "meta.json")
+        if os.path.exists(mp) and json.load(open(mp)).get("hash") == h: continue
+        _, o = call("POST", "/orders", {"template_id": tpl[spk], "input_text": text, "name": f"{os.path.basename(ep_dir)}-{i:02d}{spk}"})
+        pending.append((d, h, o["data"]["id"], text, spk)); print("order", i, spk, o["data"]["id"], flush=True)
+    for d, h, oid, text, spk in pending:
+        r = wait(oid); os.makedirs(d, exist_ok=True)
+        res = r.get("result") or {}
+        for p in (res.get("files") or []): download(p, os.path.join(d, "voice" + os.path.splitext(p)[1]))
+        for p in (res.get("service_files") or []):
+            if p.endswith(".json"): download(p, os.path.join(d, os.path.basename(p)))
+        json.dump({"hash": h, "order_id": oid, "spk": spk, "text": text, "files": os.listdir(d)}, open(os.path.join(d, "meta.json"), "w"), ensure_ascii=False)
+        print("saved", d, os.listdir(d), flush=True)
+    import shutil
+    for x in os.listdir(root):
+        if x not in keep: shutil.rmtree(os.path.join(root, x))
+
+
+for ep in sorted(glob.glob("episodes/*/")):
+    ep = ep.rstrip("/")
+    if os.path.exists(os.path.join(ep, "dialogue.txt")): run_dialogue(ep)
+    elif os.path.exists(os.path.join(ep, "voiceover.txt")): run(ep)
