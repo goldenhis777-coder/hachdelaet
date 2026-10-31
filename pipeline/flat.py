@@ -22,10 +22,14 @@ def cut_white(im):
     from scipy import ndimage
     im = im.convert("RGBA"); a = np.asarray(im).astype(np.int16)
     if a[..., 3].min() < 250: return im.crop(im.getbbox())          # уже с прозрачностью
-    rgb = a[..., :3]; wh = (rgb.min(-1) > 225) & ((rgb.max(-1) - rgb.min(-1)) < 25)
+    rgb = a[..., :3]; wh = (rgb.min(-1) > 185) & ((rgb.max(-1) - rgb.min(-1)) < 40)   # белый фон + серая тень-эллипс под ногами
     lab, _ = ndimage.label(wh)
     edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
     al = np.where(np.isin(lab, list(edge)), 0, 255).astype(np.uint8)
+    lab2, n2 = ndimage.label(al > 0)                      # убрать мелкий мусор от соседних фигур на листе
+    if n2 > 1:
+        sizes = ndimage.sum(np.ones_like(lab2), lab2, range(1, n2 + 1))
+        al[np.isin(lab2, [i + 1 for i, z in enumerate(sizes) if z < sizes.max() * .03])] = 0
     al = Image.fromarray(ndimage.grey_erosion(al, size=(2, 2))).filter(ImageFilter.GaussianBlur(1.1))
     im.putalpha(al)
     return im.crop(im.getbbox())
