@@ -33,5 +33,5 @@ jobs:
         run: |
           mkdir -p out && mv tts.log out/tts_log.txt || true
           git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
-          git add out episodes config && git commit -m "tts results" || echo "nothing"
+          git add -A episodes config && git commit -m "tts results" || echo "nothing"
           git pull --rebase && git push
