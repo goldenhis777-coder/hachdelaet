@@ -1,0 +1,25 @@
+{
+  "template_name": "Shorts narrator (auto-created on first TTS run)",
+  "voice_name": "Artem - Friendly & Professional",
+  "tts_settings": {
+    "mode": "mode_v1",
+    "model_id": "eleven_v4",
+    "language_code": "ru",
+    "advanced_voice_settings": true,
+    "apply_text_normalization": "auto",
+    "voice_settings": {
+      "stability": 0.5,
+      "similarity_boost": 0.75,
+      "style": 0.35,
+      "use_speaker_boost": true,
+      "speed": 1.12
+    },
+    "voice_id": "WTn2eCRCpoFAC50VD351",
+    "public_owner_id": "3926e925adae4799b201af2534fad85e8d183618dcbcb27abf8aefaec2f75d00"
+  },
+  "post": {
+    "max_gap_s": 0.42,
+    "keep_gap_s": 0.28,
+    "tempo": 1.15
+  }
+}

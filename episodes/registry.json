@@ -1,0 +1,6 @@
+{
+ "series": "<НАЗВАНИЕ СЕРИИ>",
+ "channel": "<КАНАЛ>",
+ "note": "channel_no = номер на плашке = порядок выхода. Новый выпуск: folder = следующий storyNN (story01, story02, ...), channel_no = max+1. Темы не повторять.",
+ "episodes": []
+}

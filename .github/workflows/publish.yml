@@ -1,0 +1,50 @@
+name: publish
+# Publish finished videos to the platforms connected in Upload-Post (Instagram, Facebook, Threads, YouTube …).
+# Sessions run `python3 pipeline/publish.py ...`, which pushes a branch publish/<slug>-<time>;
+# this job uploads it with the API key from the secret UPLOAD_POST_API_KEY, reports to Telegram and deletes the branch.
+# Manual run (Actions → publish → Run workflow) with "check" = only verify the key and list connected platforms.
+on:
+  push:
+    branches: ["publish/**"]
+  workflow_dispatch:
+    inputs:
+      check:
+        description: "Only check the API key and connected platforms (no posting)"
+        type: boolean
+        default: true
+      status_id:
+        description: "Instead: show the result of an earlier upload (request_id or job_id)"
+        type: string
+        default: ""
+permissions:
+  contents: write
+concurrency: { group: "upload-post", cancel-in-progress: false }
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - name: Check Upload-Post key and profiles
+        if: github.event_name == 'workflow_dispatch' && inputs.status_id == ''
+        env:
+          UPLOAD_POST_API_KEY: ${{ secrets.UPLOAD_POST_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: python3 pipeline/upload_post_send.py --check
+      - name: Status of an earlier upload
+        if: github.event_name == 'workflow_dispatch' && inputs.status_id != ''
+        env:
+          UPLOAD_POST_API_KEY: ${{ secrets.UPLOAD_POST_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          STATUS_TITLE: "Статус публикации"
+        run: python3 pipeline/upload_post_send.py --status "${{ inputs.status_id }}"
+      - name: Upload to platforms
+        if: github.event_name == 'push'
+        env:
+          UPLOAD_POST_API_KEY: ${{ secrets.UPLOAD_POST_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: python3 pipeline/upload_post_send.py
+      - name: Delete published branch
+        if: success() && github.event_name == 'push'
+        run: git push origin --delete "${GITHUB_REF_NAME}"

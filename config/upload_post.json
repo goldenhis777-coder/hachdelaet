@@ -1,0 +1,25 @@
+{
+ "_note": "Публикация через Upload-Post (docs.upload-post.com). Ключ — ТОЛЬКО в секрете репозитория UPLOAD_POST_API_KEY. profile: имя профиля в кабинете Upload-Post (пусто = определить автоматически: единственный профиль или тот, где подключено больше всего нужных площадок).",
+ "profile": "",
+ "platforms": [
+  "instagram",
+  "facebook",
+  "threads",
+  "youtube"
+ ],
+ "facebook_page_id": "",
+ "instagram": {
+  "media_type": "REELS",
+  "share_to_feed": true
+ },
+ "facebook": {
+  "facebook_media_type": "REELS"
+ },
+ "youtube": {
+  "privacyStatus": "public",
+  "categoryId": "27",
+  "defaultLanguage": "ru",
+  "defaultAudioLanguage": "ru",
+  "selfDeclaredMadeForKids": false
+ }
+}
