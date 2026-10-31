@@ -15,7 +15,11 @@ jobs:
       - name: Generate voiceover
         env:
           LUMEAN_API_KEY: ${{ secrets.LUMEAN_API_KEY }}
-        run: python3 pipeline/tts.py 2>&1 | tee tts.log; exit ${PIPESTATUS[0]}
+        run: |
+          python3 pipeline/tts.py 2>&1 | tee tts.log; rc=${PIPESTATUS[0]}
+          if [ $rc -ne 0 ]; then tail -n 6 tts.log | tr '\n' ' ' | cut -c1-900 | sed 's/^/::error::TTS: /'; echo; fi
+          tail -n 3 tts.log | tr '\n' ' ' | cut -c1-600 | sed 's/^/::notice::TTS: /'; echo
+          exit $rc
       - name: Commit results
         if: always()
         run: |
