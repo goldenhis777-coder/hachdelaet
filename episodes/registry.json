@@ -8,8 +8,11 @@
    "channel_no": 1,
    "slug": "buy-borrow-die",
    "topic": "«Купи, займи, умри»: Безос, Баффетт и налог на доход",
-   "status": "in_progress",
-   "started": "2026-10-31T22:47+03:00"
+   "status": "ready",
+   "started": "2026-10-31T22:47+03:00",
+   "duration_s": 68.5,
+   "format": "flat (бежевый, как у референса)",
+   "telegram": "2026-10-31"
   }
  ]
 }

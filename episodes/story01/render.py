@@ -109,7 +109,7 @@ def i_gone(img, lt, t):
     lab(img, "налог на рост: $0", IY + 150, lt, .9, 80, RED_)
 def i_name(img, lt, t):
     for i, (k, w, c) in enumerate([("buy", "купи", INK), ("borrow", "займи", GREEN), ("die", "умри", RED_)]):
-        if t > K[k]: lab(img, w, 280 + i * 170, t - K[k], 0, 140, c, W / 2 + (i - 1) * 60, (-1) ** i * 3)
+        if t > K[k]: lab(img, w, 250 + i * 195, t - K[k], 0, 135, c, W / 2 + (i - 1) * 60, (-1) ** i * 3)
 def i_buff(img, lt, t):
     if t > K["b24"]: chart(img, t - K["b24"]); lab(img, "+$24,3 млрд", 700, t - K["b24"], .3, 96, GREEN)
 def i_pct(img, lt, t): lab(img, "0,1%", IY, lt, 0, 260, RED_); lab(img, "налогов от роста", 640, lt, .15, 60)
@@ -156,7 +156,7 @@ SCENES = [
     dict(t=K["name"], pose="point_up", shot="full", icon=i_name),
     dict(t=K["buff"], pose="phone", shot="full", icon=i_buff),
     dict(t=K["pct"], pose="hands_up", shot="close", icon=i_pct),
-    dict(t=K["lesson"], pose="crossed", shot="full", icon=i_lesson),
+    dict(t=K["lesson"], pose="hero", shot="full", icon=i_lesson),
     dict(t=K["cta"], pose="wave", shot="full", icon=i_cta),
 ]
 for s in SCENES: s["t"] = max(0., s["t"] - .05)
