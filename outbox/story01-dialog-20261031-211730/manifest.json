@@ -1,0 +1,32 @@
+{
+ "title": "Деньги по фактам №1 — Купи, займи, умри (диалог)",
+ "items": [
+  {
+   "type": "text",
+   "html": "🎬 <b>Деньги по фактам №1 — Купи, займи, умри (диалог)</b>"
+  },
+  {
+   "type": "video",
+   "file": "story01.mp4",
+   "caption": "Деньги по фактам №1 — Купи, займи, умри (диалог)",
+   "width": 1080,
+   "height": 1920,
+   "duration": 86
+  },
+  {
+   "type": "document",
+   "file": "cover.jpg",
+   "caption": "Обложка / превью"
+  },
+  {
+   "type": "document",
+   "file": "cover_grid_preview.jpg",
+   "caption": "Обложка / превью"
+  },
+  {
+   "type": "text",
+   "file": "description.md",
+   "format": "md"
+  }
+ ]
+}
