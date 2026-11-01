@@ -122,7 +122,9 @@ def icon_pop(img, sp, cx, cy, lt, t0=0., sc=1., rot=0., a=1.):
     """Иконка «выпрыгивает» (как стикер) и слегка покачивается."""
     if lt < t0: return
     k = (lt - t0)
-    if not sp.info.get("label"): sc *= ICON_K
+    if not sp.info.get("label"):
+        sc *= ICON_K
+        sc = min(sc, 520 / sp.height, 900 / sp.width)       # иконка не выше 520 и не шире 900 px — не залезает на край и субтитры
     s = sc * (back(k / .35, 2.2) if k < .35 else 1.) * (1 + .012 * math.sin(k * 2.2))
     put(img, soft_shadow(sp), cx, cy + 4 * math.sin(k * 1.7), min(1, k / .12) * a, 0, s, rot)
 
