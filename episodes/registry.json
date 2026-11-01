@@ -13,6 +13,62 @@
    "duration_s": 86.2,
    "format": "диалог (A — главный, B — спрашивает), бежевый flat",
    "telegram": "2026-11-01"
+  },
+  {
+   "folder": "story02",
+   "channel_no": 2,
+   "topic": "Картины миллиардеров",
+   "status": "ready",
+   "format": "диалог, flat как у референса",
+   "telegram": "2026-11-01"
+  },
+  {
+   "folder": "story03",
+   "channel_no": 3,
+   "topic": "Статус дипломата за деньги",
+   "status": "ready",
+   "format": "диалог, flat как у референса",
+   "telegram": "2026-11-01"
+  },
+  {
+   "folder": "story04",
+   "channel_no": 4,
+   "topic": "Монако: налог на доход ноль",
+   "status": "ready",
+   "format": "диалог, flat как у референса",
+   "telegram": "2026-11-01"
+  },
+  {
+   "folder": "story05",
+   "channel_no": 5,
+   "topic": "Почему нельзя напечатать всем по миллиону",
+   "status": "ready",
+   "format": "диалог, flat как у референса",
+   "telegram": "2026-11-01"
+  },
+  {
+   "folder": "story06",
+   "channel_no": 6,
+   "topic": "Почему мир считает в долларах",
+   "status": "ready",
+   "format": "диалог, flat как у референса",
+   "telegram": "2026-11-01"
+  },
+  {
+   "folder": "story07",
+   "channel_no": 7,
+   "topic": "Месси и Роналду и налоги",
+   "status": "ready",
+   "format": "диалог, flat как у референса",
+   "telegram": "2026-11-01"
+  },
+  {
+   "folder": "story08",
+   "channel_no": 8,
+   "topic": "Ларри Финк и BlackRock",
+   "status": "ready",
+   "format": "диалог, flat как у референса",
+   "telegram": "2026-11-01"
   }
  ]
 }

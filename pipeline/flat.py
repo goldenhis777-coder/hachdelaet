@@ -125,6 +125,8 @@ def icon_pop(img, sp, cx, cy, lt, t0=0., sc=1., rot=0., a=1.):
     if not sp.info.get("label"):
         sc *= ICON_K
         sc = min(sc, 520 / sp.height, 900 / sp.width)       # иконка не выше 520 и не шире 900 px — не залезает на край и субтитры
+    else:
+        sc = min(sc, 960 / sp.width)                         # длинная надпись — не шире кадра
     s = sc * (back(k / .35, 2.2) if k < .35 else 1.) * (1 + .012 * math.sin(k * 2.2))
     put(img, soft_shadow(sp), cx, cy + 4 * math.sin(k * 1.7), min(1, k / .12) * a, 0, s, rot)
 
