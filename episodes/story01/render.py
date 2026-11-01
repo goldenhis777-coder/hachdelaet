@@ -138,7 +138,7 @@ def i_cta(img, lt, t):
 S = lambda t, shot, icon, a_="crossed", b="stand", **kw: dict(t=max(0., t - .05), shot=shot, icon=icon, a=a_, b=b, **kw)
 SCENES = [
     S(0.0, "two", i_bezos, "crossed", "think"),
-    S(L[1], "two", i_b38, "point", "stand"),
+    S(L[1], "two", i_b38, "point", "think"),
     S(K["zero"] - .3, "closeA", i_zero, "crossed_b"),
     S(L[2], "closeB", i_zero, b="surprised"),
     S(L[3], "two", i_legal, "point_b", "think"),
@@ -149,19 +149,19 @@ SCENES = [
     S(L[8], "two", i_life, "crossed", "shrug"),
     S(L[9], "two", i_bank, "point_b", "think"),
     S(K["notinc"] - .05, "closeA", i_notinc, "laugh"),
-    S(L[10], "two", i_repay, "crossed", "think"),
-    S(L[11], "two", i_roll, "point", "stand"),
-    S(L[12], "closeB", i_q, b="surprised"),
+    S(L[10], "two", i_repay, "thumbs", "sad"),
+    S(L[11], "two", i_roll, "point", "think_2"),
+    S(L[12], "closeB", i_q, b="facepalm"),
     S(L[13], "two", i_die, "think_b", "think"),
-    S(K["gone"] - .05, "closeA", i_gone, "surprised"),
-    S(L[14], "two", i_q, "crossed_b", "think"),
+    S(K["gone"] - .05, "closeA", i_gone, "hips"),
+    S(L[14], "two", i_q, "whisper", "think_2"),
     S(L[15], "two", i_name, "point", "surprised"),
-    S(L[16], "closeB", i_others, b="surprised"),
+    S(L[16], "closeB", i_others, b="embarrassed"),
     S(L[17], "two", i_buff, "point_b", "think"),
     S(K["pct"] - .05, "closeB", i_pct, b="surprised"),
-    S(L[18], "two", i_me, "crossed", "point"),
+    S(L[18], "two", i_me, "phone", "point"),
     S(L[19], "two", i_cta, "laugh", "laugh"),
-    S(L[19] + 3.0, "two", i_cta, "wave", "laugh"),
+    S(L[19] + 3.0, "two", i_cta, "wave_2", "laugh_2"),
 ]
 SCENES = sorted(SCENES, key=lambda s: s["t"]); SCENES[0]["t"] = 0.
 
