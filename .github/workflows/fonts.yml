@@ -1,0 +1,15 @@
+name: fonts
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  fonts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p assets/fonts
+          curl -sSfL -o assets/fonts/Montserrat-VF.ttf "https://github.com/google/fonts/raw/main/ofl/montserrat/Montserrat%5Bwght%5D.ttf"
+          curl -sSfL -o assets/fonts/OFL.txt "https://github.com/google/fonts/raw/main/ofl/montserrat/OFL.txt"
+          ls -la assets/fonts | sed 's/^/::notice::/'
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add assets/fonts && git commit -m "fonts: Montserrat (OFL)" && git pull --rebase && git push
