@@ -11,9 +11,22 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from noir import W, H, Timing, put, ease, eio, back, norm, _C
 from lux import mix_audio, master_mux, X264
 
-BG = (236, 232, 222)
-INK = (24, 22, 20)
+BG = (235, 232, 220)            # как у референса
+INK = (26, 24, 22)
 SUB_FONT = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
+ROOT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+MONTSERRAT = os.path.join(ROOT_DIR, "assets", "fonts", "Montserrat-VF.ttf")
+ICON_K = 1.3                    # иконки крупнее (у референса 400–600 px по высоте)
+
+
+def mont(size, weight=600):
+    key = ("mont", size, weight)
+    if key not in _C:
+        f = ImageFont.truetype(MONTSERRAT, size)
+        names = {400: "Regular", 500: "Medium", 600: "SemiBold", 700: "Bold", 800: "ExtraBold", 900: "Black"}
+        f.set_variation_by_name(names.get(weight, "SemiBold"))
+        _C[key] = f
+    return _C[key]
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 
 
@@ -63,19 +76,20 @@ class Cast:
 def floor_shadow(img, cx, y, w, a=1.):
     key = ("fsh", int(w))
     if key not in _C:
-        o = Image.new("RGBA", (int(w * 1.4), 120), (0, 0, 0, 0))
-        ImageDraw.Draw(o).ellipse([w * .2, 30, w * 1.2, 90], fill=(60, 50, 40, 110))
-        _C[key] = o.filter(ImageFilter.GaussianBlur(10))
+        o = Image.new("RGBA", (int(w * 1.4), 120), (0, 0, 0, 0))     # ровный светло-серый эллипс, как у референса
+        ImageDraw.Draw(o).ellipse([w * .22, 38, w * 1.18, 82], fill=(196, 196, 200, 255))
+        _C[key] = o.filter(ImageFilter.GaussianBlur(1.5))
     put(img, _C[key], cx, y, a)
 
 
-def word_img(text, size=70):
+def word_img(text, size=86):
+    """Слово субтитра (Montserrat SemiBold). Картинка выровнена так, что базовая линия — ровно посередине по высоте."""
     key = ("fw", text, size)
     if key not in _C:
-        f = ImageFont.truetype(SUB_FONT, size)
-        l, t, r, b = f.getbbox(text)
-        o = Image.new("RGBA", (r - l + 40, b - t + 40), (0, 0, 0, 0))
-        ImageDraw.Draw(o).text((20 - l, 20 - t), text, font=f, fill=INK + (255,))
+        f = mont(size, 600)
+        asc, desc = f.getmetrics(); w = int(f.getlength(text)) + 40
+        o = Image.new("RGBA", (w, 2 * asc + 20), (0, 0, 0, 0))
+        ImageDraw.Draw(o).text((20, 10 + asc), text, font=f, fill=INK + (255,), anchor="ls")
         _C[key] = o
     return _C[key]
 
@@ -83,10 +97,11 @@ def word_img(text, size=70):
 def label(text, size=86, col=INK):
     key = ("flab", text, size, col)
     if key not in _C:
-        f = ImageFont.truetype("/usr/share/fonts/opentype/inter/InterDisplay-Black.otf", size)
+        f = mont(size, 800)
         l, t, r, b = f.getbbox(text)
         o = Image.new("RGBA", (r - l + 40, b - t + 40), (0, 0, 0, 0))
         ImageDraw.Draw(o).text((20 - l, 20 - t), text, font=f, fill=col + (255,))
+        o.info["label"] = True
         _C[key] = o
     return _C[key]
 
@@ -107,17 +122,18 @@ def icon_pop(img, sp, cx, cy, lt, t0=0., sc=1., rot=0., a=1.):
     """Иконка «выпрыгивает» (как стикер) и слегка покачивается."""
     if lt < t0: return
     k = (lt - t0)
+    if not sp.info.get("label"): sc *= ICON_K
     s = sc * (back(k / .35, 2.2) if k < .35 else 1.) * (1 + .012 * math.sin(k * 2.2))
     put(img, soft_shadow(sp), cx, cy + 4 * math.sin(k * 1.7), min(1, k / .12) * a, 0, s, rot)
 
 
 class OneWord:
     """Субтитр по одному слову (как у референса): слово появляется в момент произнесения."""
-    def __init__(self, timing, y=860, size=70):
+    def __init__(self, timing, y=880, size=86):
         self.y, self.size = y, size
         self.words = [w for w in timing.raw if norm(w["word"].strip())]
 
-    def draw(self, img, t, x=W / 2):
+    def draw(self, img, t, x=W / 2, y=None):
         cur = None
         for i, w in enumerate(self.words):
             if w["start"] - .03 <= t:
@@ -125,10 +141,12 @@ class OneWord:
                 if t < max(nxt, w["start"] + .12) and t < w["end"] + .7: cur = w
             else: break
         if not cur: return
-        txt = re.sub(r"^[«\"(]+|[»\"),;:]+$", "", cur["word"].strip()).rstrip("—").strip()
+        txt = re.sub(r"^[«\"(]+|[»\"),;:.…]+$", "", cur["word"].strip()).rstrip("—").strip()
         if not txt: return
         k = t - cur["start"]
-        put(img, word_img(txt, self.size), x, self.y, min(1, (k + .03) / .06), 0, 1 + .06 * (1 - eio(k / .12)))
+        sp = word_img(txt, self.size)
+        x = min(max(x, sp.width / 2 + 40), W - sp.width / 2 - 40)        # не вылезать за край кадра
+        put(img, sp, x, self.y if y is None else y, min(1, (k + .03) / .06), 0, 1 + .04 * (1 - eio(k / .12)))
 
 
 SHOTS = {  # (центр x, линия пола y, высота персонажа)
@@ -157,7 +175,6 @@ def frame(ctx, i):
     if sc.get("icon"): sc["icon"](img, lt, t)
     # субтитр: над персонажем (на крупном плане — выше)
     sub.draw(img, t, sc.get("sub_x", cx if sc.get("shot") in ("left", "right") else W / 2))
-    put(img, word_img(tag, 26), W / 2, H - 70, .55)
     if t > DUR - .5: img.alpha_composite(Image.new("RGBA", (W, H), BG + (int(255 * ease((t - DUR + .5) / .5)),)))
     return np.asarray(img.convert("RGB"))
 
@@ -206,12 +223,13 @@ def render_flat(audio_home, scenes, tag, out, audio=None, fps=30, sub_y=860):
 
 
 # ======================= диалог: двое в кадре =======================
-DUO = {"A": W * .28, "B": W * .72}
-DUO_FLOOR, DUO_H, SOLO_H, CLOSE_H = 1660, 700, 820, 1150
+DUO = {"A": W * .27, "B": W * .745}               # замеры кадра референса
+DUO_FLOOR, DUO_H, SOLO_H, CLOSE_H = 1668, 715, 820, 1150
+SUB_Y, SUB_Y_CLOSE, CLOSE_TOP = 880, 783, 830
 
 
 class DuoWord(OneWord):
-    def __init__(self, timing, y=860, size=70):
+    def __init__(self, timing, y=880, size=86):
         super().__init__(timing, y, size)
 
     def speaker(self, t):
@@ -250,11 +268,10 @@ def duo_frame(ctx, i):
         close = shot.startswith("close")
         h = CLOSE_H if close else SOLO_H
         sp = cast.sprite(sc[who.lower()], h, sc.get("flip", who == "B"))
-        _put_char(img, sp, W / 2, (1060 + h) if close else 1700, t, lt, k, sub.active(t, who))
+        _put_char(img, sp, W / 2, (CLOSE_TOP + h) if close else DUO_FLOOR, t, lt, k, sub.active(t, who))
         sx = W / 2
     if sc.get("icon"): sc["icon"](img, lt, t)
-    sub.draw(img, t, min(max(sx, 230), W - 230))
-    put(img, word_img(tag, 26), W / 2, H - 70, .55)
+    sub.draw(img, t, sx, SUB_Y_CLOSE if shot.startswith("close") else SUB_Y)
     if t > DUR - .5: img.alpha_composite(Image.new("RGBA", (W, H), BG + (int(255 * ease((t - DUR + .5) / .5)),)))
     return np.asarray(img.convert("RGB"))
 
@@ -270,7 +287,7 @@ def _duo_worker(args):
     p.stdin.close(); p.wait()
 
 
-def render_duo(audio_home, scenes, tag, out, audio=None, fps=30, sub_y=860, b_dir="poses_b"):
+def render_duo(audio_home, scenes, tag, out, audio=None, fps=30, sub_y=880, b_dir="poses_b"):
     T = Timing(os.path.join(audio_home, "audio", "result_final.json"))
     DUR = T.duration + 1.0; N = int(DUR * fps)
     starts = [s["t"] for s in scenes]

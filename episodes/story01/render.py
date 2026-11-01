@@ -22,7 +22,7 @@ L = [l["start"] for l in RF["lines"]]
 GREEN, RED_ = (34, 140, 70), (210, 46, 34)
 USD = dict(col=(196, 214, 176), ink=(30, 70, 44), band="$10 000", unit="ДОЛЛАРОВ", year="USA", mono="$")
 CERT = dict(company=("АКЦИИ", "АМАЗОН"), shares="100", year="2007", col=(232, 228, 204), ink=(40, 70, 60))
-IY = 430
+IY = 400
 
 K = dict(b38=a("три целых"), zero=a("ноль"), salary=a("Смотри"), stocks=a("Всё его"), tax1=a("сразу налог"),
          house=a("Дома"), yacht=a("яхты"), jet=a("самолёты"), loan=a("берёшь кредит"), notinc=a("А кредит"),
