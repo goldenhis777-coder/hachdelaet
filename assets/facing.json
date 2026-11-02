@@ -1,0 +1,127 @@
+{
+ "_note": "flip=true — зеркалить позу в кадре на двоих, чтобы A (слева) смотрел вправо, а B (справа) — влево. Проверено глазами.",
+ "A": {
+  "angry": {
+   "flip": true
+  },
+  "angry_2": {
+   "flip": true
+  },
+  "crossed": {
+   "flip": false
+  },
+  "crossed_b": {
+   "flip": false
+  },
+  "hips": {
+   "flip": false
+  },
+  "hips_2": {
+   "flip": true
+  },
+  "laugh": {
+   "flip": true
+  },
+  "laugh_2": {
+   "flip": true
+  },
+  "phone": {
+   "flip": true
+  },
+  "phone_2": {
+   "flip": true
+  },
+  "point": {
+   "flip": false
+  },
+  "point_b": {
+   "flip": false
+  },
+  "think": {
+   "flip": true
+  },
+  "think_b": {
+   "flip": true
+  },
+  "thumbs": {
+   "flip": true
+  },
+  "thumbs_2": {
+   "flip": true
+  },
+  "wave": {
+   "flip": true
+  },
+  "wave_2": {
+   "flip": true
+  },
+  "whisper": {
+   "flip": false
+  },
+  "whisper_2": {
+   "flip": true
+  }
+ },
+ "B": {
+  "embarrassed": {
+   "flip": true
+  },
+  "embarrassed_2": {
+   "flip": true
+  },
+  "facepalm": {
+   "flip": false
+  },
+  "facepalm_2": {
+   "flip": false
+  },
+  "laugh": {
+   "flip": true
+  },
+  "laugh_2": {
+   "flip": true
+  },
+  "phone": {
+   "flip": true
+  },
+  "phone_2": {
+   "flip": true
+  },
+  "point": {
+   "flip": true
+  },
+  "point_2": {
+   "flip": true
+  },
+  "sad": {
+   "flip": false
+  },
+  "sad_2": {
+   "flip": false
+  },
+  "shrug": {
+   "flip": false
+  },
+  "shrug_2": {
+   "flip": false
+  },
+  "stand": {
+   "flip": true
+  },
+  "surprised": {
+   "flip": false
+  },
+  "surprised_2": {
+   "flip": false
+  },
+  "think": {
+   "flip": false
+  },
+  "think_2": {
+   "flip": false
+  },
+  "wave": {
+   "flip": true
+  }
+ }
+}

@@ -4,7 +4,7 @@
 Сцена: dict(t=<начало>, pose="<имя позы>", shot="full"|"close"|"left"|"right", icon=<fn(img, lt, t)> или None)
 Позы: assets/poses/<имя>.png (персонаж на белом/прозрачном фоне); нет файла — берётся assets/hero.png.
 """
-import math, os, re, subprocess, sys
+import json, math, os, re, subprocess, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -136,7 +136,7 @@ def sticker(sp, border=14):
 
 
 STICKERS = True
-BG_STYLE = os.environ.get("BG_STYLE", "beige")
+BG_STYLE = os.environ.get("BG_STYLE", "sky")
 
 
 def bg_image(style=None):
@@ -292,6 +292,28 @@ def render_flat(audio_home, scenes, tag, out, audio=None, fps=30, sub_y=860):
 
 
 # ======================= диалог: двое в кадре =======================
+try:
+    FACING = json.load(open(os.path.join(ROOT_DIR, "assets", "facing.json")))
+except Exception:
+    FACING = {"A": {}, "B": {}}
+
+
+def face_flip(who, pose):
+    """Зеркалить ли позу, чтобы персонаж смотрел на собеседника (A слева → вправо, B справа → влево)."""
+    v = FACING.get(who, {}).get(pose)
+    return v["flip"] if v else (who == "B")
+
+
+ALT = {"A": {"crossed": "crossed_b", "crossed_b": "crossed", "think": "think_b", "think_b": "think"},
+       "B": {"think": "think_2", "think_2": "think"}}
+
+
+def alt_pose(who, pose, cast):
+    """Вторая версия той же позы (для смены жеста на новом предложении)."""
+    a = ALT[who].get(pose)
+    if not a:
+        a = pose[:-2] if pose.endswith("_2") else pose + "_2"
+    return a if os.path.exists(os.path.join(cast.dir, a + ".png")) else pose
 DUO = {"A": W * .27, "B": W * .745}               # замеры кадра референса
 DUO_FLOOR, DUO_H, SOLO_H, CLOSE_H = 1668, 715, 820, 1150
 SUB_Y, SUB_Y_CLOSE, CLOSE_TOP = 880, 783, 830
@@ -312,13 +334,39 @@ class DuoWord(OneWord):
     def active(self, t, spk):
         return any(w.get("spk") == spk and w["start"] <= t <= w["end"] + .05 for w in self.words)
 
+    def word_kick(self, t, spk):
+        """Сколько секунд прошло с начала текущего слова говорящего (для «пульса» речи); None — молчит."""
+        for w in self.words:
+            if w.get("spk") == spk and w["start"] <= t <= w["end"] + .05: return t - w["start"]
+        return None
 
-def _put_char(img, sp, cx, fy, t, lt, k, talking, a=1.):
+    def sentence(self, t):
+        """Номер предложения внутри текущей реплики (меняем жест на каждом новом предложении)."""
+        cur, n, line = None, 0, None
+        for w in self.words:
+            if w["start"] - .03 > t: break
+            if w.get("line") != line: line, n = w.get("line"), 0
+            elif cur is not None and re.search(r"[.!?…]$", cur["word"].strip()): n += 1
+            cur = w
+        return n
+
+
+def _put_char(img, sp, cx, fy, t, lt, k, talking, a=1., kick=None, lean=0.):
+    """Живость как у референса: дыхание, «пульс» на каждом слове, наклон к собеседнику во время речи,
+    лёгкое покачивание у слушающего; при смене позы — пружинка."""
     bounce = 1 + .035 * (1 - eio(lt / .22)) if k else 1.
-    breath = 1 + .006 * math.sin(t * 2.0 + cx)
-    bob = -6 * abs(math.sin(t * 9)) if talking else 0
+    breath = 1 + .007 * math.sin(t * 2.1 + cx * .01)
+    rot = .8 * math.sin(t * .9 + cx * .02)                       # покачивание
+    dy = 0.
+    if kick is not None:                                         # говорит: толчок на каждом слове + наклон к собеседнику
+        p = 1 - eio(min(1., kick / .2))
+        breath *= 1 + .022 * p
+        dy -= 10 * p
+        rot += lean * (1.6 + .8 * math.sin(t * 3.1))
     if fy < H: floor_shadow(img, cx, fy + 10, sp.width * .8)
-    put(img, sp, cx, fy - sp.height * bounce * breath / 2 + bob, a, 0, bounce * breath)
+    sc = bounce * breath
+    cx -= (sp.height * sc / 2) * math.sin(math.radians(rot))      # наклон вокруг ног, а не вокруг пупка
+    put(img, sp, cx, fy - sp.height * sc / 2 + dy, a, 0, sc, rot)
 
 
 def duo_frame(ctx, i):
@@ -328,17 +376,25 @@ def duo_frame(ctx, i):
     sc = scenes[k]; lt = t - sc["t"]
     img = bg_image()
     shot = sc.get("shot", "two"); spk = sub.speaker(t)
+    sent = sub.sentence(t)
+    def pose_of(who, cast):
+        p = sc[who.lower()]
+        return alt_pose(who, p, cast) if (who == spk and sent % 2 == 1) else p
     if shot == "two":
         for who, cast in (("A", castA), ("B", castB)):
-            sp = cast.sprite(sc[who.lower()], DUO_H, who == "B" and sc.get("flipB", True) or who == "A" and sc.get("flipA", False))
-            _put_char(img, sp, DUO[who], DUO_FLOOR, t, lt, k, sub.active(t, who))
+            p = pose_of(who, cast)
+            sp = cast.sprite(p, DUO_H, face_flip(who, p))
+            _put_char(img, sp, DUO[who], DUO_FLOOR, t, lt, k, sub.active(t, who), kick=sub.word_kick(t, who),
+                      lean=(-1 if who == "A" else 1))
         sx = DUO[spk]
     else:
         who = shot[-1]; cast = castA if who == "A" else castB
         close = shot.startswith("close")
         h = CLOSE_H if close else SOLO_H2
-        sp = cast.sprite(sc[who.lower()], h, sc.get("flip", who == "B"))
-        _put_char(img, sp, W / 2, (CLOSE_TOP + h) if close else SOLO_FLOOR, t, lt, k, sub.active(t, who))
+        p = pose_of(who, cast)
+        sp = cast.sprite(p, h, face_flip(who, p))
+        _put_char(img, sp, W / 2, (CLOSE_TOP + h) if close else SOLO_FLOOR, t, lt, k, sub.active(t, who),
+                  kick=sub.word_kick(t, who), lean=(-1 if who == "A" else 1))
         sx = W / 2
     if sc.get("icon"): sc["icon"](img, lt, t)
     sub.draw(img, t, sx, SUB_Y_CLOSE if shot.startswith("close") else (SUB_Y_SOLO if shot in ("A", "B") else SUB_Y))
