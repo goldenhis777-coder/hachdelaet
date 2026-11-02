@@ -89,7 +89,7 @@ def word_img(text, size=86):
         f = mont(size, 600)
         asc, desc = f.getmetrics(); w = int(f.getlength(text)) + 40
         o = Image.new("RGBA", (w, 2 * asc + 20), (0, 0, 0, 0))
-        ImageDraw.Draw(o).text((20, 10 + asc), text, font=f, fill=INK + (255,), anchor="ls")
+        ImageDraw.Draw(o).text((20, 10 + asc), text, font=f, fill=((255, 255, 255) if BG_STYLE == "night" else INK) + (255,), anchor="ls")
         _C[key] = o
     return _C[key]
 
@@ -118,6 +118,70 @@ def soft_shadow(sp, blur=16, off=12, alpha=.35):
     return o
 
 
+def sticker(sp, border=14):
+    """Иконка-наклейка как у референса: толстая белая обводка по контуру + мягкая тень."""
+    key = ("stk", id(sp), border)
+    if key in _C: return _C[key]
+    pad = border + 4
+    a = Image.new("L", (sp.width + pad * 2, sp.height + pad * 2)); a.paste(sp.getchannel("A"), (pad, pad))
+    a = a.point(lambda v: 255 if v > 40 else 0)
+    grown = a.filter(ImageFilter.MaxFilter(border * 2 + 1)).filter(ImageFilter.GaussianBlur(1.2))
+    o = Image.new("RGBA", a.size, (255, 255, 255, 0)); o.putalpha(grown)
+    edge = Image.new("RGBA", a.size, (210, 205, 195, 0)); edge.putalpha(grown.point(lambda v: int(v * .9)))
+    out = Image.new("RGBA", a.size, (0, 0, 0, 0))
+    out.alpha_composite(edge, (0, 2)); out.alpha_composite(o); out.alpha_composite(sp, (pad, pad))
+    out.info["sticker"] = True
+    _C[key] = out
+    return out
+
+
+STICKERS = True
+BG_STYLE = os.environ.get("BG_STYLE", "beige")
+
+
+def bg_image(style=None):
+    """Фон кадра. Варианты: beige (как у референса), paper, peach, notebook, sky, mint, studio, night."""
+    style = style or BG_STYLE
+    key = ("bg", style)
+    if key in _C: return _C[key].copy()
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    def grad(top, bot):
+        k = (yy / H)[..., None]
+        return np.array(top, np.float32) * (1 - k) + np.array(bot, np.float32) * k
+    rng = np.random.default_rng(4)
+    if style == "paper":
+        a = np.ones((H, W, 3), np.float32) * np.array(BG, np.float32)
+        a += rng.normal(0, 3.2, (H, W, 1)); vig = 1 - .10 * (((xx - W / 2) / W) ** 2 + ((yy - H / 2) / H) ** 2)[..., None] * 4
+        a *= vig
+    elif style == "peach":
+        a = grad((252, 236, 214), (246, 206, 184))
+    elif style == "notebook":
+        a = np.ones((H, W, 3), np.float32) * np.array((246, 244, 236), np.float32)
+        g = ((xx % 54) < 2) | ((yy % 54) < 2); a[g] = (214, 222, 232)
+        a[(xx > 96) & (xx < 100)] = (236, 170, 170)
+    elif style == "sky":
+        a = grad((214, 234, 250), (246, 240, 228))
+    elif style == "mint":
+        a = grad((222, 240, 226), (200, 228, 208))
+    elif style == "studio":
+        a = grad((236, 228, 214), (222, 212, 196)); fl = yy > 1560
+        a[fl] = grad((206, 192, 172), (190, 174, 152))[fl]
+        a[(yy > 1556) & (yy < 1562)] = (180, 166, 146)
+    elif style == "night":
+        a = grad((30, 36, 60), (16, 18, 30))
+        spot = np.exp(-(((xx - W / 2) / 520) ** 2 + ((yy - 1250) / 700) ** 2))[..., None]
+        a += spot * np.array((70, 64, 50), np.float32)
+    else:
+        a = np.ones((H, W, 3), np.float32) * np.array(BG, np.float32)
+    im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert("RGBA")
+    if style == "mint":   # еле заметные значки $
+        d = ImageDraw.Draw(im); f = mont(90, 800)
+        for yy0 in range(40, H, 220):
+            for xx0 in range((yy0 // 220) % 2 * 110 - 60, W, 220): d.text((xx0, yy0), "$", font=f, fill=(186, 214, 192, 255))
+    _C[key] = im
+    return im.copy()
+
+
 def icon_pop(img, sp, cx, cy, lt, t0=0., sc=1., rot=0., a=1.):
     """Иконка «выпрыгивает» (как стикер) и слегка покачивается."""
     if lt < t0: return
@@ -128,6 +192,7 @@ def icon_pop(img, sp, cx, cy, lt, t0=0., sc=1., rot=0., a=1.):
     else:
         sc = min(sc, 960 / sp.width)                         # длинная надпись — не шире кадра
     s = sc * (back(k / .35, 2.2) if k < .35 else 1.) * (1 + .012 * math.sin(k * 2.2))
+    if STICKERS and not sp.info.get("label"): sp = sticker(sp, max(8, int(12 / max(sc, .3))))
     put(img, soft_shadow(sp), cx, cy + 4 * math.sin(k * 1.7), min(1, k / .12) * a, 0, s, rot)
 
 
@@ -230,6 +295,7 @@ def render_flat(audio_home, scenes, tag, out, audio=None, fps=30, sub_y=860):
 DUO = {"A": W * .27, "B": W * .745}               # замеры кадра референса
 DUO_FLOOR, DUO_H, SOLO_H, CLOSE_H = 1668, 715, 820, 1150
 SUB_Y, SUB_Y_CLOSE, CLOSE_TOP = 880, 783, 830
+SOLO_FLOOR, SOLO_H2, SUB_Y_SOLO = 1745, 915, 760     # одиночный план в начале (как у референса: вопрос, затем ответ)
 
 
 class DuoWord(OneWord):
@@ -260,7 +326,7 @@ def duo_frame(ctx, i):
     t = i / fps
     k = max(j for j in range(len(scenes)) if starts[j] <= t)
     sc = scenes[k]; lt = t - sc["t"]
-    img = Image.new("RGBA", (W, H), BG + (255,))
+    img = bg_image()
     shot = sc.get("shot", "two"); spk = sub.speaker(t)
     if shot == "two":
         for who, cast in (("A", castA), ("B", castB)):
@@ -270,12 +336,12 @@ def duo_frame(ctx, i):
     else:
         who = shot[-1]; cast = castA if who == "A" else castB
         close = shot.startswith("close")
-        h = CLOSE_H if close else SOLO_H
+        h = CLOSE_H if close else SOLO_H2
         sp = cast.sprite(sc[who.lower()], h, sc.get("flip", who == "B"))
-        _put_char(img, sp, W / 2, (CLOSE_TOP + h) if close else DUO_FLOOR, t, lt, k, sub.active(t, who))
+        _put_char(img, sp, W / 2, (CLOSE_TOP + h) if close else SOLO_FLOOR, t, lt, k, sub.active(t, who))
         sx = W / 2
     if sc.get("icon"): sc["icon"](img, lt, t)
-    sub.draw(img, t, sx, SUB_Y_CLOSE if shot.startswith("close") else SUB_Y)
+    sub.draw(img, t, sx, SUB_Y_CLOSE if shot.startswith("close") else (SUB_Y_SOLO if shot in ("A", "B") else SUB_Y))
     if t > DUR - .5: img.alpha_composite(Image.new("RGBA", (W, H), BG + (int(255 * ease((t - DUR + .5) / .5)),)))
     return np.asarray(img.convert("RGB"))
 

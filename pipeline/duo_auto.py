@@ -99,7 +99,8 @@ def build_scenes(ep, ah):
     scenes, prev = [], dict(a="crossed", b="think")
     for i, l in enumerate(m.LINES):
         st = dict(prev); st.update({k: l[k] for k in ("a", "b") if k in l})
-        shot = l.get("shot", "two")
+        # как у референса: 1-я реплика — один спрашивающий в кадре, 2-я — один отвечающий, дальше оба
+        shot = l.get("shot", l["spk"] if i < getattr(m, "SOLO_INTRO", 2) else "two")
         scenes.append(dict(t=max(0., starts[i] - .05), shot=shot, a=st["a"], b=st["b"], icon=make_icon(l.get("icon"), T, starts[i])))
         for bt in l.get("beats", []):
             t = T.at(bt["at"], after=max(0., starts[i] - .3))
