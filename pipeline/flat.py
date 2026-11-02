@@ -352,21 +352,13 @@ class DuoWord(OneWord):
 
 
 def _put_char(img, sp, cx, fy, t, lt, k, talking, a=1., kick=None, lean=0.):
-    """Живость как у референса: дыхание, «пульс» на каждом слове, наклон к собеседнику во время речи,
-    лёгкое покачивание у слушающего; при смене позы — пружинка."""
-    bounce = 1 + .035 * (1 - eio(lt / .22)) if k else 1.
-    breath = 1 + .007 * math.sin(t * 2.1 + cx * .01)
-    rot = .8 * math.sin(t * .9 + cx * .02)                       # покачивание
-    dy = 0.
-    if kick is not None:                                         # говорит: толчок на каждом слове + наклон к собеседнику
-        p = 1 - eio(min(1., kick / .2))
-        breath *= 1 + .022 * p
-        dy -= 10 * p
-        rot += lean * (1.6 + .8 * math.sin(t * 3.1))
+    """Спокойно, как у референса: персонаж стоит, еле заметно дышит; при смене позы — мягкое появление.
+    Никаких подёргиваний и наклонов."""
+    bounce = 1 + .012 * (1 - eio(min(1., lt / .3))) if k else 1.
+    breath = 1 + .004 * math.sin(t * 1.6 + cx * .01)
     if fy < H: floor_shadow(img, cx, fy + 10, sp.width * .8)
     sc = bounce * breath
-    cx -= (sp.height * sc / 2) * math.sin(math.radians(rot))      # наклон вокруг ног, а не вокруг пупка
-    put(img, sp, cx, fy - sp.height * sc / 2 + dy, a, 0, sc, rot)
+    put(img, sp, cx, fy - sp.height * sc / 2, a, 0, sc, 0)
 
 
 def duo_frame(ctx, i):

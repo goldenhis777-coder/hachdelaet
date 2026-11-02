@@ -8,13 +8,13 @@
    "flip": true
   },
   "crossed": {
-   "flip": false
+   "flip": true
   },
   "crossed_b": {
-   "flip": false
+   "flip": true
   },
   "hips": {
-   "flip": false
+   "flip": true
   },
   "hips_2": {
    "flip": true
@@ -35,7 +35,7 @@
    "flip": false
   },
   "point_b": {
-   "flip": false
+   "flip": true
   },
   "think": {
    "flip": true
@@ -70,10 +70,10 @@
    "flip": true
   },
   "facepalm": {
-   "flip": false
+   "flip": true
   },
   "facepalm_2": {
-   "flip": false
+   "flip": true
   },
   "laugh": {
    "flip": true
@@ -94,31 +94,31 @@
    "flip": true
   },
   "sad": {
-   "flip": false
+   "flip": true
   },
   "sad_2": {
-   "flip": false
+   "flip": true
   },
   "shrug": {
-   "flip": false
+   "flip": true
   },
   "shrug_2": {
-   "flip": false
+   "flip": true
   },
   "stand": {
    "flip": true
   },
   "surprised": {
-   "flip": false
+   "flip": true
   },
   "surprised_2": {
-   "flip": false
+   "flip": true
   },
   "think": {
-   "flip": false
+   "flip": true
   },
   "think_2": {
-   "flip": false
+   "flip": true
   },
   "wave": {
    "flip": true
