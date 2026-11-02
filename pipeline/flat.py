@@ -53,6 +53,7 @@ class Cast:
         self.dir = os.path.join(root, "assets", sub)
         self.default = os.path.join(root, "assets", "hero.png")
         self.src, self.cache = {}, {}
+        self.who = "B" if sub.endswith("_b") else "A"
 
     def pose(self, name):
         if name not in self.src:
@@ -63,14 +64,65 @@ class Cast:
             self.src[name] = cut_white(Image.open(p))
         return self.src[name]
 
-    def sprite(self, name, h, flip=False):
-        key = (name, int(h), flip)
+    def sprite(self, name, h, flip=False, blink=False, mouth=0):
+        f = FACE.get(self.who, {}).get(name) or {}
+        if not f.get("eyes"): blink = False
+        if not f.get("mouth"): mouth = 0
+        key = (name, int(h), flip, blink, mouth)
         if key not in self.cache:
             s = self.pose(name)
+            if blink or mouth: s = face_edit(s, f, blink, mouth)
             sp = s.resize((max(1, int(s.width * h / s.height)), int(h)), Image.LANCZOS)
             if flip: sp = sp.transpose(Image.FLIP_LEFT_RIGHT)
             self.cache[key] = sp
         return self.cache[key]
+
+
+FACE = json.load(open(os.path.join(ROOT_DIR, "assets", "face.json"))) if os.path.exists(
+    os.path.join(ROOT_DIR, "assets", "face.json")) else {}
+MOUTH_LEVELS = 4
+
+
+def face_edit(src, f, blink, mouth):
+    """Моргание: глаз закрашивается цветом лица, поверх — дуга века. Рот: тёмный овал поверх линии рта."""
+    im = src.copy(); a = np.asarray(src)
+    d = ImageDraw.Draw(im); K = 4
+    def skin(cx, cy, r):
+        y0, y1, x0, x1 = int(cy - r), int(cy + r), int(cx - r), int(cx + r)
+        p = a[max(0, y0):y1, max(0, x0):x1].reshape(-1, 4)
+        p = p[(p[:, 3] > 200) & (p[:, :3].min(1) > 200)]
+        return tuple(int(v) for v in np.median(p[:, :3], 0)) + (255,) if len(p) else (250, 250, 252, 255)
+    big = f.get("ex", 1.35)                                   # у A стираем вместе с контуром глаза
+    if blink:
+        for cx, cy, w, h in f["eyes"]:
+            c = skin(cx, cy, max(w, h) * 1.1)
+            ew, eh = w * big, h * (big + .1)
+            d.ellipse((cx - ew / 2, cy - eh / 2, cx + ew / 2, cy + eh / 2), fill=c)
+            lw = max(3, int(w * .2))
+            d.arc((cx - w * .55, cy - h * .55, cx + w * .55, cy + h * .25), 20, 160, fill=(25, 25, 30, 255), width=lw)
+    if mouth:
+        mx, my, mw, mh = f["mouth"]; k = mouth / MOUTH_LEVELS
+        c = skin(mx, my, mw * .7)
+        d.ellipse((mx - mw / 2, my - mh / 2, mx + mw / 2, my + mh / 2), fill=c)  # стираем нарисованный рот
+        if f.get("shape") == "smile":                              # ухмылка: открытый рот «полумесяцем»
+            ow, oh = mw * (.6 + .1 * k), max(5, mw * (.1 + .32 * k))
+            d.chord((mx - ow / 2, my - oh, mx + ow / 2, my + oh), 0, 180, fill=(52, 24, 30, 255), outline=(22, 20, 24, 255), width=3)
+            if k > .4:
+                tw, th = ow * .45, oh * .45
+                d.chord((mx - tw / 2, my + oh - th * 2 - 3, mx + tw / 2, my + oh - 3), 0, 180, fill=(214, 92, 104, 255))
+            return im
+        ow, oh = mw * (.38 + .12 * k), max(4, mw * (.08 + .3 * k))
+        d.ellipse((mx - ow / 2, my - oh / 2, mx + ow / 2, my + oh / 2), fill=(52, 24, 30, 255), outline=(22, 20, 24, 255), width=3)
+        if k > .4:
+            tw, th = ow * .55, oh * .4
+            d.ellipse((mx - tw / 2, my + oh / 2 - th - 2, mx + tw / 2, my + oh / 2 - 2), fill=(214, 92, 104, 255))
+    return im
+
+
+def blink_on(who, t):
+    per, off = (3.9, .7) if who == "A" else (4.6, 2.3)
+    ph = (t + off) % per
+    return ph < .13 or (int((t + off) / per) % 3 == 2 and .3 < ph < .42)   # иногда двойное моргание
 
 
 def floor_shadow(img, cx, y, w, a=1.):
@@ -340,6 +392,15 @@ class DuoWord(OneWord):
             if w.get("spk") == spk and w["start"] <= t <= w["end"] + .05: return t - w["start"]
         return None
 
+    def mouth(self, t, spk):
+        for w in self.words:
+            if w.get("spk") == spk and w["start"] <= t <= w["end"]:
+                n = max(1, len(re.findall(r"[аеёиоуыэюяaeiouy]", w["word"].lower())))
+                u = (t - w["start"]) / max(.05, w["end"] - w["start"])
+                v = abs(math.sin(math.pi * n * u))
+                return int(round(v * MOUTH_LEVELS))
+        return 0
+
     def sentence(self, t):
         """Номер предложения внутри текущей реплики (меняем жест на каждом новом предложении)."""
         cur, n, line = None, 0, None
@@ -375,7 +436,7 @@ def duo_frame(ctx, i):
     if shot == "two":
         for who, cast in (("A", castA), ("B", castB)):
             p = pose_of(who, cast)
-            sp = cast.sprite(p, DUO_H, face_flip(who, p))
+            sp = cast.sprite(p, DUO_H, face_flip(who, p), blink_on(who, t), sub.mouth(t, who))
             _put_char(img, sp, DUO[who], DUO_FLOOR, t, lt, k, sub.active(t, who), kick=sub.word_kick(t, who),
                       lean=(-1 if who == "A" else 1))
         sx = DUO[spk]
@@ -384,7 +445,7 @@ def duo_frame(ctx, i):
         close = shot.startswith("close")
         h = CLOSE_H if close else SOLO_H2
         p = pose_of(who, cast)
-        sp = cast.sprite(p, h, face_flip(who, p))
+        sp = cast.sprite(p, h, face_flip(who, p), blink_on(who, t), sub.mouth(t, who))
         _put_char(img, sp, W / 2, (CLOSE_TOP + h) if close else SOLO_FLOOR, t, lt, k, sub.active(t, who),
                   kick=sub.word_kick(t, who), lean=(-1 if who == "A" else 1))
         sx = W / 2
