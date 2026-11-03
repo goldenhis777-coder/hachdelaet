@@ -18,7 +18,7 @@ on:
         default: ""
 permissions:
   contents: write
-concurrency: { group: "upload-post", cancel-in-progress: false }
+concurrency: { group: "upload-post-${{ github.ref }}", cancel-in-progress: false }   # своя очередь на каждую ветку: иначе GitHub отменяет ждущие запуски
 jobs:
   publish:
     runs-on: ubuntu-latest
