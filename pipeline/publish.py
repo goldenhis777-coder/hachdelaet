@@ -97,6 +97,7 @@ def main():
     ap.add_argument("--video", required=True); ap.add_argument("--cover"); ap.add_argument("--desc", required=True)
     ap.add_argument("--platforms", help="comma list; default from config/upload_post.json")
     ap.add_argument("--schedule", help="ISO datetime to schedule instead of publishing now (e.g. 2026-10-29T18:00:00)")
+    ap.add_argument("--profile", help="профиль Upload-Post (например spam1); по умолчанию из config/upload_post.json")
     ap.add_argument("--slug"); ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     title, desc, pinned, short = parse_description(a.desc)
@@ -109,7 +110,7 @@ def main():
     did = f"{slug}-{datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d-%H%M%S')}"
     manifest = {"id": did, "title": a.title, "platforms": platforms, "fields": fields, "video": "video.mp4",
                 **({"cover": "cover.jpg"} if a.cover else {}), **({"scheduled_date": a.schedule} if a.schedule else {}),
-                "duration": round(dur, 1)}
+                "duration": round(dur, 1), **({"profile": a.profile} if a.profile else {})}
     if a.dry_run:
         print(json.dumps(manifest, ensure_ascii=False, indent=1)); return
     tmp = tempfile.mkdtemp()

@@ -78,13 +78,14 @@ def connected(profile):
     return out
 
 
-def pick_profile(want):
+def pick_profile(want, name=None):
     st, j = call("GET", "/uploadposts/users")
     if st != 200: sys.exit(f"::error::Upload-Post: не удалось получить профили (HTTP {st}): {hide(json.dumps(j, ensure_ascii=False))[:500]}")
     profiles = j.get("profiles") or []
-    if CFG.get("profile"):
-        p = next((p for p in profiles if p.get("username") == CFG["profile"]), None)
-        if not p: sys.exit(f"::error::Профиль «{CFG['profile']}» из config/upload_post.json не найден в Upload-Post")
+    name = name or CFG.get("profile")
+    if name:
+        p = next((p for p in profiles if p.get("username") == name), None)
+        if not p: sys.exit(f"::error::Профиль «{name}» не найден в Upload-Post")
         return p, profiles
     if not profiles: sys.exit("::error::В Upload-Post нет ни одного профиля — создайте профиль и подключите соцсети")
     best = max(profiles, key=lambda p: sum(1 for k in want if k in connected(p)))
@@ -126,7 +127,7 @@ def results_of(j):
 def publish(mf):
     d = os.path.dirname(mf); m = json.load(open(mf, encoding="utf-8"))
     want = m.get("platforms") or CFG["platforms"]
-    prof, _ = pick_profile(want)
+    prof, _ = pick_profile(want, m.get("profile"))
     acc = connected(prof)
     platforms = [p for p in want if p in acc] or want
     skipped = [p for p in want if p not in platforms]
