@@ -94,13 +94,17 @@ def fit(path, tmp):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--title", required=True, help="label for logs/Telegram report, e.g. «Истории денег №11 — …»")
-    ap.add_argument("--video", required=True); ap.add_argument("--cover"); ap.add_argument("--desc", required=True)
+    ap.add_argument("--video", required=True); ap.add_argument("--cover"); ap.add_argument("--desc")
     ap.add_argument("--platforms", help="comma list; default from config/upload_post.json")
     ap.add_argument("--schedule", help="ISO datetime to schedule instead of publishing now (e.g. 2026-10-29T18:00:00)")
     ap.add_argument("--profile", help="профиль Upload-Post (например spam1); по умолчанию из config/upload_post.json")
+    ap.add_argument("--no-caption", action="store_true", help="без подписи (description.md не нужен)")
     ap.add_argument("--slug"); ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
-    title, desc, pinned, short = parse_description(a.desc)
+    if a.no_caption:
+        title, desc, pinned, short = " ", " ", "", ""
+    elif not a.desc: sys.exit("нужен --desc или --no-caption")
+    else: title, desc, pinned, short = parse_description(a.desc)
     dur, w, h = probe(a.video)
     if h <= w: print("warning: video is not vertical — YouTube will not treat it as a Short")
     if dur > 180: print("warning: longer than 3 min — YouTube Shorts limit is 3 min, Instagram Reels limit 15 min")
