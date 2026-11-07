@@ -39,6 +39,43 @@ def _pt(p, d, ang):
     a = math.radians(ang); return (p[0] + d * math.cos(a), p[1] + d * math.sin(a))
 
 
+def hand_shapes(W, phi, kind, side, s):
+    """Кисть из простых фигур в системе запястья: x — вдоль кисти, y — поперёк (большой палец к телу).
+    Возвращает (palm, fingers): palm — капсулы ладони, fingers — капсулы пальцев (рисуются по одному)."""
+    a = math.radians(phi); ux, uy = math.cos(a), math.sin(a)
+    sg = -1 if side == "R" else 1                       # сторона большого пальца
+    vx, vy = -uy * sg, ux * sg
+    g = 1.3
+    P = lambda x, y: (W[0] + (ux * x + vx * y) * s * g, W[1] + (uy * x + vy * y) * s * g)
+    palm, fingers = [], []
+    if kind in ("palm", "relax"):
+        palm.append((P(12, 0), P(44, 0), 30, 29))
+        spread = 9 if kind == "palm" else 1.5
+        L = 50 if kind == "palm" else 44
+        for i, y in enumerate((-21, -7, 7, 20)):
+            ln = L * (.82, 1., .96, .8)[i]
+            ang = math.radians((i - 1.5) * spread)
+            x0, y0 = 60, y
+            fingers.append((P(x0, y0), P(x0 + ln * math.cos(ang), y0 + ln * math.sin(ang)), 9, 8))
+        th = 55 if kind == "palm" else 25
+        tha = math.radians(th)
+        fingers.insert(0, (P(26, 26), P(26 + 40 * math.cos(tha), 26 + 40 * math.sin(tha)), 10.5, 9))
+    elif kind in ("fist", "point", "thumb"):
+        palm.append((P(18, 0), P(44, 0), 33, 33))
+        if kind == "point":
+            fingers.append((P(52, -18), P(112, -24), 10, 9))
+        if kind == "thumb":       # большой палец всегда вверх по экрану
+            c = P(30, 0)
+            fingers.append(((c[0], c[1] - 20 * s * g), (c[0], c[1] - 72 * s * g), 11, 10))
+        else:
+            fingers.append((P(28, 24), P(56, 18), 10.5, 9.5))
+        for y in ((-6, 6, 18) if kind == "point" else (-18, -6, 6, 18)):
+            fingers.append((P(56, y), P(64, y), 8.5, 8.5))
+    palm = [(a, b, ra * g, rb * g) for a, b, ra, rb in palm]
+    fingers = [(a, b, ra * g, rb * g) for a, b, ra, rb in fingers]
+    return palm, fingers
+
+
 class Rig2:
     def __init__(self):
         P = build()
@@ -49,15 +86,24 @@ class Rig2:
         self.H = {"R": H, "L": {n: p.mirrored() for n, p in H.items()}}
         self.size = self.body.im.size
 
-    def arm_layer(self, layer, side, phi_u, phi_f, watch):
+    def arm_layer(self, layer, side, phi_u, phi_f, watch, hand="relax", phi_h=None):
         s = K * SS
         S = SHOULDER[side]; E = _pt(S, LU, phi_u); Wr = _pt(E, LF, phi_f)
         sc = lambda p: (p[0] * s, p[1] * s)
         S2, E2, W2 = sc(S), sc(E), sc(Wr)
         o = OUT * s
-        # 1) контур всей руки одним силуэтом
+        palm, fingers = hand_shapes(W2, phi_f if phi_h is None else phi_h, hand, side, s)
+        # 1) контур всей руки вместе с кистью — одним силуэтом
         _capsule(layer, S2, E2, RU0 * s + o, RU1 * s + o, LINE)
         _capsule(layer, E2, W2, RF0 * s + o, RF1 * s + o, LINE)
+        for a_, b_, ra, rb in palm + fingers: _capsule(layer, a_, b_, ra * s + o, rb * s + o, LINE)
+        def hand_fill():
+            for a_, b_, ra, rb in palm: _capsule(layer, a_, b_, ra * s, rb * s, SKIN)
+            for a_, b_, ra, rb in fingers:
+                _capsule(layer, a_, b_, ra * s + o * .55, rb * s + o * .55, LINE)
+                _capsule(layer, a_, b_, ra * s, rb * s, SKIN)
+            for a_, b_, ra, rb in palm[:1]:
+                _capsule(layer, a_, b_, ra * s * .92, rb * s * .92, SKIN)
         # 2) заливки. Поднятое предплечье идёт к камере — рисуем его поверх рукава
         sh = 1 if side == "L" else -1
         def fore_fill():
@@ -74,9 +120,10 @@ class Rig2:
         if up:
             sleeve_fill()
             _capsule(layer, E2, W2, RF0 * s + o, RF1 * s + o, LINE)   # контур предплечья поверх рукава
-            fore_fill()
+            for a_, b_, ra, rb in palm + fingers: _capsule(layer, a_, b_, ra * s + o, rb * s + o, LINE)
+            fore_fill(); hand_fill()
         else:
-            fore_fill(); sleeve_fill()
+            fore_fill(); hand_fill(); sleeve_fill()
         # 3) закатанная манжета на локте (поверх всего, кроме кисти)
         a = math.radians(phi_u); ux, uy = math.cos(a), math.sin(a); vx, vy = -uy, ux
         cw, c0, c1 = (RU1 + 9) * s, -40 * s, 34 * s     # полуширина, начало/конец вдоль плеча (от локтя)
@@ -109,14 +156,11 @@ class Rig2:
         for side in "LR":
             phi_u, phi_f, hand, phi_h = pose[side]
             hand = hand or "relax"
-            watch_on_hand = side == "R" and hand in ("point", "thumb")
+            if hand == "phone": hand = "fist"
             layer = np.zeros((H_ * SS, W_ * SS, 4), np.uint8)
-            Wr = self.arm_layer(layer, side, phi_u, phi_f, side == "R" and not watch_on_hand)
+            self.arm_layer(layer, side, phi_u, phi_f, side == "R", hand, phi_h)
             lay = Image.fromarray(cv2.resize(layer, (W_, H_), interpolation=cv2.INTER_AREA), "RGBA")
             cv.alpha_composite(lay)
-            hp = self.H[side][hand]
-            ph = phi_f if phi_h is None else phi_h
-            place(cv, hp, (Wr[0] * K, Wr[1] * K), hp.axis - ph)
         return cv
 
 
