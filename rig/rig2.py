@@ -14,7 +14,7 @@ SKIN, SKIN_D = (243, 170, 130, 255), (222, 150, 116, 255)
 OUT = 6                                  # толщина контура (в координатах тела)
 
 # геометрия руки (координаты тела 1792x2400)
-SHOULDER = {"L": (600, 760), "R": (MID - 600, 760)}
+SHOULDER = {"L": (606, 748), "R": (MID - 606, 748)}
 LU, LF = 392, 212                        # плечо→локоть, локоть→запястье
 RU0, RU1, RF0, RF1 = 66, 56, 42, 36      # радиусы: у плеча, у локтя, предплечье у локтя, у запястья
 
@@ -156,7 +156,7 @@ class Rig2:
             fore_fill(); hand_fill(); sleeve_fill()
         # 3) закатанная манжета на локте (поверх всего, кроме кисти)
         a = math.radians(phi_u); ux, uy = math.cos(a), math.sin(a); vx, vy = -uy, ux
-        cw, c0, c1 = (RU1 + (5 if self.thin else 9)) * s, (-26 if self.thin else -40) * s, (20 if self.thin else 34) * s     # полуширина, начало/конец вдоль плеча (от локтя)
+        cw, c0, c1 = (RU1 + 3) * s, (-22 if self.thin else -30) * s, (16 if self.thin else 24) * s     # полуширина, начало/конец вдоль плеча (от локтя)
         def box(w, t0, t1):
             return [(E2[0] + ux * t0 + vx * w, E2[1] + uy * t0 + vy * w), (E2[0] + ux * t1 + vx * w, E2[1] + uy * t1 + vy * w),
                     (E2[0] + ux * t1 - vx * w, E2[1] + uy * t1 - vy * w), (E2[0] + ux * t0 - vx * w, E2[1] + uy * t0 - vy * w)]
