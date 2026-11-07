@@ -270,6 +270,23 @@ class Stage:
         return np.asarray(img.convert("RGB"))
 
 
+def music_mix(voice_path, dur, out, gain=.12, sr=44100):
+    """Голос + бит (pipeline/beat.py), бит приглушается под голос (сайдчейн) и плавно уходит в конце."""
+    import wave
+    from noir import load_wav
+    import beat as bt
+    v = load_wav(voice_path, sr); n = int(dur * sr)
+    voice = np.zeros(n, np.float32); voice[:min(n, len(v))] = v[:n]
+    m = bt.beat(dur, sr)[:n]
+    env = np.convolve(np.abs(voice), np.ones(sr // 12) / (sr // 12), "same")
+    duck = 1 - .45 * np.clip(env / (np.percentile(env, 95) * .35 + 1e-6), 0, 1)
+    tt = np.arange(n) / sr
+    mix = voice * .95 + m * gain * duck * np.clip((dur - tt) / 1.2, 0, 1)
+    mix = mix / max(1, np.max(np.abs(mix)) / .97)
+    with wave.open(out, "w") as wf:
+        wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(sr); wf.writeframes((mix * 32767).astype(np.int16).tobytes())
+
+
 def _worker(args):
     ep_dir, ah, lo, hi, seg = args
     st = Stage(Ep(ep_dir, ah))
@@ -301,7 +318,7 @@ def render(ep_dir, out):
         if p.exitcode: raise SystemExit("render worker failed")
     lst = os.path.join(tmp, "list.txt"); open(lst, "w").write("".join(f"file '{os.path.abspath(j[4])}'\n" for j in jobs))
     wav = os.path.join(tmp, "mix.wav")
-    mix_audio(e.voice, e.dur, wav, music_gain=.07)
+    music_mix(e.voice, e.dur, wav, gain=getattr(e.m, "MUSIC_GAIN", .12))
     master_mux(lst, wav, out); print("done", out)
 
 
