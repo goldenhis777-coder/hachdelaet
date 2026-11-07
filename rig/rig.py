@@ -67,19 +67,6 @@ def crop_part(im, al, box, pivot, axis, keep=None):
 def build():
     body_im, up_im = load("body.jpg"), load("body_up.jpg")
     # тело: стираем глаза, брови, рот (нос оставляем) — inpaint по коже
-    arr = np.asarray(body_im).copy()
-    m = np.zeros(arr.shape[:2], np.uint8)
-    for (x0, y0, x1, y1) in [(748, 266, 868, 402), (898, 278, 1002, 400), (806, 468, 948, 526)]:
-        cv2.ellipse(m, ((x0 + x1) // 2, (y0 + y1) // 2), ((x1 - x0) // 2, (y1 - y0) // 2), 0, 0, 360, 255, -1)
-    # левый край лица — тень: туда тянем inpaint, остальное — ровная кожа
-    shade = m.copy(); shade[:, 790:] = 0
-    flat = m.copy(); flat[:, :790] = 0
-    arr[flat > 0] = (246, 171, 131)
-    bgr = cv2.inpaint(cv2.cvtColor(arr, cv2.COLOR_RGB2BGR), shade, 7, cv2.INPAINT_TELEA)
-    arr = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
-    soft = cv2.GaussianBlur((m > 0).astype(np.float32), (0, 0), 1.2)[..., None]
-    orig = np.asarray(body_im).astype(np.float32)
-    body_im = Image.fromarray((orig * (1 - soft) + arr.astype(np.float32) * soft).astype(np.uint8))
     al_body = alpha_of(body_im)
     body = to_rgba(body_im, al_body)
 
@@ -97,6 +84,8 @@ def build():
         side = "L" if x0 < MID / 2 else "R"
         sh = (600, 745) if side == "L" else (MID - 600, 745)
         sleeves[side] = crop_part(up_im, al_up, (x0, y0, x1, y1), sh, 90, keep)
+        cuffk = keep.copy(); cuffk[:1098] = False
+        sleeves[side + "cuff"] = crop_part(up_im, al_up, (x0, y0, x1, y1), sh, 90, cuffk)
         yy, xx = np.ogrid[:keep.shape[0], :keep.shape[1]]
         capk = keep & (((xx - sh[0]) / 95.) ** 2 + ((yy - sh[1]) / 150.) ** 2 < 1)
         sleeves[side + "cap"] = crop_part(up_im, al_up, (x0, y0, x1, y1), sh, 90, capk)
@@ -154,7 +143,50 @@ def build():
     for k, box in MB.items():
         keep = np.zeros_like(al_m, bool); keep[box[1]:box[3], box[0]:box[2]] = True
         M[k] = crop_part(mouths, al_m, box, ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2), 90, keep).scaled(.62)
-    return dict(body=Part(body, (0, 0)), sleeves=sleeves, elbow=elbow, fore=fore, H=H, E=E, M=M)
+    F = face_variants(body_im, al_body)
+    return dict(F=F, body=Part(body, (0, 0)), sleeves=sleeves, elbow=elbow, fore=fore, H=H, E=E, M=M)
+
+
+FACE_BOX = (740, 290, 1020, 545)
+SKIN, LINE = (246, 171, 131), (24, 18, 20)
+
+
+def face_variants(body_im, al):
+    """Родные глаза/брови/рот; поверх — моргание (веко кожей + линия) и открытый рот в том же стиле."""
+    from PIL import ImageDraw
+    x0, y0, x1, y1 = FACE_BOX
+    base = body_im.crop(FACE_BOX)
+    out = {}
+    for eyes in ("open", "half", "closed"):
+        for mouth in ("closed", "slight", "half", "A", "O"):
+            im = base.copy(); d = ImageDraw.Draw(im)
+            o = lambda x, y: (x - x0, y - y0)
+            for ex0, ex1 in ((772, 853), (900, 981)):
+                if eyes == "closed":
+                    d.ellipse([*o(ex0 - 2, 316), *o(ex1 + 2, 376)], fill=SKIN)
+                    d.arc([*o(ex0, 340), *o(ex1, 372)], 15, 165, fill=LINE, width=5)
+                elif eyes == "half":
+                    d.chord([*o(ex0 - 2, 314), *o(ex1 + 2, 386)], 180, 360, fill=SKIN)
+                    d.line([*o(ex0 + 2, 350), *o(ex1 - 2, 350)], fill=LINE, width=5)
+            if mouth != "closed":
+                d.rectangle([*o(812, 476), *o(942, 522)], fill=SKIN)
+                w, h = {"slight": (92, 9), "half": (96, 18), "A": (100, 30), "O": (54, 34)}[mouth]
+                cx, ty = 876, 485
+                box = [*o(cx - w / 2, ty - (4 if mouth != "O" else 10)), *o(cx + w / 2, ty + h)]
+                if mouth == "O":
+                    d.ellipse(box, fill=(70, 28, 30), outline=LINE, width=5)
+                else:
+                    # верхняя кромка — почти прямая линия рта, низ — полукруг
+                    bx0, by0, bx1, by1 = box
+                    d.chord([bx0, by0 - h, bx1, by1], 0, 180, fill=(70, 28, 30), outline=LINE, width=5)
+                    d.line([bx0, by0, bx1, by0], fill=LINE, width=5)
+                    if h >= 18:
+                        d.rectangle([bx0 + 14, by0 + 2, bx1 - 14, by0 + 8], fill=(250, 250, 250))
+                        d.chord([bx0 + 22, by1 - h * .55, bx1 - 22, by1 + h * .25], 180, 360, fill=(196, 88, 92))
+                        d.chord([bx0, by0 - h, bx1, by1], 0, 180, outline=LINE, width=5)
+            p = im.convert("RGBA"); p.putalpha(Image.fromarray(al[y0:y1, x0:x1]))
+            out[(eyes, mouth)] = p
+    return out
 
 
 # ------------------------------------------------------------------ кадр
@@ -177,6 +209,7 @@ class Rig:
         self.H = {n: sc(p) for n, p in P["H"].items()}
         self.Hm = {n: p.mirrored() for n, p in self.H.items()}
         self.E = {n: sc(p) for n, p in P["E"].items()}
+        self.F = {k2: scale(v, k) for k2, v in P["F"].items()}
         self.M = {n: sc(p) for n, p in P["M"].items()}
 
     def arm(self, cv, side, th_u, phi_f, hand=None, phi_h=None):
@@ -190,9 +223,10 @@ class Rig:
         el = rotp(el0, sh_body, th_u)
         f = self.fore[side]
         ang_f = 90 - phi_f                     # предплечье в покое смотрит вниз (axis 90)
-        if hand is None:
-            place(cv, f["full"], el, ang_f)
-        else:
+        front = math.sin(math.radians(phi_f)) < -.05      # предплечье поднято — оно перед рукавом
+        def draw_fore():
+            if hand is None:
+                place(cv, f["full"], el, ang_f); return
             watch = side == "R" and hand in ("point", "thumb")
             part, ln = (f["cutw"], f["lenw"]) if watch else (f["cut"], f["len"])
             a = math.radians(phi_f); wr = (el[0] + ln * math.cos(a), el[1] + ln * math.sin(a))
@@ -200,16 +234,20 @@ class Rig:
             ph = phi_f if phi_h is None else phi_h
             place(cv, hp, wr, hp.axis - ph)
             place(cv, part, el, ang_f)
+        if not front: draw_fore()
         if abs(th_u) > .5: place(cv, self.sleeves[side + "cap"], sh_body, 0)
         place(cv, sl, sh_body, th_u)
+        if front:
+            draw_fore()
+            place(cv, self.sleeves[side + "cuff"], sh_body, th_u)   # манжета поверх — рука «выходит» из рукава
 
     def frame(self, pose, eyes="open", mouth="smile"):
         cv = Image.new("RGBA", self.body.im.size, (0, 0, 0, 0))
         cv.alpha_composite(self.body.im)
         k = self.k
         self.arm(cv, "L", *pose["L"]); self.arm(cv, "R", *pose["R"])
-        e = self.E[eyes]; place(cv, e, (EYE_AT[0] * k, EYE_AT[1] * k), 0)
-        m = self.M[mouth]; place(cv, m, (MOUTH_AT[0] * k, MOUTH_AT[1] * k), 0)
+        f = self.F[(eyes, mouth)]
+        cv.alpha_composite(f, (round(FACE_BOX[0] * k), round(FACE_BOX[1] * k)))
         return cv
 
 

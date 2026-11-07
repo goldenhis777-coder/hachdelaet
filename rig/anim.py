@@ -11,20 +11,22 @@ T0, T1, FPS = 2.55, 10.45, 30
 WORDS = [w for w in json.load(open(f"{EP}/result_final.json"))["words"] if T0 <= w["start"] < T1 - .2]
 
 REST = {"L": (0, 90, None, None), "R": (0, 90, None, None)}
-# ключевые позы: (время от начала клипа, поза). Руки: (плечо CCW, направление предплечья, кисть, направление кисти)
+EXPL = {"L": (0, 92, None, None), "R": (4, 215, "palm", 255)}
+ONE = {"L": (0, 92, None, None), "R": (5, 250, "point", 270)}
+BOTH = {"L": (-3, -35, "palm", -75), "R": (3, 215, "palm", 255)}
+BOTH2 = {"L": (-3, -42, "palm", -80), "R": (3, 222, "palm", 260)}
+RELAX = {"L": (-3, -38, "fist", -80), "R": (3, 75, None, None)}
+EXPL2 = {"L": (0, 92, None, None), "R": (4, 205, "relax", 160)}
+# (время от начала клипа, поза) — смена жеста на смысловых словах, переходы ~0.3 c
 KEYS = [
-    (0.0, REST),
-    (0.35, REST),
-    (0.9, {"L": (0, 90, None, None), "R": (14, 10, "palm", -55)}),          # «Всё началось…» — раскрытая ладонь
-    (2.1, {"L": (0, 90, None, None), "R": (12, 18, "palm", -48)}),
-    (2.6, {"L": (0, 90, None, None), "R": (32, -6, "point", None)}),        # «…сорок четвёртого» — указывает
-    (3.3, {"L": (0, 90, None, None), "R": (30, -2, "point", None)}),
-    (3.8, {"L": (-12, 168, "palm", -125), "R": (12, 12, "palm", -55)}),     # «в американском отеле собрались» — обе ладони
-    (5.1, {"L": (-10, 160, "palm", -130), "R": (10, 20, "palm", -50)}),
-    (5.6, {"L": (0, 90, None, None), "R": (10, -40, "thumb", -14)}),        # «семьсот тридцать делегатов» — большой палец
-    (6.6, {"L": (0, 90, None, None), "R": (8, -36, "thumb", -10)}),
-    (7.2, REST),
-    (8.0, REST),
+    (0.00, REST), (0.15, REST),
+    (0.45, EXPL), (1.20, EXPL),          # «Всё началось»
+    (1.45, ONE), (2.90, ONE),            # «в июле тысяча девятьсот сорок четвёртого»
+    (3.25, BOTH), (4.15, BOTH),          # «В американском отеле»
+    (4.40, BOTH2), (4.80, BOTH2),        # «собрались»
+    (5.10, EXPL2), (5.90, EXPL2),        # «семьсот тридцать делегатов»
+    (6.20, RELAX), (6.95, RELAX),        # «из сорока четырёх»
+    (7.35, REST), (8.00, REST),          # «стран.»
 ]
 
 
@@ -47,12 +49,22 @@ def pose_at(t):
         if a[2] is None: ha = hb
         if b[2] is None: hb = ha
         ph = ha + (hb - ha) * u
-        # «живость»: пока рука поднята, она чуть покачивается
-        lift = 1 - abs(pf - 90) / 90 < 1 and abs(pf - 90) > 20
-        if lift:
-            pf += 4 * math.sin(t * 3.3 + (0 if s == "R" else 1.7)); ph += 5 * math.sin(t * 4.1 + 0.6)
+        # «живость»: поднятая рука чуть «отбивает» ударные слова и еле заметно плавает
+        if abs(pf - 90) > 25:
+            bt = beat(t)
+            pf += 2.2 * math.sin(t * 2.1 + (0 if s == "R" else 1.7)) + 5 * bt * (1 if s == "R" else -1)
+            if ph is not None: ph += 4 * bt
         out[s] = (th, pf, hand, ph if hand else None)
     return out
+
+
+def beat(t):
+    """Импульс в начале каждого слова (быстро вверх, плавно назад)."""
+    tg = t + T0; v = 0.
+    for w in WORDS:
+        d = tg - w["start"]
+        if 0 <= d < .45: v = max(v, math.sin(math.pi * min(1, d / .12) / 2) * math.exp(-d * 7))
+    return v
 
 
 def eyes_at(t):
@@ -60,7 +72,6 @@ def eyes_at(t):
         d = t - b
         if 0 <= d < .05 or .13 <= d < .18: return "half"
         if .05 <= d < .13: return "closed"
-    if 2.6 <= t < 3.4: return "side"          # смотрит туда, куда указывает
     return "open"
 
 
@@ -79,7 +90,7 @@ def mouth_at(t):
             if ph < .18 or ph > .85: return "slight"
             v = vs[i].lower()
             return "O" if v in "оуёю" else ("A" if v in "ая" else "half")
-    return "smile"
+    return "closed"
 
 
 def sub_at(t):
@@ -93,7 +104,7 @@ def main(out):
     rig = make_rig()
     dur = T1 - T0; n = int(dur * FPS)
     BB = rig.body.im.getbbox(); ch = BB[3] - BB[1]
-    target_h = 1000; s = target_h / ch
+    target_h = 1180; s = target_h / ch
     wav = "/tmp/rig_a.wav"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", str(T0), "-t", str(dur), "-i", f"{EP}/voice_final.wav", wav], check=True)
     p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
@@ -104,6 +115,9 @@ def main(out):
         t = i / FPS
         fr = rig.frame(pose_at(t), eyes_at(t), mouth_at(t))
         br = 1 + .004 * math.sin(t * 1.7)
+        # корпус слегка покачивается вокруг ступней и «кивает» на ударных словах
+        sway = .7 * math.sin(t * 1.25) + .5 * beat(t)
+        fr = fr.rotate(sway, Image.BICUBIC, center=(fr.width / 2, BB[3]))
         sp = fr.resize((int(fr.width * s), int(fr.height * s)), Image.LANCZOS)
         img = bg_image()
         floor_shadow(img, W / 2, fy + 8, 330)
@@ -113,9 +127,9 @@ def main(out):
         wd = sub_at(t)
         if wd:
             f = mont(86, 800); d = ImageDraw.Draw(img); tw = d.textlength(wd, font=f)
-            d.text((W / 2 - tw / 2, 600), wd, font=f, fill=INK)
+            d.text((W / 2 - tw / 2, 420), wd, font=f, fill=INK)
         p.stdin.write(np.asarray(img.convert("RGB")).tobytes())
-        if i % 30 == 0: img.convert("RGB").save(f"/tmp/ra_{i:03d}.jpg")
+        if i % 15 == 0: img.convert("RGB").save(f"/tmp/ra_{i:03d}.jpg")
     p.stdin.close(); p.wait(); print("ok", out)
 
 
