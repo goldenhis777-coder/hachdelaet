@@ -422,33 +422,68 @@ def _put_char(img, sp, cx, fy, t, lt, k, talking, a=1., kick=None, lean=0.):
     put(img, sp, cx, fy - sp.height * sc / 2, a, 0, sc, 0)
 
 
-def duo_frame(ctx, i):
-    scenes, starts, castA, castB, sub, tag, DUR, fps = ctx
-    t = i / fps
+XFADE = .18   # плавное перетекание одной позы в другую (вместо резкой смены картинки)
+
+
+def _cast_layout(ctx, t):
+    """Кто в кадре и в какой позе в момент t: shot, [(who, cast, pose, flip, h, cx, fy)]."""
+    scenes, starts, castA, castB, sub = ctx[:5]
     k = max(j for j in range(len(scenes)) if starts[j] <= t)
-    sc = scenes[k]; lt = t - sc["t"]
-    img = bg_image()
-    shot = sc.get("shot", "two"); spk = sub.speaker(t)
-    sent = sub.sentence(t)
+    sc = scenes[k]; shot = sc.get("shot", "two"); spk = sub.speaker(t); sent = sub.sentence(t)
     def pose_of(who, cast):
         p = sc[who.lower()]
         return alt_pose(who, p, cast) if (who == spk and sent % 2 == 1) else p
+    out = []
     if shot == "two":
         for who, cast in (("A", castA), ("B", castB)):
-            p = pose_of(who, cast)
-            sp = cast.sprite(p, DUO_H, face_flip(who, p), blink_on(who, t), sub.mouth(t, who))
-            _put_char(img, sp, DUO[who], DUO_FLOOR, t, lt, k, sub.active(t, who), kick=sub.word_kick(t, who),
-                      lean=(-1 if who == "A" else 1))
-        sx = DUO[spk]
+            p = pose_of(who, cast); out.append((who, cast, p, face_flip(who, p), DUO_H, DUO[who], DUO_FLOOR))
     else:
-        who = shot[-1]; cast = castA if who == "A" else castB
-        close = shot.startswith("close")
-        h = CLOSE_H if close else SOLO_H2
-        p = pose_of(who, cast)
-        sp = cast.sprite(p, h, face_flip(who, p), blink_on(who, t), sub.mouth(t, who))
-        _put_char(img, sp, W / 2, (CLOSE_TOP + h) if close else SOLO_FLOOR, t, lt, k, sub.active(t, who),
-                  kick=sub.word_kick(t, who), lean=(-1 if who == "A" else 1))
-        sx = W / 2
+        who = shot[-1]; cast = castA if who == "A" else castB; close = shot.startswith("close")
+        h = CLOSE_H if close else SOLO_H2; p = pose_of(who, cast)
+        out.append((who, cast, p, face_flip(who, p), h, W / 2, (CLOSE_TOP + h) if close else SOLO_FLOOR))
+    return k, sc, shot, spk, out
+
+
+def _blend_sprites(old, new, a):
+    """Перетекание двух поз: обе выравниваются по низу и центру, смешиваются в premultiplied-альфе
+    (общие части — туловище, ноги — остаются непрозрачными, двигается только то, что меняется)."""
+    w, h = max(old.width, new.width), max(old.height, new.height)
+    def lay(sp):
+        c = np.zeros((h, w, 4), np.float32)
+        x0, y0 = (w - sp.width) // 2, h - sp.height
+        c[y0:y0 + sp.height, x0:x0 + sp.width] = np.asarray(sp, np.float32) / 255.
+        c[..., :3] *= c[..., 3:]
+        return c
+    m = lay(old) * (1 - a) + lay(new) * a
+    al = m[..., 3:]; rgb = np.where(al > 1e-4, m[..., :3] / np.maximum(al, 1e-4), 0)
+    return Image.fromarray((np.concatenate([rgb, al], -1) * 255 + .5).clip(0, 255).astype(np.uint8), "RGBA")
+
+
+def duo_frame(ctx, i):
+    scenes, starts, castA, castB, sub, tag, DUR, fps = ctx
+    t = i / fps
+    k, sc, shot, spk, chars = _cast_layout(ctx, t)
+    lt = t - sc["t"]
+    img = bg_image()
+    # момент последней смены позы (в пределах XFADE) — для перетекания; при смене плана (камеры) — обычная склейка
+    prev = None
+    for n in range(1, int(XFADE * fps) + 1):
+        tp = t - n / fps
+        if tp < 0: break
+        _, _, shot_p, _, chars_p = _cast_layout(ctx, tp)
+        if shot_p != shot: break
+        if [(c[2], c[3]) for c in chars_p] != [(c[2], c[3]) for c in chars]:
+            prev = (n / fps, chars_p); break
+    for j, (who, cast, p, fl, h, cx, fy) in enumerate(chars):
+        bl, mo = blink_on(who, t), sub.mouth(t, who)
+        sp = cast.sprite(p, h, fl, bl, mo)
+        if prev:
+            d, cp = prev; ow = cp[j]
+            if (ow[2], ow[3]) != (p, fl):
+                a = eio(min(1., (d - .5 / fps) / XFADE))
+                sp = _blend_sprites(cast.sprite(ow[2], h, ow[3], bl, 0), sp, a)
+        _put_char(img, sp, cx, fy, t, lt, k, sub.active(t, who), kick=sub.word_kick(t, who), lean=(-1 if who == "A" else 1))
+    sx = DUO[spk] if shot == "two" else W / 2
     if sc.get("icon"): sc["icon"](img, lt, t)
     sub.draw(img, t, sx, SUB_Y_CLOSE if shot.startswith("close") else (SUB_Y_SOLO if shot in ("A", "B") else SUB_Y))
     if t > DUR - .5: img.alpha_composite(Image.new("RGBA", (W, H), BG + (int(255 * ease((t - DUR + .5) / .5)),)))
