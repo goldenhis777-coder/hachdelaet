@@ -1,0 +1,145 @@
+[
+ {
+  "role": "A",
+  "file": "A_01_Dmitrii_Natural_.mp3",
+  "name": "Dmitrii - Natural ",
+  "voice_id": "MMEB4YSe9SpycxYSvzhG",
+  "owner": "2f24ab2c171e01ec6f1afb5709cae5c1c0c358377b2a2f5ff774947e791316d0",
+  "accent": "standard",
+  "age": "middle_aged",
+  "use_case": "social_media",
+  "descr": "A clear, natural voice designed for professional narration, videos, technology and DIY content, tutorials, documentaries"
+ },
+ {
+  "role": "A",
+  "file": "A_02_Nikolay_Confident_Clear_and_En.mp3",
+  "name": "Nikolay - Confident, Clear and Engaging",
+  "voice_id": "3EuKHIEZbSzrHGNmdYsx",
+  "owner": "3ab20ab8564639791969cc67bb092b3f7492e9f622463792af92d2b35ae2c1aa",
+  "accent": "standard",
+  "age": "middle_aged",
+  "use_case": "social_media",
+  "descr": "Middle-aged Russian male with a confident tone. Great for Social media."
+ },
+ {
+  "role": "A",
+  "file": "A_03_Ivan_Energetic_and_Sassy.mp3",
+  "name": "Ivan - Energetic and Sassy",
+  "voice_id": "JKtNvDNrWu33P1xzttP2",
+  "owner": "bd2caad29e20a767d8434df5b0337f6d99d95422b3cf90cd413a35333a88c244",
+  "accent": "moscow",
+  "age": "middle_aged",
+  "use_case": "social_media",
+  "descr": "A rich and resonant male voice with a pleasant, full-bodied tone. Ideal for short-form content as well as long-form film"
+ },
+ {
+  "role": "A",
+  "file": "A_04_Ibrahim_Social_media.mp3",
+  "name": "Ibrahim - Social media",
+  "voice_id": "0gl1hEX5ilafvvSuw44p",
+  "owner": "cc66a8f0fda1d99d7272450ba6319b9c3dd0c9f84f1e7b114d3cef574ead79ed",
+  "accent": "standard",
+  "age": "middle_aged",
+  "use_case": "social_media",
+  "descr": "Voiceover for Islamic videos.\n"
+ },
+ {
+  "role": "A",
+  "file": "A_05_Blackson.mp3",
+  "name": "Blackson",
+  "voice_id": "ErgdV97TulAtHENiV28t",
+  "owner": "aa10be2e13b5ab9ab0c956c63f423107c3f46c8314738b293a8ca25708212a8e",
+  "accent": "moscow",
+  "age": "middle_aged",
+  "use_case": "social_media",
+  "descr": "Middle-aged male voice."
+ },
+ {
+  "role": "A",
+  "file": "A_06_Arcadias.mp3",
+  "name": "Arcadias",
+  "voice_id": "Obuyk6KKzg9olSLPaCbl",
+  "owner": "2e19734d31f064ad2a424d1b09009f1643efcb711405e898566e80665cf42207",
+  "accent": "standard",
+  "age": "middle_aged",
+  "use_case": "social_media",
+  "descr": "The Arcadias voice clone is an excellent option for most tasks in the field of blogging, broadcasting, voice-over advert"
+ },
+ {
+  "role": "A",
+  "file": "A_07_Nikita_Social_media.mp3",
+  "name": "Nikita - Social media",
+  "voice_id": "6GNK6bU9uuQDpH7tYQ7e",
+  "owner": "cd4a5888d21454a106a11c923e4b9eca6287e9d032c2d0e77dd34445c78c5d88",
+  "accent": "moscow",
+  "age": "middle_aged",
+  "use_case": "social_media",
+  "descr": "A natural male voice."
+ },
+ {
+  "role": "B",
+  "file": "B_01_Andrey_Permikin_Expressive_and.mp3",
+  "name": "Andrey Permikin - Expressive and Natural",
+  "voice_id": "lsAmGFzUYusakA482527",
+  "owner": "83d6edef89c4477712ac954e9bab7279a65623f30d7f53a953fe7f83a3512b56",
+  "accent": "standard",
+  "age": "young",
+  "use_case": "social_media",
+  "descr": "Expressive male voice with charisma and strong intonation. Perfectly conveys emotions, suitable for videos, presentation"
+ },
+ {
+  "role": "B",
+  "file": "B_02_Evgeniy_Rybakov_Expressive.mp3",
+  "name": "Evgeniy Rybakov - Expressive",
+  "voice_id": "ws3YyKFd5whKb21yaXES",
+  "owner": "933ff031ab04d43e990d429e732baa31ad5e38a49ca38f6f001e5fe97383c316",
+  "accent": "moscow",
+  "age": "young",
+  "use_case": "social_media",
+  "descr": "Expressive and charismatic native Russian male voice with a warm, rich, slightly deep tone. Energetic, confident, and na"
+ },
+ {
+  "role": "B",
+  "file": "B_03_Eugene_Bright_Clear_Engaging.mp3",
+  "name": "Eugene - Bright, Clear & Engaging",
+  "voice_id": "m0OQuJtWCw1V23P0pQmG",
+  "owner": "074c698a1d19b80d0382f92c06a9de805f46928f8616d334d05e8a4c32fbb36e",
+  "accent": "standard",
+  "age": "young",
+  "use_case": "social_media",
+  "descr": "Deep baritone, pleasant, bright, velvety, kind voice, well suited for many projects: voiceover for vlogs, YouTube, adver"
+ },
+ {
+  "role": "B",
+  "file": "B_04_Dmitry_Clear_and_Energetic.mp3",
+  "name": "Dmitry - Clear and Energetic",
+  "voice_id": "kwajW3Xh5svCeKU5ky2S",
+  "owner": "4a3382843041280834a810ccd42fb579e08695549ee33634a3e67b0be6f0e973",
+  "accent": "",
+  "age": "young",
+  "use_case": "social_media",
+  "descr": "Cheerful young male voice with a Russian accent. Voice is great for Social media content. "
+ },
+ {
+  "role": "B",
+  "file": "B_05_Denophine_Energetic_and_Engagi.mp3",
+  "name": "Denophine - Energetic and Engaging",
+  "voice_id": "M1CSR3PJBsfWU6ZquG3C",
+  "owner": "6ed9aff70854bd8e4b85e98782bf221dba3d47fe96284956d3693a2cafe9f345",
+  "accent": "standard",
+  "age": "young",
+  "use_case": "social_media",
+  "descr": " Young American male voice. Perfect for Russian and English YouTube shorts and TikTok videos."
+ },
+ {
+  "role": "B",
+  "file": "B_06_Alexander_Pleasant_Warm_and_Na.mp3",
+  "name": "Alexander - Pleasant, Warm and Natural",
+  "voice_id": "bqbHGIIO5oETYIqhWmfk",
+  "owner": "6abf3950544c1c75202956b32509a7ad331ee9a5912f8988cb8ed5f5d3296114",
+  "accent": "standard",
+  "age": "young",
+  "use_case": "social_media",
+  "descr": "A middle-aged man with a pleasant voice. Ideal for popular short videos"
+ }
+]
