@@ -9,6 +9,7 @@ from rig import build, Part, place, scale, FACE_BOX
 K, SS = .475, 2                         # масштаб тела и суперсэмплинг для гладких краёв
 MID = 1765
 LINE = (14, 16, 32, 255)
+SHIRT = (70, 106, 154, 255)
 SLEEVE, SLEEVE_D, CUFF = (70, 107, 157, 255), (58, 92, 140, 255), (78, 117, 168, 255)
 SKIN, SKIN_D = (243, 170, 130, 255), (222, 150, 116, 255)
 OUT = 6                                  # толщина контура (в координатах тела)
@@ -114,11 +115,25 @@ class Rig2:
         self.radii = (36, 31, 24, 21) if thin else (RU0, RU1, RF0, RF1)
         global BALL_G; BALL_G = 1.0 if thin else 1.45
         self.shoulder = {"L": (614, 720), "R": (MID - 614, 720)} if thin else SHOULDER
+        # поля по бокам, чтобы разведённые руки не обрезались
+        self.pad = PAD = 300
+        b = Image.new("RGBA", (self.size[0] + 2 * round(PAD * K), self.size[1]), (0, 0, 0, 0))
+        b.alpha_composite(self.body.im, (round(PAD * K), 0))
+        # срезаем «уголки жилетки» над плечом — плечо формирует круглый верх рукава
+        a = np.asarray(b).copy(); hh, ww = a.shape[:2]
+        yy, xx = np.mgrid[:hh, :ww]
+        for side in "LR":
+            sx, sy = self.shoulder[side]; cx, cy = (sx + PAD) * K, sy * K; r = self.radii[0] * K
+            out = side == "L"
+            m = (yy < cy) & (np.hypot(xx - cx, yy - cy) > r - 1) & ((xx < cx + 4) if out else (xx > cx - 4)) & (yy > cy - 3 * r)
+            a[m, 3] = 0
+        self.body = Part(Image.fromarray(a), (0, 0))
+        self.size = self.body.im.size
 
     def arm_layer(self, layer, side, phi_u, phi_f, watch, hand="relax", phi_h=None):
         s = K * SS
         RU0, RU1, RF0, RF1 = self.radii
-        S = self.shoulder[side]; E = _pt(S, LU, phi_u); Wr = _pt(E, LF, phi_f)
+        S = self.shoulder[side]; S = (S[0] + self.pad, S[1]); E = _pt(S, LU, phi_u); Wr = _pt(E, LF, phi_f)
         sc = lambda p: (p[0] * s, p[1] * s)
         S2, E2, W2 = sc(S), sc(E), sc(Wr)
         o = OUT * s
@@ -186,11 +201,15 @@ class Rig2:
         W_, H_ = self.size
         cv = Image.new("RGBA", self.size, (0, 0, 0, 0))
         cv.alpha_composite(self.body.im)
-        cv.alpha_composite(self.F[(eyes, mouth)], (round(FACE_BOX[0] * K), round(FACE_BOX[1] * K)))
+        cv.alpha_composite(self.F[(eyes, mouth)], (round((FACE_BOX[0] + self.pad) * K), round(FACE_BOX[1] * K)))
         for side in "LR":
             phi_u, phi_f, hand, phi_h = pose[side]
             layer = np.zeros((H_ * SS, W_ * SS, 4), np.uint8)
             self.arm_layer(layer, side, phi_u, phi_f, side == "R", hand or "relax", phi_h)
+            # плечо без шва: круг цвета рубашки поверх внутренней дуги контура — рукав «вырастает» из рубашки
+            sx, sy = self.shoulder[side]; c = ((sx + self.pad) * K * SS, sy * K * SS); r = self.radii[0] * K * SS
+            inward = 1 if side == "L" else -1
+            _capsule(layer, (c[0] + inward * r * .35, c[1] + r * .25), (c[0] + inward * r * .35, c[1] + r * .25), r * .92, r * .92, SHIRT)
             cv.alpha_composite(Image.fromarray(cv2.resize(layer, (W_, H_), interpolation=cv2.INTER_AREA), "RGBA"))
         return cv
 
