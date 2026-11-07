@@ -104,7 +104,7 @@ def sub_at(t):
 
 
 def main(out):
-    rig = Rig2(thin=True)
+    rig = Rig2(ball=True)
     dur = T1 - T0; n = int(dur * FPS)
     BB = rig.body.im.getbbox(); ch = BB[3] - BB[1]
     target_h = 1180; s = target_h / ch

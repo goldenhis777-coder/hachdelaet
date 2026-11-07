@@ -76,10 +76,14 @@ def hand_shapes(W, phi, kind, side, s):
     return palm, fingers
 
 
+BALL_G = 1.0
+
+
 def ball_hands(W, phi, kind, side, s):
     """Маленькая кисть-«шарик», как у человечка конкурента: круг + большой палец (+ указательный)."""
     a = math.radians(phi); ux, uy = math.cos(a), math.sin(a)
     sg = -1 if side == "R" else 1; vx, vy = -uy * sg, ux * sg
+    g = BALL_G; s = s * g
     P = lambda x, y: (W[0] + (ux * x + vx * y) * s, W[1] + (uy * x + vy * y) * s)
     palm = [(P(26, 0), P(30, 0), 33, 33)]
     fingers = []
@@ -91,12 +95,14 @@ def ball_hands(W, phi, kind, side, s):
         fingers.append((P(30, 26), P(52, 44), 10, 9))
     else:
         fingers.append((P(24, 24), P(40, 30), 10, 9))
+    palm = [(a, b, ra * g, rb * g) for a, b, ra, rb in palm]
+    fingers = [(a, b, ra * g, rb * g) for a, b, ra, rb in fingers]
     return palm, fingers
 
 
 class Rig2:
-    def __init__(self, thin=False):
-        self.thin = thin
+    def __init__(self, thin=False, ball=False):
+        self.thin = thin; self.ball = ball or thin
         P = build()
         k = K
         self.body = P["body"].scaled(k)
@@ -106,6 +112,7 @@ class Rig2:
         self.H = {"R": H, "L": {n: p.mirrored() for n, p in H.items()}}
         self.size = self.body.im.size
         self.radii = (36, 31, 24, 21) if thin else (RU0, RU1, RF0, RF1)
+        global BALL_G; BALL_G = 1.0 if thin else 1.45
         self.shoulder = {"L": (614, 720), "R": (MID - 614, 720)} if thin else SHOULDER
 
     def arm_layer(self, layer, side, phi_u, phi_f, watch, hand="relax", phi_h=None):
@@ -115,7 +122,7 @@ class Rig2:
         sc = lambda p: (p[0] * s, p[1] * s)
         S2, E2, W2 = sc(S), sc(E), sc(Wr)
         o = OUT * s
-        palm, fingers = (ball_hands if self.thin else hand_shapes)(W2, phi_f if phi_h is None else phi_h, hand, side, s)
+        palm, fingers = (ball_hands if self.ball else hand_shapes)(W2, phi_f if phi_h is None else phi_h, hand, side, s)
         # 1) контур всей руки вместе с кистью — одним силуэтом
         _capsule(layer, S2, E2, RU0 * s + o, RU1 * s + o, LINE)
         _capsule(layer, E2, W2, RF0 * s + o, RF1 * s + o, LINE)
@@ -172,7 +179,7 @@ class Rig2:
         return Wr
 
     def frame(self, pose, eyes="open", mouth="closed"):
-        if self.thin: return self.frame_thin(pose, eyes, mouth)
+        if self.ball: return self.frame_thin(pose, eyes, mouth)
         return self.frame_img(pose, eyes, mouth)
 
     def frame_thin(self, pose, eyes="open", mouth="closed"):
