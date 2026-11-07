@@ -1,0 +1,64 @@
+"""Пробы голосов: берёт популярные русские голоса из библиотеки ElevenLabs (через Lumean) и озвучивает одну и ту же
+фразу каждым. Результат: samples/voices/<роль>_<NN>_<имя>.mp3 + samples/voices/index.json (имя, voice_id, owner).
+Запуск — только через GitHub Actions (секрет LUMEAN_API_KEY): workflow voice_samples."""
+import json, os, re, sys, time
+sys.path.insert(0, os.path.dirname(__file__))
+from lumean import call, download, ApiError
+
+OUT = "samples/voices"; os.makedirs(OUT, exist_ok=True)
+TEXT = {
+    "A": "Вот тут все и ошибаются. Эта схема больше не работает. Но есть другая — и о ней почти никто не говорит.",
+    "B": "Подожди. То есть если у меня онлайн-бизнес, а клиенты в Европе… я плачу ноль?!",
+}
+N = {"A": int(os.environ.get("N_A", 7)), "B": int(os.environ.get("N_B", 6))}
+SET = lambda vid, owner: {"mode": "mode_v1", "model_id": "eleven_v4", "language_code": "ru", "advanced_voice_settings": True,
+                          "apply_text_normalization": "auto", "voice_id": vid, "public_owner_id": owner,
+                          "voice_settings": {"stability": .4, "similarity_boost": .75, "style": .45, "use_speaker_boost": True, "speed": 1.1}}
+
+
+def library(gender, age, n):
+    out, seen = [], set()
+    for sort in ("trending", "usage_character_count_7d"):
+        for uc in ("social_media", "narrative_story", "conversational", None):
+            try:
+                _, v = call("GET", "/voices/elevenlabs/library", query={"required_languages": "ru", "gender": gender, "age": age,
+                                                                         "use_cases": uc, "page_size": 30, "sort": sort})
+            except ApiError as e:
+                print("library:", str(e)[:200]); continue
+            for x in (v.get("data") or {}).get("voices") or []:
+                if x.get("voice_id") in seen: continue
+                seen.add(x["voice_id"]); out.append(x)
+            if len(out) >= n * 3: break
+    return out
+
+
+def tts(role, i, x):
+    name = re.sub(r"[^\w]+", "_", x.get("name") or "voice")[:30]
+    _, t = call("POST", "/templates", {"service_key": "elevenlabs", "name": f"sample {role} {name}", "config": {"tts_settings": SET(x["voice_id"], x.get("public_owner_id"))}})
+    _, o = call("POST", "/orders", {"template_id": t["data"]["id"], "input_text": TEXT[role], "name": f"sample-{role}-{i}"})
+    oid = o["data"]["id"]; t0 = time.time()
+    while True:
+        time.sleep(6); _, s = call("GET", f"/orders/{oid}"); d = s["data"]
+        if d["status"] in ("completed", "result_delivered", "failed", "cancelled", "compensated"): break
+        if time.time() - t0 > 600: raise ApiError("timeout")
+    if d["status"] not in ("completed", "result_delivered"): raise ApiError(d["status"])
+    f = (d.get("result") or {}).get("files") or []
+    dest = os.path.join(OUT, f"{role}_{i:02d}_{name}.mp3"); download(f[0], dest); return dest
+
+
+index = []
+for role, gender, ages in (("A", "male", ("middle_aged", "young")), ("B", "male", ("young",))):
+    cands = []
+    for age in ages: cands += library(gender, age, N[role])
+    done = 0
+    for x in cands:
+        if done >= N[role]: break
+        try:
+            p = tts(role, done + 1, x); done += 1
+            index.append(dict(role=role, file=os.path.basename(p), name=x.get("name"), voice_id=x["voice_id"], owner=x.get("public_owner_id"),
+                              accent=x.get("accent"), age=x.get("age"), use_case=x.get("use_case"), descr=(x.get("description") or "")[:120]))
+            print(f"::notice::{role} {done}: {x.get('name')} ({x.get('age')}, {x.get('use_case')})")
+        except ApiError as e:
+            print(f"skip {x.get('name')}: {str(e)[:150]}")
+json.dump(index, open(os.path.join(OUT, "index.json"), "w"), ensure_ascii=False, indent=1)
+print("samples:", len(index))

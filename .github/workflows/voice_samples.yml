@@ -1,0 +1,19 @@
+name: voice_samples
+on: { workflow_dispatch: { inputs: { n_a: { default: "7" }, n_b: { default: "6" } } } }
+permissions: { contents: write }
+concurrency: { group: lumean, cancel-in-progress: false }
+jobs:
+  samples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Voice samples
+        env: { LUMEAN_API_KEY: "${{ secrets.LUMEAN_API_KEY }}", N_A: "${{ inputs.n_a }}", N_B: "${{ inputs.n_b }}" }
+        run: python3 pipeline/voice_samples.py
+      - name: Commit samples
+        if: always()
+        run: |
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add samples && git commit -m "voice samples" || echo nothing
+          git pull --rebase && git push
