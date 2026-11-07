@@ -9,9 +9,24 @@ from lumean import call, download, ApiError
 CFG = "config/voice.json"
 cfg = json.load(open(CFG))
 
+def find_owner(settings, name):
+    """Для голоса из общей библиотеки ElevenLabs нужен public_owner_id — ищем его по voice_id в библиотеке."""
+    if settings.get("public_owner_id"): return
+    for q in ({"search": (name or "").split(" - ")[0]}, {"search": settings["voice_id"]}):
+        try:
+            _, v = call("GET", "/voices/elevenlabs/library", query=dict(q, page_size=100))
+        except ApiError as e:
+            print("library lookup:", str(e)[:200]); continue
+        for x in (v.get("data") or {}).get("voices") or []:
+            if x.get("voice_id") == settings["voice_id"]:
+                settings["public_owner_id"] = x.get("public_owner_id"); print("owner found for", x.get("name")); return
+    print("owner not found — пробую без public_owner_id")
+
+
 def ensure_template():
     if cfg.get("template_id"):
         return cfg["template_id"]
+    find_owner(cfg["tts_settings"], cfg.get("voice_name"))
     body = {"service_key": "elevenlabs", "name": cfg.get("template_name", "invest-series narrator"),
             "config": {"tts_settings": cfg["tts_settings"]}}
     _, r = call("POST", "/templates", body)
@@ -113,5 +128,6 @@ def run_dialogue(ep_dir):
 
 for ep in sorted(glob.glob("episodes/*/")):
     ep = ep.rstrip("/")
+    if os.path.exists(os.path.join(ep, "audio", "LOCKED")): continue      # готовые ролики не переозвучиваем
     if os.path.exists(os.path.join(ep, "dialogue.txt")): run_dialogue(ep)
     elif os.path.exists(os.path.join(ep, "voiceover.txt")): run(ep)
