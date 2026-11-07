@@ -1,1 +1,1 @@
-{"hash": "3673b1f151c6c63b75bad8198bbc96ae6a156af0697874e8690cecec34a878a8", "order_id": "01a1b724-c9f3-731a-9254-3a7b826e378e", "spk": "A", "text": "Безвиз больше чем в сто сорок стран. Но это не самое главное.", "files": ["voice.mp3", "result.json"]}
+{"hash": "6b66ae88dc8e9505cbb6a4f535040782f0ad49e70bd6b0da6380ab685f207c3b", "provider": "elevenlabs", "spk": "A", "text": "Безвиз больше чем в сто сорок стран. Но это не самое главное.", "files": ["voice.mp3", "meta.json", "result.json"]}

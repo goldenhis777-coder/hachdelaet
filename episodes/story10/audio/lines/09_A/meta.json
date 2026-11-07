@@ -1,1 +1,1 @@
-{"hash": "590bfbc390e8dc0c0887cad326238e0dc339eb14bbffc5b5931d41c2b0ebdd7a", "order_id": "01a1b724-3f0b-72c9-b14a-a0e014006b7f", "spk": "A", "text": "Теперь сначала временный ВНЖ на два года. Без депозита и без подтверждения дохода. Потом — постоянный.", "files": ["voice.mp3", "result.json"]}
+{"hash": "020cb88ce2420d682fd538e723d031a6c58cf24b4c2b59d7e003df259d2a55f3", "provider": "elevenlabs", "spk": "A", "text": "Теперь сначала временный ВНЖ на два года. Без депозита и без подтверждения дохода. Потом — постоянный.", "files": ["voice.mp3", "meta.json", "result.json"]}

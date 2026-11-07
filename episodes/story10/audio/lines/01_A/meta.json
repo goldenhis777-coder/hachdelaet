@@ -1,1 +1,1 @@
-{"hash": "05eafe48e3ad6b32f454145e9f8540b21617e99c6ddcde286da8bd09b5f45555", "order_id": "01a1b723-a9bf-72a3-92a1-86a265867fdf", "spk": "A", "text": "Парагвай.", "files": ["voice.mp3", "result.json"]}
+{"hash": "f9129f5d8129123158a9d4efd61ebd17b6b701d1c5f268f2877a4693e8b0cf4b", "provider": "elevenlabs", "spk": "A", "text": "Парагвай.", "files": ["voice.mp3", "meta.json", "result.json"]}

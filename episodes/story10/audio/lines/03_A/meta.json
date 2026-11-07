@@ -1,1 +1,1 @@
-{"hash": "d7b4f0b65f5dec6dc44c8d172a0f3f55fba96053b25a01e17f0ca869eed714ac", "order_id": "01a1b723-b0ff-704c-8aed-9e9f90215804", "spk": "A", "text": "Вот тут все и ошибаются. Эта схема больше не работает. Но есть другая.", "files": ["voice.mp3", "result.json"]}
+{"hash": "79b825850d08acfffcd976d5b3abc1c8cbdc4f91ad6a19454ec58a9d9270bd25", "provider": "elevenlabs", "spk": "A", "text": "Вот тут все и ошибаются. Эта схема больше не работает. Но есть другая.", "files": ["voice.mp3", "meta.json", "result.json"]}
