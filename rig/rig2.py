@@ -82,7 +82,8 @@ class Rig2:
         k = K
         self.body = P["body"].scaled(k)
         self.F = {kk: scale(v, k) for kk, v in P["F"].items()}
-        H = {n: p.scaled(k) for n, p in P["H"].items()}
+        HS = {"palm": .92, "fist": .86, "relax": .84, "point": .95, "thumb": .95, "phone": .9}
+        H = {n: p.scaled(k * HS.get(n, 1.)) for n, p in P["H"].items()}
         self.H = {"R": H, "L": {n: p.mirrored() for n, p in H.items()}}
         self.size = self.body.im.size
 
@@ -153,27 +154,70 @@ class Rig2:
         cv.alpha_composite(self.body.im)
         f = self.F[(eyes, mouth)]
         cv.alpha_composite(f, (round(FACE_BOX[0] * K), round(FACE_BOX[1] * K)))
+        down = lambda a: Image.fromarray(cv2.resize(a, (W_, H_), interpolation=cv2.INTER_AREA), "RGBA")
         for side in "LR":
             phi_u, phi_f, hand, phi_h = pose[side]
             hand = hand or "relax"
-            if hand == "phone": hand = "fist"
-            layer = np.zeros((H_ * SS, W_ * SS, 4), np.uint8)
-            self.arm_layer(layer, side, phi_u, phi_f, side == "R", hand, phi_h)
-            lay = Image.fromarray(cv2.resize(layer, (W_, H_), interpolation=cv2.INTER_AREA), "RGBA")
-            cv.alpha_composite(lay)
+            if side == "L" and hand in ("point", "thumb"): hand = "fist"      # у этих кистей нарисованы часы
+            ph = phi_f if phi_h is None else phi_h
+            d = (ph - phi_f + 180) % 360 - 180
+            ph = phi_f + max(-22, min(22, d))                                  # кисть идёт по линии руки
+            l1 = np.zeros((H_ * SS, W_ * SS, 4), np.uint8); l2 = np.zeros_like(l1)
+            Wr = self.arm_layers(l1, l2, side, phi_u, phi_f, side == "R" and hand not in ("point", "thumb"))
+            cv.alpha_composite(down(l1))
+            hp = self.H[side][hand]
+            place(cv, hp, (Wr[0] * K, Wr[1] * K), hp.axis - ph)
+            cv.alpha_composite(down(l2))
         return cv
 
-
-if __name__ == "__main__":
-    r = Rig2()
-    rest = {"L": (93.7, 94, None, None), "R": (86.3, 86, None, None)}
-    poses = [rest,
-             {"L": (93.7, 94, None, None), "R": (80, 215, "palm", 255)},
-             {"L": (100, -35, "palm", -75), "R": (80, 215, "palm", 255)},
-             {"L": (93.7, 94, None, None), "R": (78, 250, "point", 270)}]
-    ims = []
-    for p in poses:
-        fr = r.frame(p); bg = Image.new("RGBA", fr.size, (205, 225, 240, 255)); bg.alpha_composite(fr); ims.append(bg.convert("RGB").crop((150, 0, 700, 800)))
-    o = Image.new("RGB", (550 * len(ims), 800))
-    for i, im in enumerate(ims): o.paste(im, (550 * i, 0))
-    o.save("/tmp/rig2.jpg"); print("ok")
+    def arm_layers(self, l1, l2, side, phi_u, phi_f, watch):
+        """l1 — под кистью (контуры, рукав если предплечье поднято), l2 — над кистью (заливка предплечья, манжета, часы)."""
+        s = K * SS
+        S = SHOULDER[side]; E = _pt(S, LU, phi_u); Wr = _pt(E, LF, phi_f)
+        sc = lambda p: (p[0] * s, p[1] * s)
+        S2, E2, W2 = sc(S), sc(E), sc(Wr)
+        Wf = _pt(W2, -6 * s, phi_f)                 # заливка предплечья кончается чуть до запястья — дальше кисть
+        o = OUT * s; sh = 1 if side == "L" else -1
+        def fore_outline(img): _capsule(img, E2, W2, RF0 * s + o, RF1 * s + o, LINE)
+        def fore_fill(img):
+            # без круглого конца у запястья: трапеция + круг у локтя
+            ax, ay = E2; bx, by = Wf; L = math.hypot(bx - ax, by - ay) or 1; nx, ny = -(by - ay) / L, (bx - ax) / L
+            ra, rb = RF0 * s, RF1 * s
+            _quad(img, [(ax + nx * ra, ay + ny * ra), (bx + nx * rb, by + ny * rb), (bx - nx * rb, by - ny * rb), (ax - nx * ra, ay - ny * ra)], SKIN)
+            _capsule(img, E2, E2, ra, ra, SKIN)
+            mx, my = -math.sin(math.radians(phi_f)) * sh, math.cos(math.radians(phi_f)) * sh
+            _quad(img, [(ax + mx * ra * .3, ay + my * ra * .3), (bx + mx * rb * .3, by + my * rb * .3),
+                        (bx + mx * rb * .85, by + my * rb * .85), (ax + mx * ra * .85, ay + my * ra * .85)], SKIN_D)
+        def sleeve_outline(img): _capsule(img, S2, E2, RU0 * s + o, RU1 * s + o, LINE)
+        def sleeve_fill(img):
+            _capsule(img, S2, E2, RU0 * s, RU1 * s, SLEEVE)
+            nx, ny = -math.sin(math.radians(phi_u)) * sh, math.cos(math.radians(phi_u)) * sh
+            _capsule(img, (S2[0] + nx * RU0 * s * .55, S2[1] + ny * RU0 * s * .55 + RU0 * s * .4),
+                     (E2[0] + nx * RU1 * s * .55, E2[1] + ny * RU1 * s * .55), RU0 * s * .34, RU1 * s * .32, SLEEVE_D)
+        up = math.sin(math.radians(phi_f)) < .2
+        sleeve_outline(l1); fore_outline(l1)
+        if up:
+            sleeve_fill(l1); fore_outline(l1)
+            fore_fill(l2)
+        else:
+            fore_fill(l2); sleeve_fill(l2)
+        # манжета
+        a = math.radians(phi_u); ux, uy = math.cos(a), math.sin(a); vx, vy = -uy, ux
+        cw, c0, c1 = (RU1 + 9) * s, -40 * s, 34 * s
+        def box(w, t0, t1):
+            return [(E2[0] + ux * t0 + vx * w, E2[1] + uy * t0 + vy * w), (E2[0] + ux * t1 + vx * w, E2[1] + uy * t1 + vy * w),
+                    (E2[0] + ux * t1 - vx * w, E2[1] + uy * t1 - vy * w), (E2[0] + ux * t0 - vx * w, E2[1] + uy * t0 - vy * w)]
+        _quad(l2, box(cw + o, c0 - o, c1 + o), LINE)
+        _capsule(l2, _pt(E2, c1, phi_u), _pt(E2, c1, phi_u), cw + o * .3, cw + o * .3, LINE)
+        _quad(l2, box(cw, c0, c1), CUFF)
+        _capsule(l2, _pt(E2, c1 - 2 * s, phi_u), _pt(E2, c1 - 2 * s, phi_u), cw - o * .6, cw - o * .6, CUFF)
+        _quad(l2, box(cw, (c0 + c1) / 2 - o / 2, (c0 + c1) / 2 + o / 2), LINE)
+        if watch:
+            Wc = _pt(E2, LF * s * .8, phi_f); b = math.radians(phi_f); ux2, uy2 = math.cos(b), math.sin(b); vx2, vy2 = -uy2, ux2
+            w2 = RF1 * s * 1.08
+            band = [(Wc[0] + ux2 * -9 * s + vx2 * w2, Wc[1] + uy2 * -9 * s + vy2 * w2), (Wc[0] + ux2 * 9 * s + vx2 * w2, Wc[1] + uy2 * 9 * s + vy2 * w2),
+                    (Wc[0] + ux2 * 9 * s - vx2 * w2, Wc[1] + uy2 * 9 * s - vy2 * w2), (Wc[0] + ux2 * -9 * s - vx2 * w2, Wc[1] + uy2 * -9 * s - vy2 * w2)]
+            _quad(l2, band, (36, 36, 40, 255))
+            fc = (Wc[0] - vx2 * w2 * .55, Wc[1] - vy2 * w2 * .55)
+            _capsule(l2, fc, fc, 17 * s, 17 * s, (20, 20, 24, 255)); _capsule(l2, fc, fc, 12 * s, 12 * s, (64, 66, 74, 255))
+        return Wr
