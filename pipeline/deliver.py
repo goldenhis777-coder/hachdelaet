@@ -45,7 +45,8 @@ def main():
     files = []
     if a.note: items.append({"type": "text", "text": a.note})
     if a.video:
-        v = fit_video(a.video, tmp); files.append(v); items.append({"type": "video", "file": os.path.basename(v), "caption": a.title, **probe(v)})
+        from clean_meta import clean
+        v = clean(fit_video(a.video, tmp)); files.append(v); items.append({"type": "video", "file": os.path.basename(v), "caption": a.title, **probe(v)})
     for c in a.cover: files.append(c); items.append({"type": "document", "file": os.path.basename(c), "caption": "Обложка / превью"})
     for f in a.file: files.append(f); items.append({"type": "document", "file": os.path.basename(f)})
     if a.desc: files.append(a.desc); items.append({"type": "text", "file": os.path.basename(a.desc), "format": "md"})

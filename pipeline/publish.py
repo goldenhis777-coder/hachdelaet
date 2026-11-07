@@ -118,7 +118,8 @@ def main():
     if a.dry_run:
         print(json.dumps(manifest, ensure_ascii=False, indent=1)); return
     tmp = tempfile.mkdtemp()
-    files = {"video.mp4": fit(a.video, tmp)}
+    from clean_meta import clean
+    files = {"video.mp4": clean(fit(a.video, tmp))}
     if a.cover:
         cov = os.path.join(tmp, "cover.jpg")
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", a.cover, "-q:v", "2", cov], check=True)  # JPEG (Instagram needs JPEG ≤ 8 MB)
