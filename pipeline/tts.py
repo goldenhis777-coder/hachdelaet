@@ -12,9 +12,11 @@ cfg = json.load(open(CFG))
 def find_owner(settings, name):
     """Для голоса из общей библиотеки ElevenLabs нужен public_owner_id — ищем его по voice_id в библиотеке."""
     if settings.get("public_owner_id"): return
-    for q in ({"search": (name or "").split(" - ")[0]}, {"search": settings["voice_id"]}):
+    qs = [{"search": name, "required_languages": "ru"}, {"search": (name or "").split(" - ")[0], "required_languages": "ru"},
+          {"search": (name or "").split(" - ")[0]}, {"search": settings["voice_id"]}]
+    for q in qs:
         try:
-            _, v = call("GET", "/voices/elevenlabs/library", query=dict(q, page_size=100))
+            _, v = call("GET", "/voices/elevenlabs/library", query=dict(q, page_size=50))
         except ApiError as e:
             print("library lookup:", str(e)[:200]); continue
         for x in (v.get("data") or {}).get("voices") or []:
