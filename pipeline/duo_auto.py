@@ -117,7 +117,7 @@ def render(ep, out):
     ah = os.environ.get("AUDIO_HOME", ep)
     m, scenes, T, starts = build_scenes(ep, ah)
     hits = [T.at(h) for h in getattr(m, "HITS", []) if True]
-    render_duo(ah, scenes, "", out, audio=dict(music_gain=.07, whooshes=starts[1::2], hits=hits))
+    render_duo(ah, scenes, "", out, audio=dict(music_gain=.07, whooshes=(), hits=hits))
 
 
 # ---------------------------------------------------------------- обложка (как в сетке референса: тёмный фон, вопрос жёлто-белым)
