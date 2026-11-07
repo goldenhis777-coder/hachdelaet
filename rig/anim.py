@@ -10,18 +10,21 @@ EP = "/home/claude/hachdelaet/episodes/story06/audio"
 T0, T1, FPS = 2.55, 10.45, 30
 WORDS = [w for w in json.load(open(f"{EP}/result_final.json"))["words"] if T0 <= w["start"] < T1 - .2]
 
-REST = {"L": (93.7, 94, None, None), "R": (86.3, 86, None, None)}
-EXPL = {"L": (93.7, 95, None, None), "R": (80, 215, "palm", 255)}
-ONE = {"L": (93.7, 95, None, None), "R": (78, 250, "point", 270)}
-BOTH = {"L": (100, -35, "palm", -75), "R": (80, 215, "palm", 255)}
-BOTH2 = {"L": (101, -42, "palm", -80), "R": (79, 222, "palm", 260)}
-RELAX = {"L": (100, -38, "fist", -80), "R": (88, 78, None, None)}
-EXPL2 = {"L": (93.7, 95, None, None), "R": (80, 205, "relax", 160)}
+REST = {"L": (95, 94, None, None), "R": (85, 86, None, None)}
+EXPL = {"L": (95, 95, None, None), "R": (72, 228, "palm", 248)}
+ONE = {"L": (95, 95, None, None), "R": (74, 252, "point", 262)}
+HEAD = {"L": (95, 95, None, None), "R": (-72, 205, "relax", 215)}          # чешет голову
+SHRUG = {"L": (112, 205, "palm", 230), "R": (68, -25, "palm", -50)}        # разводит руками
+BOTH = SHRUG
+BOTH2 = {"L": (110, 200, "palm", 225), "R": (70, -20, "palm", -45)}
+EXPL2 = {"L": (95, 95, None, None), "R": (20, -8, "point", -8)}            # указывает в сторону
+RELAX = {"L": (100, -45, "thumb", -10), "R": (85, 86, None, None)}        # большой палец
 # (время от начала клипа, поза) — смена жеста на смысловых словах, переходы ~0.3 c
 KEYS = [
     (0.00, REST), (0.15, REST),
     (0.45, EXPL), (1.20, EXPL),          # «Всё началось»
-    (1.45, ONE), (2.90, ONE),            # «в июле тысяча девятьсот сорок четвёртого»
+    (1.45, ONE), (2.10, ONE),            # «в июле тысяча девятьсот»
+    (2.40, HEAD), (2.95, HEAD),          # «сорок четвёртого» — вспоминает
     (3.25, BOTH), (4.15, BOTH),          # «В американском отеле»
     (4.40, BOTH2), (4.80, BOTH2),        # «собрались»
     (5.10, EXPL2), (5.90, EXPL2),        # «семьсот тридцать делегатов»
@@ -101,7 +104,7 @@ def sub_at(t):
 
 
 def main(out):
-    rig = Rig2()
+    rig = Rig2(thin=True)
     dur = T1 - T0; n = int(dur * FPS)
     BB = rig.body.im.getbbox(); ch = BB[3] - BB[1]
     target_h = 1180; s = target_h / ch

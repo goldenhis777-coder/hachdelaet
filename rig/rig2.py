@@ -76,8 +76,27 @@ def hand_shapes(W, phi, kind, side, s):
     return palm, fingers
 
 
+def ball_hands(W, phi, kind, side, s):
+    """Маленькая кисть-«шарик», как у человечка конкурента: круг + большой палец (+ указательный)."""
+    a = math.radians(phi); ux, uy = math.cos(a), math.sin(a)
+    sg = -1 if side == "R" else 1; vx, vy = -uy * sg, ux * sg
+    P = lambda x, y: (W[0] + (ux * x + vx * y) * s, W[1] + (uy * x + vy * y) * s)
+    palm = [(P(26, 0), P(30, 0), 33, 33)]
+    fingers = []
+    if kind == "point":
+        fingers.append((P(44, -10), P(92, -12), 10, 9))
+    elif kind == "thumb":
+        c = P(28, 0); fingers.append(((c[0], c[1] - 22 * s), (c[0], c[1] - 66 * s), 11, 10))
+    elif kind == "palm":
+        fingers.append((P(30, 26), P(52, 44), 10, 9))
+    else:
+        fingers.append((P(24, 24), P(40, 30), 10, 9))
+    return palm, fingers
+
+
 class Rig2:
-    def __init__(self):
+    def __init__(self, thin=False):
+        self.thin = thin
         P = build()
         k = K
         self.body = P["body"].scaled(k)
@@ -86,14 +105,17 @@ class Rig2:
         H = {n: p.scaled(k * HS.get(n, 1.)) for n, p in P["H"].items()}
         self.H = {"R": H, "L": {n: p.mirrored() for n, p in H.items()}}
         self.size = self.body.im.size
+        self.radii = (36, 31, 24, 21) if thin else (RU0, RU1, RF0, RF1)
+        self.shoulder = {"L": (614, 720), "R": (MID - 614, 720)} if thin else SHOULDER
 
     def arm_layer(self, layer, side, phi_u, phi_f, watch, hand="relax", phi_h=None):
         s = K * SS
-        S = SHOULDER[side]; E = _pt(S, LU, phi_u); Wr = _pt(E, LF, phi_f)
+        RU0, RU1, RF0, RF1 = self.radii
+        S = self.shoulder[side]; E = _pt(S, LU, phi_u); Wr = _pt(E, LF, phi_f)
         sc = lambda p: (p[0] * s, p[1] * s)
         S2, E2, W2 = sc(S), sc(E), sc(Wr)
         o = OUT * s
-        palm, fingers = hand_shapes(W2, phi_f if phi_h is None else phi_h, hand, side, s)
+        palm, fingers = (ball_hands if self.thin else hand_shapes)(W2, phi_f if phi_h is None else phi_h, hand, side, s)
         # 1) контур всей руки вместе с кистью — одним силуэтом
         _capsule(layer, S2, E2, RU0 * s + o, RU1 * s + o, LINE)
         _capsule(layer, E2, W2, RF0 * s + o, RF1 * s + o, LINE)
@@ -127,7 +149,7 @@ class Rig2:
             fore_fill(); hand_fill(); sleeve_fill()
         # 3) закатанная манжета на локте (поверх всего, кроме кисти)
         a = math.radians(phi_u); ux, uy = math.cos(a), math.sin(a); vx, vy = -uy, ux
-        cw, c0, c1 = (RU1 + 9) * s, -40 * s, 34 * s     # полуширина, начало/конец вдоль плеча (от локтя)
+        cw, c0, c1 = (RU1 + (5 if self.thin else 9)) * s, (-26 if self.thin else -40) * s, (20 if self.thin else 34) * s     # полуширина, начало/конец вдоль плеча (от локтя)
         def box(w, t0, t1):
             return [(E2[0] + ux * t0 + vx * w, E2[1] + uy * t0 + vy * w), (E2[0] + ux * t1 + vx * w, E2[1] + uy * t1 + vy * w),
                     (E2[0] + ux * t1 - vx * w, E2[1] + uy * t1 - vy * w), (E2[0] + ux * t0 - vx * w, E2[1] + uy * t0 - vy * w)]
@@ -140,15 +162,32 @@ class Rig2:
         # 4) часы на правом запястье (если у кисти своих нет)
         if watch:
             Wc = _pt(E2, LF * s * .8, phi_f); b = math.radians(phi_f); ux2, uy2 = math.cos(b), math.sin(b); vx2, vy2 = -uy2, ux2
-            w2 = RF1 * s * 1.08
+            w2 = self.radii[3] * s * 1.08
             band = [(Wc[0] + ux2 * -9 * s + vx2 * w2, Wc[1] + uy2 * -9 * s + vy2 * w2), (Wc[0] + ux2 * 9 * s + vx2 * w2, Wc[1] + uy2 * 9 * s + vy2 * w2),
                     (Wc[0] + ux2 * 9 * s - vx2 * w2, Wc[1] + uy2 * 9 * s - vy2 * w2), (Wc[0] + ux2 * -9 * s - vx2 * w2, Wc[1] + uy2 * -9 * s - vy2 * w2)]
             _quad(layer, band, (36, 36, 40, 255))
             fc = (Wc[0] - vx2 * w2 * .55, Wc[1] - vy2 * w2 * .55)
-            _capsule(layer, fc, fc, 17 * s, 17 * s, (20, 20, 24, 255)); _capsule(layer, fc, fc, 12 * s, 12 * s, (64, 66, 74, 255))
+            rr = 12 if self.thin else 17
+            _capsule(layer, fc, fc, rr * s, rr * s, (20, 20, 24, 255)); _capsule(layer, fc, fc, (rr - 5) * s, (rr - 5) * s, (64, 66, 74, 255))
         return Wr
 
     def frame(self, pose, eyes="open", mouth="closed"):
+        if self.thin: return self.frame_thin(pose, eyes, mouth)
+        return self.frame_img(pose, eyes, mouth)
+
+    def frame_thin(self, pose, eyes="open", mouth="closed"):
+        W_, H_ = self.size
+        cv = Image.new("RGBA", self.size, (0, 0, 0, 0))
+        cv.alpha_composite(self.body.im)
+        cv.alpha_composite(self.F[(eyes, mouth)], (round(FACE_BOX[0] * K), round(FACE_BOX[1] * K)))
+        for side in "LR":
+            phi_u, phi_f, hand, phi_h = pose[side]
+            layer = np.zeros((H_ * SS, W_ * SS, 4), np.uint8)
+            self.arm_layer(layer, side, phi_u, phi_f, side == "R", hand or "relax", phi_h)
+            cv.alpha_composite(Image.fromarray(cv2.resize(layer, (W_, H_), interpolation=cv2.INTER_AREA), "RGBA"))
+        return cv
+
+    def frame_img(self, pose, eyes="open", mouth="closed"):
         W_, H_ = self.size
         cv = Image.new("RGBA", self.size, (0, 0, 0, 0))
         cv.alpha_composite(self.body.im)
@@ -214,7 +253,7 @@ class Rig2:
         _quad(l2, box(cw, (c0 + c1) / 2 - o / 2, (c0 + c1) / 2 + o / 2), LINE)
         if watch:
             Wc = _pt(E2, LF * s * .8, phi_f); b = math.radians(phi_f); ux2, uy2 = math.cos(b), math.sin(b); vx2, vy2 = -uy2, ux2
-            w2 = RF1 * s * 1.08
+            w2 = self.radii[3] * s * 1.08
             band = [(Wc[0] + ux2 * -9 * s + vx2 * w2, Wc[1] + uy2 * -9 * s + vy2 * w2), (Wc[0] + ux2 * 9 * s + vx2 * w2, Wc[1] + uy2 * 9 * s + vy2 * w2),
                     (Wc[0] + ux2 * 9 * s - vx2 * w2, Wc[1] + uy2 * 9 * s - vy2 * w2), (Wc[0] + ux2 * -9 * s - vx2 * w2, Wc[1] + uy2 * -9 * s - vy2 * w2)]
             _quad(l2, band, (36, 36, 40, 255))
