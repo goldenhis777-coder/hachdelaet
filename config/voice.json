@@ -1,6 +1,6 @@
 {
-  "template_name": "Shorts narrator (auto-created on first TTS run)",
-  "voice_name": "Artem - Friendly & Professional",
+  "template_name": "Shorts narrator Max (auto)",
+  "voice_name": "Max - Clear, Engaging and Professional",
   "tts_settings": {
     "mode": "mode_v1",
     "model_id": "eleven_v4",
@@ -10,12 +10,11 @@
     "voice_settings": {
       "stability": 0.5,
       "similarity_boost": 0.75,
-      "style": 0.35,
+      "style": 0.2,
       "use_speaker_boost": true,
-      "speed": 1.12
+      "speed": 1.08
     },
-    "voice_id": "WTn2eCRCpoFAC50VD351",
-    "public_owner_id": "3926e925adae4799b201af2534fad85e8d183618dcbcb27abf8aefaec2f75d00"
+    "voice_id": "2OdNfs9Z4GCMvoFiCavC"
   },
   "post": {
     "max_gap_s": 0.42,
@@ -24,7 +23,7 @@
   },
   "dialogue": {
     "A": {
-      "name": "главный (Artem)",
+      "name": "главный (Max, напрямую через ElevenLabs)",
       "template_key": "template_id"
     },
     "B": {
@@ -54,10 +53,5 @@
       "template_id": "01a193c5-28fa-7034-a2d7-0aaced158b21"
     }
   },
-  "template_id": "01a193a8-35d8-71cb-98a9-e0e4eb82e093",
-  "max_pending": {
-    "voice_name": "Max - Clear, Engaging and Professional",
-    "voice_id": "2OdNfs9Z4GCMvoFiCavC",
-    "note": "Lumean: voice_unavailable — нужен public_owner_id (ссылка share из ElevenLabs)"
-  }
+  "provider": "elevenlabs"
 }

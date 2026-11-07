@@ -24,6 +24,7 @@ jobs:
         if: ${{ !inputs.check }}
         env:
           LUMEAN_API_KEY: ${{ secrets.LUMEAN_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: |
           python3 pipeline/tts.py 2>&1 | tee tts.log; rc=${PIPESTATUS[0]}
           if [ $rc -ne 0 ]; then tail -n 6 tts.log | tr '\n' ' ' | cut -c1-900 | sed 's/^/::error::TTS: /'; echo; fi

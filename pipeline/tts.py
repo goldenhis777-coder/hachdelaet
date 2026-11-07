@@ -103,8 +103,13 @@ def wait(oid):
 def run_dialogue(ep_dir):
     """dialogue.txt: строки «A: текст» (главный) / «B: текст» (спрашивает). Каждая реплика — свой заказ, кэш по хэшу."""
     lines = [l.strip() for l in open(os.path.join(ep_dir, "dialogue.txt"), encoding="utf-8") if l.strip() and l[:2] in ("A:", "B:")]
-    tpl = {"A": ensure_template(), "B": ensure_template_b()}
     sets = {"A": cfg["tts_settings"], "B": cfg["dialogue"]["B"]["tts_settings"]}
+    prov = {"A": cfg.get("provider", "lumean"), "B": cfg["dialogue"]["B"].get("provider", "lumean")}
+    tpl = {}
+    for r_ in "AB":
+        if prov[r_] == "lumean":
+            try: tpl[r_] = ensure_template() if r_ == "A" else ensure_template_b()
+            except ApiError as e: print(f"Lumean template {r_} failed → ElevenLabs:", str(e)[:200]); prov[r_] = "elevenlabs"
     root = os.path.join(ep_dir, "audio", "lines"); os.makedirs(root, exist_ok=True)
     keep, pending = set(), []
     for i, l in enumerate(lines):
@@ -113,8 +118,18 @@ def run_dialogue(ep_dir):
         h = hashlib.sha256((spk + text + json.dumps(sets[spk], sort_keys=True)).encode()).hexdigest()
         mp = os.path.join(d, "meta.json")
         if os.path.exists(mp) and json.load(open(mp)).get("hash") == h: continue
-        _, o = call("POST", "/orders", {"template_id": tpl[spk], "input_text": text, "name": f"{os.path.basename(ep_dir)}-{i:02d}{spk}"})
-        pending.append((d, h, o["data"]["id"], text, spk)); print("order", i, spk, o["data"]["id"], flush=True)
+        if prov[spk] == "lumean":
+            try:
+                _, o = call("POST", "/orders", {"template_id": tpl[spk], "input_text": text, "name": f"{os.path.basename(ep_dir)}-{i:02d}{spk}"})
+                pending.append((d, h, o["data"]["id"], text, spk)); print("order", i, spk, o["data"]["id"], flush=True); continue
+            except ApiError as e:
+                if "voice_unavailable" not in str(e): raise
+                print(f"голоса {spk} нет в Lumean → дальше через ElevenLabs", flush=True); prov[spk] = "elevenlabs"
+        # прямой ElevenLabs
+        import eleven
+        eleven.tts(text, sets[spk], d)
+        json.dump({"hash": h, "provider": "elevenlabs", "spk": spk, "text": text, "files": os.listdir(d)}, open(os.path.join(d, "meta.json"), "w"), ensure_ascii=False)
+        print("saved (elevenlabs)", d, flush=True)
     for d, h, oid, text, spk in pending:
         r = wait(oid); os.makedirs(d, exist_ok=True)
         res = r.get("result") or {}
