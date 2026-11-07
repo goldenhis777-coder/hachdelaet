@@ -13,7 +13,8 @@ TEXT = {
 N = {"A": int(os.environ.get("N_A", 7)), "B": int(os.environ.get("N_B", 6))}
 SET = lambda vid, owner: {"mode": "mode_v1", "model_id": "eleven_v4", "language_code": "ru", "advanced_voice_settings": True,
                           "apply_text_normalization": "auto", "voice_id": vid, "public_owner_id": owner,
-                          "voice_settings": {"stability": .4, "similarity_boost": .75, "style": .45, "use_speaker_boost": True, "speed": 1.1}}
+                          "voice_settings": {"stability": float(os.environ.get("STAB", .62)), "similarity_boost": .8,
+                                             "style": float(os.environ.get("STYLE", .12)), "use_speaker_boost": True, "speed": float(os.environ.get("SPEED", 1.04))}}
 
 
 def library(gender, age, n):
@@ -47,6 +48,19 @@ def tts(role, i, x):
 
 
 index = []
+PICK = os.environ.get("PICK")          # повтор проб для выбранных голосов: "A:Ivan,Nikolay;B:Dmitry,Evgeniy"
+if PICK:
+    old = json.load(open(os.path.join(OUT, "index.json")))
+    for part in PICK.split(";"):
+        role, names = part.split(":"); done = 0
+        for nm in names.split(","):
+            x = next((v for v in old if v["role"] == role and v["name"].lower().startswith(nm.lower())), None)
+            if not x: print("not found", nm); continue
+            x = dict(x, name="v2 " + x["name"]); done += 1
+            p = tts(role, 50 + done, x); index.append(dict(x, file=os.path.basename(p)))
+            print(f"::notice::{role} v2: {x['name']}")
+    json.dump(index, open(os.path.join(OUT, "index_v2.json"), "w"), ensure_ascii=False, indent=1)
+    sys.exit(0)
 for role, gender, ages in (("A", "male", ("middle_aged", "young")), ("B", "male", ("young",))):
     cands = []
     for age in ages: cands += library(gender, age, N[role])
