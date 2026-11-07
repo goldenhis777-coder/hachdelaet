@@ -1,0 +1,135 @@
+"""Марионетка v2: руки рисуются кодом одной цельной «трубкой» (рукав → закатанная манжета → предплечье),
+общий контур на всю руку — сустав никогда не «отрывается». Кисти — картинки из листа, крепятся к запястью."""
+import math, os, sys
+import numpy as np, cv2
+from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from rig import build, Part, place, scale, FACE_BOX
+
+K, SS = .475, 2                         # масштаб тела и суперсэмплинг для гладких краёв
+MID = 1765
+LINE = (14, 16, 32, 255)
+SLEEVE, SLEEVE_D, CUFF = (70, 107, 157, 255), (58, 92, 140, 255), (78, 117, 168, 255)
+SKIN, SKIN_D = (243, 170, 130, 255), (222, 150, 116, 255)
+OUT = 6                                  # толщина контура (в координатах тела)
+
+# геометрия руки (координаты тела 1792x2400)
+SHOULDER = {"L": (600, 760), "R": (MID - 600, 760)}
+LU, LF = 392, 212                        # плечо→локоть, локоть→запястье
+RU0, RU1, RF0, RF1 = 66, 56, 42, 36      # радиусы: у плеча, у локтя, предплечье у локтя, у запястья
+
+
+def _capsule(img, a, b, ra, rb, col):
+    """Трапеция с круглыми концами от a к b."""
+    ax, ay = a; bx, by = b
+    dx, dy = bx - ax, by - ay; L = math.hypot(dx, dy) or 1
+    nx, ny = -dy / L, dx / L
+    pts = np.array([(ax + nx * ra, ay + ny * ra), (bx + nx * rb, by + ny * rb),
+                    (bx - nx * rb, by - ny * rb), (ax - nx * ra, ay - ny * ra)], np.float32)
+    cv2.fillPoly(img, [np.round(pts * 4).astype(np.int32)], col, cv2.LINE_AA, shift=2)
+    cv2.circle(img, (round(ax * 4), round(ay * 4)), round(ra * 4), col, -1, cv2.LINE_AA, shift=2)
+    cv2.circle(img, (round(bx * 4), round(by * 4)), round(rb * 4), col, -1, cv2.LINE_AA, shift=2)
+
+
+def _quad(img, pts, col):
+    cv2.fillPoly(img, [np.round(np.array(pts, np.float32) * 4).astype(np.int32)], col, cv2.LINE_AA, shift=2)
+
+
+def _pt(p, d, ang):
+    a = math.radians(ang); return (p[0] + d * math.cos(a), p[1] + d * math.sin(a))
+
+
+class Rig2:
+    def __init__(self):
+        P = build()
+        k = K
+        self.body = P["body"].scaled(k)
+        self.F = {kk: scale(v, k) for kk, v in P["F"].items()}
+        H = {n: p.scaled(k) for n, p in P["H"].items()}
+        self.H = {"R": H, "L": {n: p.mirrored() for n, p in H.items()}}
+        self.size = self.body.im.size
+
+    def arm_layer(self, layer, side, phi_u, phi_f, watch):
+        s = K * SS
+        S = SHOULDER[side]; E = _pt(S, LU, phi_u); Wr = _pt(E, LF, phi_f)
+        sc = lambda p: (p[0] * s, p[1] * s)
+        S2, E2, W2 = sc(S), sc(E), sc(Wr)
+        o = OUT * s
+        # 1) контур всей руки одним силуэтом
+        _capsule(layer, S2, E2, RU0 * s + o, RU1 * s + o, LINE)
+        _capsule(layer, E2, W2, RF0 * s + o, RF1 * s + o, LINE)
+        # 2) заливки. Поднятое предплечье идёт к камере — рисуем его поверх рукава
+        sh = 1 if side == "L" else -1
+        def fore_fill():
+            _capsule(layer, E2, W2, RF0 * s, RF1 * s, SKIN)
+            nx, ny = -math.sin(math.radians(phi_f)) * sh, math.cos(math.radians(phi_f)) * sh
+            _capsule(layer, (E2[0] + nx * RF0 * s * .55, E2[1] + ny * RF0 * s * .55),
+                     (W2[0] + nx * RF1 * s * .55, W2[1] + ny * RF1 * s * .55), RF0 * s * .38, RF1 * s * .3, SKIN_D)
+        def sleeve_fill():
+            _capsule(layer, S2, E2, RU0 * s, RU1 * s, SLEEVE)
+            nx, ny = -math.sin(math.radians(phi_u)) * sh, math.cos(math.radians(phi_u)) * sh
+            _capsule(layer, (S2[0] + nx * RU0 * s * .55, S2[1] + ny * RU0 * s * .55 + RU0 * s * .4),
+                     (E2[0] + nx * RU1 * s * .55, E2[1] + ny * RU1 * s * .55), RU0 * s * .34, RU1 * s * .32, SLEEVE_D)
+        up = math.sin(math.radians(phi_f)) < .2
+        if up:
+            sleeve_fill()
+            _capsule(layer, E2, W2, RF0 * s + o, RF1 * s + o, LINE)   # контур предплечья поверх рукава
+            fore_fill()
+        else:
+            fore_fill(); sleeve_fill()
+        # 3) закатанная манжета на локте (поверх всего, кроме кисти)
+        a = math.radians(phi_u); ux, uy = math.cos(a), math.sin(a); vx, vy = -uy, ux
+        cw, c0, c1 = (RU1 + 9) * s, -40 * s, 34 * s     # полуширина, начало/конец вдоль плеча (от локтя)
+        def box(w, t0, t1):
+            return [(E2[0] + ux * t0 + vx * w, E2[1] + uy * t0 + vy * w), (E2[0] + ux * t1 + vx * w, E2[1] + uy * t1 + vy * w),
+                    (E2[0] + ux * t1 - vx * w, E2[1] + uy * t1 - vy * w), (E2[0] + ux * t0 - vx * w, E2[1] + uy * t0 - vy * w)]
+        _quad(layer, box(cw + o, c0 - o, c1 + o), LINE)
+        _capsule(layer, _pt(E2, c1, phi_u), _pt(E2, c1, phi_u), cw + o * .3, cw + o * .3, LINE)
+        _quad(layer, box(cw, c0, c1), CUFF)
+        _capsule(layer, _pt(E2, c1 - 2 * s, phi_u), _pt(E2, c1 - 2 * s, phi_u), cw - o * .6, cw - o * .6, CUFF)
+        mid = box(cw, (c0 + c1) / 2 - o / 2, (c0 + c1) / 2 + o / 2)
+        _quad(layer, mid, LINE)                                       # складка посередине манжеты
+        # 4) часы на правом запястье (если у кисти своих нет)
+        if watch:
+            Wc = _pt(E2, LF * s * .8, phi_f); b = math.radians(phi_f); ux2, uy2 = math.cos(b), math.sin(b); vx2, vy2 = -uy2, ux2
+            w2 = RF1 * s * 1.08
+            band = [(Wc[0] + ux2 * -9 * s + vx2 * w2, Wc[1] + uy2 * -9 * s + vy2 * w2), (Wc[0] + ux2 * 9 * s + vx2 * w2, Wc[1] + uy2 * 9 * s + vy2 * w2),
+                    (Wc[0] + ux2 * 9 * s - vx2 * w2, Wc[1] + uy2 * 9 * s - vy2 * w2), (Wc[0] + ux2 * -9 * s - vx2 * w2, Wc[1] + uy2 * -9 * s - vy2 * w2)]
+            _quad(layer, band, (36, 36, 40, 255))
+            fc = (Wc[0] - vx2 * w2 * .55, Wc[1] - vy2 * w2 * .55)
+            _capsule(layer, fc, fc, 17 * s, 17 * s, (20, 20, 24, 255)); _capsule(layer, fc, fc, 12 * s, 12 * s, (64, 66, 74, 255))
+        return Wr
+
+    def frame(self, pose, eyes="open", mouth="closed"):
+        W_, H_ = self.size
+        cv = Image.new("RGBA", self.size, (0, 0, 0, 0))
+        cv.alpha_composite(self.body.im)
+        f = self.F[(eyes, mouth)]
+        cv.alpha_composite(f, (round(FACE_BOX[0] * K), round(FACE_BOX[1] * K)))
+        for side in "LR":
+            phi_u, phi_f, hand, phi_h = pose[side]
+            hand = hand or "relax"
+            watch_on_hand = side == "R" and hand in ("point", "thumb")
+            layer = np.zeros((H_ * SS, W_ * SS, 4), np.uint8)
+            Wr = self.arm_layer(layer, side, phi_u, phi_f, side == "R" and not watch_on_hand)
+            lay = Image.fromarray(cv2.resize(layer, (W_, H_), interpolation=cv2.INTER_AREA), "RGBA")
+            cv.alpha_composite(lay)
+            hp = self.H[side][hand]
+            ph = phi_f if phi_h is None else phi_h
+            place(cv, hp, (Wr[0] * K, Wr[1] * K), hp.axis - ph)
+        return cv
+
+
+if __name__ == "__main__":
+    r = Rig2()
+    rest = {"L": (93.7, 94, None, None), "R": (86.3, 86, None, None)}
+    poses = [rest,
+             {"L": (93.7, 94, None, None), "R": (80, 215, "palm", 255)},
+             {"L": (100, -35, "palm", -75), "R": (80, 215, "palm", 255)},
+             {"L": (93.7, 94, None, None), "R": (78, 250, "point", 270)}]
+    ims = []
+    for p in poses:
+        fr = r.frame(p); bg = Image.new("RGBA", fr.size, (205, 225, 240, 255)); bg.alpha_composite(fr); ims.append(bg.convert("RGB").crop((150, 0, 700, 800)))
+    o = Image.new("RGB", (550 * len(ims), 800))
+    for i, im in enumerate(ims): o.paste(im, (550 * i, 0))
+    o.save("/tmp/rig2.jpg"); print("ok")

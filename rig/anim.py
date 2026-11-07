@@ -3,20 +3,20 @@ import math, re, sys, json, subprocess, os
 import numpy as np
 from PIL import Image, ImageDraw
 sys.path.insert(0, "/home/claude/hachdelaet/pipeline"); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from rig import make_rig
+from rig2 import Rig2
 from flat import bg_image, floor_shadow, put, W, H, mont, INK
 
 EP = "/home/claude/hachdelaet/episodes/story06/audio"
 T0, T1, FPS = 2.55, 10.45, 30
 WORDS = [w for w in json.load(open(f"{EP}/result_final.json"))["words"] if T0 <= w["start"] < T1 - .2]
 
-REST = {"L": (0, 90, None, None), "R": (0, 90, None, None)}
-EXPL = {"L": (0, 92, None, None), "R": (4, 215, "palm", 255)}
-ONE = {"L": (0, 92, None, None), "R": (5, 250, "point", 270)}
-BOTH = {"L": (-3, -35, "palm", -75), "R": (3, 215, "palm", 255)}
-BOTH2 = {"L": (-3, -42, "palm", -80), "R": (3, 222, "palm", 260)}
-RELAX = {"L": (-3, -38, "fist", -80), "R": (3, 75, None, None)}
-EXPL2 = {"L": (0, 92, None, None), "R": (4, 205, "relax", 160)}
+REST = {"L": (93.7, 94, None, None), "R": (86.3, 86, None, None)}
+EXPL = {"L": (93.7, 95, None, None), "R": (80, 215, "palm", 255)}
+ONE = {"L": (93.7, 95, None, None), "R": (78, 250, "point", 270)}
+BOTH = {"L": (100, -35, "palm", -75), "R": (80, 215, "palm", 255)}
+BOTH2 = {"L": (101, -42, "palm", -80), "R": (79, 222, "palm", 260)}
+RELAX = {"L": (100, -38, "fist", -80), "R": (88, 78, None, None)}
+EXPL2 = {"L": (93.7, 95, None, None), "R": (80, 205, "relax", 160)}
 # (время от начала клипа, поза) — смена жеста на смысловых словах, переходы ~0.3 c
 KEYS = [
     (0.00, REST), (0.15, REST),
@@ -101,7 +101,7 @@ def sub_at(t):
 
 
 def main(out):
-    rig = make_rig()
+    rig = Rig2()
     dur = T1 - T0; n = int(dur * FPS)
     BB = rig.body.im.getbbox(); ch = BB[3] - BB[1]
     target_h = 1180; s = target_h / ch
