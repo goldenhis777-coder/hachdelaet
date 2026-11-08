@@ -164,6 +164,24 @@ def el_tg(cap="телеграм"):
     return vcat([o, caption(cap, 44, (30, 34, 44), 800)], 8)
 
 
+def el_news(label, lines, hl=None, flag_code=None, w=900):
+    """Новостная карточка: красная метка-источник сверху, жирный заголовок в 2–3 строки,
+    строка с индексом hl подсвечена жёлтым маркером."""
+    fh = mont(54, 900); fl = mont(30, 800)
+    lh = 70; c = card(w, 120 + lh * len(lines) + 36); d = ImageDraw.Draw(c); x = 44
+    if flag_code: c.alpha_composite(flag(flag_code, 40), (44, 34)); x = 140
+    tw = d.textlength(label, font=fl)
+    d.rounded_rectangle([x, 34, x + tw + 36, 82], radius=12, fill=RED)
+    d.text((x + 18, 40), label, font=fl, fill=(255, 255, 255))
+    for i, t in enumerate(lines):
+        y = 112 + i * lh
+        if i == hl:
+            tl = d.textlength(t, font=fh)
+            d.rounded_rectangle([36, y + 2, 52 + tl + 8, y + lh - 2], radius=10, fill=(255, 214, 70))
+        d.text((48, y), t, font=fh, fill=INK)
+    return c
+
+
 def build(spec):
     """spec — кортеж: ("hero", text, {opts}) / ("table", title, rows, {opts}) / ("chips", icon, chips) /
     ("icon", name, caption) / ("list", rows) / ("plus", cap) / ("tg", cap)."""
@@ -177,5 +195,6 @@ def build(spec):
     elif kind == "list": el = el_list(a[0])
     elif kind == "plus": el = el_plus(*a)
     elif kind == "tg": el = el_tg(*a)
+    elif kind == "news": el = el_news(a[0], a[1], opts.get("hl"), opts.get("flag"))
     else: raise ValueError(kind)
     return shadow(fit(el))
