@@ -270,14 +270,14 @@ class Stage:
         return np.asarray(img.convert("RGB"))
 
 
-def music_mix(voice_path, dur, out, gain=.12, sr=44100):
+def music_mix(voice_path, dur, out, gain=.12, sr=44100, style="chill"):
     """Голос + бит (pipeline/beat.py), бит приглушается под голос (сайдчейн) и плавно уходит в конце."""
     import wave
     from noir import load_wav
     import beat as bt
     v = load_wav(voice_path, sr); n = int(dur * sr)
     voice = np.zeros(n, np.float32); voice[:min(n, len(v))] = v[:n]
-    m = bt.beat(dur, sr)[:n]
+    m = bt.beat(dur, sr, style=style)[:n]
     env = np.convolve(np.abs(voice), np.ones(sr // 12) / (sr // 12), "same")
     duck = 1 - .45 * np.clip(env / (np.percentile(env, 95) * .35 + 1e-6), 0, 1)
     tt = np.arange(n) / sr
@@ -318,7 +318,7 @@ def render(ep_dir, out):
         if p.exitcode: raise SystemExit("render worker failed")
     lst = os.path.join(tmp, "list.txt"); open(lst, "w").write("".join(f"file '{os.path.abspath(j[4])}'\n" for j in jobs))
     wav = os.path.join(tmp, "mix.wav")
-    music_mix(e.voice, e.dur, wav, gain=getattr(e.m, "MUSIC_GAIN", .12))
+    music_mix(e.voice, e.dur, wav, gain=getattr(e.m, "MUSIC_GAIN", .12), style=getattr(e.m, "MUSIC", "chill"))
     master_mux(lst, wav, out); print("done", out)
 
 
