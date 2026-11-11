@@ -242,10 +242,10 @@ def mad_eyes(t):
     return "closed" if .05 <= ph < .13 else "open"
 
 
-def mad(img, ep, t, cx, floor, h, seq=(), talk=True):
+def mad(img, ep, t, cx, floor, h, seq=(), talk=True, mouth=None, eyes=None):
     """Мэд целиком; floor — где стоят ноги (можно ниже кадра, тогда видно по пояс), h — рост в 1x пикселях."""
     R = _rig(); r, bb = R["r"], R["bb"]
-    fr = r.frame(mad_pose(list(seq), t), mad_eyes(t), mad_mouth(ep, t, talk))
+    fr = r.frame(mad_pose(list(seq), t), eyes or mad_eyes(t), mouth or mad_mouth(ep, t, talk))
     fr = fr.rotate(.6 * math.sin(t * 1.25), Image.BICUBIC, center=(fr.width / 2, bb[3]))
     s = S(h) / (bb[3] - bb[1]) * (1 + .004 * math.sin(t * 1.7))
     sp = fr.resize((round(fr.width * s), round(fr.height * s)), Image.LANCZOS)
