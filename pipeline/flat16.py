@@ -1,0 +1,442 @@
+"""Горизонтальные ролики 16:9 в плоском «объясняю на пальцах» стиле: всё рисуется кодом.
+
+    python3 pipeline/flat16.py render episodes/long01 out.mp4      # FRAME_RANGE=a:b[:step] -> кадры в $FRAMES
+    python3 pipeline/flat16.py still  episodes/long01 12.5 out.jpg  # один кадр на секунде t
+
+Эпизод: dialogue.txt (только A: — рассказчик), audio/ (tts + dialogue_mix), shots.py:
+    SHOTS = [(line, "якорь"|None, "scene", {параметры}), ...]   — смена кадра
+    EVENTS = [(line, "якорь"|None, "event", {параметры}), ...]  — события внутри кадра
+"""
+import importlib.util, json, math, os, subprocess, sys, wave
+import numpy as np, cv2
+from PIL import Image, ImageDraw, ImageFont
+
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "..")
+sys.path.insert(0, HERE)
+import topviz
+from noir import norm, load_wav
+from lux import master_mux
+
+W, H, FPS, SS = 1920, 1080, 30, 2
+OUT = (38, 38, 46); SKIN = (246, 208, 172); WHITE = (255, 255, 255)
+HAND = os.path.join(ROOT, "assets/fonts/Caveat.ttf"); MONT = os.path.join(ROOT, "assets/fonts/Montserrat-VF.ttf")
+_fc = {}
+
+
+def font(path, size, wght):
+    k = (path, size, wght)
+    if k not in _fc:
+        f = ImageFont.truetype(path, size)
+        try: f.set_variation_by_axes([wght])
+        except Exception: pass
+        _fc[k] = f
+    return _fc[k]
+
+
+def S(v): return int(round(v * SS))
+def ease(x): x = min(1., max(0., x)); return x * x * (3 - 2 * x)
+def pop(x):  # 0..1 с лёгким перелётом
+    x = min(1., max(0., x)); return 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2 if x < 1 else 1.
+
+
+# ---------- примитивы (координаты в 1x, рисуем на холсте SS) ----------
+def ell(d, cx, cy, rx, ry, fill, ow=5, oc=OUT):
+    if ow: d.ellipse([S(cx - rx - ow), S(cy - ry - ow), S(cx + rx + ow), S(cy + ry + ow)], fill=oc)
+    d.ellipse([S(cx - rx), S(cy - ry), S(cx + rx), S(cy + ry)], fill=fill)
+
+
+def rect(d, x0, y0, x1, y1, fill, r=0, ow=5, oc=OUT):
+    if ow: d.rounded_rectangle([S(x0 - ow), S(y0 - ow), S(x1 + ow), S(y1 + ow)], S(r + ow) if r else 0, fill=oc)
+    d.rounded_rectangle([S(x0), S(y0), S(x1), S(y1)], S(r), fill=fill)
+
+
+def cap(d, a, b, r, fill, ow=5, oc=OUT, outline=True, body=True):
+    def one(rr, c):
+        d.line([S(a[0]), S(a[1]), S(b[0]), S(b[1])], fill=c, width=S(2 * rr))
+        for p in (a, b): d.ellipse([S(p[0] - rr), S(p[1] - rr), S(p[0] + rr), S(p[1] + rr)], fill=c)
+    if outline and ow: one(r + ow, oc)
+    if body: one(r, fill)
+
+
+def poly(d, pts, fill, ow=5, oc=OUT):
+    P = [(S(x), S(y)) for x, y in pts]
+    d.polygon(P, fill=fill)
+    if ow: d.line(P + [P[0]], fill=oc, width=S(ow), joint="curve")
+
+
+def text(d, x, y, s, size, fill, f=MONT, w=800, anchor="mm", stroke=0, sc=OUT):
+    d.text((S(x), S(y)), s, font=font(f, S(size), w), fill=fill, anchor=anchor, stroke_width=S(stroke), stroke_fill=sc)
+
+
+def icon_paste(img, name, cx, cy, size, alpha=1., rot=0):
+    ic = topviz.icon(name, S(size))
+    if rot: ic = ic.rotate(rot, Image.BICUBIC, expand=True)
+    if alpha < 1: a = ic.split()[3].point(lambda v: int(v * alpha)); ic.putalpha(a)
+    img.alpha_composite(ic, (S(cx) - ic.width // 2, S(cy) - ic.height // 2))
+
+
+# ---------- персонажи ----------
+TOONS = {
+    "mad":  dict(hair=(52, 40, 34), top=(62, 70, 86), top2=(48, 55, 69), style="mad"),
+    "man1": dict(hair=(120, 78, 44), top=(70, 120, 170), top2=(56, 98, 142), style="short"),
+    "man2": dict(hair=(30, 30, 34), top=(186, 92, 72), top2=(158, 74, 58), style="buzz", glasses=True),
+    "woman": dict(hair=(150, 72, 52), top=(176, 128, 186), top2=(150, 104, 160), style="long"),
+}
+POSES = {  # (локоть, кисть) правой и левой руки относительно основания торса
+    "rest":    {"R": ((165, -150), (160, -40)), "L": ((-165, -150), (-160, -40))},
+    "up":      {"R": ((225, -200), (215, -365)), "L": ((-165, -150), (-160, -40))},
+    "present": {"R": ((235, -170), (330, -235)), "L": ((-165, -150), (-160, -40))},
+    "shrug":   {"R": ((225, -150), (255, -270)), "L": ((-225, -150), (-255, -270))},
+    "hold":    {"R": ((185, -140), (110, -160)), "L": ((-165, -150), (-160, -40))},
+    "chest":   {"R": ((150, -120), (35, -190)), "L": ((-165, -150), (-160, -40))},
+}
+
+
+def lerp(a, b, u): return (a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u)
+
+
+def pose_at(seq, t):
+    """seq = [(время, имя позы)] по возрастанию; переход 0.3 с."""
+    cur, prev, t0 = "rest", "rest", -9
+    for tt, nm in seq:
+        if tt <= t: prev, cur, t0 = cur, nm, tt
+    u = ease((t - t0) / .3)
+    out = {}
+    for side in "RL":
+        a, b = POSES[prev][side], POSES[cur][side]
+        out[side] = (lerp(a[0], b[0], u), lerp(a[1], b[1], u))
+    return out
+
+
+def toon(img, kind, x, y, sc, t, talk=0., pose=None, expr="neutral", blink=False, look=(0, 0), seed=0):
+    """Персонаж «по пояс»: (x, y) — основание торса. talk 0..1 — открытие рта."""
+    sp = TOONS[kind]; d = ImageDraw.Draw(img)
+    sway = math.sin(t * 1.3 + seed) * 4 + talk * 3 * math.sin(t * 9)
+    P = lambda px, py: (x + (px + sway * (-py / 400)) * sc, y + py * sc)
+    pose = pose or POSES["rest"]
+    arm_r, hand_r = 34 * sc, 25 * sc
+    # руки за туловищем (опущенные)
+    def arm(side, front):
+        el, ha = pose[side]
+        sh = P(140 if side == "R" else -140, -255)
+        raised = ha[1] < -120
+        if raised != front: return
+        e, h = P(*el), P(*ha)
+        cap(d, sh, e, arm_r, sp["top"]); cap(d, e, h, arm_r, sp["top"])
+        cap(d, sh, e, arm_r, sp["top"], outline=False); cap(d, e, h, arm_r * .96, sp["top"], outline=False)
+        ell(d, h[0], h[1], hand_r, hand_r, SKIN, 5 * sc)
+    arm("L", False); arm("R", False)
+    # торс
+    tx0, ty0 = P(-150, -300); tx1, _ = P(150, -300)
+    rect(d, tx0, ty0, tx1, y + 60 * sc, sp["top"], 95 * sc, 6 * sc)
+    hx, hy = P(0, -435)
+    ell(d, hx, hy + 120 * sc, 112 * sc, 46 * sc, sp["top2"], 5 * sc)            # капюшон/воротник
+    rect(d, hx - 30 * sc, hy + 60 * sc, hx + 30 * sc, hy + 120 * sc, SKIN, 8 * sc, 5 * sc)  # шея
+    if kind == "mad":
+        for sx in (-34, 34):
+            d.line([S(hx + sx * sc), S(hy + 150 * sc), S(hx + sx * 1.1 * sc), S(hy + 235 * sc)], fill=(220, 224, 230), width=S(6 * sc))
+    arm("L", True); arm("R", True)
+    # голова
+    r = 118 * sc
+    if sp["style"] == "long":
+        ell(d, hx, hy + 40 * sc, r * 1.12, r * 1.15, sp["hair"], 5 * sc)
+    ell(d, hx, hy, r, r * 1.02, SKIN, 6 * sc)
+    hair(d, sp, hx, hy, r, sc)
+    # лицо
+    ex, ey = 42 * sc, 6 * sc; lx, ly = look[0] * 6 * sc, look[1] * 4 * sc
+    for s in (-1, 1):
+        cx, cy = hx + s * ex + lx, hy + ey + ly
+        if blink: d.line([S(cx - 12 * sc), S(cy), S(cx + 12 * sc), S(cy)], fill=OUT, width=S(6 * sc))
+        else:
+            d.ellipse([S(cx - 11 * sc), S(cy - 14 * sc), S(cx + 11 * sc), S(cy + 14 * sc)], fill=OUT)
+            d.ellipse([S(cx - 2 * sc), S(cy - 9 * sc), S(cx + 5 * sc), S(cy - 2 * sc)], fill=WHITE)
+        tilt = {"neutral": 0, "up": -10, "worried": 14 * s, "angry": -14 * s}.get(expr, 0)
+        by = hy - 34 * sc - (10 * sc if expr in ("up", "surprised") else 0)
+        bx = hx + s * ex
+        d.line([S(bx - 18 * sc), S(by + tilt * s * .5 * sc), S(bx + 18 * sc), S(by - tilt * s * .5 * sc)], fill=OUT, width=S(8 * sc))
+    if sp.get("glasses"):
+        for s in (-1, 1):
+            cx = hx + s * ex
+            d.ellipse([S(cx - 30 * sc), S(hy - 22 * sc), S(cx + 30 * sc), S(hy + 34 * sc)], outline=OUT, width=S(6 * sc))
+        d.line([S(hx - 12 * sc), S(hy), S(hx + 12 * sc), S(hy)], fill=OUT, width=S(6 * sc))
+    my = hy + 58 * sc
+    if expr == "surprised" and talk < .2:
+        ell(d, hx, my, 13 * sc, 17 * sc, (120, 40, 46), 5 * sc)
+    elif talk > .08:
+        hh = (8 + 26 * talk) * sc
+        ell(d, hx, my + 2 * sc, 24 * sc, hh, (120, 40, 46), 5 * sc)
+    else:
+        d.arc([S(hx - 26 * sc), S(my - 16 * sc), S(hx + 26 * sc), S(my + 10 * sc)], 20, 160, fill=OUT, width=S(7 * sc))
+
+
+def hair(d, sp, hx, hy, r, sc):
+    c, st = sp["hair"], sp["style"]
+    box = [S(hx - r * 1.06), S(hy - r * 1.12), S(hx + r * 1.06), S(hy + r * .62)]
+    ob = [box[0] - S(6 * sc), box[1] - S(6 * sc), box[2] + S(6 * sc), box[3] + S(6 * sc)]
+    if st == "buzz":
+        d.chord(ob, 190, 350, fill=OUT); d.chord(box, 190, 350, fill=c); return
+    d.chord(ob, 180, 360, fill=OUT); d.chord(box, 180, 360, fill=c)
+    y0 = hy - r * .25
+    if st == "mad":  # чёлка набок острыми прядями
+        pts = [(hx - r * 1.04, y0), (hx - r * .7, hy - r * .02), (hx - r * .45, y0 - r * .05), (hx - r * .15, hy + r * .02),
+               (hx + r * .15, y0 - r * .08), (hx + r * .5, hy - r * .1), (hx + r * 1.04, y0), (hx + r * 1.04, hy - r * .6), (hx - r * 1.04, hy - r * .6)]
+    elif st == "long":
+        pts = [(hx - r * 1.04, y0), (hx - r * .3, hy - r * .18), (hx + r * .5, hy - r * .3), (hx + r * 1.04, y0), (hx + r * 1.04, hy - r * .6), (hx - r * 1.04, hy - r * .6)]
+    else:
+        pts = [(hx - r * 1.04, y0), (hx - r * .4, hy - r * .22), (hx + r * .2, hy - r * .3), (hx + r * 1.04, y0 - r * .1), (hx + r * 1.04, hy - r * .6), (hx - r * 1.04, hy - r * .6)]
+    P = [(S(px), S(py)) for px, py in pts]
+    d.polygon(P, fill=c); d.line(P[:-2], fill=OUT, width=S(6 * sc), joint="curve")
+
+
+# ---------- сцены ----------
+def wall(d, col, floor=None, fy=780):
+    d.rectangle([0, 0, S(W), S(H)], fill=col)
+    if floor: d.rectangle([0, S(fy), S(W), S(H)], fill=floor); d.line([0, S(fy), S(W), S(fy)], fill=OUT, width=S(5))
+
+
+def window(d, x0, y0, x1, y1, sky=(150, 200, 236)):
+    rect(d, x0, y0, x1, y1, (236, 232, 222), 6, 6)
+    rect(d, x0 + 18, y0 + 18, x1 - 18, y1 - 18, sky, 0, 4)
+    mx = (x0 + x1) / 2; d.line([S(mx), S(y0 + 18), S(mx), S(y1 - 18)], fill=(236, 232, 222), width=S(14))
+    for cx, cy, rr in ((x0 + 90, y0 + 90, 26), (x0 + 125, y0 + 85, 34)):
+        d.ellipse([S(cx - rr * 1.6), S(cy - rr), S(cx + rr * 1.6), S(cy + rr)], fill=(246, 250, 252))
+
+
+def table_fg(d, y=770):
+    rect(d, -20, y, W + 20, H + 40, (190, 142, 98), 0, 6)
+    d.rectangle([0, S(y + 6), S(W), S(y + 34)], fill=(210, 162, 116))
+
+
+def jar(img, cx, by, w, h, fill_frac=1., t=0):
+    d = ImageDraw.Draw(img)
+    x0, x1, y0 = cx - w / 2, cx + w / 2, by - h
+    rect(d, x0, y0 + h * .1, x1, by, (214, 236, 244), w * .16, 6)
+    # купюры внутри
+    top = by - 14 - (h * .78) * fill_frac
+    if fill_frac > .02:
+        rect(d, x0 + 16, top, x1 - 16, by - 14, (128, 186, 120), w * .1, 4)
+        k = 0; yy = by - 30
+        while yy > top + 14:
+            d.line([S(x0 + 26), S(yy), S(x1 - 26), S(yy)], fill=(98, 152, 92), width=S(4)); yy -= 22; k += 1
+    d.rounded_rectangle([S(x0 + 14), S(y0 + h * .16), S(x0 + 30), S(by - h * .2)], S(8), fill=(250, 254, 255))  # блик
+    rect(d, x0 - 10, y0 - 6, x1 + 10, y0 + h * .1, (196, 72, 64), 10, 6)  # крышка
+
+
+def calendar(img, cx, cy, year, flip=0.):
+    d = ImageDraw.Draw(img)
+    rect(d, cx - 110, cy - 130, cx + 110, cy + 130, WHITE, 10, 6)
+    rect(d, cx - 110, cy - 130, cx + 110, cy - 70, (214, 70, 64), 10, 6)
+    text(d, cx, cy + 25, str(year), 78 * (1 + .18 * max(0., 1 - flip * 4)), OUT, w=900)
+
+
+def price_tag(img, cx, cy, s, rot=0., col=(250, 214, 90), tc=OUT, struck=0., new=None, new_u=0.):
+    tag = Image.new("RGBA", (S(560), S(300)), (0, 0, 0, 0)); d = ImageDraw.Draw(tag)
+    poly(d, [(60, 40), (520, 40), (520, 260), (60, 260), (10, 150)], col, 6)
+    ell(d, 52, 150, 14, 14, (255, 250, 230), 5)
+    text(d, 290, 150 - (40 if new else 0) * (1 if new_u > 0 else 0), s, 64, tc, w=900)
+    if struck > 0:
+        L = 330 * struck
+        d.line([S(125), S(150 - (40 if new_u > 0 else 0)), S(125 + L), S(150 - (40 if new_u > 0 else 0))], fill=(214, 50, 48), width=S(10))
+    if new and new_u > 0:
+        hand_write(tag, 290, 205, new, 70, (214, 50, 48), new_u)
+    tag = tag.rotate(rot, Image.BICUBIC, expand=True)
+    img.alpha_composite(tag, (S(cx) - tag.width // 2, S(cy) - tag.height // 2))
+
+
+def hand_write(img, cx, cy, s, size, col, u, anchor="mm"):
+    """Рукописный текст «пишется» слева направо (u 0..1)."""
+    if u <= 0: return
+    f = font(HAND, S(size), 700)
+    bb = f.getbbox(s); tw, th = bb[2] - bb[0], bb[3] - bb[1]
+    lay = Image.new("RGBA", (tw + S(20), th + S(30)), (0, 0, 0, 0))
+    ImageDraw.Draw(lay).text((S(10) - bb[0], S(10) - bb[1]), s, font=f, fill=col)
+    if u < 1:
+        cut = int(lay.width * ease(u)); m = Image.new("L", lay.size, 0); ImageDraw.Draw(m).rectangle([0, 0, cut, lay.height], fill=255)
+        a = Image.composite(lay.split()[3], Image.new("L", lay.size, 0), m); lay.putalpha(a)
+    ox = {"mm": lay.width // 2, "lm": 0, "rm": lay.width}[anchor]
+    img.alpha_composite(lay, (S(cx) - ox, S(cy) - lay.height // 2))
+
+
+def hand_arrow(img, p0, p1, col, u, bend=.25, w=6):
+    if u <= 0: return
+    d = ImageDraw.Draw(img)
+    mx, my = (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2
+    nx, ny = -(p1[1] - p0[1]) * bend, (p1[0] - p0[0]) * bend
+    c = (mx + nx, my + ny); n = 40; k = max(2, int(n * ease(u)))
+    pts = [((1 - s) ** 2 * p0[0] + 2 * (1 - s) * s * c[0] + s * s * p1[0], (1 - s) ** 2 * p0[1] + 2 * (1 - s) * s * c[1] + s * s * p1[1]) for s in [i / n for i in range(k + 1)]]
+    d.line([(S(a), S(b)) for a, b in pts], fill=col, width=S(w), joint="curve")
+    if u >= .98:
+        (ax, ay), (bx, by) = pts[-3], pts[-1]; ang = math.atan2(by - ay, bx - ax)
+        for da in (2.6, -2.6):
+            d.line([S(bx), S(by), S(bx + 26 * math.cos(ang + da)), S(by + 26 * math.sin(ang + da))], fill=col, width=S(w))
+
+
+def label(img, t, t0, s, x, y, col, arrow_to=None, size=66):
+    """Рукописная подпись со стрелкой (стрелка выходит с той стороны подписи, где цель), появляется с t0."""
+    u = (t - t0) / .55
+    if u <= 0: return
+    hand_write(img, x, y, s, size, col, min(1, u))
+    if arrow_to:
+        start = (x, y - size * .6) if arrow_to[1] < y else (x, y + size * .6)
+        hand_arrow(img, start, arrow_to, col, min(1, max(0, (t - t0 - .35) / .4)))
+
+
+def card(img, cx, cy, w, h, u, icon_name, cap_text, sub=None):
+    if u <= 0: return
+    k = pop(u); lay = Image.new("RGBA", (S(w + 40), S(h + 40)), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    rect(d, 20, 20, w + 20, h + 20, WHITE, 28, 6)
+    ic = topviz.icon(icon_name, S(h * .48)); lay.alpha_composite(ic, (S(20 + w / 2) - ic.width // 2, S(40)))
+    text(d, 20 + w / 2, 20 + h * .74, cap_text, 42, OUT, w=800)
+    if sub: text(d, 20 + w / 2, 20 + h * .87, sub, 32, (110, 110, 120), w=600)
+    if k != 1: lay = lay.resize((max(1, int(lay.width * k)), max(1, int(lay.height * k))), Image.BICUBIC)
+    img.alpha_composite(lay, (S(cx) - lay.width // 2, S(cy) - lay.height // 2))
+
+
+def cross(img, cx, cy, r, u, col=(220, 50, 48)):
+    if u <= 0: return
+    d = ImageDraw.Draw(img)
+    for i, (a, b) in enumerate((((-1, -1), (1, 1)), ((1, -1), (-1, 1)))):
+        uu = min(1, max(0, u * 2 - i))
+        if uu <= 0: continue
+        p0 = (cx + a[0] * r, cy + a[1] * r); p1 = (p0[0] + (b[0] - a[0]) * r * uu, p0[1] + (b[1] - a[1]) * r * uu)
+        d.line([S(p0[0]), S(p0[1]), S(p1[0]), S(p1[1])], fill=col, width=S(16))
+
+
+# ---------- эпизод ----------
+class Ep:
+    def __init__(self, ep):
+        self.dir = ep
+        r = json.load(open(os.path.join(ep, "audio/result_final.json")))
+        self.words, self.lines, self.dur = r["words"], r["lines"], r["duration_seconds"]
+        self.lw = [[w for w in self.words if w["line"] == i] for i in range(len(self.lines))]
+        self.voice = os.path.join(ep, "audio/voice_final.wav")
+        sp = importlib.util.spec_from_file_location("shots", os.path.join(ep, "shots.py")); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
+        self.m = m; self.tail = getattr(m, "TAIL", 2.5); self.total = self.dur + self.tail
+        self.shots = sorted([(self.at(li, ph), sc, kw) for li, ph, sc, kw in m.SHOTS], key=lambda x: x[0])
+        self.ev = {}
+        for li, ph, name, kw in getattr(m, "EVENTS", []):
+            self.ev.setdefault(name, []).append((self.at(li, ph), kw))
+        v = load_wav(self.voice, 16000); hop = 16000 // FPS
+        rms = np.array([np.sqrt(np.mean(v[i * hop:(i + 1) * hop] ** 2) + 1e-9) for i in range(len(v) // hop + 1)])
+        self.env = np.clip(rms / (np.percentile(rms, 95) + 1e-6), 0, 1)
+
+    def at(self, li, phrase):
+        if li == -1: return self.dur + .3
+        if phrase is None: return self.lines[li]["start"]
+        p = [norm(x) for x in phrase.split() if norm(x)]
+        n = [norm(w["word"]) for w in self.lw[li]]
+        for i in range(len(n) - len(p) + 1):
+            if n[i:i + len(p)] == p: return self.lw[li][i]["start"]
+        raise KeyError(f"{phrase!r} нет в реплике {li}")
+
+    def t_ev(self, name, i=0, default=1e9):
+        e = self.ev.get(name, []); return e[i][0] if len(e) > i else default
+
+    def talk(self, t):
+        i = int(t * FPS)
+        return float(self.env[i]) if 0 <= i < len(self.env) else 0.
+
+    def shot(self, t):
+        cur = self.shots[0]
+        for s in self.shots:
+            if s[0] <= t: cur = s
+        return cur
+
+
+def blink_at(t, seed=0):
+    ph = (t + seed * 1.7) % 3.4; return ph < .12
+
+
+SCENES = {}
+def scene(fn): SCENES[fn.__name__] = fn; return fn
+
+
+def frame(ep, i):
+    t = i / FPS
+    t0, name, kw = ep.shot(t)
+    img = Image.new("RGBA", (S(W), S(H)), (0, 0, 0, 255))
+    SCENES[name](img, ep, t, t - t0, kw)
+    out = cv2.resize(np.asarray(img.convert("RGB")), (W, H), interpolation=cv2.INTER_AREA)
+    z = kw.get("zoom", .03)  # медленный наезд камеры внутри кадра
+    if z:
+        nxt = [s[0] for s in ep.shots if s[0] > t0] + [ep.total]
+        u = (t - t0) / max(.5, nxt[0] - t0); k = 1 + z * u
+        cx, cy = kw.get("focus", (W / 2, H / 2))
+        M = np.float32([[k, 0, cx * (1 - k)], [0, k, cy * (1 - k)]])
+        out = cv2.warpAffine(out, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    return out
+
+
+# ---------- рендер ----------
+ENC = ["-c:v", "libx264", "-preset", os.environ.get("PRESET", "veryfast"), "-crf", os.environ.get("CRF", "18"), "-pix_fmt", "yuv420p", "-g", "60"]
+
+
+def _worker(args):
+    ep_dir, lo, hi, seg = args
+    ep = Ep(ep_dir)
+    p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-"] + ENC + [seg], stdin=subprocess.PIPE)
+    for i in range(lo, hi):
+        p.stdin.write(frame(ep, i).tobytes())
+        if (i - lo) % 300 == 0: print(f"  [{os.path.basename(seg)}] {i - lo}/{hi - lo}", flush=True)
+    p.stdin.close(); p.wait()
+
+
+def music_bed(ep, out):
+    import beat as bt
+    sr = 44100; v = load_wav(ep.voice, sr); n = int(ep.total * sr)
+    voice = np.zeros(n, np.float32); voice[:min(n, len(v))] = v[:n]
+    m = bt.beat(ep.total, sr, style=getattr(ep.m, "MUSIC", "chill"))[:n]
+    env = np.convolve(np.abs(voice), np.ones(sr // 12) / (sr // 12), "same")
+    duck = 1 - .5 * np.clip(env / (np.percentile(env, 95) * .35 + 1e-6), 0, 1)
+    tt = np.arange(n) / sr
+    mix = voice * .95 + m * getattr(ep.m, "MUSIC_GAIN", .08) * duck * np.clip((ep.total - tt) / 1.5, 0, 1) * np.clip(tt / .8, 0, 1)
+    mix = mix / max(1, np.max(np.abs(mix)) / .97)
+    with wave.open(out, "w") as wf:
+        wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(sr); wf.writeframes((mix * 32767).astype(np.int16).tobytes())
+
+
+def srt(ep, out):
+    """Субтитры для YouTube (не вшиваются): куски по ~7 слов или до знака препинания."""
+    chunks, cur = [], []
+    for w in ep.words:
+        cur.append(w)
+        if len(cur) >= 7 or w["word"].rstrip().endswith((".", "!", "?", ",", ":", "—")) and len(cur) >= 3:
+            chunks.append(cur); cur = []
+    if cur: chunks.append(cur)
+    ts = lambda s: f"{int(s // 3600):02d}:{int(s % 3600 // 60):02d}:{int(s % 60):02d},{int(s * 1000 % 1000):03d}"
+    with open(out, "w") as f:
+        for k, c in enumerate(chunks, 1):
+            f.write(f"{k}\n{ts(c[0]['start'])} --> {ts(c[-1]['end'] + .15)}\n{' '.join(w['word'].strip() for w in c)}\n\n")
+
+
+def render(ep_dir, out):
+    ep = Ep(ep_dir); N = int(ep.total * FPS)
+    rng = os.environ.get("FRAME_RANGE")
+    if rng:
+        FR = os.environ.get("FRAMES", "/tmp/f16"); os.makedirs(FR, exist_ok=True)
+        a, b, *s = map(int, rng.split(":"))
+        for i in range(a, min(b, N), s[0] if s else 1): Image.fromarray(frame(ep, i)).save(f"{FR}/{i:05d}.jpg", quality=88)
+        print("stills ->", FR); return
+    procs = max(1, os.cpu_count() or 2)
+    tmp = os.path.splitext(out)[0] + "_parts"; os.makedirs(tmp, exist_ok=True)
+    bnd = [N * k // procs for k in range(procs + 1)]
+    jobs = [(ep_dir, bnd[k], bnd[k + 1], os.path.join(tmp, f"seg{k}.mp4")) for k in range(procs)]
+    import multiprocessing as mp
+    ps = [mp.get_context("fork").Process(target=_worker, args=(j,)) for j in jobs]
+    for p in ps: p.start()
+    for p in ps:
+        p.join()
+        if p.exitcode: raise SystemExit("render worker failed")
+    lst = os.path.join(tmp, "list.txt"); open(lst, "w").write("".join(f"file '{os.path.abspath(j[3])}'\n" for j in jobs))
+    wav = os.path.join(tmp, "mix.wav"); music_bed(ep, wav)
+    master_mux(lst, wav, out); srt(ep, os.path.splitext(out)[0] + ".srt"); print("done", out)
+
+
+if __name__ == "__main__":
+    import flat16 as F  # сцены регистрируются в модуле flat16, не в __main__
+    cmd, ep = sys.argv[1], sys.argv[2].rstrip("/")
+    if cmd == "render": F.render(ep, sys.argv[3])
+    elif cmd == "still":
+        e = F.Ep(ep); Image.fromarray(F.frame(e, int(float(sys.argv[3]) * FPS))).save(sys.argv[4], quality=92); print(sys.argv[4])
+else:
+    import flat16_scenes  # noqa: F401  (регистрирует сцены)
