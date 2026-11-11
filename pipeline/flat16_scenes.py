@@ -41,23 +41,23 @@ def kitchen(img, ep, t, dt, kw):
 @scene
 def jar_close(img, ep, t, dt, kw):
     d = ImageDraw.Draw(img)
+    fin = kw.get("final"); E = (lambda n: -1e9) if fin else ep.t_ev
     wall(d, (238, 226, 204)); table_fg(d, 860)
-    td = ep.t_ev("drain")
-    frac = 1 - .44 * ease((t - td) / 1.4)
+    frac = 1 - .44 * ease((t - E("drain")) / 1.4)
     jar(img, 760, 900, 380, 500, frac)
     sw = 4 * math.sin(t * 1.7)
-    ts = ep.t_ev("shake")
+    ts = E("shake")
     if ts < t < ts + .9: sw += 12 * math.sin((t - ts) * 38) * (1 - (t - ts) / .9)
     tagx, tagy = 1330, 400
     d.line([S(760), S(400), S(tagx - 230), S(tagy)], fill=OUT, width=S(4))
-    tn = ep.t_ev("new")
-    price_tag(img, tagx, tagy, "100 000 ₽", sw, struck=min(1, max(0, (t - ep.t_ev("strike")) / .45)),
-              new="≈ 56 000 ₽", new_u=min(1, max(0, (t - tn) / .7)))
-    label(img, t, ep.t_ev("label1"), "столько они могут купить", 1330, 720, RED, (1330, 560), 72)
-    tl = ep.t_ev("lock")
-    k = popin(t, tl)
-    if k: icon_paste(img, "Locked", 300, 330, 190 * k)
-    label(img, t, tl + .3, "никто не трогал", 300, 500, INKC, None, 68)
+    price_tag(img, tagx, tagy, "100 000 ₽", sw, struck=min(1, max(0, (t - E("strike")) / .45)),
+              new="≈ 56 000 ₽", new_u=min(1, max(0, (t - E("new")) / .7)))
+    if not fin:
+        label(img, t, ep.t_ev("label1"), "столько они могут купить", 1330, 720, RED, (1330, 560), 72)
+        tl = ep.t_ev("lock")
+        k = popin(t, tl)
+        if k: icon_paste(img, "Locked", 300, 330, 190 * k)
+        label(img, t, tl + .3, "никто не трогал", 300, 500, INKC, None, 68)
 
 
 import os
@@ -77,8 +77,8 @@ def bookshelf(d, x0, y0, w, h):
             rect(d, x, yb - 6 - bh, x + bw, yb - 6, cols[int(rng.integers(0, len(cols)))], 3, 3); x += bw + 4
 
 
-def room(d, col=(206, 214, 226), floor=(150, 128, 112)):
-    st = ROOM
+def room(d, col=(206, 214, 226), floor=(150, 128, 112), st=None):
+    st = st or ROOM
     if st == "loft":  # кирпич, большое окно, бетонный пол
         d.rectangle([0, 0, S(W), S(H)], fill=(190, 104, 84))
         for r, y in enumerate(range(0, 820, 44)):
@@ -129,7 +129,7 @@ def room(d, col=(206, 214, 226), floor=(150, 128, 112)):
 
 @scene
 def mad_talk(img, ep, t, dt, kw):
-    d = ImageDraw.Draw(img); rs = room(d, kw.get("wall", (206, 214, 226)))
+    d = ImageDraw.Draw(img); rs = room(d, kw.get("wall", (206, 214, 226)), st=kw.get("room"))
     if rs == "plain":
         rect(d, 230, 200, 560, 470, WHITE, 10, 6)  # постер с графиком
         pts = [(270, 420), (340, 380), (400, 400), (470, 300), (530, 250)]
@@ -202,7 +202,7 @@ def tg_badge(img, cx, cy, r, k=1.):
 
 @scene
 def tg_cta(img, ep, t, dt, kw):
-    d = ImageDraw.Draw(img); room(d, (214, 226, 240), (150, 128, 112))
+    d = ImageDraw.Draw(img); room(d, (214, 226, 240), (150, 128, 112), st=kw.get("room"))
     mad(img, ep, t, 560, 1080 + 520 * 1.35, 1000 * 1.35, [(tt, k["p"]) for tt, k in ep.ev.get("pose", [])])
     tc = ep.t_ev("card")
     if t > tc:  # карточка: знак Telegram + «таблица братьев»
@@ -235,3 +235,293 @@ def chapter(img, ep, t, dt, kw):
     k = pop(dt / .45)
     if k > 0: text(d, 960, 470, kw.get("n", "Глава"), 60 * k, (255, 214, 90), w=800)
     label(img, t, t - dt + .25, kw.get("title", ""), 960, 590, WHITE, None, 110)
+
+
+# ================= полный ролик: оверлеи и сцены глав =================
+import flat16 as _F
+from flat16 import font, MONT, HAND, hand_write as _hw
+import topviz
+
+COLS = {"red": RED, "ink": INKC, "white": WHITE, "yellow": (255, 214, 90), "green": GREEN, "blue": (42, 120, 220)}
+
+
+def hero(img, s, x, y, size, col="gold", k=1.):
+    if k <= 0: return
+    im = topviz.hero_text(s, int(S(size) * k), col)
+    img.alpha_composite(im, (S(x) - im.width // 2, S(y) - im.height // 2))
+
+
+def banner(img, n, title, u):
+    """Плашка главы слева сверху: выезжает, держится, уезжает (u 0..1 за всё время показа)."""
+    a = ease(min(1, u * 6)) * ease(min(1, (1 - u) * 6)); x = -620 + 680 * a
+    d = ImageDraw.Draw(img)
+    rect(d, x, 50, x + 600, 170, (36, 46, 72), 24, 0)
+    text(d, x + 36, 86, n, 30, (255, 214, 90), w=800, anchor="lm")
+    text(d, x + 36, 134, title, 40, WHITE, w=800, anchor="lm")
+
+
+def ice(img, x, y, u):
+    d = ImageDraw.Draw(img); k = 1 - .85 * ease(u)
+    pw = 120 + 220 * ease(u)
+    d.ellipse([S(x - pw), S(y - 20), S(x + pw), S(y + 26)], fill=(170, 210, 236))
+    if k > .05:
+        sz = 150 * k
+        rect(d, x - sz, y - 2 * sz, x + sz, y, (206, 236, 250), 30 * k, 6)
+        text(d, x, y - sz, "₽", 120 * k, (120, 170, 210), w=900)
+
+
+def draw_overlays(img, ep, t, shot_t0):
+    for t0, kw in ep.ev.get("ov", []):
+        if t0 < shot_t0 - .01 or t < t0: continue
+        dur = kw.get("dur", 1e9)
+        if t > t0 + dur: continue
+        dt = t - t0; k = kw["k"]; c = COLS.get(kw.get("col", "ink"), INKC)
+        if k == "icon":
+            kk = popin(t, t0)
+            if kk: icon_paste(img, kw["name"], kw["x"], kw["y"], kw.get("size", 220) * kk, rot=kw.get("rot", 0))
+        elif k == "label": label(img, t, t0, kw["s"], kw["x"], kw["y"], c, kw.get("arrow"), kw.get("size", 70))
+        elif k == "hero": hero(img, kw["s"], kw["x"], kw["y"], kw.get("size", 150), kw.get("hc", "gold"), pop(dt / .4))
+        elif k == "cross": cross(img, kw["x"], kw["y"], kw.get("r", 120), dt / .5)
+        elif k == "card": card(img, kw["x"], kw["y"], kw.get("w", 420), kw.get("h", 400), dt / .4, kw["icon"], kw["cap"], kw.get("sub"))
+        elif k == "banner": banner(img, kw["n"], kw["title"], dt / dur)
+        elif k == "ice": ice(img, kw["x"], kw["y"], dt / kw.get("melt", 6))
+        elif k == "tg": tg_badge(img, kw["x"], kw["y"], kw.get("r", 80), pop(dt / .45))
+        elif k == "frame":
+            dd = ImageDraw.Draw(img); a = .6 + .4 * math.sin(dt * 6)
+            dd.rectangle([S(14), S(14), S(W - 14), S(H - 14)], outline=tuple(int(v * a + 255 * (1 - a)) for v in RED), width=S(22))
+        elif k == "disc":
+            dd = ImageDraw.Draw(img); rect(dd, 360, 1000, 1560, 1056, (36, 46, 72), 20, 0)
+            text(dd, 960, 1028, kw.get("s", "Расчёт условный. Доходность не гарантирована. Не инвестиционная рекомендация."), 26, WHITE, w=600)
+        elif k == "dim":
+            img.alpha_composite(Image.new("RGBA", img.size, (250, 248, 240, int(210 * min(1, dt / .25)))))
+
+
+_F.OVERLAY.append(draw_overlays)
+
+
+def shelves(d, x0, x1, ys, seed=1):
+    rng = np.random.default_rng(seed); cols = [(220, 90, 80), (90, 150, 210), (240, 190, 70), (110, 180, 120), (230, 230, 220), (180, 120, 200)]
+    for y in ys:
+        rect(d, x0, y, x1, y + 16, (170, 170, 178), 3, 4); x = x0 + 14
+        while x < x1 - 60:
+            w_, h_ = rng.uniform(40, 80), rng.uniform(60, 120)
+            rect(d, x, y - h_, x + w_, y, cols[int(rng.integers(0, 6))], 6, 4); x += w_ + 10
+
+
+@scene
+def coupon(img, ep, t, dt, kw):
+    d = ImageDraw.Draw(img); room(d, st=kw.get("room", "modern"))
+    tc = ep.t_ev("coupon"); u = ease((t - tc) / .5)
+    ts = ep.t_ev("shrink"); sk = 1 - .25 * ease((t - ts) / 3)
+    cx, cy = 960, 520; w, h = 760 * sk, 380 * sk
+    if u < 1:  # купюра
+        a = 1 - u
+        rect(d, cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2, (138, 196, 128), 30, 6)
+        text(d, cx, cy, "1 000 ₽", 110 * sk, (60, 110, 56), w=900)
+    if u > 0:
+        rect(d, cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2, (255, 236, 170), 18, 6)
+        for k in range(14): d.line([S(cx - w / 2 + 120), S(cy - h / 2 + 14 + k * h / 14), S(cx - w / 2 + 120), S(cy - h / 2 + 14 + k * h / 14 + h / 28)], fill=(200, 170, 90), width=S(5))
+        text(d, cx - w / 2 + 62, cy, "ТАЛОН", 28 * sk, (170, 130, 60), w=900)
+        items = ("Bread", "Fuel pump", "House", "Airplane")
+        for i, nm in enumerate(items):
+            ti = ep.t_ev(f"ci{i}"); k = popin(t, ti)
+            gone = ts + .7 + i * .7
+            if t > gone: k *= max(0, 1 - (t - gone) / .4) if i >= 2 else 1
+            if k: icon_paste(img, nm, cx - w / 2 + 230 + i * 150 * sk, cy, 130 * sk * k)
+
+
+@scene
+def shop(img, ep, t, dt, kw):
+    d = ImageDraw.Draw(img); wall(d, (232, 236, 240), (200, 200, 206), 820)
+    shelves(d, 80, 1840, (300, 520, 740))
+    toon(img, "man1", 560, 1150, 1.15, t, 0., POSES["hold"], "worried", blink_at(t, 3))
+    icon_paste(img, "Basket", 640, 930, 200)
+    label(img, t, t - dt + .4, "обычный человек", 560, 160, INKC, None, 66)
+
+
+def basket(img, cx, by, n, tag, t0, t):
+    d = ImageDraw.Draw(img)
+    items = ("Bread", "Cheese wedge", "Glass of milk", "Red apple", "Carrot", "Egg")
+    for i in range(n):
+        icon_paste(img, items[i], cx - 150 + (i % 3) * 150, by - 230 - (i // 3) * 90, 130)
+    poly(d, [(cx - 260, by - 210), (cx + 260, by - 210), (cx + 210, by), (cx - 210, by)], (196, 140, 80), 6)
+    for k in range(1, 4): d.line([S(cx - 250 + k * 8), S(by - 210 + k * 52), S(cx + 250 - k * 8), S(by - 210 + k * 52)], fill=(160, 108, 58), width=S(5))
+    price_tag(img, cx, by + 90, tag, 0)
+
+
+@scene
+def baskets(img, ep, t, dt, kw):
+    d = ImageDraw.Draw(img); wall(d, (246, 240, 228), (226, 214, 196), 820)
+    t0 = t - dt
+    basket(img, 520, 760, 6, "1 000 ₽", t0, t); text(d, 520, 140, "2016", 70, INKC, w=900)
+    if t > t0 + 1.5:
+        basket(img, 1400, 760, 3, "1 000 ₽", t0, t); text(d, 1400, 140, "2025", 70, RED, w=900)
+    label(img, t, ep.t_ev("same1000"), "та же тысяча", 1400, 980, RED, None, 66)
+
+
+@scene
+def soviet(img, ep, t, dt, kw):
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, S(W), S(H)], fill=(232, 210, 170))
+    for y in range(0, 820, 70):
+        for x in range(0 if (y // 70) % 2 else 35, W, 70):
+            poly(d, [(x, y + 20), (x + 14, y + 6), (x + 28, y + 20), (x + 14, y + 34)], (220, 192, 148), 0)
+    d.rectangle([0, S(820), S(W), S(H)], fill=(150, 104, 70)); d.line([0, S(820), S(W), S(820)], fill=OUT, width=S(5))
+    rect(d, 1500, 220, 1780, 820, (246, 244, 236), 30, 6); d.line([S(1520), S(470), S(1760), S(470)], fill=OUT, width=S(4))
+    rect(d, 1740, 300, 1752, 420, (170, 170, 176), 4, 3)
+    toon(img, "kolya", 640, 1150, 1.2, t, 0., POSES["chest"] if kw.get("hold") else POSES["rest"], kw.get("expr", "neutral"), blink_at(t, 5))
+    rect(d, 1010, 520, 1250, 760, (70, 130, 90), 10, 6); text(d, 1130, 600, "СБЕР-", 30, (220, 236, 220), w=900); text(d, 1130, 640, "КНИЖКА", 30, (220, 236, 220), w=900)
+    if not kw.get("plain"):
+        label(img, t, t - dt + .5, "собирательный образ", 640, 140, INKC, (640, 270), 64)
+        tm = ep.t_ev("money10k")
+        k = popin(t, tm)
+        if k: price_tag(img, 1170, 400, "10 000 р.", -4)
+        k2 = popin(t, ep.t_ev("car"))
+        if k2: text(d, 1370, 640, "=", 90, INKC, w=900); icon_paste(img, "Automobile", 1360, 760, 200 * k2)
+
+
+@scene
+def boom(img, ep, t, dt, kw):
+    d = ImageDraw.Draw(img); d.rectangle([0, 0, S(W), S(H)], fill=(40, 40, 52))
+    text(d, 960, 150, "1992", 120, (255, 214, 90), w=900)
+    tb = ep.t_ev("x25")
+    if t > tb: hero(img, "×25", 960, 340, 170, "red", pop((t - tb) / .4)); label(img, t, tb + .2, "цены за год", 960, 470, WHITE, None, 66)
+    tp = ep.t_ev("pct")
+    sq = 1.
+    if t > tp:
+        u = min(1, (t - tp) / .35); y = -200 + (620 + 200) * ease(u)
+        hero(img, "2 500%", 960, y, 200, "red"); sq = 1 - .55 * ease((t - tp - .3) / .2) if t > tp + .3 else 1
+    hh = 220 * sq
+    rect(d, 830, 1000 - hh, 1090, 1000, (70, 130, 90), 10, 6)
+    if sq > .6: text(d, 960, 1000 - hh / 2, "СБЕРКНИЖКА", 30, (220, 236, 220), w=900)
+
+
+@scene
+def bread(img, ep, t, dt, kw):
+    d = ImageDraw.Draw(img); wall(d, (240, 228, 206)); table_fg(d, 840)
+    icon_paste(img, "Bread", 480, 640, 420)
+    for i, (key, s) in enumerate((("b1", "июнь 1992: 11 р."), ("b2", "ноябрь 1992: 20 р."), ("b3", "январь 1994: 300 р."))):
+        k = popin(t, ep.t_ev(key))
+        if k: price_tag(img, 1330, 210 + i * 210, s, -3 + 3 * i, col=(250, 214, 90) if i < 2 else (250, 160, 140), fs=44)
+    tc = ep.t_ev("notcar")
+    if t > tc:
+        img.alpha_composite(Image.new("RGBA", img.size, (250, 248, 240, int(225 * min(1, (t - tc) / .3)))))
+        icon_paste(img, "Automobile", 600, 480, 300); cross(img, 600, 480, 170, (t - tc - .2) / .5)
+        k = popin(t, ep.t_ev("loaves"))
+        if k:
+            for i in range(5): icon_paste(img, "Bread", 1150 + (i % 3) * 170, 400 + (i // 3) * 150, 150 * k)
+            label(img, t, ep.t_ev("loaves") + .2, "≈ 33 буханки", 1320, 760, RED, None, 80)
+
+
+@scene
+def exchange(img, ep, t, dt, kw):
+    d = ImageDraw.Draw(img); wall(d, (196, 200, 206), (150, 150, 156), 860)
+    rect(d, 560, 180, 1360, 860, (232, 222, 196), 10, 6); rect(d, 640, 520, 1280, 760, (170, 200, 220), 0, 5)
+    rect(d, 620, 230, 1300, 470, (24, 24, 28), 12, 6); text(d, 960, 280, "ОБМЕН ВАЛЮТ", 34, (200, 200, 200), w=800)
+    rates = kw.get("rates", [6]); tr = ep.t_ev("rates")
+    i = 0 if t < tr else min(len(rates) - 1, int((t - tr) / .55))
+    text(d, 960, 380, f"$ = {rates[i]} р.", 96, (255, 196, 60) if i == 0 else (255, 90, 70), w=900)
+    if kw.get("queue") and t > tr + .8:
+        for k, kind in enumerate(("man1", "woman", "man2", "kolya")):
+            toon(img, kind, 200 + k * 140 if k < 2 else 1560 + (k - 2) * 220, 1180, .8, t, 0., POSES["rest"], "worried", blink_at(t, k), seed=k)
+    if not kw.get("queue"): label(img, t, t - dt + .4, "август 1998", 960, 960, INKC, None, 76)
+
+
+@scene
+def tv(img, ep, t, dt, kw):
+    d = ImageDraw.Draw(img); room(d, st="living")
+    rect(d, 600, 220, 1320, 760, (90, 70, 60), 40, 6); rect(d, 660, 270, 1150, 700, (120, 140, 150), 30, 5)
+    for k in range(3): ell(d, 1235, 340 + k * 90, 28, 28, (60, 50, 44), 4)
+    rect(d, 760, 760, 800, 840, (60, 50, 44), 4, 4); rect(d, 1120, 760, 1160, 840, (60, 50, 44), 4, 4)
+    if (t * 12) % 1 < .5: d.line([S(670), S(300 + (t * 400) % 380), S(1140), S(300 + (t * 400) % 380)], fill=(140, 160, 170), width=S(6))
+    k = popin(t, t - dt + .2)
+    if k:
+        text(d, 905, 440, "«Девальвации", 52, WHITE, w=900); text(d, 905, 510, "не будет»", 52, WHITE, w=900)
+        text(d, 905, 620, "14.08.1998", 36, (255, 214, 90), w=800)
+
+
+@scene
+def brothers(img, ep, t, dt, kw):
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, S(W / 2), S(H)], fill=(214, 216, 222)); d.rectangle([S(W / 2), 0, S(W), S(H)], fill=(214, 236, 216))
+    d.rectangle([0, S(820), S(W), S(H)], fill=(170, 150, 130)); d.line([0, S(820), S(W), S(820)], fill=OUT, width=S(5))
+    d.rectangle([S(W / 2 - 12), 0, S(W / 2 + 12), S(H)], fill=OUT)
+    text(d, 480, 110, "Лёша", 64, INKC, w=900); text(d, 1440, 110, "Саша", 64, (40, 120, 80), w=900)
+    toon(img, "lesha", 420, 1150, 1.05, t, 0., POSES["rest"], kw.get("le", "neutral"), blink_at(t, 1), seed=1)
+    toon(img, "sasha", 1360, 1150, 1.05, t, 0., POSES["rest"], "neutral", blink_at(t, 2), seed=2)
+    tb = ep.t_ev("box")
+    if t > tb:  # коробка Лёши
+        k = pop((t - tb) / .4); rect(d, 640, 900 - 150 * k, 900, 900, (196, 150, 100), 8, 6)
+        text(d, 770, 900 - 75 * k, "₽", 70 * k, (120, 84, 50), w=900)
+        label(img, t, ep.t_ev("safer"), "«так надёжнее»", 480, 230, INKC, None, 62)
+    tp = ep.t_ev("plant")
+    if t > tp:  # дерево Саши растёт
+        g = ease((t - tp) / 8)
+        rect(d, 1600, 800, 1760, 900, (200, 110, 80), 10, 6)
+        d.line([S(1680), S(800), S(1680), S(800 - 380 * g)], fill=(110, 80, 50), width=S(16))
+        for k in range(int(1 + 7 * g)):
+            yy = 800 - 60 - k * 42 * g * 1.2; xx = 1680 + (-1) ** k * (40 + 10 * k)
+            icon_paste(img, "Coin", xx, yy, 70)
+        tm = ep.t_ev("many")
+        if t > tm:
+            label(img, t, tm, "в несколько мест", 1440, 230, (40, 120, 80), None, 62)
+
+
+@scene
+def columns(img, ep, t, dt, kw):
+    d = ImageDraw.Draw(img); wall(d, (246, 244, 236), (226, 222, 210), 900)
+    u = ease(dt / 1.2); base = 880
+    for x, v, lab, col in ((620, 600, "Лёша: 600 тыс.", (170, 172, 180)), (1300, 820, "Саша: 820 тыс.", (42, 120, 220))):
+        hh = v / 820 * 520 * u
+        rect(d, x - 140, base - hh, x + 140, base, col, 14, 6)
+        if u > .9: text(d, x, base - hh - 50, lab, 46, INKC, w=900)
+    label(img, t, ep.t_ev("joke"), "«И ради этого ты всё это читал?»", 960, 110, RED, None, 68)
+
+
+@scene
+def snowball(img, ep, t, dt, kw):
+    d = ImageDraw.Draw(img); d.rectangle([0, 0, S(W), S(H)], fill=(200, 228, 246))
+    poly(d, [(0, 220), (W, 900), (W, H + 20), (0, H + 20)], (250, 252, 255), 6)
+    u = min(1, dt / 9); x = 120 + 1500 * ease(u); y = 220 + (900 - 220) * (x / W)
+    r = 30 + 190 * u ** 1.7
+    ell(d, x, y - r - 4, r, r, WHITE, 6); d.arc([S(x - r * .6), S(y - r * 1.6), S(x + r * .3), S(y - r * .7)], 200, 320, fill=(200, 220, 236), width=S(6))
+    label(img, t, ep.t_ev("compound"), "проценты на проценты", 1300, 220, INKC, None, 74)
+
+
+@scene
+def bigchart(img, ep, t, dt, kw):
+    d = ImageDraw.Draw(img); wall(d, (248, 248, 244))
+    x0, x1, y0, yb = 220, 1500, 160, 860
+    d.line([S(x0), S(yb), S(x1), S(yb)], fill=(150, 150, 160), width=S(4))
+    for yr in (0, 5, 10, 15, 20): text(d, x0 + (x1 - x0) * yr / 20, yb + 40, f"{yr} лет", 30, (110, 110, 120), w=600)
+    series = (("Лёша: ~0,75 млн", (170, 172, 180), (0, .45, .67, .75, .75)), ("вклад: ~1,84 млн", (110, 160, 120), (0, .55, 1.02, 1.44, 1.84)), ("Саша: ~3,08 млн", (42, 120, 220), (0, .61, 1.28, 2.08, 3.08)))
+    for i, (lab, col, vals) in enumerate(series):
+        ti = ep.t_ev(f"line{i}", default=t - dt + i * 1.5)
+        g = min(1, max(0, (t - ti) / 2.5))
+        if g <= 0: continue
+        n = 40; pts = []
+        for j in range(int(n * g) + 1):
+            s_ = j / n * 4; a = int(min(3, s_)); f = s_ - a
+            v = vals[a] + (vals[a + 1] - vals[a]) * f
+            pts.append((x0 + (x1 - x0) * s_ / 4, yb - v / 3.1 * (yb - y0)))
+        if len(pts) > 1: d.line([(S(a), S(b)) for a, b in pts], fill=col, width=S(12 if i == 2 else 8), joint="curve")
+        if g >= 1: text(d, x1 + 20, pts[-1][1], lab, 36, col if i else (120, 122, 130), w=900, anchor="lm")
+    text(d, x0, 100, "Сколько это в сегодняшних деньгах, млн ₽", 34, INKC, w=700, anchor="lm")
+    tx = ep.t_ev("x4")
+    if t > tx: hero(img, "×4", 860, 360, 200, "green", pop((t - tx) / .4))
+
+
+@scene
+def credit(img, ep, t, dt, kw):
+    d = ImageDraw.Draw(img); wall(d, (232, 232, 240), (196, 196, 210), 820)
+    toon(img, "man1", 520, 1150, 1.05, t, 0., POSES["rest"], "neutral", blink_at(t, 2))
+    toon(img, "man2", 1400, 1150, 1.05, t, 0., POSES["rest"], "worried", blink_at(t, 4))
+    tr = ep.t_ev("rich")
+    if t > tr: icon_paste(img, "House", 520, 280, 260 * pop((t - tr) / .4)); label(img, t, tr + .3, "богатеет", 520, 470, GREEN, None, 72)
+    ts = ep.t_ev("sink")
+    if t > ts:
+        n = min(7, int((t - ts) / .25) + 1)
+        for k in range(n): icon_paste(img, "Page facing up", 1300 + (k % 3) * 90, 330 - k * 26, 150, rot=(-10 + 7 * k) % 20 - 10)
+        label(img, t, ts + .4, "тонет в кредитах", 1400, 520, RED, None, 72)
+    tp = ep.t_ev("part2")
+    if t > tp: hero(img, "ЧАСТЬ 2", 960, 120, 110, "blue", pop((t - tp) / .4))

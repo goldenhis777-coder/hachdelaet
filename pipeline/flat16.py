@@ -81,6 +81,9 @@ TOONS = {
     "man1": dict(hair=(120, 78, 44), top=(70, 120, 170), top2=(56, 98, 142), style="short"),
     "man2": dict(hair=(30, 30, 34), top=(186, 92, 72), top2=(158, 74, 58), style="buzz", glasses=True),
     "woman": dict(hair=(150, 72, 52), top=(176, 128, 186), top2=(150, 104, 160), style="long"),
+    "kolya": dict(hair=(170, 170, 176), top=(150, 104, 72), top2=(124, 84, 58), style="short", mustache=True, glasses=True),
+    "lesha": dict(hair=(110, 72, 40), top=(150, 156, 166), top2=(126, 132, 142), style="short"),
+    "sasha": dict(hair=(110, 72, 40), top=(60, 140, 110), top2=(46, 116, 90), style="short"),
 }
 POSES = {  # (локоть, кисть) правой и левой руки относительно основания торса
     "rest":    {"R": ((165, -150), (160, -40)), "L": ((-165, -150), (-160, -40))},
@@ -160,6 +163,8 @@ def toon(img, kind, x, y, sc, t, talk=0., pose=None, expr="neutral", blink=False
             d.ellipse([S(cx - 30 * sc), S(hy - 22 * sc), S(cx + 30 * sc), S(hy + 34 * sc)], outline=OUT, width=S(6 * sc))
         d.line([S(hx - 12 * sc), S(hy), S(hx + 12 * sc), S(hy)], fill=OUT, width=S(6 * sc))
     my = hy + 58 * sc
+    if sp.get("mustache"):
+        poly(d, [(hx - 46 * sc, my - 10 * sc), (hx, my - 26 * sc), (hx + 46 * sc, my - 10 * sc), (hx + 30 * sc, my - 2 * sc), (hx, my - 12 * sc), (hx - 30 * sc, my - 2 * sc)], sp["hair"], 4 * sc)
     if expr == "surprised" and talk < .2:
         ell(d, hx, my, 13 * sc, 17 * sc, (120, 40, 46), 5 * sc)
     elif talk > .08:
@@ -348,11 +353,11 @@ def calendar(img, cx, cy, year, flip=0.):
     text(d, cx, cy + 25, str(year), 78 * (1 + .18 * max(0., 1 - flip * 4)), OUT, w=900)
 
 
-def price_tag(img, cx, cy, s, rot=0., col=(250, 214, 90), tc=OUT, struck=0., new=None, new_u=0.):
+def price_tag(img, cx, cy, s, rot=0., col=(250, 214, 90), tc=OUT, struck=0., new=None, new_u=0., fs=64):
     tag = Image.new("RGBA", (S(560), S(300)), (0, 0, 0, 0)); d = ImageDraw.Draw(tag)
     poly(d, [(60, 40), (520, 40), (520, 260), (60, 260), (10, 150)], col, 6)
     ell(d, 52, 150, 14, 14, (255, 250, 230), 5)
-    text(d, 290, 150 - (40 if new else 0) * (1 if new_u > 0 else 0), s, 64, tc, w=900)
+    text(d, 290, 150 - (40 if new else 0) * (1 if new_u > 0 else 0), s, fs, tc, w=900)
     if struck > 0:
         L = 330 * struck
         d.line([S(125), S(150 - (40 if new_u > 0 else 0)), S(125 + L), S(150 - (40 if new_u > 0 else 0))], fill=(214, 50, 48), width=S(10))
@@ -468,6 +473,7 @@ def blink_at(t, seed=0):
 
 
 SCENES = {}
+OVERLAY = []
 def scene(fn): SCENES[fn.__name__] = fn; return fn
 
 
@@ -476,6 +482,7 @@ def frame(ep, i):
     t0, name, kw = ep.shot(t)
     img = Image.new("RGBA", (S(W), S(H)), (0, 0, 0, 255))
     SCENES[name](img, ep, t, t - t0, kw)
+    if OVERLAY: OVERLAY[0](img, ep, t, t0)
     out = cv2.resize(np.asarray(img.convert("RGB")), (W, H), interpolation=cv2.INTER_AREA)
     z = kw.get("zoom", .03)  # медленный наезд камеры внутри кадра
     if z:
