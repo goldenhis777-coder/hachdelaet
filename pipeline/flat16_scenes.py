@@ -60,17 +60,83 @@ def jar_close(img, ep, t, dt, kw):
     label(img, t, tl + .3, "никто не трогал", 300, 500, INKC, None, 68)
 
 
+import os
+import numpy as np
+ROOM = os.environ.get("ROOM", "plain")
+
+
+def bookshelf(d, x0, y0, w, h):
+    rect(d, x0, y0, x0 + w, y0 + h, (150, 104, 70), 6, 6)
+    rng = np.random.default_rng(int(x0)); rows = 3; rh = (h - 30) / rows
+    cols = [(196, 72, 64), (64, 120, 176), (232, 184, 72), (84, 150, 104), (120, 92, 160), (230, 230, 220)]
+    for r in range(rows):
+        yb = y0 + 15 + rh * (r + 1); x = x0 + 18
+        d.rectangle([S(x0 + 10), S(yb - 6), S(x0 + w - 10), S(yb + 4)], fill=(120, 80, 52))
+        while x < x0 + w - 40:
+            bw, bh = rng.uniform(18, 34), rh * rng.uniform(.62, .9)
+            rect(d, x, yb - 6 - bh, x + bw, yb - 6, cols[int(rng.integers(0, len(cols)))], 3, 3); x += bw + 4
+
+
 def room(d, col=(206, 214, 226), floor=(150, 128, 112)):
+    st = ROOM
+    if st == "loft":  # кирпич, большое окно, бетонный пол
+        d.rectangle([0, 0, S(W), S(H)], fill=(190, 104, 84))
+        for r, y in enumerate(range(0, 820, 44)):
+            off = 0 if r % 2 else 60
+            for x in range(-120 + off, W, 120): d.rectangle([S(x + 3), S(y + 3), S(x + 117), S(y + 41)], fill=(204, 118, 96))
+        rect(d, 1240, 120, 1760, 640, (60, 64, 70), 4, 6); rect(d, 1260, 140, 1740, 620, (176, 214, 236), 0, 0)
+        for x in (1420, 1580): d.line([S(x), S(140), S(x), S(620)], fill=(60, 64, 70), width=S(10))
+        d.line([S(1260), S(380), S(1740), S(380)], fill=(60, 64, 70), width=S(10))
+        d.rectangle([0, S(820), S(W), S(H)], fill=(150, 152, 156)); d.line([0, S(820), S(W), S(820)], fill=OUT, width=S(5))
+        return "loft"
+    if st == "study":  # кабинет: деревянные панели, книжный шкаф, лампа
+        d.rectangle([0, 0, S(W), S(H)], fill=(232, 220, 196))
+        d.rectangle([0, S(560), S(W), S(820)], fill=(176, 128, 88))
+        for x in range(0, W, 160): d.line([S(x), S(560), S(x), S(820)], fill=(150, 106, 72), width=S(4))
+        d.line([0, S(560), S(W), S(560)], fill=OUT, width=S(5))
+        bookshelf(d, 1360, 140, 420, 640)
+        rect(d, 140, 170, 480, 420, (255, 250, 236), 4, 6); rect(d, 165, 195, 455, 395, (120, 168, 120), 0, 3)
+        d.rectangle([0, S(820), S(W), S(H)], fill=(120, 84, 60)); d.line([0, S(820), S(W), S(820)], fill=OUT, width=S(5))
+        return "study"
+    if st == "living":  # гостиная: обои в полоску, торшер, ковёр
+        d.rectangle([0, 0, S(W), S(H)], fill=(222, 232, 222))
+        for x in range(0, W, 90): d.rectangle([S(x), 0, S(x + 40), S(820)], fill=(210, 224, 212))
+        d.rectangle([0, S(820), S(W), S(H)], fill=(196, 160, 120)); d.line([0, S(820), S(W), S(820)], fill=OUT, width=S(5))
+        rect(d, 1560, 360, 1572, 800, (80, 80, 86), 4, 4); poly(d, [(1490, 360), (1640, 360), (1610, 250), (1520, 250)], (250, 214, 130), 5)
+        rect(d, 150, 160, 470, 400, (255, 252, 244), 6, 6); rect(d, 172, 182, 448, 378, (250, 200, 150), 0, 3)
+        ell(d, 330, 290, 60, 60, (240, 150, 100), 0)
+        return "living"
+    if st == "night":  # вечер: тёмно-синие стены, окно с огнями, тёплая лампа
+        d.rectangle([0, 0, S(W), S(H)], fill=(52, 62, 96))
+        rect(d, 1280, 130, 1760, 600, (40, 44, 60), 6, 6); rect(d, 1300, 150, 1740, 580, (24, 30, 58), 0, 0)
+        rng = np.random.default_rng(5)
+        for _ in range(60):
+            x, y = rng.uniform(1310, 1720), rng.uniform(330, 570)
+            d.rectangle([S(x), S(y), S(x + 10), S(y + 14)], fill=(250, 214, 120) if rng.random() < .6 else (110, 130, 180))
+        d.ellipse([S(80), S(80), S(700), S(700)], fill=(70, 78, 108))
+        rect(d, 360, 120, 372, 330, (30, 30, 36), 3, 3); poly(d, [(290, 330), (440, 330), (410, 410), (320, 410)], (250, 206, 120), 5)
+        d.rectangle([0, S(820), S(W), S(H)], fill=(70, 58, 64)); d.line([0, S(820), S(W), S(820)], fill=OUT, width=S(5))
+        return "night"
+    if st == "modern":  # минимализм: двухцветная стена, полка с растениями, светлый пол
+        d.rectangle([0, 0, S(W), S(H)], fill=(244, 240, 234))
+        d.polygon([(0, 0), (S(820), 0), (S(520), S(820)), (0, S(820))], fill=(250, 214, 170))
+        rect(d, 1300, 330, 1760, 352, (60, 60, 66), 4, 4)
+        d.rectangle([0, S(820), S(W), S(H)], fill=(212, 200, 186)); d.line([0, S(820), S(W), S(820)], fill=OUT, width=S(5))
+        return "modern"
     wall(d, col, floor, 820)
+    return "plain"
 
 
 @scene
 def mad_talk(img, ep, t, dt, kw):
-    d = ImageDraw.Draw(img); room(d, kw.get("wall", (206, 214, 226)))
-    rect(d, 230, 200, 560, 470, WHITE, 10, 6)  # постер с графиком
-    pts = [(270, 420), (340, 380), (400, 400), (470, 300), (530, 250)]
-    d.line([(S(x), S(y)) for x, y in pts], fill=(60, 150, 90), width=S(10), joint="curve")
-    icon_paste(img, "Potted plant", 1620, 690, 260)
+    d = ImageDraw.Draw(img); rs = room(d, kw.get("wall", (206, 214, 226)))
+    if rs == "plain":
+        rect(d, 230, 200, 560, 470, WHITE, 10, 6)  # постер с графиком
+        pts = [(270, 420), (340, 380), (400, 400), (470, 300), (530, 250)]
+        d.line([(S(x), S(y)) for x, y in pts], fill=(60, 150, 90), width=S(10), joint="curve")
+    if rs in ("plain", "modern", "loft"):
+        icon_paste(img, "Potted plant", 1620 if rs != "modern" else 1440, 690 if rs != "modern" else 250, 260 if rs != "modern" else 150)
+    if rs == "modern": icon_paste(img, "Cactus", 1640, 260, 130)
     sc = kw.get("sc", 1.3)
     mad(img, ep, t, kw.get("x", 960), 1080 + 520 * sc, 1000 * sc, [(tt, k["p"]) for tt, k in ep.ev.get("pose", [])])
     if "q" in kw:

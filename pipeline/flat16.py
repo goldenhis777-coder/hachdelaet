@@ -247,7 +247,68 @@ def mad(img, ep, t, cx, floor, h, seq=(), talk=True):
 
 
 # ---------- сцены ----------
+BG_STYLE = os.environ.get("BG_STYLE", "room")
+
+
 def wall(d, col, floor=None, fy=780):
+    """Фон сцены. BG_STYLE: room — комната; notebook — тетрадь в клетку; studio — студийный градиент с бликом."""
+    st = BG_STYLE
+    if st == "notebook":
+        d.rectangle([0, 0, S(W), S(H)], fill=(250, 248, 240))
+        for x in range(0, W + 1, 44): d.line([S(x), 0, S(x), S(H)], fill=(206, 222, 238), width=S(2))
+        for y in range(0, H + 1, 44): d.line([0, S(y), S(W), S(y)], fill=(206, 222, 238), width=S(2))
+        d.line([S(150), 0, S(150), S(H)], fill=(236, 150, 150), width=S(4))
+        if floor: d.rectangle([0, S(fy + 40), S(W), S(H)], fill=(236, 232, 220)); d.line([0, S(fy + 40), S(W), S(fy + 40)], fill=(190, 186, 176), width=S(4))
+        return
+    if st == "studio":
+        top, bot = (46, 64, 104), (98, 132, 190)
+        for y in range(0, S(H), 8):
+            u = y / S(H); c = tuple(int(top[i] + (bot[i] - top[i]) * u) for i in range(3))
+            d.rectangle([0, y, S(W), y + 8], fill=c)
+        d.ellipse([S(W / 2 - 700), S(120), S(W / 2 + 700), S(1100)], fill=(120, 154, 210))
+        d.ellipse([S(W / 2 - 520), S(220), S(W / 2 + 520), S(1000)], fill=(140, 172, 222))
+        if floor: d.rectangle([0, S(fy + 40), S(W), S(H)], fill=(58, 78, 122))
+        return
+    if st == "chalk":
+        d.rectangle([0, 0, S(W), S(H)], fill=(46, 72, 62))
+        rng = np.random.default_rng(3)
+        for _ in range(26):  # следы мела
+            x, y, L = rng.uniform(0, W), rng.uniform(0, H), rng.uniform(80, 260)
+            d.line([S(x), S(y), S(x + L), S(y + rng.uniform(-20, 20))], fill=(62, 90, 78), width=S(rng.uniform(8, 22)))
+        d.rectangle([0, 0, S(W), S(18)], fill=(150, 108, 70)); d.rectangle([0, S(H - 18), S(W), S(H)], fill=(150, 108, 70))
+        if floor: d.rectangle([0, S(fy + 40), S(W), S(H)], fill=(40, 62, 54))
+        return
+    if st == "doodle":
+        d.rectangle([0, 0, S(W), S(H)], fill=(252, 238, 214))
+        c = (240, 220, 190); k = 0
+        for y in range(40, H, 150):
+            for x in range(40 + (75 if (y // 150) % 2 else 0), W, 150):
+                k += 1; m = k % 4
+                if m == 0: d.ellipse([S(x - 22), S(y - 22), S(x + 22), S(y + 22)], outline=c, width=S(5)); d.text((S(x), S(y)), "₽", font=font(MONT, S(26), 800), fill=c, anchor="mm")
+                elif m == 1: d.line([S(x - 26), S(y + 16), S(x - 6), S(y - 2), S(x + 6), S(y + 8), S(x + 26), S(y - 18)], fill=c, width=S(5))
+                elif m == 2: d.rounded_rectangle([S(x - 28), S(y - 16), S(x + 28), S(y + 16)], S(5), outline=c, width=S(5))
+                else: d.text((S(x), S(y)), "%", font=font(MONT, S(40), 800), fill=c, anchor="mm")
+        if floor: d.rectangle([0, S(fy + 40), S(W), S(H)], fill=(240, 214, 176)); d.line([0, S(fy + 40), S(W), S(fy + 40)], fill=OUT, width=S(5))
+        return
+    if st == "shapes":
+        d.rectangle([0, 0, S(W), S(H)], fill=(236, 240, 248))
+        for (x, y, r, c) in ((1650, 180, 260, (255, 214, 120)), (260, 900, 320, (186, 222, 200)), (1500, 950, 200, (246, 190, 190)), (380, 160, 140, (190, 210, 246))):
+            d.ellipse([S(x - r), S(y - r), S(x + r), S(y + r)], fill=c)
+        if floor: d.rectangle([0, S(fy + 40), S(W), S(H)], fill=(218, 224, 238))
+        return
+    if st == "city":
+        top, bot = (196, 226, 246), (240, 246, 252)
+        for y in range(0, S(H), 8):
+            u = y / S(H); d.rectangle([0, y, S(W), y + 8], fill=tuple(int(top[i] + (bot[i] - top[i]) * u) for i in range(3)))
+        rng = np.random.default_rng(7); x = 0
+        while x < W:
+            w_, h_ = rng.uniform(90, 180), rng.uniform(180, 460)
+            d.rectangle([S(x), S(780 - h_), S(x + w_), S(800)], fill=(174, 196, 218))
+            for wy in range(int(780 - h_ + 30), 760, 50):
+                for wx in range(int(x + 20), int(x + w_ - 20), 36): d.rectangle([S(wx), S(wy), S(wx + 16), S(wy + 22)], fill=(204, 222, 238))
+            x += w_ + rng.uniform(6, 30)
+        d.rectangle([0, S(780), S(W), S(H)], fill=(150, 170, 150)) if floor else None
+        return
     d.rectangle([0, 0, S(W), S(H)], fill=col)
     if floor: d.rectangle([0, S(fy), S(W), S(H)], fill=floor); d.line([0, S(fy), S(W), S(fy)], fill=OUT, width=S(5))
 
@@ -333,6 +394,7 @@ def label(img, t, t0, s, x, y, col, arrow_to=None, size=66):
     """Рукописная подпись со стрелкой (стрелка выходит с той стороны подписи, где цель), появляется с t0."""
     u = (t - t0) / .55
     if u <= 0: return
+    if BG_STYLE == "chalk": col = (255, 236, 150) if col[0] > 150 and col[1] < 120 else (245, 245, 240)
     hand_write(img, x, y, s, size, col, min(1, u))
     if arrow_to:
         start = (x, y - size * .6) if arrow_to[1] < y else (x, y + size * .6)
