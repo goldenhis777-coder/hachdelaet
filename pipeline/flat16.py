@@ -69,6 +69,7 @@ def text(d, x, y, s, size, fill, f=MONT, w=800, anchor="mm", stroke=0, sc=OUT):
 
 
 def icon_paste(img, name, cx, cy, size, alpha=1., rot=0):
+    if S(size) < 4: return
     ic = topviz.icon(name, S(size))
     if rot: ic = ic.rotate(rot, Image.BICUBIC, expand=True)
     if alpha < 1: a = ic.split()[3].point(lambda v: int(v * alpha)); ic.putalpha(a)

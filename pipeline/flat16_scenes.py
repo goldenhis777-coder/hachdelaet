@@ -192,7 +192,7 @@ def endcard(img, ep, t, dt, kw):
 
 def tg_badge(img, cx, cy, r, k=1.):
     """Круглый знак Telegram (голубой круг с самолётиком), нарисован кодом."""
-    if k <= 0: return
+    if k <= 0 or r * k < 3: return
     r *= k; d = ImageDraw.Draw(img)
     ell(d, cx, cy, r, r, (42, 171, 238), 6)
     P = lambda x, y: (cx + (x - .5) * 2 * r, cy + (y - .5) * 2 * r)
@@ -246,7 +246,7 @@ COLS = {"red": RED, "ink": INKC, "white": WHITE, "yellow": (255, 214, 90), "gree
 
 
 def hero(img, s, x, y, size, col="gold", k=1.):
-    if k <= 0: return
+    if k <= 0 or size * k < 6: return
     im = topviz.hero_text(s, int(S(size) * k), col)
     img.alpha_composite(im, (S(x) - im.width // 2, S(y) - im.height // 2))
 
