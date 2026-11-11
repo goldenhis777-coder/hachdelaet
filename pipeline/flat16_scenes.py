@@ -122,3 +122,50 @@ def endcard(img, ep, t, dt, kw):
     k = pop(dt / .5)
     text(d, 960, 470, "МЭД ИНВЕСТОР", 130 * k if k > 0 else 1, WHITE, w=900)
     label(img, t, t - dt + .4, "Часть 1. Почему умные перестают копить", 960, 620, (255, 214, 90), None, 64)
+
+
+def tg_badge(img, cx, cy, r, k=1.):
+    """Круглый знак Telegram (голубой круг с самолётиком), нарисован кодом."""
+    if k <= 0: return
+    r *= k; d = ImageDraw.Draw(img)
+    ell(d, cx, cy, r, r, (42, 171, 238), 6)
+    P = lambda x, y: (cx + (x - .5) * 2 * r, cy + (y - .5) * 2 * r)
+    poly(d, [P(.22, .49), P(.76, .27), P(.67, .74), P(.50, .62), P(.41, .70), P(.40, .58)], WHITE, 0)
+    poly(d, [P(.40, .58), P(.66, .36), P(.45, .60)], (200, 226, 240), 0)
+
+
+@scene
+def tg_cta(img, ep, t, dt, kw):
+    d = ImageDraw.Draw(img); room(d, (214, 226, 240), (150, 128, 112))
+    mad(img, ep, t, 560, 1080 + 520 * 1.35, 1000 * 1.35, [(tt, k["p"]) for tt, k in ep.ev.get("pose", [])])
+    tc = ep.t_ev("card")
+    if t > tc:  # карточка: знак Telegram + «таблица братьев»
+        u = ease((t - tc) / .45); x0 = 1060 + 700 * (1 - u)
+        rect(d, x0, 150, x0 + 760, 760, WHITE, 36, 6)
+        tg_badge(img, x0 + 120, 260, 70, pop((t - tc) / .5))
+        text(d, x0 + 215, 235, "Telegram", 50, OUT, w=900, anchor="lm")
+        text(d, x0 + 215, 290, "t.me/Mad_Invest", 34, (42, 140, 210), w=700, anchor="lm")
+        # мини-график братьев: серая и синяя линии
+        gx0, gx1, gy0, gy1 = x0 + 70, x0 + 600, 400, 690
+        d.line([S(gx0), S(gy1), S(gx1), S(gy1)], fill=(200, 200, 206), width=S(4))
+        g = min(1, max(0, (t - tc - .4) / 1.2)); n = 24; k = max(2, int(n * g))
+        les = [(gx0 + (gx1 - gx0) * i / n, gy1 - 70 * (1 - math.exp(-i / 6))) for i in range(k + 1)]
+        sas = [(gx0 + (gx1 - gx0) * i / n, gy1 - 260 * (i / n) ** 1.6) for i in range(k + 1)]
+        d.line([(S(a), S(b)) for a, b in les], fill=(170, 172, 180), width=S(9), joint="curve")
+        d.line([(S(a), S(b)) for a, b in sas], fill=(42, 120, 220), width=S(11), joint="curve")
+        if g >= 1:
+            text(d, gx1 + 20, les[-1][1], "Лёша", 34, (120, 122, 130), w=800, anchor="lm")
+            text(d, gx1 + 20, sas[-1][1], "Саша", 34, (42, 120, 220), w=900, anchor="lm")
+        ty = ep.t_ev("you")
+        label(img, t, ty, "а ты кто?", x0 + 330, 470, RED, None, 76)
+    tl = ep.t_ev("link")
+    if t > tl:
+        label(img, t, tl, "первая строка в описании", 1440, 880, RED, (1440, 1040), 70)
+
+
+@scene
+def chapter(img, ep, t, dt, kw):
+    d = ImageDraw.Draw(img); d.rectangle([0, 0, S(W), S(H)], fill=(36, 46, 72))
+    k = pop(dt / .45)
+    if k > 0: text(d, 960, 470, kw.get("n", "Глава"), 60 * k, (255, 214, 90), w=800)
+    label(img, t, t - dt + .25, kw.get("title", ""), 960, 590, WHITE, None, 110)
