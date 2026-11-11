@@ -7,7 +7,7 @@
     SHOTS = [(line, "якорь"|None, "scene", {параметры}), ...]   — смена кадра
     EVENTS = [(line, "якорь"|None, "event", {параметры}), ...]  — события внутри кадра
 """
-import importlib.util, json, math, os, subprocess, sys, wave
+import importlib.util, json, math, os, re, subprocess, sys, wave
 import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 
@@ -186,6 +186,64 @@ def hair(d, sp, hx, hy, r, sc):
         pts = [(hx - r * 1.04, y0), (hx - r * .4, hy - r * .22), (hx + r * .2, hy - r * .3), (hx + r * 1.04, y0 - r * .1), (hx + r * 1.04, hy - r * .6), (hx - r * 1.04, hy - r * .6)]
     P = [(S(px), S(py)) for px, py in pts]
     d.polygon(P, fill=c); d.line(P[:-2], fill=OUT, width=S(6 * sc), joint="curve")
+
+
+# ---------- Мэд: готовый риг из шортсов (rig/rig2.py) ----------
+MAD_POSE = {"rest": "REST", "up": "UP", "present": "PRESENT", "shrug": "WIDE", "hold": "PRESENT", "chest": "CHEST", "one": "ONE", "thumb": "THUMB", "wave": "WAVE"}
+_RIG = {}
+
+
+def _rig():
+    if not _RIG:
+        sys.path.insert(0, os.path.join(ROOT, "rig"))
+        from rig2 import Rig2
+        import puppet_duo as pd
+        r = Rig2(ball=True); _RIG.update(r=r, bb=r.body.im.getbbox(), GA=pd.GA, lerp=pd.lerp_pose, sd=pd.sd)
+    return _RIG
+
+
+def mad_pose(seq, t):
+    R = _rig(); GA = R["GA"]
+    cur, prev, t0 = "rest", "rest", -9
+    for tt, nm in seq:
+        if tt <= t: prev, cur, t0 = cur, nm, tt
+    p = R["lerp"](GA[MAD_POSE[prev]], GA[MAD_POSE[cur]], ease((t - t0) / .35))
+    out = {}
+    for sd_, (th, pf, hand, ph) in p.items():  # лёгкое «живое» покачивание рук
+        g = 1 if sd_ == "R" else -1
+        if abs(R["sd"](pf, 90)) > 25:
+            pf += 2.2 * math.sin(t * 2.1 + (0 if g > 0 else 1.7)); th += 2.5 * math.sin(t * 1.7 + (0 if g > 0 else 2.1))
+        out[sd_] = (th, pf, hand, ph)
+    return out
+
+
+def mad_mouth(ep, t, on=True):
+    if not on: return "closed"
+    for w in ep.words:
+        if w["start"] <= t <= w["end"]:
+            vs = re.findall(r"[аеёиоуыэюя]", w["word"].lower())
+            if not vs: return "slight"
+            u = (t - w["start"]) / max(.04, w["end"] - w["start"])
+            i = min(len(vs) - 1, int(u * len(vs))); ph = (u * len(vs)) % 1
+            if ph < .18 or ph > .85: return "slight"
+            return "O" if vs[i] in "оуёю" else ("A" if vs[i] in "ая" else "half")
+    return "closed"
+
+
+def mad_eyes(t):
+    ph = (t + .4) % 3.7
+    if ph < .05 or .13 <= ph < .18: return "half"
+    return "closed" if .05 <= ph < .13 else "open"
+
+
+def mad(img, ep, t, cx, floor, h, seq=(), talk=True):
+    """Мэд целиком; floor — где стоят ноги (можно ниже кадра, тогда видно по пояс), h — рост в 1x пикселях."""
+    R = _rig(); r, bb = R["r"], R["bb"]
+    fr = r.frame(mad_pose(list(seq), t), mad_eyes(t), mad_mouth(ep, t, talk))
+    fr = fr.rotate(.6 * math.sin(t * 1.25), Image.BICUBIC, center=(fr.width / 2, bb[3]))
+    s = S(h) / (bb[3] - bb[1]) * (1 + .004 * math.sin(t * 1.7))
+    sp = fr.resize((round(fr.width * s), round(fr.height * s)), Image.LANCZOS)
+    img.alpha_composite(sp, (round(S(cx) - sp.width / 2), round(S(floor) - bb[3] * s)))
 
 
 # ---------- сцены ----------

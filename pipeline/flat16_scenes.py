@@ -1,7 +1,7 @@
 """Сцены плоского 16:9 стиля. Каждая: fn(img, ep, t, dt, kw) рисует кадр на холсте SS."""
 import math
 from PIL import Image, ImageDraw
-from flat16 import (scene, toon, pose_at, POSES, blink_at, ell, rect, poly, text, icon_paste, wall, window, table_fg,
+from flat16 import (scene, toon, mad, pose_at, POSES, blink_at, ell, rect, poly, text, icon_paste, wall, window, table_fg,
                     jar, calendar, price_tag, hand_write, hand_arrow, label, card, cross, ease, pop, S, W, H, OUT, WHITE)
 
 RED, GREEN, INKC = (214, 50, 48), (40, 150, 80), (60, 60, 70)
@@ -29,7 +29,7 @@ def kitchen(img, ep, t, dt, kw):
     calendar(img, 1640, 300, year, x10 % 1 if 0 < u < 1 else 1)
     label(img, t, t1, "10 лет", 1640, 500, RED, None, 80)
     tm = ep.t_ev("note", default=1e9)
-    toon(img, "mad", 800, 1100, 1.4, t, 0., pose_at([(0, "rest"), (tm - .4, "hold"), (tm + .9, "rest")], t), blink=blink_at(t), look=(1, .5))
+    mad(img, ep, t, 760, 1700, 1480, [(0, "rest"), (tm - .4, "present"), (tm + .9, "rest")], talk=False)
     table_fg(d, 800)
     jar(img, 1260, 830, 230, 300, 1.)
     if tm - .1 < t < tm + .7:  # купюра летит в банку
@@ -72,7 +72,7 @@ def mad_talk(img, ep, t, dt, kw):
     d.line([(S(x), S(y)) for x, y in pts], fill=(60, 150, 90), width=S(10), joint="curve")
     icon_paste(img, "Potted plant", 1620, 690, 260)
     sc = kw.get("sc", 1.3)
-    toon(img, "mad", kw.get("x", 960), 1110, sc, t, ep.talk(t), poses(ep, t), kw.get("expr", "neutral"), blink_at(t))
+    mad(img, ep, t, kw.get("x", 960), 1080 + 520 * sc, 1000 * sc, [(tt, k["p"]) for tt, k in ep.ev.get("pose", [])])
     if "q" in kw:
         label(img, t, ep.t_ev("qmark"), "?", 1300, 300, RED, None, 260)
         k = popin(t, ep.t_ev("bulb"))
