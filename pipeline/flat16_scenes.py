@@ -525,3 +525,188 @@ def credit(img, ep, t, dt, kw):
         label(img, t, ts + .4, "тонет в кредитах", 1400, 520, RED, None, 72)
     tp = ep.t_ev("part2")
     if t > tp: hero(img, "ЧАСТЬ 2", 960, 120, 110, "blue", pop((t - tp) / .4))
+
+
+# ================= «фильм»: Мэд-ведущий в истории =================
+from flat16 import mad_pose  # noqa
+
+
+def mad_seq(ep):
+    return [(tt, k["p"]) for tt, k in ep.ev.get("pose", [])]
+
+
+def walk_x(t, t0, x_from, x_to, dur=.9):
+    u = ease((t - t0) / dur); return x_from + (x_to - x_from) * u, (math.sin((t - t0) * 14) * 10 if u < 1 else 0)
+
+
+def soviet_bg(d):
+    d.rectangle([0, 0, S(W), S(H)], fill=(232, 210, 170))
+    for y in range(0, 820, 70):
+        for x in range(0 if (y // 70) % 2 else 35, W, 70):
+            poly(d, [(x, y + 20), (x + 14, y + 6), (x + 28, y + 20), (x + 14, y + 34)], (220, 192, 148), 0)
+    d.rectangle([0, S(820), S(W), S(H)], fill=(150, 104, 70)); d.line([0, S(820), S(W), S(820)], fill=OUT, width=S(5))
+
+
+def sberbook(d, cx, cy, sq=1.):
+    hh = 240 * sq
+    rect(d, cx - 120, cy + 120 - hh, cx + 120, cy + 120, (70, 130, 90), 10, 6)
+    if sq > .6:
+        text(d, cx, cy + 120 - hh * .62, "СБЕР-", 30, (220, 236, 220), w=900); text(d, cx, cy + 120 - hh * .45, "КНИЖКА", 30, (220, 236, 220), w=900)
+
+
+def counter_tag(img, cx, cy, v0, v1, t, t0, dur, fmt, rot=-4, col=(250, 214, 90), fs=64):
+    u = ease((t - t0) / dur) if t >= t0 else 0
+    v = v0 + (v1 - v0) * u
+    price_tag(img, cx, cy, fmt(v), rot, col=col, fs=fs)
+
+
+@scene
+def soviet_mad(img, ep, t, dt, kw):
+    d = ImageDraw.Draw(img); soviet_bg(d); t0 = t - dt
+    toon(img, "kolya", 1060, 1150, 1.15, t, 0., POSES["chest"] if t > ep.t_ev("saves") else POSES["rest"], "neutral", blink_at(t, 5))
+    x, bob = walk_x(t, t0, -300, 400)
+    mad(img, ep, t, x, 1080 + 520 * 1.25 + bob, 1000 * 1.25, mad_seq(ep))
+    k = popin(t, ep.t_ev("eng"))
+    if k: icon_paste(img, "Triangular ruler", 1260, 330, 150 * k)
+    k = popin(t, ep.t_ev("nodrink"))
+    if k: icon_paste(img, "Wine glass", 860, 330, 140 * k); cross(img, 860, 330, 80, (t - ep.t_ev("nodrink") - .15) / .4)
+    ts = ep.t_ev("saves"); sberbook(d, 1600, 640)
+    for j in range(3):  # монеты падают в книжку
+        tj = ts + j * .35
+        if tj < t < tj + .6: icon_paste(img, "Coin", 1600, 300 + 380 * ease((t - tj) / .6), 90)
+    if t > ep.t_ev("count10k"):
+        counter_tag(img, 1610, 340, 0, 10000, t, ep.t_ev("count10k"), 1.1, lambda v: f"{int(v):,} р.".replace(",", " "))
+    tc = ep.t_ev("car")
+    if t > tc:
+        img.alpha_composite(Image.new("RGBA", img.size, (250, 244, 230, int(235 * min(1, (t - tc) / .25)))))
+        sberbook(d := ImageDraw.Draw(img), 600, 470); text(d, 960, 560, "=", 150, INKC, w=900)
+        icon_paste(img, "Automobile", 1330, 560, 460 * pop((t - tc) / .4))
+        label(img, t, tc + .4, "по тем временам", 1060, 880, INKC, None, 70)
+
+
+@scene
+def cal_flip(img, ep, t, dt, kw):
+    d = ImageDraw.Draw(img); wall(d, kw.get("wall", (226, 214, 190)))
+    y0, y1 = kw["years"]; dur = kw.get("dur", 1.6); u = min(1, dt / dur)
+    yr = int(y0 + (y1 - y0) * ease(u))
+    rect(d, 660, 170, 1260, 900, WHITE, 24, 8); rect(d, 660, 170, 1260, 330, (200, 64, 58), 24, 8)
+    for x in (760, 960, 1160): ell(d, x, 170, 18, 30, (90, 90, 96), 5)
+    text(d, 960, 620, str(yr), 230 * (1 + .12 * max(0, 1 - (dt - dur) * 4) if dt > dur else 1), RED if u >= 1 else OUT, w=900)
+    if u < 1:  # улетающие листы
+        ph = (dt * (y1 - y0) / dur) % 1
+        rect(d, 680 + ph * 300, 340 - ph * 500, 1240 + ph * 300, 880 - ph * 560, (246, 246, 240), 10, 4)
+    label(img, t, t - dt + dur + .1, kw.get("note", ""), 960, 990, INKC, None, 72)
+
+
+@scene
+def mad_react(img, ep, t, dt, kw):
+    d = ImageDraw.Draw(img); room(d, st=kw.get("room", "night"))
+    mad(img, ep, t, 960, 1080 + 520 * 1.9, 1000 * 1.9, mad_seq(ep), expr=kw.get("expr"))
+    if kw.get("s"): label(img, t, t - dt + .1, kw["s"], 1500, 300, RED, None, 90)
+
+
+@scene
+def bread2(img, ep, t, dt, kw):
+    d = ImageDraw.Draw(img); wall(d, (240, 228, 206)); table_fg(d, 840)
+    icon_paste(img, "Bread", 470, 640, 420)
+    t1, t2, t3 = ep.t_ev("b1"), ep.t_ev("b2"), ep.t_ev("b3")
+    if t > t1:
+        if t < t2: v = 11
+        elif t < t3: v = 11 + 9 * ease((t - t2) / .6)
+        else: v = 20 + 280 * ease((t - t3) / 1.0)
+        big = t > t3 and v > 150
+        wob = 6 * math.sin((t - t3) * 30) * max(0, 1 - (t - t3 - 1) / .6) if t > t3 + .9 else 0
+        price_tag(img, 1300, 380, f"{int(v)} р.", -3 + wob, col=(250, 160, 140) if big else (250, 214, 90), fs=110 if not big else 130)
+        ys = "июнь 1992" if t < t2 else ("ноябрь 1992" if t < t3 else "январь 1994")
+        label(img, t, t1 if t < t2 else (t2 if t < t3 else t3), ys, 1300, 640, INKC, None, 78)
+    tc = ep.t_ev("notcar")
+    if t > tc:
+        img.alpha_composite(Image.new("RGBA", img.size, (250, 248, 240, int(235 * min(1, (t - tc) / .3)))))
+        tl = ep.t_ev("loaves")
+        u = ease((t - tc) / .8)
+        if t < tl: icon_paste(img, "Automobile", 960, 470, 420 * (1 - .5 * u)); cross(img, 960, 470, 200 * (1 - .5 * u), (t - tc - .2) / .4)
+        if t > tl:
+            n = min(30, int((t - tl) / .05))
+            for j in range(n):
+                xx = 260 + (j % 10) * 155; yy = 300 + (j // 10) * 150
+                fall = min(1, (t - tl - j * .05) / .25); icon_paste(img, "Bread", xx, yy - 300 * (1 - fall), 120)
+            label(img, t, tl + .6, "≈ 30 буханок", 960, 820, RED, None, 96)
+
+
+@scene
+def kolya_sad(img, ep, t, dt, kw):
+    d = ImageDraw.Draw(img); soviet_bg(d)
+    toon(img, "kolya", 1250, 1150, 1.15, t, 0., POSES["rest"], "worried", blink_at(t, 5))
+    mad(img, ep, t, 480, 1080 + 520 * 1.25, 1000 * 1.25, mad_seq(ep))
+    k = popin(t, ep.t_ev("onebasket"))
+    if k:
+        icon_paste(img, "Basket", 1600, 520, 230 * k)
+        for j in range(3): icon_paste(img, "Egg", 1550 + j * 50, 440, 80 * k)
+        label(img, t, ep.t_ev("onebasket") + .2, "всё в одном месте", 1560, 230, RED, None, 70)
+
+
+def board(d, rate, red=False):
+    rect(d, 1020, 160, 1820, 430, (24, 24, 28), 12, 7); text(d, 1420, 210, "ОБМЕН ВАЛЮТ", 34, (200, 200, 200), w=800)
+    text(d, 1420, 330, f"$ = {rate:.2f} р.", 96, (255, 80, 64) if red else (255, 196, 60), w=900)
+
+
+@scene
+def exchange2(img, ep, t, dt, kw):
+    d = ImageDraw.Draw(img); wall(d, (196, 200, 206), (150, 150, 156), 860)
+    rect(d, 960, 120, 1880, 860, (232, 222, 196), 10, 6); rect(d, 1060, 500, 1780, 760, (170, 200, 220), 0, 5)
+    tr = ep.t_ev("rates")
+    rate = 6. if t < tr else 6 + 15.2 * ease((t - tr) / 2.0)
+    board(d, rate, t > tr)
+    q = kw.get("queue", 1)
+    qx = (560, 330, 100) if q > 1 else (720,)
+    for k, kind in enumerate(("woman", "man2", "kolya")[:q]):
+        toon(img, kind, qx[k], 1180, .8, t, 0., POSES["rest"], "worried" if t > tr else "neutral", blink_at(t, k), seed=k)
+    mad(img, ep, t, 830 if q > 1 else 380, 1080 + 520 * 1.15, 1000 * 1.15, mad_seq(ep))
+    ts = ep.t_ev("stamp")
+    if t > ts:
+        k = pop((t - ts) / .25); lay = Image.new("RGBA", (S(820), S(260)), (0, 0, 0, 0)); dd = ImageDraw.Draw(lay)
+        dd.rounded_rectangle([S(10), S(10), S(810), S(250)], S(20), outline=(214, 40, 40), width=S(16))
+        dd.text((S(410), S(130)), "ДЕФОЛТ", font=font(MONT, S(150), 900), fill=(214, 40, 40), anchor="mm")
+        lay = lay.rotate(-12, Image.BICUBIC, expand=True)
+        if k != 1: lay = lay.resize((max(1, int(lay.width * k)), max(1, int(lay.height * k))))
+        img.alpha_composite(lay, (S(1420) - lay.width // 2, S(640) - lay.height // 2))
+    tx = ep.t_ev("x3")
+    if t > tx: hero(img, "×3 дешевле", 1420, 960, 110, "red", pop((t - tx) / .4))
+
+
+@scene
+def tv2(img, ep, t, dt, kw):
+    d = ImageDraw.Draw(img); room(d, st="living")
+    rect(d, 900, 230, 1620, 770, (90, 70, 60), 40, 6); rect(d, 960, 280, 1450, 710, (120, 140, 150), 30, 5)
+    for k in range(3): ell(d, 1535, 350 + k * 90, 28, 28, (60, 50, 44), 4)
+    d.line([S(1150), S(230), S(1050), S(90)], fill=OUT, width=S(6)); d.line([S(1250), S(230), S(1350), S(80)], fill=OUT, width=S(6))
+    k = popin(t, t - dt + .25)
+    if k:
+        text(d, 1205, 440, "«Девальвации", 52, WHITE, w=900); text(d, 1205, 510, "не будет»", 52, WHITE, w=900)
+        text(d, 1205, 620, "14.08.1998", 36, (255, 214, 90), w=800)
+    mad(img, ep, t, 430, 1080 + 520 * 1.25, 1000 * 1.25, mad_seq(ep))
+    label(img, t, ep.t_ev("doubt"), "ну-ну…", 520, 180, RED, None, 80)
+
+
+@scene
+def stage_lower(img, ep, t, dt, kw):  # noqa (плашка — через оверлей)
+    pass
+
+
+def lower_third(img, t, t0, dur=3.2):
+    if not (t0 <= t < t0 + dur): return
+    u = (t - t0) / dur; a = ease(min(1, u * 6)) * ease(min(1, (1 - u) * 6)); x = -560 + 620 * a
+    d = ImageDraw.Draw(img)
+    rect(d, x, 900, x + 520, 1010, (36, 46, 72), 22, 0); rect(d, x, 900, x + 14, 1010, (255, 196, 60), 0, 0)
+    text(d, x + 44, 935, "Мэд Инвестор", 40, WHITE, w=900, anchor="lm"); text(d, x + 44, 980, "ведущий канала", 28, (190, 200, 220), w=600, anchor="lm")
+
+
+_old_ov = draw_overlays
+
+
+def draw_overlays2(img, ep, t, shot_t0):
+    _old_ov(img, ep, t, shot_t0)
+    for t0, kw in ep.ev.get("lower", []): lower_third(img, t, t0, kw.get("dur", 3.2))
+
+
+_F.OVERLAY[:] = [draw_overlays2]

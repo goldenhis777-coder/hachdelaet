@@ -242,10 +242,37 @@ def mad_eyes(t):
     return "closed" if .05 <= ph < .13 else "open"
 
 
-def mad(img, ep, t, cx, floor, h, seq=(), talk=True, mouth=None, eyes=None):
+BROWS = {  # (левая внешняя, левая внутренняя, правая внутренняя, правая внешняя) в координатах кадра рига
+    "angry":    ((503, 139), (549, 155), (570, 155), (614, 139)),
+    "worried":  ((503, 153), (549, 137), (570, 137), (614, 153)),
+    "surprised": ((503, 134), (549, 128), (570, 128), (614, 134)),
+}
+
+
+def mad_brows(fr, expr):
+    if expr not in BROWS: return fr
+    d = ImageDraw.Draw(fr); skin = (248, 173, 134, 255); brow = (58, 40, 34, 255)
+    for (a, b) in (((505, 150), (547, 142)), ((572, 142), (612, 150))):
+        d.line([a, b], fill=skin, width=17); [d.ellipse([x - 8, y - 8, x + 8, y + 8], fill=skin) for x, y in (a, b)]
+    p = BROWS[expr]
+    for (a, b) in ((p[0], p[1]), (p[2], p[3])):
+        d.line([a, b], fill=(20, 14, 16, 255), width=14)
+        d.line([a, b], fill=brow, width=9)
+    return fr
+
+
+def expr_at(ep, t):
+    cur = "neutral"
+    for tt, kw in ep.ev.get("mexpr", []):
+        if tt <= t: cur = kw["e"]
+    return cur
+
+
+def mad(img, ep, t, cx, floor, h, seq=(), talk=True, mouth=None, eyes=None, expr=None):
     """Мэд целиком; floor — где стоят ноги (можно ниже кадра, тогда видно по пояс), h — рост в 1x пикселях."""
     R = _rig(); r, bb = R["r"], R["bb"]
     fr = r.frame(mad_pose(list(seq), t), eyes or mad_eyes(t), mouth or mad_mouth(ep, t, talk))
+    fr = mad_brows(fr, expr if expr is not None else expr_at(ep, t))
     fr = fr.rotate(.6 * math.sin(t * 1.25), Image.BICUBIC, center=(fr.width / 2, bb[3]))
     s = S(h) / (bb[3] - bb[1]) * (1 + .004 * math.sin(t * 1.7))
     sp = fr.resize((round(fr.width * s), round(fr.height * s)), Image.LANCZOS)
@@ -486,12 +513,47 @@ def frame(ep, i):
     if OVERLAY: OVERLAY[0](img, ep, t, t0)
     out = cv2.resize(np.asarray(img.convert("RGB")), (W, H), interpolation=cv2.INTER_AREA)
     z = kw.get("zoom", .03)  # медленный наезд камеры внутри кадра
+    k, (cx, cy) = 1., kw.get("focus", (W / 2, H / 2))
     if z:
         nxt = [s[0] for s in ep.shots if s[0] > t0] + [ep.total]
         u = (t - t0) / max(.5, nxt[0] - t0); k = 1 + z * u
-        cx, cy = kw.get("focus", (W / 2, H / 2))
+    for tp, pk in ep.ev.get("punch", []):  # резкий наезд на ключевом слове
+        if tp >= t0 and tp <= t < tp + pk.get("hold", 1.2):
+            u = ease((t - tp) / .14) * (1 - ease((t - tp - pk.get("hold", 1.2) + .25) / .25))
+            k *= 1 + pk.get("z", .14) * u; cx, cy = pk.get("x", cx), pk.get("y", cy)
+    if k != 1:
         M = np.float32([[k, 0, cx * (1 - k)], [0, k, cy * (1 - k)]])
         out = cv2.warpAffine(out, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    if kw.get("film"): out = film(out, i, kw["film"])
+    if getattr(ep.m, "PROGRESS", None): out = progress(out, ep, t)
+    return out
+
+
+_VIG = {}
+
+
+def film(out, i, amt=1.):
+    """Старая плёнка: сепия, зерно, виньетка, редкие царапины."""
+    f = out.astype(np.float32)
+    g = f @ np.array([[.393, .349, .272], [.769, .686, .534], [.189, .168, .131]], np.float32)
+    f = f * (1 - .6 * amt) + np.clip(g, 0, 255) * .6 * amt
+    rng = np.random.default_rng(i)
+    f += rng.normal(0, 9 * amt, (H // 4, W // 4, 1)).repeat(4, 0).repeat(4, 1)
+    if "v" not in _VIG:
+        yy, xx = np.mgrid[0:H, 0:W]; r = np.sqrt(((xx - W / 2) / (W / 2)) ** 2 + ((yy - H / 2) / (H / 2)) ** 2)
+        _VIG["v"] = np.clip(1 - .35 * (r - .55), .55, 1)[..., None].astype(np.float32)
+    f *= 1 - (1 - _VIG["v"]) * amt
+    if rng.random() < .25 * amt:
+        x = int(rng.uniform(0, W)); f[:, x:x + 2] = f[:, x:x + 2] * .6 + 90
+    return np.clip(f, 0, 255).astype(np.uint8)
+
+
+def progress(out, ep, t):
+    """Тонкая полоска глав сверху: (метка, доля начала) из PROGRESS, заполняется по времени."""
+    bar = ep.m.PROGRESS; y0, h = 0, 12
+    out[y0:y0 + h] = (out[y0:y0 + h] * .35 + np.array([36, 46, 72]) * .65).astype(np.uint8)
+    tot = getattr(ep.m, "PROG_TOTAL", ep.total); x = int(W * min(1, (getattr(ep.m, "PROG_T0", 0.) + t) / tot)); out[y0:y0 + h, :x] = (255, 196, 60)
+    for _, fr in bar[1:]: xx = int(W * fr); out[y0:y0 + h, xx - 2:xx + 2] = (20, 24, 36)
     return out
 
 
@@ -509,15 +571,98 @@ def _worker(args):
     p.stdin.close(); p.wait()
 
 
-def music_bed(ep, out):
+def _env(n, a, d, sr=44100):
+    t = np.arange(n) / sr; return np.minimum(1, t / max(1e-4, a)) * np.exp(-t / d)
+
+
+def sfx(kind, sr=44100):
+    from scipy.signal import butter, lfilter
+    rng = np.random.default_rng(len(kind))
+    def bp(x, lo, hi): b, a = butter(2, [lo / (sr / 2), hi / (sr / 2)], "band"); return lfilter(b, a, x)
+    if kind == "pop":
+        n = int(.11 * sr); t = np.arange(n) / sr; f = 900 * np.exp(-t * 18) + 260
+        return .5 * np.sin(2 * np.pi * np.cumsum(f) / sr) * _env(n, .002, .03)
+    if kind in ("ding", "clink"):
+        n = int((.9 if kind == "ding" else .3) * sr); t = np.arange(n) / sr; base = 1318 if kind == "ding" else 2400
+        x = sum(a * np.sin(2 * np.pi * base * m * t) * np.exp(-t / dd) for a, m, dd in ((1, 1, .35), (.5, 1.5, .25), (.3, 2.01, .15)))
+        return (.3 if kind == "ding" else .18) * x
+    if kind == "thud":
+        n = int(.45 * sr); t = np.arange(n) / sr
+        x = np.sin(2 * np.pi * np.cumsum(75 * np.exp(-t * 4) + 40) / sr) * _env(n, .003, .16)
+        return .95 * x + .25 * bp(rng.normal(0, 1, n), 80, 900) * _env(n, .001, .05)
+    if kind == "tick":
+        n = int(.02 * sr); return .22 * bp(rng.normal(0, 1, n), 2500, 6000) * _env(n, .0005, .004)
+    if kind == "scribble":
+        n = int(.45 * sr); t = np.arange(n) / sr
+        am = .5 + .5 * np.sign(np.sin(2 * np.pi * 11 * t)); return .12 * bp(rng.normal(0, 1, n), 1800, 5000) * am * _env(n, .01, .3)
+    if kind == "flip":
+        n = int(.12 * sr); return .2 * bp(rng.normal(0, 1, n), 1200, 7000) * _env(n, .004, .03)
+    if kind == "scratch":
+        n = int(.45 * sr); t = np.arange(n) / sr; x = rng.normal(0, 1, n)
+        y = np.concatenate([bp(x[k:k + 2205], 300 + 3000 * abs(math.sin(k / 3000)), 600 + 4000 * abs(math.sin(k / 3000))) for k in range(0, n, 2205)])[:n]
+        return .35 * y * _env(n, .01, .25)
+    if kind == "click":
+        n = int(.03 * sr); return .3 * bp(rng.normal(0, 1, n), 600, 3000) * _env(n, .0005, .008)
+    return np.zeros(1)
+
+
+def music_sad(dur, sr=44100, tense=False):
+    """Тревожная тема: ля-минор Am-F-C-G, пэд + мягкое «пианино» восьмыми, для tense — пульс-сердцебиение."""
+    n = int(dur * sr); out = np.zeros(n, np.float32); t = np.arange(n) / sr
+    chords = ((57, 60, 64), (53, 57, 60), (48, 55, 64), (55, 59, 62)); spb = 60 / 76; bar = spb * 4
+    hz = lambda m: 440 * 2 ** ((m - 69) / 12)
+    for ci in range(int(dur / bar) + 1):
+        ch = chords[ci % 4]; s0 = int(ci * bar * sr); s1 = min(n, int((ci + 1) * bar * sr + .6 * sr))
+        if s0 >= n: break
+        tt = np.arange(s1 - s0) / sr; env = np.minimum(1, tt / .9) * np.minimum(1, np.maximum(0, (bar + .6 - tt) / .6))
+        out[s0:s1] += .05 * env * sum(np.sin(2 * np.pi * hz(m - 12) * tt) for m in ch)
+        for k in range(8):  # арпеджио
+            m = ch[(0, 1, 2, 1, 0, 2, 1, 2)[k]] + (12 if k % 4 == 2 else 0)
+            a0 = s0 + int(k * spb / 2 * sr); L = min(n - a0, int(1.6 * sr))
+            if L <= 0: continue
+            tk = np.arange(L) / sr; out[a0:a0 + L] += .06 * (np.sin(2 * np.pi * hz(m) * tk) + .3 * np.sin(4 * np.pi * hz(m) * tk)) * np.exp(-tk / .5)
+        if tense:
+            for b in range(4):
+                a0 = s0 + int(b * spb * sr); L = min(n - a0, int(.25 * sr))
+                if L > 0: tk = np.arange(L) / sr; out[a0:a0 + L] += .12 * np.sin(2 * np.pi * 55 * tk) * np.exp(-tk / .07)
+    return out
+
+
+def music_track(ep, sr, n):
     import beat as bt
+    secs = getattr(ep.m, "MUSIC_SECTIONS", None)
+    if not secs: return bt.beat(ep.total, sr, style=getattr(ep.m, "MUSIC", "chill"))[:n]
+    times = [(ep.at(li, ph) if li >= 0 else 0., st) for li, ph, st in secs] + [(ep.total, None)]
+    out = np.zeros(n, np.float32); xf = int(1.2 * sr)
+    for (a, st), (b, _) in zip(times, times[1:]):
+        dur = b - a + 1.2
+        tr = music_sad(dur, sr, st == "tense") if st in ("sad", "tense") else bt.beat(dur, sr, style=st)
+        tr = tr[:int(dur * sr)]; i0 = int(a * sr); L = min(len(tr), n - i0)
+        w = np.ones(L, np.float32); w[:min(xf, L)] = np.linspace(0, 1, min(xf, L)); w[-min(xf, L):] *= np.linspace(1, 0, min(xf, L))
+        out[i0:i0 + L] += tr[:L] * w * (2.2 if st in ("sad", "tense") else 1)
+    return out
+
+
+def sfx_track(ep, sr, n):
+    out = np.zeros(n, np.float32); cache = {}
+    for t0, kw in ep.ev.get("sfx", []):
+        kinds = [kw["s"]] * kw.get("n", 1)
+        for j, kd in enumerate(kinds):
+            if kd not in cache: cache[kd] = sfx(kd, sr).astype(np.float32)
+            x = cache[kd] * kw.get("g", 1.); i0 = int((t0 + kw.get("off", 0.) + j * kw.get("every", .07)) * sr); L = min(len(x), n - i0)
+            if L > 0 and i0 >= 0: out[i0:i0 + L] += x[:L]
+    return out
+
+
+def music_bed(ep, out):
     sr = 44100; v = load_wav(ep.voice, sr); n = int(ep.total * sr)
     voice = np.zeros(n, np.float32); voice[:min(n, len(v))] = v[:n]
-    m = bt.beat(ep.total, sr, style=getattr(ep.m, "MUSIC", "chill"))[:n]
+    m = music_track(ep, sr, n)
     env = np.convolve(np.abs(voice), np.ones(sr // 12) / (sr // 12), "same")
     duck = 1 - .5 * np.clip(env / (np.percentile(env, 95) * .35 + 1e-6), 0, 1)
     tt = np.arange(n) / sr
     mix = voice * .95 + m * getattr(ep.m, "MUSIC_GAIN", .08) * duck * np.clip((ep.total - tt) / 1.5, 0, 1) * np.clip(tt / .8, 0, 1)
+    mix = mix + sfx_track(ep, sr, n) * getattr(ep.m, "SFX_GAIN", .55)
     mix = mix / max(1, np.max(np.abs(mix)) / .97)
     with wave.open(out, "w") as wf:
         wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(sr); wf.writeframes((mix * 32767).astype(np.int16).tobytes())
