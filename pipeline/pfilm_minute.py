@@ -574,9 +574,7 @@ def frame(ep, i):
 def events():
     """минимум звуков: тихие вжухи на склейках + только смысловые акценты."""
     E = []
-    for st, fn, tr, kw in SHOTS[1:]:
-        if tr in ("whip", "whipv", "zoomout"): E.append((st - .1, f"whoosh{len(E) % 3}", .2))
-        elif tr == "zoom": E.append((st, "hit", .3))
+    # без звука на склейках и без фонового шума — по просьбе
     E += [(134.87, "pop2", .3), (147.6, "notif", .5), (150.7, "door", .4), (153.2, "drive", .35), (154.0, "coins", .25),
           (158.75, "pop2", .3), (167.85, "stamp", .7), (176.25, "pop2", .3), (185.75, "cash", .35),
           (187.4, "stamp", .7), (187.45, "success", .45)]
@@ -607,7 +605,7 @@ def audio(ep, out):
         if i0 < 0: x = x[-i0:]; i0 = 0
         L = min(len(x), n - i0)
         if L > 0: fx[i0:i0 + L] += x[:L]
-    mix = voice * .95 + m * .08 * duck * fade + fx * .5 + amb_track(n, sr) * .25 * fade
+    mix = voice * .95 + m * .08 * duck * fade + fx * .5 
     mix = mix / max(1, np.max(np.abs(mix)) / .97)
     with wave.open(out, "w") as wf:
         wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(sr); wf.writeframes((mix * 32767).astype(np.int16).tobytes())
