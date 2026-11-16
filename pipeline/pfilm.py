@@ -250,8 +250,10 @@ def post(img, i, lights=(), dark=.75, cam=(1., 960, 540), teal=1.):
     out *= VIG
     small = cv2.resize(np.clip(out - 205, 0, 255), (W // 4, H // 4), interpolation=cv2.INTER_AREA)
     out += cv2.resize(cv2.GaussianBlur(small, (0, 0), 5), (W, H)) * .6
-    g = np.random.default_rng(i).normal(0, 6, (H // 2, W // 2)).astype(np.float32)
-    out += cv2.resize(g, (W, H))[..., None]
+    gr = float(os.environ.get("PGRAIN", "0"))  # зерно выключено: оно раздувает файл и мылится при сжатии
+    if gr > 0:
+        g = np.random.default_rng(i).normal(0, gr, (H // 2, W // 2)).astype(np.float32)
+        out += cv2.resize(g, (W, H))[..., None]
     return np.clip(out, 0, 255).astype(np.uint8)
 
 

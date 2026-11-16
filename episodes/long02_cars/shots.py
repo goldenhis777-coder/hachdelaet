@@ -2,7 +2,7 @@
 MUSIC_GAIN, SFX_GAIN, TAIL = .07, .45, 2.0
 MUSIC_SECTIONS = [(-1, None, "chill"), (2, "Математика", "tense"), (4, None, "chill"), (15, None, "tense"), (18, None, "chill"),
                   (24, None, "sad"), (27, None, "chill"), (35, None, "tense"), (40, None, "chill"), (46, None, "chill")]
-PROGRESS = [("Хук", 0), ("Кто покупает", .08), ("Салон", .17), ("Месяц", .44), ("5 способов", .54), ("3 года", .69), ("Сосед", .82)]
+# PROGRESS = [("Хук", 0), ("Кто покупает", .08), ("Салон", .17), ("Месяц", .44), ("5 способов", .54), ("3 года", .69), ("Сосед", .82)]
 
 SC = {0: "yard", 1: "park", 2: "calc", 3: "three", 4: "bait", 5: "salary", 7: "prices", 8: "credit63", 9: "bankno", 10: "remember",
       11: "dima", 12: "salonq", 13: "subscr", 14: "tradein", 15: "pdn", 16: "nbki", 17: "wife", 18: "family", 19: "papers", 20: "days30",

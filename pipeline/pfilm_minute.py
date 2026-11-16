@@ -572,20 +572,14 @@ def frame(ep, i):
 
 # ---------------- звук ----------------
 def events():
+    """минимум звуков: тихие вжухи на склейках + только смысловые акценты."""
     E = []
     for st, fn, tr, kw in SHOTS[1:]:
-        if tr in ("whip", "whipv"): E.append((st - .1, f"whoosh{len(E) % 3}", .55))
-        elif tr == "zoom": E += [(st - .9, "riser", .45), (st, "hit", .7)]
-        elif tr == "zoomout": E.append((st, "whoosh2", .6))
-    pops = [122.5, 124.1, 125.5, 126.6, 128.1, 129.6, 131.2, 134.9, 137.3, 138.0, 140.0, 140.8, 144.5, 146.0, 149.7, 151.7, 152.6,
-            155.5, 157.9, 158.8, 160.4, 170.4, 176.3, 176.7, 178.6, 181.0, 182.1, 183.8, 185.0, 185.1, 185.2, 185.8]
-    E += [(p - .03, "pop2", .5) for p in pops]
-    E += [(132.5, "paper", .5), (130.0, "typing", .5), (134.3, "tap", .5), (147.6, "notif", .8), (144.4, "cash", .5),
-          (150.7, "door", .7), (152.7, "engine", .5), (153.2, "drive", .6), (151.7, "coins", .25), (154.0, "coins", .45), (155.5, "cash", .5),
-          (156.7, "hit", .4), (159.6, "hit", .8), (161.8, "typing", .5), (163.9, "riser", .3), (165.0, "buzzer", .25),
-          (167.85, "stamp", 1.), (167.95, "buzzer", .5), (172.5, "tick2", .5), (172.62, "tick2", .5), (172.74, "tick2", .5), (172.86, "tick2", .5),
-          (172.98, "tick2", .5), (173.1, "tick2", .5), (173.22, "tick2", .5), (176.3, "hit", .6), (178.6, "notif", .4),
-          (182.0, "door", .3), (185.8, "cash", .6), (186.9, "pen", .6), (187.4, "stamp", 1.), (187.45, "success", .8)]
+        if tr in ("whip", "whipv", "zoomout"): E.append((st - .1, f"whoosh{len(E) % 3}", .2))
+        elif tr == "zoom": E.append((st, "hit", .3))
+    E += [(134.87, "pop2", .3), (147.6, "notif", .5), (150.7, "door", .4), (153.2, "drive", .35), (154.0, "coins", .25),
+          (158.75, "pop2", .3), (167.85, "stamp", .7), (176.25, "pop2", .3), (185.75, "cash", .35),
+          (187.4, "stamp", .7), (187.45, "success", .45)]
     return E
 
 
@@ -613,7 +607,7 @@ def audio(ep, out):
         if i0 < 0: x = x[-i0:]; i0 = 0
         L = min(len(x), n - i0)
         if L > 0: fx[i0:i0 + L] += x[:L]
-    mix = voice * .95 + m * .08 * duck * fade + fx * .5 + amb_track(n, sr) * .5 * fade
+    mix = voice * .95 + m * .08 * duck * fade + fx * .5 + amb_track(n, sr) * .25 * fade
     mix = mix / max(1, np.max(np.abs(mix)) / .97)
     with wave.open(out, "w") as wf:
         wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(sr); wf.writeframes((mix * 32767).astype(np.int16).tobytes())
