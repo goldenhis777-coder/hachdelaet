@@ -4,6 +4,11 @@ Video pipeline for vertical Shorts/Reels: topic → facts → TTS voice (GitHub 
 Read `docs/format.md` (format, engine, QA, delivery) and `docs/channel.md` (this channel's niche, tone, used topics) before making an episode.
 First-time setup: `docs/SETUP.md`.
 
+## Several channels — one passport each (don't mix them)
+- Each channel has its own passport: `docs/channels/<channel>.md`. Ask (or infer from the chat name) which channel you are working on, read ONLY that passport, and don't carry rules between channels.
+- «Мэд Инвестор» (long 16:9 YouTube, painted animation) → `docs/channels/mad.md`.
+- `docs/channel.md` is the older Shorts channel's file; a new channel gets a new `docs/channels/<name>.md`.
+
 ## Deliver every finished video to Telegram (required)
 
     python3 pipeline/deliver.py --title "<series> №N — <topic>" --slug <slug> \
