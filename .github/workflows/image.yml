@@ -1,0 +1,19 @@
+name: image
+on: { workflow_dispatch: { inputs: { job: { description: "путь к jobs/*.json", required: true } } } }
+permissions: { contents: write }
+concurrency: { group: image, cancel-in-progress: false }
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate
+        env: { GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
+        run: python3 pipeline/gen_image.py "${{ inputs.job }}"
+      - name: Commit image
+        if: always()
+        run: |
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add samples/images 2>/dev/null && git commit -m "image: ${{ inputs.job }}" || echo nothing
+          git pull --rebase && git push

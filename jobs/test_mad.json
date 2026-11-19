@@ -1,0 +1,13 @@
+{
+ "model": "gemini-3.1-flash-lite-image",
+ "fallback_models": [
+  "gemini-3.1-flash-image",
+  "gemini-2.5-flash-image"
+ ],
+ "aspect": "16:9",
+ "refs": [
+  "assets/mad_full.jpg"
+ ],
+ "out": "samples/images/test_mad_surprised.png",
+ "prompt": "Use the man from the reference image exactly — same face, hair, blue shirt with rolled sleeves, black trousers, wristwatch, same flat cartoon style with bold black outlines. Draw him on a pure white background, visible from head to mid-thigh, both hands fully in frame, leaning slightly to the right and looking at something off-screen to the right in shock: eyebrows raised, eyes wide, mouth open, one hand near his cheek. No text, no logos. Leave empty white space on the right half of the image."
+}
