@@ -54,6 +54,8 @@
 - Рендер куска: `python3 pipeline/pfilm_minute.py render episodes/<ep> out.mp4` (2 процесса, ~0.3 с/кадр; полный ролик ~1–1.5 ч).
 - Стоп-кадры для проверки: `... still episodes/<ep> 130.0,140.5 /tmp/s.jpg`.
 - Перед роликом показывать владельцу картинки (фоны/объекты/кадры), рендер — только когда он сказал делать.
+- Финальный ролик — прямо в чат (SendUserFile), mp4 1080p в исходном качестве, без пережатия, метаданные удалены (`pipeline/clean_meta.py`). В Telegram — только если владелец попросит (бот пережимает всё >48 МБ).
+- Монтаж long03+: `pipeline/pfilm_rich90.py` (лист шотов от слов озвучки; длинные шоты сами режутся на ракурсы ~2,6 с). Превью без озвучки: `pipeline/fake_timing.py`, затем `... sheet`.
 - Каждый готовый ролик/демо — в Telegram без метаданных: `pipeline/deliver.py --title "Мэд Инвестор — …" --slug … --video …`.
 - Публикация (`pipeline/publish.py`) — только после «ок», никогда дважды.
 - Ключи (LUMEAN_API_KEY, TELEGRAM_BOT_TOKEN, UPLOAD_POST_API_KEY, ELEVENLABS_API_KEY) — только в GitHub Secrets; никогда не просить в чат и не писать в файлы.

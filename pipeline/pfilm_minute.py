@@ -56,7 +56,9 @@ _I = {}
 
 def icon_img(name):
     if name not in _I:
-        d = os.path.join(FL, name, "3D"); f = [x for x in os.listdir(d) if x.endswith(".png")][0]
+        d = os.path.join(FL, name, "3D")
+        if not os.path.isdir(d): d = os.path.join(FL, name, "Default", "3D")      # значки с оттенками кожи
+        f = [x for x in os.listdir(d) if x.endswith(".png")][0]
         _I[name] = Image.open(os.path.join(d, f)).convert("RGBA")
     return _I[name]
 

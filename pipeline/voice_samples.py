@@ -54,7 +54,7 @@ if VID:
     if not owner:                                 # у голосов из библиотеки нужен public_owner_id — ищем его там
         for gender in ("male", "female", None):
             for sort in ("trending", "usage_character_count_7d", "created_date"):
-                try: _, v = call("GET", "/voices/elevenlabs/library", query={"required_languages": "ru", "gender": gender, "page_size": 100, "sort": sort})
+                try: _, v = call("GET", "/voices/elevenlabs/library", query={"required_languages": "ru", "gender": gender, "page_size": 50, "sort": sort})
                 except ApiError as e: print("library:", str(e)[:150]); continue
                 x = next((x for x in (v.get("data") or {}).get("voices") or [] if x.get("voice_id") == VID), None)
                 if x: owner = x.get("public_owner_id"); print("::notice::found", x.get("name"), owner); break
