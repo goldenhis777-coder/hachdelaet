@@ -54,17 +54,30 @@ def board_bg():
     return v.done()
 
 
-def card_sprite():
-    """карточка канала с тенью и скотчем; рисовать с центром в CARD_C"""
-    card = Image.open(CARD).convert("RGBA"); k = 600 / card.width; card = card.resize((600, int(card.height * k)), Image.LANCZOS).rotate(1.6, Image.BICUBIC, expand=True)
+def card_sprite(width=600):
+    """карточка канала с тенью и скотчем; рисовать с центром в CARD_C (крупный план — width≈960)"""
+    card = Image.open(CARD).convert("RGBA"); k = width / card.width; card = card.resize((width, int(card.height * k)), Image.LANCZOS).rotate(1.6, Image.BICUBIC, expand=True)
     pad = 60; out = Image.new("RGBA", (card.width + 2 * pad, card.height + 2 * pad), (40, 24, 10, 0))
     a = Image.new("L", out.size, 0); a.paste(card.getchannel("A").point(lambda v: v * .45), (pad + 10, pad + 14))
     out.putalpha(a.filter(ImageFilter.GaussianBlur(10))); out.alpha_composite(card, (pad, pad))
-    tape(out, pad + 30, pad + 14, -34); tape(out, pad + card.width - 30, pad + 10, 32)
+    tw = 150 * width / 600; th = 44 * width / 600
+    tape(out, pad + 30 * width / 600, pad + 14, -34, tw, th); tape(out, pad + card.width - 30 * width / 600, pad + 10, 32, tw, th)
     return out
 
 
-def sticker_sprite():
+def close_bg():
+    """крупный план доски объявлений (байт): доски с гвоздиками на весь кадр"""
+    bg = _mod("bg_draw"); W, H, S = bg.W, bg.H, bg.S; v = bg.Cv(bg.C["wood"])
+    for k in range(7):
+        y0 = -20 + k * 160; col = bg.mix(bg.C["wood"], bg.C["wood_l"], .12 * (k % 3))
+        v.rect(-30, y0, W + 30, y0 + 156, col, True, bg.LW, 8)
+        for gy in (y0 + 40, y0 + 92): v.line([(40 + 90 * k, gy), (700, gy + 4), (W - 60, gy - 3)], bg.C["wood_ring"], 3)
+        for nx in (60, W - 60): v.ell(nx, y0 + 78, 10, 10, (120, 120, 118), True, 3); v.ell(nx - 3, y0 + 75, 4, 4, (210, 210, 206), False)
+    with v.layer(): v.d.rectangle([0, 0, W * S, H * S], fill=(40, 24, 12, 50))
+    return v.done()
+
+
+def sticker_sprite(k=1.):
     """крафт-стикер «ссылка — первой строкой в описании»; левый верх — STICKER_XY"""
     st = Image.new("RGBA", (540, 128), (0, 0, 0, 0)); d = ImageDraw.Draw(st)
     d.rectangle([0, 0, 539, 127], fill=(214, 178, 124, 255), outline=(150, 112, 70, 255), width=3)
@@ -73,7 +86,8 @@ def sticker_sprite():
     except Exception: pass
     d.text((270, 62), "ссылка — первой строкой\nв описании", font=f, fill=(28, 22, 20, 255), anchor="mm", align="center", spacing=-6)
     st = st.rotate(-3, Image.BICUBIC, expand=True); out = Image.new("RGBA", (st.width, st.height + 20), (0, 0, 0, 0)); out.alpha_composite(st, (0, 20))
-    tape(out, 270, 30, -6, 120, 36); return out
+    tape(out, 270, 30, -6, 120, 36)
+    return out.resize((int(out.width * k), int(out.height * k)), Image.LANCZOS) if abs(k - 1) > .01 else out
 
 
 def frame(out):

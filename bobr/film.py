@@ -335,3 +335,125 @@ def render(mod_path, dur, audio_wav, out, procs=2):
                     "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", raw], check=True)
     sys.path.insert(0, os.path.join(ROOT, "pipeline")); import clean_meta
     clean_meta.clean(raw, out); return out
+
+
+# ---------------- лапа бобра: пишет мелом, режет зарубки ----------------
+FUR = (150, 90, 52); FUR_D = (112, 64, 34); RED = (216, 44, 40); RED_D = (160, 28, 26)
+TIP = (110, 110)                                                    # кончик инструмента в спрайте лапы
+
+
+@lru_cache(None)
+def paw_sprite(tool="chalk"):
+    """лапа в клетчатом рукаве входит в кадр снизу справа; кончик мела/стамески — в TIP"""
+    Wd = 1000; im = Image.new("RGBA", (Wd, Wd), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    tx, ty = TIP; dx, dy = .7071, .7071; nx, ny = .7071, -.7071
+    P = lambda a, b=0: (tx + dx * a + nx * b, ty + dy * a + ny * b)
+    sh = Image.new("L", im.size, 0); ds = ImageDraw.Draw(sh)                                  # тень на доске
+    ds.polygon([P(150, 82), P(1400, 82), P(1400, -82), P(150, -82)], fill=90); ds.ellipse([P(120)[0] - 70, P(120)[1] - 70, P(120)[0] + 70, P(120)[1] + 70], fill=90)
+    shadow = Image.new("RGBA", im.size, (20, 12, 6, 0)); shadow.putalpha(sh.filter(ImageFilter.GaussianBlur(14)))
+    im.alpha_composite(shadow, (16, 22)); d = ImageDraw.Draw(im)
+    if tool == "chalk":
+        d.line([P(-4), P(84)], fill=INK + (255,), width=30); d.line([P(0), P(80)], fill=(244, 244, 236, 255), width=22)
+        d.ellipse([tx - 13, ty - 13, tx + 13, ty + 13], fill=INK + (255,)); d.ellipse([tx - 9, ty - 9, tx + 9, ty + 9], fill=(244, 244, 236, 255))
+    else:                                                                                     # стамеска
+        d.line([P(60), P(170)], fill=INK + (255,), width=34); d.line([P(64), P(166)], fill=(178, 122, 74, 255), width=26)
+        d.polygon([P(-2, -12), P(-2, 12), P(66, 9), P(66, -9)], fill=(186, 190, 196, 255), outline=INK + (255,)); d.line([P(0, -12), P(0, 12)], fill=INK + (255,), width=4)
+    sleeve = [P(170, 80), P(1400, 80), P(1400, -80), P(170, -80)]
+    m = Image.new("L", im.size, 0); ImageDraw.Draw(m).polygon(sleeve, fill=255)
+    lay = Image.new("RGBA", im.size, RED + (255,)); dl = ImageDraw.Draw(lay)
+    for k in range(-40, 40):                                                                  # крупная клетка
+        a = k * 46
+        dl.line([P(a, -200), P(a, 200)], fill=(40, 14, 14, 150), width=18); dl.line([P(-200, a), P(1600, a)], fill=(40, 14, 14, 150), width=18)
+    im.paste(lay, (0, 0), m); d = ImageDraw.Draw(im)
+    d.line([P(170, 80), P(1400, 80)], fill=INK + (255,), width=6); d.line([P(170, -80), P(1400, -80)], fill=INK + (255,), width=6)
+    d.polygon([P(166, 86), P(232, 86), P(232, -86), P(166, -86)], fill=RED_D + (255,), outline=INK + (255,)); d.line([P(166, 86), P(166, -86)], fill=INK + (255,), width=6)
+    c = P(118); d.ellipse([c[0] - 74, c[1] - 66, c[0] + 74, c[1] + 66], fill=INK + (255,)); d.ellipse([c[0] - 68, c[1] - 60, c[0] + 68, c[1] + 60], fill=FUR + (255,))
+    d.ellipse([c[0] - 10, c[1] - 6, c[0] + 60, c[1] + 54], fill=FUR_D + (255,))
+    for b in (-46, -12, 22):                                                                  # пальцы обхватывают инструмент
+        f = P(62, b); d.ellipse([f[0] - 25, f[1] - 25, f[0] + 25, f[1] + 25], fill=INK + (255,)); d.ellipse([f[0] - 20, f[1] - 20, f[0] + 20, f[1] + 20], fill=FUR + (255,))
+    t_ = P(96, 58); d.ellipse([t_[0] - 24, t_[1] - 22, t_[0] + 24, t_[1] + 22], fill=INK + (255,)); d.ellipse([t_[0] - 19, t_[1] - 17, t_[0] + 19, t_[1] + 17], fill=FUR + (255,))
+    return im
+
+
+@lru_cache(None)
+def paw_scaled(tool, k):
+    spr = paw_sprite(tool); return spr if k == 1 else spr.resize((int(spr.width * k), int(spr.height * k)), Image.LANCZOS)
+
+
+def draw_paw(dst, pos, tool="chalk", k=1.4):
+    """лапа бобра: кончик инструмента в pos; k — крупность (1.4 для крупного плана доски/бревна)"""
+    if pos is None: return
+    spr = paw_scaled(tool, k); dst.alpha_composite(spr, (int(pos[0] - TIP[0] * k), int(pos[1] - TIP[1] * k)))
+
+
+class Write:
+    """строка мелом рукой бобра: кончик мела идёт по строке"""
+    def __init__(s, t0, text, x, y, size=90, dur=None, anchor="lm"):
+        s.t0, s.text, s.x, s.y, s.size, s.anchor = t0, text, x, y, size, anchor
+        s.spr = chalk_sprite(text, size); s.dur = dur or min(1.6, .07 * len(text) + .25); s.t1 = s.t0 + s.dur
+        s.left = x if anchor == "lm" else x - s.spr.width / 2
+
+    def draw(s, img, t): chalk(img, t, s.t0, s.text, s.x, s.y, s.size, s.dur, s.anchor)
+
+    def full(s, img, k=1., dx=0, dy=0):
+        """строка целиком (для общего плана): масштаб k вокруг (dx,dy)"""
+        spr = s.spr if k == 1 else s.spr.resize((int(s.spr.width * k), int(s.spr.height * k)), Image.LANCZOS)
+        img.alpha_composite(spr, (int(dx + s.left * k), int(dy + s.y * k - spr.height / 2)))
+
+    def tip(s, t):
+        u = ease((t - s.t0) / s.dur); return (s.left + 10 + (s.spr.width - 20) * u, s.y + 6 + 7 * math.sin(t * 38) - 10 * abs(math.sin(t * 9)))
+
+
+class PawTrack:
+    """путь лапы по списку действий [(t0, t1, tip_fn)]: вход из-за кадра, переезд между строками, уход"""
+    def __init__(s, acts, off=(780, 760), glide=1.3):
+        s.a = sorted(acts, key=lambda x: x[0]); s.off = off; s.glide = glide
+
+    def pos(s, t):
+        a = s.a
+        for i, (t0, t1, fn) in enumerate(a):
+            if t0 <= t <= t1: return fn(t)
+            nxt = a[i + 1] if i + 1 < len(a) else None
+            if t1 < t and (nxt is None or t < nxt[0]):
+                p1 = fn(t1)
+                if nxt is not None and nxt[0] - t1 < s.glide:                    # переезд к следующей строке
+                    p2 = nxt[2](nxt[0]); u = ease((t - t1) / (nxt[0] - t1))
+                    return (p1[0] + (p2[0] - p1[0]) * u, p1[1] + (p2[1] - p1[1]) * u - 40 * math.sin(math.pi * u))
+                u = ease((t - t1) / .4)                                         # уход
+                return None if u >= 1 else (p1[0] + s.off[0] * u, p1[1] + s.off[1] * u)
+        t0, _, fn = a[0]
+        if t0 - .4 <= t < t0:                                                   # вход
+            p = fn(t0); u = 1 - ease((t - t0 + .4) / .4); return (p[0] + s.off[0] * u, p[1] + s.off[1] * u)
+        for i in range(1, len(a)):
+            t0, _, fn = a[i]; pt1 = a[i - 1][1]
+            if t0 - pt1 >= s.glide and t0 - .4 <= t < t0:
+                p = fn(t0); u = 1 - ease((t - t0 + .4) / .4); return (p[0] + s.off[0] * u, p[1] + s.off[1] * u)
+        return None
+
+
+@lru_cache(None)
+def carved_sprite(text, size=150):
+    """вырезанная на бревне надпись: тёмный паз + светлая кромка"""
+    f = font("Nunito.ttf", size, 900); l, t, r, b = f.getbbox(text); pad = 12
+    im = Image.new("RGBA", (r - l + 2 * pad + 6, b - t + 2 * pad + 6), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.text((pad - l + 4, pad - t + 4), text, font=f, fill=(232, 192, 140, 255)); d.text((pad - l, pad - t), text, font=f, fill=(86, 50, 26, 255))
+    return im
+
+
+def notch(img, x, y, s=1.):
+    d = ImageDraw.Draw(img); h = 70 * s; w_ = 22 * s
+    d.polygon([(x - w_, y), (x + w_, y), (x, y + h)], fill=(86, 50, 26, 255)); d.line([(x + w_, y), (x + 2, y + h)], fill=(232, 192, 140, 255), width=4)
+
+
+@lru_cache(None)
+def notif(title, letter, color, amount="−300 ₽"):
+    """карточка списания подписки (как уведомление в телефоне), без логотипов"""
+    w_, h_ = 660, 108; im = Image.new("RGBA", (w_ + 16, h_ + 18), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([8, 12, w_ + 8, h_ + 12], 24, fill=(30, 40, 60, 70))
+    d.rounded_rectangle([0, 0, w_, h_], 24, fill=(255, 255, 255, 255), outline=INK + (255,), width=4)
+    d.ellipse([22, 18, 94, 90], fill=color + (255,), outline=INK + (255,), width=3)
+    d.text((58, 55), letter, font=font("Nunito.ttf", 38, 900), fill=(255, 255, 255, 255), anchor="mm")
+    d.text((118, 40), title, font=font("Nunito.ttf", 36, 800), fill=INK + (255,), anchor="lm")
+    d.text((118, 78), "подписка · каждый месяц", font=font("Nunito.ttf", 22, 600), fill=(120, 120, 128, 255), anchor="lm")
+    d.text((w_ - 24, 54), amount, font=font("Nunito.ttf", 40, 900), fill=(196, 30, 34, 255), anchor="rm")
+    return im

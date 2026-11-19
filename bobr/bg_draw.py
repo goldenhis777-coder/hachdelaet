@@ -297,11 +297,10 @@ def dam():
     return v.done()
 
 
-def hut():
-    v = Cv(C["wood"]); rng = random.Random(5)
-    # стена из брёвен
-    y = -30; lh = 92
-    while y < 800:
+def log_wall(v, rng, y_end, lh=92):
+    """стена хатки из брёвен до y_end"""
+    y = -30
+    while y < y_end:
         col = mix(C["wood"], C["wood_l"], rng.uniform(0, .35))
         v.rect(-40, y, W + 40, y + lh, col, True, 4, lh / 2)
         v.rect(-30, y + lh - 26, W + 30, y + lh - 6, mix(col, C["wood_d"], .55), False, 0, 10)
@@ -312,6 +311,74 @@ def hut():
         if rng.random() < .6:
             kx = rng.uniform(40, W - 40); v.ell(kx, y + lh * rng.uniform(.35, .6), 10, 6, mix(col, C["wood_d"], .7), True, 2.5)
         y += lh - 8
+
+
+def board_close():
+    """крупный план меловой доски в хатке — под письмо лапой бобра; поле для мела x 130..1790, y 100..900"""
+    v = Cv(C["wood"]); rng = random.Random(9)
+    log_wall(v, rng, H + 40)
+    v.rect(84, 54, 1864, 974, (60, 36, 20), False, 0, 18)
+    v.rect(64, 34, 1856, 960, C["wood_d"], True, LW + 1, 18)
+    v.rect(110, 80, 1810, 914, C["board"], True, 4, 4)
+    with v.layer(blur=10, tint=C["chalk"]):
+        for _ in range(16):
+            x = rng.uniform(180, 1500); y = rng.uniform(140, 860); l = rng.uniform(200, 520)
+            v.d.line([(x * S, y * S), ((x + l) * S, (y + rng.uniform(-24, 24)) * S)], fill=C["chalk"] + (16,), width=int(40 * S))
+    v.rect(150, 954, 1770, 996, C["wood"], True, LW, 8)
+    v.rect(1420, 934, 1490, 960, C["chalk"], True, 3, 8); v.rect(1520, 938, 1566, 960, (232, 120, 110), True, 3, 8)
+    v.rect(1610, 906, 1770, 960, (130, 130, 128), True, 4, 8); v.rect(1610, 906, 1770, 932, C["wood_l"], True, 4, 8)
+    return v.done()
+
+
+def log_close():
+    """крупный план бревна для зарубок; торец слева, поле для зарубок и суммы x 560..1700, y 420..660"""
+    v = Cv(C["wood"]); rng = random.Random(13)
+    log_wall(v, rng, H + 40)
+    with v.layer(): v.d.rectangle([0, 0, W * S, H * S], fill=(30, 18, 10, 120))
+    v.rect(250, 380 + 22, W + 120, 720 + 22, (40, 24, 14), False, 0, 170)
+    v.rect(250, 360, W + 120, 720, C["wood"], True, LW + 1, 170)
+    v.rect(260, 640, W + 110, 704, mix(C["wood"], C["wood_d"], .6), False, 0, 30)
+    v.rect(300, 386, W + 100, 404, C["wood_l"], False, 0, 9)
+    for _ in range(14):
+        gx = rng.uniform(420, W - 200); gy = rng.uniform(420, 690)
+        v.line([(gx, gy), (gx + 160, gy + 3), (gx + 360, gy - 2)], C["wood_d"], 3)
+    v.ell(250, 540, 120, 182, C["wood_end"], True, LW + 1)
+    for k in (.78, .56, .36, .16): v.ell(250, 540, 120 * k, 182 * k, None, True, 3)
+    v.line([(250, 540), (310, 420)], C["wood_ring"], 3)
+    return v.done()
+
+
+def room():
+    """комната Кости (мир людей): стена, окно, полка, растение, пол; герой стоит слева-по центру (x≈560)"""
+    v = Cv((176, 196, 206)); rng = random.Random(21)
+    v.vgrad(0, 820, (184, 204, 214), (164, 186, 198))
+    for x in range(-40, W, 160): v.line([(x, 0), (x, 820)], (172, 192, 204), 3)
+    v.rect(70, 110, 470, 560, C["white"], True, LW, 8); v.vgrad(130, 500, (150, 200, 232), (214, 234, 244), 130, 410)
+    for bx, bw, bh in ((150, 60, 170), (220, 46, 230), (276, 70, 140), (350, 50, 200)):
+        v.rect(bx, 500 - bh, bx + bw, 500, (126, 146, 170), True, 3, 2)
+        for wy in range(int(500 - bh + 16), 490, 28):
+            for wx in range(bx + 10, bx + bw - 10, 18): v.rect(wx, wy, wx + 8, wy + 10, (240, 226, 160), False, 0, 2)
+    v.line([(270, 120), (270, 550)], C["white"], 12); v.line([(270, 120), (270, 550)], INK, 4)
+    v.line([(80, 335), (460, 335)], C["white"], 12); v.line([(80, 335), (460, 335)], INK, 4)
+    v.rect(50, 552, 490, 578, C["white"], True, 4, 4)
+    v.rect(-20, 812, W + 20, 836, (236, 236, 230), True, 4)
+    v.poly([(-20, 830), (W + 20, 830), (W + 20, H + 20), (-20, H + 20)], (198, 160, 116), True, 4)
+    vx, vy = 960, 420
+    for xb in range(-1400, W + 1500, 190):
+        xt = vx + (xb - vx) * (830 - vy) / (H - vy); v.line([(xt, 830), (xb, H)], (172, 134, 92), 3)
+    v.ell(560, 1010, 420, 60, (156, 76, 64), True, 4); v.ell(560, 1010, 360, 44, None, True, 2.5)
+    v.rect(1760, 520, 1900, 680, (214, 104, 70), True, LW, 10)
+    v.blobs([(1830, 470, 70), (1780, 500, 50), (1880, 500, 50), (1830, 420, 46)], C["leaf"])
+    v.rect(1500, 300, 1880, 318, C["wood_d"], True, 4, 4)
+    for bx, bw, bh, col in ((1530, 30, 80, C["red"]), (1562, 26, 70, C["pine"]), (1590, 34, 90, C["kraft"])):
+        v.rect(bx, 300 - bh, bx + bw, 300, col, True, 3.5, 3)
+    v.rect(1700, 230, 1840, 300, (52, 52, 58), True, 4, 10); v.rect(1712, 242, 1828, 288, (90, 90, 98), False, 0, 6)
+    return v.done()
+
+
+def hut():
+    v = Cv(C["wood"]); rng = random.Random(5)
+    log_wall(v, rng, 800)
     with v.layer(blur=18, tint=(40, 24, 14)): v.d.rectangle([0, 760 * S, W * S, 830 * S], fill=(40, 24, 14, 120))
     # пол в перспективе
     v.poly([(-10, 800), (W + 10, 800), (W + 10, H + 10), (-10, H + 10)], C["floor"], True, 6)
@@ -442,7 +509,7 @@ def kraft():
     return v.done()
 
 
-SCENES = dict(forest=forest, dam=dam, hut=hut, bank=bank, kraft=kraft)
+SCENES = dict(forest=forest, dam=dam, hut=hut, bank=bank, kraft=kraft, board_close=board_close, log_close=log_close, room=room)
 
 
 def with_bobr(bg, x=400, k=.74):
