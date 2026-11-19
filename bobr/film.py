@@ -225,7 +225,7 @@ def whip(a, b, u):
 
 # ---------------- звук ----------------
 
-def music(dur, bpm=96, vol=.11, seed=1):
+def music(dur, bpm=96, vol=.045, seed=1):
     """своя лёгкая щипковая «лесная» тема: Am–F–C–G, арпеджио + мягкий бас"""
     n = int(dur * SR); out = np.zeros(n + SR * 2, np.float32); beat = 60 / bpm
     notes = {"A": 220.0, "F": 174.61, "C": 261.63, "G": 196.0}
@@ -274,7 +274,7 @@ def sfx(kind, seed=0):
     raise KeyError(kind)
 
 
-def mix(voice_wav, dur, events, out_wav, music_vol=.11):
+def mix(voice_wav, dur, events, out_wav, music_vol=.045):
     """голос + музыка (тихо) + смысловые звуки → −14 LUFS"""
     v = load_wav(voice_wav); n = int(dur * SR); a = np.zeros(n, np.float32); a[:min(n, len(v))] += v[:n]
     a += music(dur, vol=music_vol)

@@ -9,10 +9,11 @@ from noir import load_wav, norm
 
 SR = 44100
 ep = sys.argv[1].rstrip("/")
-GAP = float(os.environ.get("GROUP_GAP", .55))          # пауза между главами
+GAP = float(os.environ.get("GROUP_GAP", .55))          # пауза между главами (по умолчанию)
 HEAD = .25
 lines = [l.strip()[2:].strip() for l in open(os.path.join(ep, "dialogue.txt"), encoding="utf-8") if l[:2] in ("A:", "B:")]
 ov = json.load(open(os.path.join(ep, "voice.json"), encoding="utf-8"))
+GAPS = ov.get("gaps") or []                             # своя пауза после главы N, напр. [1.4] — пауза между хуком и байтом
 
 parts, words, out_lines, t = [np.zeros(int(HEAD * SR), np.float32)], [], [], HEAD
 for gi, (a, b) in enumerate(ov["groups"]):
@@ -39,7 +40,8 @@ for gi, (a, b) in enumerate(ov["groups"]):
         lw = [w for w in got if w["line"] == li]
         if not lw: raise SystemExit(f"реплика {li} без слов — проверь текст главы {gi}")
         out_lines.append(dict(spk="A", start=lw[0]["start"], end=lw[-1]["end"], text=lines[li]))
-    parts += [seg, np.zeros(int(GAP * SR), np.float32)]; t += len(seg) / SR + GAP
+    gap = float(GAPS[gi]) if gi < len(GAPS) and GAPS[gi] else GAP
+    parts += [seg, np.zeros(int(gap * SR), np.float32)]; t += len(seg) / SR + gap
     print(f"глава {gi}: реплики {a}–{b}, {len(seg) / SR:.1f} с, слов {len(got)}/{len(exp)}")
 
 voice = np.concatenate(parts); voice /= max(1., np.max(np.abs(voice)) / .97)
