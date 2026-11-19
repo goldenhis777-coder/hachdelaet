@@ -61,8 +61,16 @@ if VID:
             if owner: break
     TEXT["T"] = os.environ.get("SAMPLE_TEXT") or ("Чтобы быть богаче девяноста шести процентов вкладчиков в России, не нужен миллион долларов. "
                                                   "Хватит суммы, которую обычный инженер накопил за девять лет. Без бизнеса и без наследства.")
-    p = tts("T", 1, {"voice_id": VID, "public_owner_id": owner, "name": "test_" + VID})
-    print("::notice::sample", p); sys.exit(0)
+    vs = json.loads(os.environ.get("VS") or "{}")             # свои voice_settings, напр. {"stability":1,"use_speaker_boost":false}
+    base = SET
+    for k, model in enumerate((os.environ.get("MODELS") or "eleven_v4").split(",")):
+        model = model.strip()
+        SET = lambda vid, owner, m=model: dict(base(vid, owner), model_id=m, voice_settings=dict(base(vid, owner)["voice_settings"], **vs))
+        try:
+            p = tts("T", k + 1, {"voice_id": VID, "public_owner_id": owner, "name": f"{model}_{VID}"}); print("::notice::sample", p)
+        except ApiError as e: print(f"::warning::{model}: {str(e)[:300]}")
+    SET = base
+    sys.exit(0)
 PICK = os.environ.get("PICK")          # повтор проб для выбранных голосов: "A:Ivan,Nikolay;B:Dmitry,Evgeniy"
 if PICK:
     old = json.load(open(os.path.join(OUT, "index.json")))
