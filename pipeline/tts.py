@@ -106,7 +106,18 @@ def run_dialogue(ep_dir):
     sets = {"A": cfg["tts_settings"], "B": cfg["dialogue"]["B"]["tts_settings"]}
     prov = {"A": cfg.get("provider", "lumean"), "B": cfg["dialogue"]["B"].get("provider", "lumean")}
     tpl = {}
+    ov_p = os.path.join(ep_dir, "voice.json")              # свой голос у эпизода: не трогает хэши других роликов
+    if os.path.exists(ov_p):
+        ov = json.load(open(ov_p, encoding="utf-8")); sets["A"] = ov["tts_settings"]; prov["A"] = ov.get("provider", "lumean")
+        if prov["A"] == "lumean":
+            if not ov.get("template_id"):
+                _, r = call("POST", "/templates", {"service_key": "elevenlabs", "name": ov.get("template_name", os.path.basename(ep_dir)),
+                                                   "config": {"tts_settings": ov["tts_settings"]}})
+                ov["template_id"] = r["data"]["id"]; json.dump(ov, open(ov_p, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+                print("episode template created:", ov["template_id"])
+            tpl["A"] = ov["template_id"]
     for r_ in "AB":
+        if r_ in tpl: continue
         if prov[r_] == "lumean":
             try: tpl[r_] = ensure_template() if r_ == "A" else ensure_template_b()
             except ApiError as e: print(f"Lumean template {r_} failed → ElevenLabs:", str(e)[:200]); prov[r_] = "elevenlabs"
