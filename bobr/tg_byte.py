@@ -33,7 +33,11 @@ def tape(im, cx, cy, ang, w=150, h=44):
     im.alpha_composite(lay)
 
 
-def frame(out):
+CARD_C = (1370, 470); STICKER_XY = (1225, 706)
+
+
+def board_bg():
+    """лесной фон с доской объявлений (без карточки, стикера и бобра)"""
     bg = _mod("bg_draw"); W, H, S = bg.W, bg.H, bg.S
     v = bg.Cv(); v.im = bg.forest().resize((W * S, H * S), Image.LANCZOS); v.d = ImageDraw.Draw(v.im)
     for px in (1080, 1660):                                        # столбы доски объявлений
@@ -47,21 +51,36 @@ def frame(out):
         v.line([(x0 + 40, yy), (x0 + 300, yy + 4), (x1 - 60, yy - 3)], bg.C["wood_ring"], 2.5)
     for nx, ny in ((x0 + 26, y0 + 26), (x1 - 26, y0 + 26), (x0 + 26, y1 - 26), (x1 - 26, y1 - 26)):
         v.ell(nx, ny, 8, 8, (120, 120, 118), True, 3); v.ell(nx - 2, ny - 2, 3, 3, (210, 210, 206), False)
-    im = v.done().convert("RGBA")
+    return v.done()
+
+
+def card_sprite():
+    """карточка канала с тенью и скотчем; рисовать с центром в CARD_C"""
     card = Image.open(CARD).convert("RGBA"); k = 600 / card.width; card = card.resize((600, int(card.height * k)), Image.LANCZOS).rotate(1.6, Image.BICUBIC, expand=True)
-    cx, cy = 1370, 470
-    sh = Image.new("RGBA", im.size, (40, 24, 10, 0)); a = Image.new("L", im.size, 0); a.paste(card.getchannel("A").point(lambda v: v * .45), (cx - card.width // 2 + 10, cy - card.height // 2 + 14))
-    sh.putalpha(a.filter(ImageFilter.GaussianBlur(10))); im.alpha_composite(sh)
-    im.alpha_composite(card, (cx - card.width // 2, cy - card.height // 2))
-    tape(im, cx - card.width // 2 + 30, cy - card.height // 2 + 14, -34); tape(im, cx + card.width // 2 - 30, cy - card.height // 2 + 10, 32)
-    # крафт-стикер с рукописной подписью
+    pad = 60; out = Image.new("RGBA", (card.width + 2 * pad, card.height + 2 * pad), (40, 24, 10, 0))
+    a = Image.new("L", out.size, 0); a.paste(card.getchannel("A").point(lambda v: v * .45), (pad + 10, pad + 14))
+    out.putalpha(a.filter(ImageFilter.GaussianBlur(10))); out.alpha_composite(card, (pad, pad))
+    tape(out, pad + 30, pad + 14, -34); tape(out, pad + card.width - 30, pad + 10, 32)
+    return out
+
+
+def sticker_sprite():
+    """крафт-стикер «ссылка — первой строкой в описании»; левый верх — STICKER_XY"""
     st = Image.new("RGBA", (540, 128), (0, 0, 0, 0)); d = ImageDraw.Draw(st)
     d.rectangle([0, 0, 539, 127], fill=(214, 178, 124, 255), outline=(150, 112, 70, 255), width=3)
     f = ImageFont.truetype(os.path.join(ROOT, "assets", "fonts", "Caveat.ttf"), 46)
     try: f.set_variation_by_axes([700])
     except Exception: pass
     d.text((270, 62), "ссылка — первой строкой\nв описании", font=f, fill=(28, 22, 20, 255), anchor="mm", align="center", spacing=-6)
-    st = st.rotate(-3, Image.BICUBIC, expand=True); im.alpha_composite(st, (1225, 706)); tape(im, 1495, 716, -6, 120, 36)
+    st = st.rotate(-3, Image.BICUBIC, expand=True); out = Image.new("RGBA", (st.width, st.height + 20), (0, 0, 0, 0)); out.alpha_composite(st, (0, 20))
+    tape(out, 270, 30, -6, 120, 36); return out
+
+
+def frame(out):
+    bg = _mod("bg_draw")
+    im = board_bg().convert("RGBA"); c = card_sprite()
+    im.alpha_composite(c, (CARD_C[0] - c.width // 2, CARD_C[1] - c.height // 2))
+    im.alpha_composite(sticker_sprite(), (STICKER_XY[0], STICKER_XY[1] - 20))
     bg.with_bobr(im.convert("RGB")).save(out, quality=92); return out
 
 
