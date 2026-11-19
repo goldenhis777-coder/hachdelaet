@@ -20,6 +20,20 @@ def font(sz):
     return f
 
 
+def mad_art(x, y, h, flip=False):
+    """Мэд с рисунка владельца (assets/mad_full.jpg) — для обложек: руки ровные, без суставов рига.
+    Белый фон вырезается заливкой от краёв. x — центр, y — верх головы, h — высота всей фигуры."""
+    import cv2
+    src = np.array(Image.open(os.path.join(os.path.dirname(HERE), "assets", "mad_full.jpg")).convert("RGB"))
+    ff = (src.min(axis=2) > 232).astype(np.uint8); hh, ww = ff.shape; m = np.zeros((hh + 2, ww + 2), np.uint8)
+    for p in ((0, 0), (ww - 1, 0), (0, hh - 1), (ww - 1, hh - 1)): cv2.floodFill(ff, m, p, 2)
+    al = cv2.GaussianBlur(np.where(ff == 2, 0, 255).astype(np.uint8), (3, 3), 0)
+    im = Image.fromarray(np.dstack([src, al]), "RGBA").crop((440, 80, 1200, 2330))
+    if flip: im = im.transpose(Image.FLIP_LEFT_RIGHT)
+    k = h / im.height; im = im.resize((int(im.width * k), int(h)), Image.LANCZOS)
+    c = Image.new("RGBA", (W, H), (255, 255, 255, 255)); c.alpha_composite(im, (int(x - im.width / 2), int(y))); return c
+
+
 def mad(ep, seq, expr, cx, floor, h):
     dst = np.full((H, W, 3), 255, np.float32)
     C.draw_mad(dst, ep, 3.0, cx, floor, h, seq, expr, talk=False)          # t=3: поза уже установилась
@@ -92,13 +106,13 @@ def payslip(img, cx, cy, rot=8):
 def main(ep_dir, out):
     ep = F.Ep(ep_dir); os.makedirs(out, exist_ok=True)
     # A «ВСЕГО СТОЛЬКО?» — название спрашивает «сколько», обложка дразнит: сумма меньше, чем думаешь
-    a = mad(ep, [(0, "shrug")], "surprised", 470, 1080 + 780, 1820)
+    a = mad_art(430, 40, 3000)
     text_block(a, ["ВСЕГО", "СТОЛЬКО?"], 900, 1880, 60, 230)
     jar(a, 1400, 1050, 420, 470)
     tag(a, 1610, 760, "1,4 МЛН ₽", 80, rot=-8)
     a.convert("RGB").save(os.path.join(out, "cover_A_vsego_stolko.jpg"), quality=93)
     # B «НЕ ЗАРПЛАТА!» — главный поворот ролика: богаче не тот, кто больше получает
-    b = mad(ep, [(0, "point")], "angry", 440, 1080 + 780, 1820)
+    b = mad_art(430, 40, 3000)
     text_block(b, ["НЕ", "ЗАРПЛАТА!"], 1000, 1890, 50, 220)
     payslip(b, 1470, 840, rot=8)
     b.convert("RGB").save(os.path.join(out, "cover_B_ne_zarplata.jpg"), quality=93)
