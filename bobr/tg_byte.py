@@ -1,0 +1,70 @@
+"""Бобр с Уолл-стрит: кадр ТГ-байта — бобр слева, справа лесная доска объявлений, на ней скотчем карточка
+настоящего TG-канала (assets/bobr_tg_card.png) и крафт-стикер «ссылка — первой строкой в описании».
+    python3 bobr/tg_byte.py card            — пересобрать карточку из bobr/ref/tg_screenshot.png
+    python3 bobr/tg_byte.py frame out.jpg   — кадр байта"""
+import os, sys, math, importlib.util
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "..")
+CARD = os.path.join(ROOT, "assets", "bobr_tg_card.png"); SHOT = os.path.join(HERE, "ref", "tg_screenshot.png")
+
+
+def build_card():
+    """скрин владельца → карточка: аватар, название, подписчики, описание; без кнопок и крестика"""
+    src = Image.open(SHOT).convert("RGB")
+    top = src.crop((0, 0, 482, 202)).copy(); ImageDraw.Draw(top).rectangle([420, 10, 476, 62], fill=(35, 46, 60))
+    bot = src.crop((0, 292, 482, 458))
+    card = Image.new("RGB", (482, top.height + bot.height + 14), (23, 33, 43)); card.paste(top, (0, 0)); card.paste(bot, (0, top.height))
+    card = card.resize((card.width * 2, card.height * 2), Image.LANCZOS)
+    m = Image.new("L", card.size, 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, card.width - 1, card.height - 1], 40, fill=255)
+    out = card.convert("RGBA"); out.putalpha(m); out.save(CARD, optimize=True); return out
+
+
+def _mod(name):
+    spec = importlib.util.spec_from_file_location(name, os.path.join(HERE, name + ".py")); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
+
+
+def tape(im, cx, cy, ang, w=150, h=44):
+    lay = Image.new("RGBA", im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    pts = [(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2 + 5, -h / 6), (w / 2 - 2, h / 6), (w / 2 + 4, h / 2), (-w / 2, h / 2), (-w / 2 + 4, h / 6), (-w / 2 - 4, -h / 6)]
+    c, s = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+    q = [(cx + x * c - y * s, cy + x * s + y * c) for x, y in pts]
+    d.polygon(q, fill=(246, 238, 212, 175)); d.line(q + [q[0]], fill=(190, 176, 140, 255), width=2)
+    im.alpha_composite(lay)
+
+
+def frame(out):
+    bg = _mod("bg_draw"); W, H, S = bg.W, bg.H, bg.S
+    v = bg.Cv(); v.im = bg.forest().resize((W * S, H * S), Image.LANCZOS); v.d = ImageDraw.Draw(v.im)
+    for px in (1080, 1660):                                        # столбы доски объявлений
+        v.rect(px - 22, 560, px + 22, 1010, bg.C["bark"], True, bg.LW, 6); v.line([(px - 6, 600), (px - 4, 990)], bg.C["bark_d"], 3)
+    x0, y0, x1, y1 = 960, 150, 1780, 820
+    v.rect(x0 + 12, y0 + 16, x1 + 12, y1 + 16, (60, 40, 20), False, 0, 14)
+    v.rect(x0, y0, x1, y1, bg.C["wood"], True, bg.LW, 14)
+    for k in range(1, 5):
+        yy = y0 + (y1 - y0) * k / 5; v.line([(x0 + 4, yy), (x1 - 4, yy)], bg.C["wood_d"], 4)
+    for yy in range(y0 + 40, y1, 134):
+        v.line([(x0 + 40, yy), (x0 + 300, yy + 4), (x1 - 60, yy - 3)], bg.C["wood_ring"], 2.5)
+    for nx, ny in ((x0 + 26, y0 + 26), (x1 - 26, y0 + 26), (x0 + 26, y1 - 26), (x1 - 26, y1 - 26)):
+        v.ell(nx, ny, 8, 8, (120, 120, 118), True, 3); v.ell(nx - 2, ny - 2, 3, 3, (210, 210, 206), False)
+    im = v.done().convert("RGBA")
+    card = Image.open(CARD).convert("RGBA"); k = 600 / card.width; card = card.resize((600, int(card.height * k)), Image.LANCZOS).rotate(1.6, Image.BICUBIC, expand=True)
+    cx, cy = 1370, 470
+    sh = Image.new("RGBA", im.size, (40, 24, 10, 0)); a = Image.new("L", im.size, 0); a.paste(card.getchannel("A").point(lambda v: v * .45), (cx - card.width // 2 + 10, cy - card.height // 2 + 14))
+    sh.putalpha(a.filter(ImageFilter.GaussianBlur(10))); im.alpha_composite(sh)
+    im.alpha_composite(card, (cx - card.width // 2, cy - card.height // 2))
+    tape(im, cx - card.width // 2 + 30, cy - card.height // 2 + 14, -34); tape(im, cx + card.width // 2 - 30, cy - card.height // 2 + 10, 32)
+    # крафт-стикер с рукописной подписью
+    st = Image.new("RGBA", (540, 128), (0, 0, 0, 0)); d = ImageDraw.Draw(st)
+    d.rectangle([0, 0, 539, 127], fill=(214, 178, 124, 255), outline=(150, 112, 70, 255), width=3)
+    f = ImageFont.truetype(os.path.join(ROOT, "assets", "fonts", "Caveat.ttf"), 46)
+    try: f.set_variation_by_axes([700])
+    except Exception: pass
+    d.text((270, 62), "ссылка — первой строкой\nв описании", font=f, fill=(28, 22, 20, 255), anchor="mm", align="center", spacing=-6)
+    st = st.rotate(-3, Image.BICUBIC, expand=True); im.alpha_composite(st, (1225, 706)); tape(im, 1495, 716, -6, 120, 36)
+    bg.with_bobr(im.convert("RGB")).save(out, quality=92); return out
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "card": build_card(); print(CARD)
+    else: print(frame(sys.argv[2]))
