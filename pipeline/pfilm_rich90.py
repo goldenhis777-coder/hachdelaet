@@ -65,11 +65,11 @@ def flat(kind, t, cam=(1., 960, 540), people=(), blur=0, dark=1.):
     return img
 
 
-def stat(t, lt, z=None): return M.stat(t, lt, z)
+def stat(t, lt, z=None): return M.stat(t, lt, z or 1.0)
 
 
 def dark(t, lt):
-    return pf.post(bg3.dark_bg(), 0, (), 1., (1 + .02 * ease(lt / 4), 960, 540), teal=.2)
+    return pf.post(bg3.dark_bg(), 0, (), 1., (1., 960, 540), teal=.2)
 
 
 def study(ep, t, cam=(1., 900, 520), seq=(), expr="neutral", cx=700):
@@ -166,7 +166,7 @@ def s_hook_b(ep, t, lt, kw):
 
 
 def s_landing_wide(ep, t, lt, kw):
-    li = 1; z = 1.25 - .23 * ease(lt / 3.5); cy = 620 - 80 * ease(lt / 3.5)
+    li = 1; z = 1.25; cy = 620
     img = landing(t, (z, 960, cy))
 
     def f(d):
@@ -181,7 +181,7 @@ SAL = {"dima": 70000, "lilya": 120000, "rustam": 95000}
 
 def s_door(ep, t, lt, kw):
     who, li = kw["who"], kw["li"]; x = DOOR[who]
-    z = 1.42 + .08 * ease(lt / 2.5)
+    z = 1.42
     a_name = A(ep, li, kw["name"])
     ppl = [hero(who, x, 1140, .82, t, [(0, "rest"), (a_name, "present" if who != "dima" else "shrug")], "happy" if who == "lilya" else "neutral", (0, 0))] if t > a_name - .4 else []
     img = landing(t, (z, x, 640), ppl)
@@ -193,7 +193,7 @@ def s_door(ep, t, lt, kw):
 
 
 def s_who(ep, t, lt, kw):
-    li = 5; img = landing(t, (1.0 + .04 * ease(lt / 4), 960, 540),
+    li = 5; img = landing(t, (1.0, 960, 540),
                           [hero(k, DOOR[k], 1150, .62, t, (), "happy" if k == "lilya" else "neutral") for k in DOOR])
 
     def f(d):
@@ -238,7 +238,7 @@ def s_question(ep, t, lt, kw):
 # ---------------- ТГ-БАЙТ ① ----------------
 def s_bait(ep, t, lt, kw):
     li0 = 8; a_tg = A(ep, 9, "Telegram"); a_link = A(ep, 10)
-    img = study(ep, t, (1.0 + .03 * ease(lt / 8), 900, 520), [(0, "present"), (a_tg, "rest"), (a_link, "point")], cx=620)
+    img = study(ep, t, (1.0, 900, 520), [(0, "present"), (a_tg, "rest"), (a_link, "point")], cx=620)
 
     def f(d):
         chip(d, "Мэд Инвестор", 60, 90, lt / .3, 50, "black")
@@ -340,7 +340,7 @@ def s_avg(ep, t, lt, kw):
 
 # ---------------- ДИМА ----------------
 def s_dima_intro(ep, t, lt, kw):
-    li = 15; z = 1.08 + .06 * ease(lt / 4); cx = 900 + 80 * ease(lt / 4)
+    li = 15; z = 1.08; cx = 900
     img = flat("dima", t, (z, cx, 560), [hero("dima", 760, 1150, .86, t, [(0, "rest"), (A(ep, li, "Семьдесят"), "present")])])
 
     def f(d):
@@ -395,7 +395,7 @@ def s_dima_eq(ep, t, lt, kw):
 
 def s_dima_owes(ep, t, lt, kw):
     li = 17; a = A(ep, li, "Если")
-    img = flat("dima", t, (1.4 + .08 * ease(lt / 3), 760, 470), [hero("dima", 760, 1150, .86, t, [(0, "rest"), (a, "shrug")], "sad")])
+    img = flat("dima", t, (1.4, 760, 470), [hero("dima", 760, 1150, .86, t, [(0, "rest"), (a, "shrug")], "sad")])
 
     def f(d):
         kin(d, "продаст всё", 1300, 260, t, A(ep, li, "продаст"), 60, WHITE)
@@ -442,7 +442,7 @@ def s_remember(ep, t, lt, kw):
 
 # ---------------- ЛИЛЯ ----------------
 def s_lilya_intro(ep, t, lt, kw):
-    li = 21; z = 1.08 + .06 * ease(lt / 4); cx = 1020 - 80 * ease(lt / 4)
+    li = 21; z = 1.08; cx = 1020
     img = flat("lilya", t, (z, cx, 560), [hero("lilya", 1160, 1150, .86, t, [(0, "rest"), (A(ep, li, "Сто"), "present")], "happy", (-1, 0))])
 
     def f(d):
@@ -481,7 +481,7 @@ def s_lilya_eq(ep, t, lt, kw):
 
 
 def s_lilya_cap(ep, t, lt, kw):
-    li = 23; img = flat("lilya", t, (1.12 + .05 * ease(lt / 3), 1100, 560), [hero("lilya", 1160, 1150, .86, t, (), "neutral", (-1, 0))])
+    li = 23; img = flat("lilya", t, (1.12, 1100, 560), [hero("lilya", 1160, 1150, .86, t, (), "neutral", (-1, 0))])
 
     def f(d):
         counter(d, 520, 330, 2500000, t, A(ep, li, "два"), .9, 96, YEL)
@@ -639,13 +639,13 @@ def s_midbait(ep, t, lt, kw):
 
 # ---------------- РУСТАМ ----------------
 def s_door3(ep, t, lt, kw):
-    li = 33; z = 1.0 + .8 * ease(lt / 1.6)
+    li = 33; z = 1.0
     img = landing(t, (z, 1450, 600), [hero("rustam", 1450, 1140, .62 if lt < 1 else .62, t, (), "neutral")])
     return overlay(img, lambda d: kin(d, "ДВЕРЬ №3", 960, 140, t, A(ep, li, "третья"), 92, YEL))
 
 
 def s_rustam_intro(ep, t, lt, kw):
-    li = 33; z = 1.08 + .06 * ease(lt / 4)
+    li = 33; z = 1.08
     img = flat("rustam", t, (z, 900, 560), [hero("rustam", 760, 1150, .86, t, [(0, "rest"), (A(ep, li, "Девяносто"), "present")])])
 
     def f(d):
@@ -717,7 +717,7 @@ def s_rustam_cap(ep, t, lt, kw):
 
 
 def s_no_secret(ep, t, lt, kw):
-    li = 37; img = flat("rustam", t, (1.15 + .05 * ease(lt / 3), 820, 560), [hero("rustam", 760, 1150, .86, t, [(0, "rest"), (A(ep, li, "платил"), "thumb")], "happy")])
+    li = 37; img = flat("rustam", t, (1.15, 820, 560), [hero("rustam", 760, 1150, .86, t, [(0, "rest"), (A(ep, li, "платил"), "thumb")], "happy")])
 
     def f(d):
         for j, (w, ph) in enumerate((("бизнес", "бизнеса"), ("новая машина", "машины"), ("секрет", "секрета"))):
@@ -733,7 +733,7 @@ CAP = {"dima": ("−105 000 ₽", RED, 39, "минус"), "lilya": ("2 500 000 �
 
 
 def s_final_doors(ep, t, lt, kw):
-    img = landing(t, (1.0 + .04 * ease(lt / 6), 960, 540), [hero(k, DOOR[k], 1150, .62, t, (), {"dima": "sad", "lilya": "neutral", "rustam": "happy"}[k]) for k in DOOR])
+    img = landing(t, (1.0, 960, 540), [hero(k, DOOR[k], 1150, .62, t, (), {"dima": "sad", "lilya": "neutral", "rustam": "happy"}[k]) for k in DOOR])
 
     def f(d):
         kin(d, "ИТАК, ТРИ ДВЕРИ", 960, 70, t, A(ep, 38), 64, WHITE)
@@ -777,7 +777,7 @@ def s_answer(ep, t, lt, kw):
 
 
 def s_dima_way(ep, t, lt, kw):
-    li = 44; img = flat("dima", t, (1.12 + .05 * ease(lt / 4), 900, 560), [hero("dima", 760, 1150, .86, t, [(0, "rest"), (A(ep, li, "закроет"), "up")], "happy" if t > A(ep, li, "восемьсот") else "neutral")])
+    li = 44; img = flat("dima", t, (1.12, 900, 560), [hero("dima", 760, 1150, .86, t, [(0, "rest"), (A(ep, li, "закроет"), "up")], "happy" if t > A(ep, li, "восемьсот") else "neutral")])
 
     def f(d):
         kin(d, "закрыть кредитку", 1360, 170, t, A(ep, li, "закроет"), 56, WHITE)
@@ -854,7 +854,7 @@ _RES = {}
 
 
 ANGLES = ((1.08, 920, 520), (1.0, 960, 540), (1.08, 1000, 560))      # смена ракурса внутри длинного шота
-STEP = float(os.environ.get("CUT_STEP", 2.6))
+STEP = float(os.environ.get("CUT_STEP", 1e9))      # ракурсы-кропы выключены: владелец против «приближения/отдаления»
 
 
 def resolved(ep):
@@ -883,7 +883,7 @@ def render_shot(ep, k, t):
     st, fn, tr, kw = resolved(ep)[k]
     img = np.asarray(fn(ep, t, t - kw.get("_st", st), kw))
     if "_ang" in kw:
-        z, cx, cy = kw["_ang"]; z += .015 * ease((t - st) / 2.5)
+        z, cx, cy = kw["_ang"]
         img = shift(img.astype(np.float32), (960 - cx) * z, (540 - cy) * z, z).astype(np.uint8)
     return img
 
@@ -892,6 +892,7 @@ def frame(ep, i):
     t = i / F.FPS; S = resolved(ep)
     k = shot_at(ep, t); st, fn, tr, kw = S[k]; u = (t - st) / TR
     cur = render_shot(ep, k, t)
+    if tr in ("zoom", "zoomout"): tr = "cut"          # по просьбе: без наездов/отъездов камеры
     if k == 0 or u >= 1 or tr == "cut": return cur
     prev = render_shot(ep, k - 1, t); e = ease(u)
     if tr in ("whip", "whipv"):
