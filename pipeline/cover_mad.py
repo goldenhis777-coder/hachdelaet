@@ -106,13 +106,13 @@ def payslip(img, cx, cy, rot=8):
 def main(ep_dir, out):
     ep = F.Ep(ep_dir); os.makedirs(out, exist_ok=True)
     # A «ВСЕГО СТОЛЬКО?» — название спрашивает «сколько», обложка дразнит: сумма меньше, чем думаешь
-    a = mad_art(430, 40, 3000)
+    a = mad_art(470, 50, 1900)
     text_block(a, ["ВСЕГО", "СТОЛЬКО?"], 900, 1880, 60, 230)
     jar(a, 1400, 1050, 420, 470)
-    tag(a, 1610, 760, "1,4 МЛН ₽", 80, rot=-8)
+    tag(a, 1610, 760, "? ??? ??? ₽", 80, rot=-8)
     a.convert("RGB").save(os.path.join(out, "cover_A_vsego_stolko.jpg"), quality=93)
     # B «НЕ ЗАРПЛАТА!» — главный поворот ролика: богаче не тот, кто больше получает
-    b = mad_art(430, 40, 3000)
+    b = mad_art(470, 50, 1900)
     text_block(b, ["НЕ", "ЗАРПЛАТА!"], 1000, 1890, 50, 220)
     payslip(b, 1470, 840, rot=8)
     b.convert("RGB").save(os.path.join(out, "cover_B_ne_zarplata.jpg"), quality=93)
