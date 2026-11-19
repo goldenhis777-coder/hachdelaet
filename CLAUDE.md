@@ -10,6 +10,11 @@ First-time setup: `docs/SETUP.md`.
 - «Бобр с Уолл-стрит» (long 16:9 YouTube, бобр + лесные звери) → `docs/channels/bobr.md`; риг и персонажи — `bobr/`.
 - `docs/channel.md` is the older Shorts channel's file; a new channel gets a new `docs/channels/<name>.md`.
 
+## Keep the repo in sync with the chat (owner's standing rule)
+- Whenever something is changed, decided or approved in the chat (characters, formats, style, rules, voice, scripts, code), update the matching file in the repo in the same turn — the channel passport `docs/channels/<channel>.md`, the code (e.g. `bobr/`), or this file — without waiting to be asked.
+- Commit and push to `main` right away (`git pull --rebase` first), so the repo never keeps an older version than what was agreed in the chat. Tell the owner in one line what was updated.
+- If a chat edit contradicts the passport, the chat wins: rewrite the passport, don't keep both versions.
+
 ## Deliver every finished video to Telegram (required)
 
     python3 pipeline/deliver.py --title "<series> №N — <topic>" --slug <slug> \
