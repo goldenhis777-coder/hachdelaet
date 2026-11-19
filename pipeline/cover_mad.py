@@ -20,16 +20,17 @@ def font(sz):
     return f
 
 
-def mad_art(x, y, h, flip=False):
+def mad_art(x, y, h, flip=False, art="mad_full.jpg", lean=0.):
     """Мэд с рисунка владельца (assets/mad_full.jpg) — для обложек: руки ровные, без суставов рига.
     Белый фон вырезается заливкой от краёв. x — центр, y — верх головы, h — высота всей фигуры."""
     import cv2
-    src = np.array(Image.open(os.path.join(os.path.dirname(HERE), "assets", "mad_full.jpg")).convert("RGB"))
+    src = np.array(Image.open(os.path.join(os.path.dirname(HERE), "assets", art)).convert("RGB"))
     ff = (src.min(axis=2) > 232).astype(np.uint8); hh, ww = ff.shape; m = np.zeros((hh + 2, ww + 2), np.uint8)
     for p in ((0, 0), (ww - 1, 0), (0, hh - 1), (ww - 1, hh - 1)): cv2.floodFill(ff, m, p, 2)
     al = cv2.GaussianBlur(np.where(ff == 2, 0, 255).astype(np.uint8), (3, 3), 0)
     im = Image.fromarray(np.dstack([src, al]), "RGBA").crop((440, 80, 1200, 2330))
     if flip: im = im.transpose(Image.FLIP_LEFT_RIGHT)
+    if lean: im = im.rotate(lean, Image.BICUBIC, expand=True)          # наклон к предмету
     k = h / im.height; im = im.resize((int(im.width * k), int(h)), Image.LANCZOS)
     c = Image.new("RGBA", (W, H), (255, 255, 255, 255)); c.alpha_composite(im, (int(x - im.width / 2), int(y))); return c
 
@@ -106,13 +107,13 @@ def payslip(img, cx, cy, rot=8):
 def main(ep_dir, out):
     ep = F.Ep(ep_dir); os.makedirs(out, exist_ok=True)
     # A «ВСЕГО СТОЛЬКО?» — название спрашивает «сколько», обложка дразнит: сумма меньше, чем думаешь
-    a = mad_art(470, 50, 1900)
+    a = mad_art(500, 50, 1540, art="mad_surprised.jpg", lean=-4)
     text_block(a, ["ВСЕГО", "СТОЛЬКО?"], 900, 1880, 60, 230)
     jar(a, 1400, 1050, 420, 470)
-    tag(a, 1610, 760, "? ??? ??? ₽", 80, rot=-8)
+    tag(a, 1600, 760, "1 4?? ??? ₽", 80, rot=-8)
     a.convert("RGB").save(os.path.join(out, "cover_A_vsego_stolko.jpg"), quality=93)
     # B «НЕ ЗАРПЛАТА!» — главный поворот ролика: богаче не тот, кто больше получает
-    b = mad_art(470, 50, 1900)
+    b = mad_art(500, 50, 1540)
     text_block(b, ["НЕ", "ЗАРПЛАТА!"], 1000, 1890, 50, 220)
     payslip(b, 1470, 840, rot=8)
     b.convert("RGB").save(os.path.join(out, "cover_B_ne_zarplata.jpg"), quality=93)
