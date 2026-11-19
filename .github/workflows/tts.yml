@@ -1,7 +1,7 @@
 name: tts
 on:
   push:
-    paths: ["episodes/**/voiceover.txt", "episodes/**/dialogue.txt", "config/voice.json"]
+    paths: ["episodes/**/voiceover.txt", "episodes/**/dialogue.txt", "episodes/**/voice.json", "config/voice.json"]
   workflow_dispatch:
     inputs:
       check: { description: 'только проверить ключ', type: boolean, default: false }

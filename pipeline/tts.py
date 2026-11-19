@@ -116,6 +116,8 @@ def run_dialogue(ep_dir):
                 ov["template_id"] = r["data"]["id"]; json.dump(ov, open(ov_p, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
                 print("episode template created:", ov["template_id"])
             tpl["A"] = ov["template_id"]
+    if os.path.exists(ov_p) and ov.get("groups") and prov["A"] == "lumean":   # озвучка главами: одна интонация на главу
+        return run_groups(ep_dir, lines, ov, sets["A"], tpl["A"])
     for r_ in "AB":
         if r_ in tpl: continue
         if prov[r_] == "lumean":
@@ -148,6 +150,32 @@ def run_dialogue(ep_dir):
         for p in (res.get("service_files") or []):
             if p.endswith(".json"): download(p, os.path.join(d, os.path.basename(p)))
         json.dump({"hash": h, "order_id": oid, "spk": spk, "text": text, "files": os.listdir(d)}, open(os.path.join(d, "meta.json"), "w"), ensure_ascii=False)
+        print("saved", d, os.listdir(d), flush=True)
+    import shutil
+    for x in os.listdir(root):
+        if x not in keep: shutil.rmtree(os.path.join(root, x))
+
+
+def run_groups(ep_dir, lines, ov, settings, tid):
+    """voice.json: "groups": [[первая, последняя реплика], ...] — каждая группа (глава) озвучивается одним заказом.
+    Результат: audio/groups/NN/{voice.mp3, result.json, meta.json}; на реплики делит pipeline/group_mix.py."""
+    root = os.path.join(ep_dir, "audio", "groups"); os.makedirs(root, exist_ok=True)
+    keep, pending = set(), []
+    for gi, (a, b) in enumerate(ov["groups"]):
+        text = " ".join(l[2:].strip() for l in lines[a:b + 1])
+        d = os.path.join(root, f"{gi:02d}"); keep.add(os.path.basename(d))
+        h = hashlib.sha256((text + json.dumps(settings, sort_keys=True)).encode()).hexdigest()
+        mp = os.path.join(d, "meta.json")
+        if os.path.exists(mp) and json.load(open(mp)).get("hash") == h: continue
+        _, o = call("POST", "/orders", {"template_id": tid, "input_text": text, "name": f"{os.path.basename(ep_dir)}-g{gi:02d}"})
+        pending.append((d, h, o["data"]["id"], text, a, b)); print("order group", gi, o["data"]["id"], flush=True)
+    for d, h, oid, text, a, b in pending:
+        r = wait(oid); os.makedirs(d, exist_ok=True)
+        res = r.get("result") or {}
+        for p in (res.get("files") or []): download(p, os.path.join(d, "voice" + os.path.splitext(p)[1]))
+        for p in (res.get("service_files") or []):
+            if p.endswith(".json"): download(p, os.path.join(d, os.path.basename(p)))
+        json.dump({"hash": h, "order_id": oid, "lines": [a, b], "text": text, "files": os.listdir(d)}, open(os.path.join(d, "meta.json"), "w"), ensure_ascii=False)
         print("saved", d, os.listdir(d), flush=True)
     import shutil
     for x in os.listdir(root):
