@@ -62,8 +62,6 @@ TEETH = [chaikin([(210, 516), (258, 516), (258, 600), (214, 604), (210, 560)], 2
 EYES = [(190, 340, 44, 44), (396, 345, 46, 48)]
 HAIR = [(206, 262), (222, 232), (238, 262), (256, 226), (272, 262), (292, 230), (306, 262), (326, 236), (338, 264)]
 PIV = dict(head=(330, 690), la=(150, 680), ra=(548, 680), tail=(600, 920))
-import json as _json
-HT = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "headtail.json")))   # голова/лицо/хвост с позы владельца
 
 
 class Cv:
@@ -102,7 +100,7 @@ def head_layer():
     """голова 1:1 с референса: та же шапка, уши, глаза, нос, резцы; челюсть (резцы) отдельно для рта."""
     if _HEAD: return _HEAD
     import cv2
-    v4 = np.array(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "bobr_v4.png")).convert("RGBA"))
+    v4 = np.array(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ref", "bobr_v4.png")).convert("RGBA"))
     a = v4[..., 3]; H_, W_ = a.shape; yy = np.arange(H_)[:, None] * np.ones((1, W_))
     def pm(pts):
         m = np.zeros((H_, W_), np.uint8); cv2.fillPoly(m, [np.array(pts, np.int32)], 255); return m > 0
