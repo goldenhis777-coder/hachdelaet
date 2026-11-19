@@ -100,7 +100,7 @@ def tg_card(d, x, y, u, k=1.):
 def tag(d, x, y, s, u, col=YEL, fg=INK, size=56, rot=0.):
     """ценник-бирка над дверью/героем."""
     if u <= 0: return
-    k = pop(min(1, u)); f = font(FONT, int(size * k), 900); w = f.getlength(s)
+    k = max(.2, pop(min(1, u))); f = font(FONT, max(8, int(size * k)), 900); w = f.getlength(s)
     lay = Image.new("RGBA", (int(w + 90 * k), int(size * k * 1.7)), (0, 0, 0, 0)); dd = ImageDraw.Draw(lay)
     dd.rounded_rectangle([4, 4, lay.width - 4, lay.height - 4], int(18 * k), fill=col + (255,), outline=(30, 30, 30, 255), width=4)
     dd.ellipse([18 * k, lay.height / 2 - 9 * k, 36 * k, lay.height / 2 + 9 * k], fill=(30, 30, 30, 255))
