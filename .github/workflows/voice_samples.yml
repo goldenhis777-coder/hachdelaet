@@ -1,5 +1,5 @@
 name: voice_samples
-on: { workflow_dispatch: { inputs: { n_a: { default: "7" }, n_b: { default: "6" }, pick: { default: "" } } } }
+on: { workflow_dispatch: { inputs: { n_a: { default: "7" }, n_b: { default: "6" }, pick: { default: "" }, voice_id: { default: "" }, owner: { default: "" } } } }
 permissions: { contents: write }
 concurrency: { group: lumean, cancel-in-progress: false }
 jobs:
@@ -9,7 +9,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Voice samples
-        env: { LUMEAN_API_KEY: "${{ secrets.LUMEAN_API_KEY }}", N_A: "${{ inputs.n_a }}", N_B: "${{ inputs.n_b }}", PICK: "${{ inputs.pick }}" }
+        env: { LUMEAN_API_KEY: "${{ secrets.LUMEAN_API_KEY }}", N_A: "${{ inputs.n_a }}", N_B: "${{ inputs.n_b }}", PICK: "${{ inputs.pick }}", VOICE_ID: "${{ inputs.voice_id }}", OWNER: "${{ inputs.owner }}" }
         run: python3 pipeline/voice_samples.py
       - name: Commit samples
         if: always()

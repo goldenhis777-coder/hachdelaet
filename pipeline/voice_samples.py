@@ -48,6 +48,21 @@ def tts(role, i, x):
 
 
 index = []
+VID = os.environ.get("VOICE_ID", "").strip()   # проба одного голоса по voice_id: samples/voices/test_<id>.mp3
+if VID:
+    owner = os.environ.get("OWNER", "").strip() or None
+    if not owner:                                 # у голосов из библиотеки нужен public_owner_id — ищем его там
+        for gender in ("male", "female", None):
+            for sort in ("trending", "usage_character_count_7d", "created_date"):
+                try: _, v = call("GET", "/voices/elevenlabs/library", query={"required_languages": "ru", "gender": gender, "page_size": 100, "sort": sort})
+                except ApiError as e: print("library:", str(e)[:150]); continue
+                x = next((x for x in (v.get("data") or {}).get("voices") or [] if x.get("voice_id") == VID), None)
+                if x: owner = x.get("public_owner_id"); print("::notice::found", x.get("name"), owner); break
+            if owner: break
+    TEXT["T"] = os.environ.get("SAMPLE_TEXT") or ("Чтобы быть богаче девяноста шести процентов вкладчиков в России, не нужен миллион долларов. "
+                                                  "Хватит суммы, которую обычный инженер накопил за девять лет. Без бизнеса и без наследства.")
+    p = tts("T", 1, {"voice_id": VID, "public_owner_id": owner, "name": "test_" + VID})
+    print("::notice::sample", p); sys.exit(0)
 PICK = os.environ.get("PICK")          # повтор проб для выбранных голосов: "A:Ivan,Nikolay;B:Dmitry,Evgeniy"
 if PICK:
     old = json.load(open(os.path.join(OUT, "index.json")))
