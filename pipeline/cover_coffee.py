@@ -152,11 +152,12 @@ def build(path, out, accent=True, shirt="blue"):
     shock_lines(d, head_cx, head_cy - 40, int(225 * k1))
     # текст справа сверху — крупно, шрифт канала
     l1, l2 = cond("ЭТО", 460), cond("ЛОВУШКА", 460, RED if accent else INK)
-    maxw = 3790 - 1840
+    maxw = 3730 - 1840
     if l2.width > maxw:
         k = maxw / l2.width; l1 = l1.resize((int(l1.width * k), int(l1.height * k)), Image.LANCZOS); l2 = l2.resize((int(l2.width * k), int(l2.height * k)), Image.LANCZOS)
-    cxT = 1840 + maxw / 2
-    c.alpha_composite(l1, (int(cxT - l1.width / 2), 90)); c.alpha_composite(l2, (int(cxT - l2.width / 2), 90 + l1.height + 50))
+    # строки выровнены по левому краю (как «ВСЕГО / СТОЛЬКО?»), блок — по центру правой половины, отступ сверху = отступу справа
+    bx = int(1840 + (maxw - l2.width) / 2); gap = int(l2.height * .16); top = max(110, 3840 - (bx + l2.width))
+    c.alpha_composite(l1, (bx, top)); c.alpha_composite(l2, (bx, top + l1.height + gap))
     c = c.convert("RGB"); os.makedirs(out, exist_ok=True)
     name = "cover_long04_" + ("red" if accent else "black") + ("" if shirt == "blue" else "_" + shirt)
     c.save(os.path.join(out, name + ".png"))
