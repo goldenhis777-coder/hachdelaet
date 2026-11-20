@@ -165,54 +165,95 @@ def table_card(d, cx, cy, u, rows, title="Таблица Артёма", hl=None)
         tx(d, cx - w / 2 + 44, y, a, 34, INK, "lm", 700); tx(d, cx + w / 2 - 44, y, b, 34, col, "rm", 900)
 
 
-# ================= ХУК =================
+# ================= ХУК (v2: Мэд в кофейне, тёплый свет, без синего фона) =================
+def mad_cafe(ep, t, state="dream", plan="mid", seq=(), expr="neutral", cx=560, extra=()):
+    dst = arr("cafe_" + state, lambda: BG.cafe_layer(state)).copy()
+    for fn in extra: fn(dst)
+    h, floor = {"far": (900, 1030), "mid": (1180, 1410), "close": (1350, 1640)}[plan]
+    C.draw_mad(dst, ep, t, cx, floor, h, seq, expr)
+    return pf.post(dst, 0, CAFE_LIGHT[state] + [(cx, 300, 600, (255, 220, 170), .2)], .95, (1., 960, 540), teal=.12)
+
+
+def price_tag(d, x, y, s, t, t0, col=(255, 236, 150)):
+    """бирка на верёвочке, качается и затухает."""
+    if t < t0: return
+    u = t - t0; ang = 9 * math.exp(-u * 1.6) * math.sin(u * 6)
+    drop = (1 - ease(min(1, u / .35))) * -260
+    f = font(FONT, 70, 900); w = f.getlength(s)
+    lay = Image.new("RGBA", (int(w + 140), 420), (0, 0, 0, 0)); dd = ImageDraw.Draw(lay)
+    cx = lay.width / 2
+    dd.line([(cx, 0), (cx, 250)], fill=(40, 30, 24, 255), width=4)
+    dd.rounded_rectangle([20, 250, lay.width - 20, 400], 22, fill=col + (255,), outline=(30, 30, 30, 255), width=5)
+    dd.ellipse([cx - 10, 262, cx + 10, 282], fill=(30, 30, 30, 255))
+    dd.text((cx, 340), s, font=f, fill=(24, 24, 28, 255), anchor="mm")
+    lay = lay.rotate(ang, Image.BICUBIC, center=(cx, 0))
+    d._image.alpha_composite(lay, (int(x - cx), int(y + drop)))
+
+
+def glass(d, x0, y0, x1, y1, a=170):
+    d.rounded_rectangle([x0, y0, x1, y1], 30, fill=(20, 16, 14, a), outline=(255, 214, 140, 200), width=3)
+
+
 def s_hook_price(ep, t, lt, kw):
-    li = 0; img = RR.dark(t, lt)
+    li = 0
+    img = mad_cafe(ep, t, "dream", "mid", [(0, "rest"), (A(ep, li, "приносит"), "present"), (A(ep, li, "продаётся"), "open")], "happy", 520)
 
     def f(d):
-        kin(d, "+250 000 ₽", 960, 360, t, A(ep, li, "двести"), 170, GREEN, stroke=WHITE)
-        kin(d, "в месяц", 960, 500, t, A(ep, li, "месяц"), 64, SOFT)
-        RR.tag(d, 960, 740, "ПРОДАЁТСЯ ЗА 3 000 000 ₽", U(t, A(ep, li, "три"), .35), (255, 236, 150), size=64)
+        a = A(ep, li, "двести")
+        if t > a - .1: glass(d, 960, 200, 1820, 520, int(170 * U(t, a - .1, .3)))
+        kin(d, "+250 000 ₽", 1390, 330, t, a, 130, YEL, stroke=INK)
+        kin(d, "каждый месяц", 1390, 450, t, A(ep, li, "месяц"), 50, WHITE)
+        price_tag(d, 1390, 470, "3 000 000 ₽", t, A(ep, li, "три"))
     return overlay(img, f)
 
 
 def s_hook_payback(ep, t, lt, kw):
-    li = 1; img = RR.dark(t, lt)
+    li = 1
+    img = mad_cafe(ep, t, "dream", "close", [(0, "present"), (A(ep, li, "чистая"), "up")], "happy", 520)
 
     def f(d):
-        kin(d, "3 000 000 ₽", 520, 330, t, A(ep, li, "Получается") - .1, 84, WHITE)
-        kin(d, "÷ 250 000 ₽", 520, 450, t, A(ep, li, "за"), 64, SOFT)
-        kin(d, "= 12 МЕСЯЦЕВ", 520, 600, t, A(ep, li, "год"), 96, YEL)
+        glass(d, 1000, 140, 1840, 900, int(180 * U(t, A(ep, li, "Получается") - .2, .3)))
+        hand(d, "3 000 000 ÷ 250 000", 1420, 250, t, A(ep, li, "Получается"), 64, (255, 240, 210))
+        hand(d, "= 12 месяцев", 1420, 380, t, A(ep, li, "год"), 96, YEL)
         k = (t - A(ep, li, "чистая")) / .3
-        if k > 0: icon(d, "Money with wings", 1380, 420, 360 * pop(min(1, k)))
-        kin(d, "чистая прибыль", 1380, 700, t, A(ep, li, "чистая"), 60, GREEN, stroke=WHITE)
-        kin(d, "НАВСЕГДА", 1380, 820, t, A(ep, li, "Навсегда"), 90, YEL)
+        if k > 0: icon(d, "Money bag", 1420, 590, 200 * pop(min(1, k)))
+        kin(d, "дальше — чистая прибыль", 1420, 740, t, A(ep, li, "чистая"), 46, WHITE)
+        stamp(d, "НАВСЕГДА", GREEN, 1420, 830, t, A(ep, li, "Навсегда"), 76)
     return overlay(img, f)
 
 
 def s_hook_why(ep, t, lt, kw):
-    li = 2; img = cafe("dream", t, [artem(1300, 1140, .74, t, [(0, "rest"), (A(ep, li, "машина"), "present")])])
+    li = 2; a_m = A(ep, li, "машина")
+    img = mad_cafe(ep, t, "dream", "mid", [(0, "open"), (a_m, "present"), (A(ep, li, "продал"), "shrug")], "doubt", 520,
+                   [artem(1500, 1140, .66, t, [(0, "rest")], "happy", (-1, 0))])
 
     def f(d):
         badge(d, 250000, t)
-        kin(d, "ПОЧЕМУ ЕЁ ПРОДАЮТ?", 760, 180, t, A(ep, li, "почему"), 92, WHITE)
-        k = (t - A(ep, li, "печатает")) / .3
-        if k > 0: icon(d, "Money with wings", 520, 560, 260 * pop(min(1, k)))
-        chip(d, "¼ миллиона в месяц", 360, 760, (t - A(ep, li, "четверть")) / .25, 46, "green")
-        kin(d, "ты бы её продал?", 760, 300, t, A(ep, li, "ты бы"), 58, YEL)
+        kin(d, "ТОГДА ПОЧЕМУ", 1100, 200, t, A(ep, li, "Тогда"), 80, WHITE)
+        kin(d, "ЕЁ ПРОДАЮТ?", 1100, 310, t, A(ep, li, "почему"), 110, YEL, stroke=INK)
+        k = (t - a_m) / .3
+        if k > 0: icon(d, "Money with wings", 1000, 600, 200 * pop(min(1, k)))
+        chip(d, "печатает ¼ миллиона в месяц", 1100, 760, (t - A(ep, li, "четверть")) / .25, 40, "green", "c")
+        bubble(d, "ты бы продал?", 760, 520, (t - A(ep, li, "ты бы")) / .3, (-120, 140), 44)
     return overlay(img, f)
 
 
-def s_hook_deal(ep, t, lt, kw):
-    li = 3; a_r = A(ep, li, "покупателем")
-    ppl = [artem(1320, 1140, .74, t, [(0, "rest"), (a_r, "present")], "happy")]
-    if t > a_r - .3: ppl.append(rust(560, 1160, .78, t, [(0, "rest")], "neutral", (1, 0)))
-    img = cafe("dream", t, ppl)
+def s_hook_split(ep, t, lt, kw):
+    """тизер: кофейня сейчас и в конце ролика — шторка ползёт по слову «на самом деле»."""
+    li = 3
+    A0 = cafe("dream", t, [artem(1320, 1140, .74, t, [(0, "rest")], "happy")])
+    B0 = cafe("night", t)
+    a = A(ep, li, "самом"); u = ease((t - a + .3) / 1.0)
+    x = int(W * (1 - .5 * u)) if t > a - .3 else W
+    img = A0.copy(); img[:, x:] = B0[:, x:]
+    if x < W: img[:, max(0, x - 3):x + 3] = (255, 214, 64)
 
     def f(d):
-        badge(d, 250000, t)
-        chip(d, "шаг за шагом", 80, 150, (t - A(ep, li, "Шаг")) / .25, 50, "white")
-        kin(d, "СКОЛЬКО НА САМОМ ДЕЛЕ?", 960, 960, t, A(ep, li, "сколько"), 76, YEL)
+        chip(d, "сделка шаг за шагом", 60, 90, (t - A(ep, li, "Шаг")) / .25, 46, "white")
+        kin(d, "ОБЪЯВЛЕНИЕ", 480, 950, t, A(ep, li, "Сегодня"), 56, WHITE)
+        if t > a - .3:
+            kin(d, "НА САМОМ ДЕЛЕ", 1440, 950, t, a, 56, YEL)
+            kin(d, "?", 1440, 480, t, a + .4, 260, YEL, stroke=INK)
     return overlay(img, f)
 
 
@@ -793,7 +834,7 @@ def s_end(ep, t, lt, kw):
 
 # ================= монтажный лист =================
 SHOTS = [
-    (0, None, s_hook_price, "cut", {}), (1, None, s_hook_payback, "cut", {}), (2, None, s_hook_why, "whip", {}), (3, None, s_hook_deal, "cut", {}),
+    (0, None, s_hook_price, "cut", {}), (1, None, s_hook_payback, "cut", {}), (2, None, s_hook_why, "cut", {}), (3, None, s_hook_split, "cut", {}),
     (4, None, s_bait, "whip", {}),
     (7, None, s_rustam, "whip", {}), (8, None, s_deposit, "cut", {}), (9, None, s_ad, "cut", {}), (10, None, s_money, "whip", {}),
     (11, None, s_meet, "whip", {}), (12, None, s_why_sell, "cut", {}), (13, None, s_remember, "whip", {}),
