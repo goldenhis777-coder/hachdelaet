@@ -12,6 +12,16 @@ W, H = 3840, 2160
 INK, RED, YEL = (14, 14, 16), (218, 28, 28), (255, 204, 36)
 
 
+def cond(text, size, col=INK, sx=.78, track=.02, thick=.012):
+    """плотный узкий гротеск капсом, как на обложках канала («ВСЕГО СТОЛЬКО?»): Montserrat Black, сжатый по ширине."""
+    f = font(size); widths = [f.getlength(c) for c in text]; asc, desc = f.getmetrics(); sw = max(1, int(size * thick))
+    im = Image.new("RGBA", (int(sum(widths) + track * size * len(text)) + 40, asc + desc + 40), (0, 0, 0, 0)); d = ImageDraw.Draw(im); x = 20
+    for c, wd in zip(text, widths):
+        d.text((x, 20), c, font=f, fill=col + (255,), stroke_width=sw, stroke_fill=col + (255,)); x += wd + track * size
+    im = im.crop(im.getbbox())
+    return im.resize((int(im.width * sx), im.height), Image.LANCZOS)
+
+
 def font(sz, w=900):
     f = ImageFont.truetype(FONT, int(sz))
     try: f.set_variation_by_axes([w])
@@ -126,7 +136,7 @@ def build(path, out, accent=True, shirt="blue"):
     v = np.clip(np.sqrt(((xx - W * .5) / (W * .62)) ** 2 + ((yy - H * .5) / (H * .62)) ** 2) - .55, 0, 1) * .5
     edge = Image.fromarray(np.dstack([np.full((H, W, 3), (214, 210, 204), np.uint8), (v * 255).astype(np.uint8)]), "RGBA"); c.alpha_composite(edge)
     # мышеловка с чашкой — крупно, справа снизу, с красным свечением опасности
-    k2 = 2.05; obj = obj.resize((int(obj.width * k2), int(obj.height * k2)), Image.LANCZOS)
+    k2 = 1.8; obj = obj.resize((int(obj.width * k2), int(obj.height * k2)), Image.LANCZOS)
     ox, oy = 3700 - obj.width, 2120 - obj.height
     c.alpha_composite(radial(ox + obj.width * .55, oy + obj.height * .72, 1200, (255, 50, 30), .42))
     ell = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(ell).ellipse([ox + 80, oy + obj.height - 120, ox + obj.width + 40, oy + obj.height + 30], fill=(0, 0, 0, 70))
@@ -139,16 +149,17 @@ def build(path, out, accent=True, shirt="blue"):
     mx, my = -120, 70
     sh, sx, sy = shadow(mad, 45, .26)
     c.alpha_composite(sh, (mx + sx, my + sy)); c.alpha_composite(mad, (mx, my))
-    hang_tag(c, hx, hy, "3 000 000 ₽", hx - 420, hy + 210, -14, 92)
+    hang_tag(c, hx, hy, "3 000 000 ₽", hx - 400, hy + 190, -12, 108)
     d = ImageDraw.Draw(c)
     head_cx, head_cy = mx + int((540 - mb[0]) * k1), my + int((330 - mb[1]) * k1)
     shock_lines(d, head_cx, head_cy - 40, int(225 * k1))
-    # текст справа сверху: «ЭТО» + «ЛОВУШКА»
-    x1 = 3760
-    d.text((x1, 150), "ЭТО", font=font(250), fill=INK, anchor="ra")
-    f2 = font(330); s2 = "ЛОВУШКА"
-    while f2.getlength(s2) > 3760 - 1880: f2 = font(f2.size - 10)
-    d.text((x1, 420), s2, font=f2, fill=RED if accent else INK, anchor="ra")
+    # текст справа сверху — крупно, шрифт канала
+    l1, l2 = cond("ЭТО", 460), cond("ЛОВУШКА", 460, RED if accent else INK)
+    maxw = 3790 - 1840
+    if l2.width > maxw:
+        k = maxw / l2.width; l1 = l1.resize((int(l1.width * k), int(l1.height * k)), Image.LANCZOS); l2 = l2.resize((int(l2.width * k), int(l2.height * k)), Image.LANCZOS)
+    cxT = 1840 + maxw / 2
+    c.alpha_composite(l1, (int(cxT - l1.width / 2), 90)); c.alpha_composite(l2, (int(cxT - l2.width / 2), 90 + l1.height + 50))
     c = c.convert("RGB"); os.makedirs(out, exist_ok=True)
     name = "cover_long04_" + ("red" if accent else "black") + ("" if shirt == "blue" else "_" + shirt)
     c.save(os.path.join(out, name + ".png"))
@@ -158,4 +169,5 @@ def build(path, out, accent=True, shirt="blue"):
 
 if __name__ == "__main__":
     shirts = sys.argv[3].split(",") if len(sys.argv) > 3 else ["blue"]
-    for sh in shirts: print(build(sys.argv[1], sys.argv[2], True, sh))
+    for sh in shirts:
+        for acc in (True, False): print(build(sys.argv[1], sys.argv[2], acc, sh))
