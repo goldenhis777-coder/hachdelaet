@@ -124,8 +124,8 @@ def cafe_layer(state):
         for sx in (-150, 150):
             if state == "night":   # перевёрнутый стул на столе
                 cx = tx_ + sx * .45
-                seat = R(cx - 40, 790, cx + 40, 804, .6); put(seat, (150, 104, 70)); ink(seat, 1)
-                for lx2 in (cx - 34, cx + 30): put(R(lx2, 720, lx2 + 5, 792), (90, 62, 44))
+                seat = R(cx - 44, 790, cx + 44, 806, .6); put(seat, (196, 146, 100)); ink(seat, 1.4, (10, 8, 6))
+                for lx2 in (cx - 38, cx + 32): lg = R(lx2, 700, lx2 + 7, 792); put(lg, (170, 124, 86)); ink(lg, .9, (10, 8, 6))
             else:
                 cx = tx_ + sx
                 bk = R(cx - 34, 760, cx + 34, 840, .8); put(bk, (150, 104, 70)); ink(bk, 1.1)
@@ -287,6 +287,98 @@ def demo_numbers(img, kind):
     return img
 
 
+# ================= другие места long04 =================
+def backroom():
+    """подсобка за стойкой: мешки зерна, коробки молока, график смен — везде «Артём», часы 7:00."""
+    begin(521)
+    put(full(np.ones((p.H, p.W))), lin((168, 160, 148), (130, 122, 112), 0, 0, 0, 800))
+    for y in range(0, 800, 60): put(R(0, y, 1920, y + 2, 0), (150, 142, 130), .5)       # кафель
+    for x in range(0, 1920, 60): put(R(x, 0, x + 2, 800, 0), (150, 142, 130), .5)
+    put(R(0, 800, 1920, 1080), lin((96, 88, 80), (70, 64, 58), 0, 800, 0, 1080))
+    for sx in (1180, 1560):                                                              # стеллажи
+        for y in (360, 560, 760):
+            sh = R(sx - 170, y, sx + 170, y + 16, .6); put(sh, (120, 120, 126)); ink(sh, 1)
+        for x in (sx - 166, sx + 160): put(R(x, 200, x + 8, 800), (110, 110, 116))
+        for k in range(3):
+            sk = mask_poly([(sx - 150 + k * 100, 360), (sx - 70 + k * 100, 360), (sx - 64 + k * 100, 280), (sx - 110 + k * 100, 262), (sx - 156 + k * 100, 280)], round_=True)
+            put(sk, (196, 160, 110)); ink(sk, 1.2); put(R(sx - 132 + k * 100, 300, sx - 84 + k * 100, 330, .5), (120, 80, 50))
+        for k in range(5):
+            bx = R(sx - 160 + k * 64, 480, sx - 104 + k * 64, 560, .6); put(bx, (236, 236, 240)); ink(bx, 1); put(R(sx - 160 + k * 64, 500, sx - 104 + k * 64, 512, 0), (80, 140, 220))
+        for k in range(4):
+            bx = R(sx - 156 + k * 78, 680, sx - 90 + k * 78, 760, .6); put(bx, (176, 136, 90)); ink(bx, 1)
+    gs = R(160, 160, 760, 620, .8); put(gs, (250, 250, 246)); ink(gs, 1.4)              # график смен
+    cl = mask_ell(940, 200, 70, 70); put(cl, (250, 250, 246)); ink(cl, 2)                 # часы
+    hook = R(880, 420, 900, 440); put(hook, (80, 80, 84))
+    apron = mask_poly([(850, 440), (930, 440), (950, 700), (830, 700)], round_=True); put(apron, (60, 50, 44)); ink(apron, 1.2)
+    img = to_img(end()); d = ImageDraw.Draw(img)
+    d.text((460, 200), "ГРАФИК СМЕН", font=F(MONT, 36, 900), fill=(30, 30, 30), anchor="mm")
+    days = ("ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ", "ВС")
+    for k, dd in enumerate(days):
+        y = 250 + k * 50
+        d.text((200, y), dd, font=F(MONT, 26, 800), fill=(60, 60, 60), anchor="lm")
+        who = "Артём" if k < 6 else "—"
+        d.text((300, y), who, font=F(HAND, 40), fill=(30, 50, 140) if k < 6 else (150, 150, 150), anchor="lm")
+        d.text((520, y), "07:00–22:00" if k < 6 else "выходной", font=F(MONT, 22, 600), fill=(90, 90, 90), anchor="lm")
+        d.line([(190, y + 24), (730, y + 24)], fill=(220, 220, 214), width=2)
+    d.line([(940, 200), (940, 152)], fill=(20, 20, 20), width=6); d.line([(940, 200), (940, 238)], fill=(20, 20, 20), width=4)
+    for k in range(12):
+        a = k * math.pi / 6; d.line([(940 + 58 * math.sin(a), 200 - 58 * math.cos(a)), (940 + 66 * math.sin(a), 200 - 66 * math.cos(a))], fill=(30, 30, 30), width=3)
+    return img
+
+
+def landlord():
+    """кабинет собственника помещения: стол, папка-договор, календарь с обведённым 31 марта, жалюзи."""
+    begin(522)
+    put(full(np.ones((p.H, p.W))), lin((206, 212, 214), (170, 178, 182), 0, 0, 0, 760))
+    win = R(1160, 90, 1780, 600, .6); put(win, lin((150, 186, 214), (210, 226, 236), 0, 90, 0, 600)); ink(win, 1.6)
+    for y in range(100, 600, 26): put(R(1166, y, 1774, y + 12, .5), (232, 234, 236), .9)    # жалюзи
+    put(R(0, 760, 1920, 1080), lin((120, 104, 90), (88, 76, 66), 0, 760, 0, 1080))
+    cal = R(260, 120, 700, 560, .8); put(cal, (252, 252, 250)); ink(cal, 1.4); put(R(260, 120, 700, 190, 0), (200, 50, 50))
+    dk = mask_poly([(0, 760), (1920, 760), (1920, 800), (0, 800)], round_=False); put(dk, (120, 84, 56)); ink(dk, 1.4)
+    put(R(0, 800, 1920, 1080), (96, 66, 44))
+    fold = mask_poly([(1180, 700), (1520, 700), (1540, 770), (1160, 770)], round_=False); put(fold, (70, 110, 170)); ink(fold, 1.2)
+    plant = mask_poly([(880, 640), (940, 640), (930, 760), (890, 760)], round_=False); put(plant, (200, 120, 80)); ink(plant, 1)
+    for a in (-40, -10, 20, 50):
+        lf = mask_ell(910 + 30 * math.sin(math.radians(a)), 600 - 20 * math.cos(math.radians(a)), 14, 40, a); put(lf, (80, 150, 90)); ink(lf, .7, a=.6)
+    img = to_img(end()); d = ImageDraw.Draw(img)
+    d.text((480, 155), "МАРТ", font=F(MONT, 44, 900), fill=(255, 255, 255), anchor="mm")
+    for k in range(31):
+        r, c = divmod(k, 7); x, y = 300 + c * 58, 230 + r * 62
+        d.text((x, y), str(k + 1), font=F(MONT, 28, 700), fill=(60, 60, 60), anchor="mm")
+        if k == 30: d.ellipse([x - 30, y - 28, x + 30, y + 28], outline=(220, 30, 30), width=6)
+    d.text((1350, 736), "ДОГОВОР АРЕНДЫ", font=F(MONT, 26, 900), fill=(240, 240, 240), anchor="mm")
+    return img
+
+
+def street():
+    """ночная улица: витрины, у половины — «АРЕНДА» / «ПРОДАЁТСЯ»."""
+    begin(523)
+    put(full(np.ones((p.H, p.W))), lin((18, 22, 44), (44, 40, 80), 0, 0, 0, 700))
+    put(R(0, 120, 1920, 860), (60, 56, 70)); ink(R(0, 120, 1920, 860), 1)
+    for k in range(5):
+        x = 40 + k * 380
+        f = R(x, 300, x + 340, 820, .6); lit = k in (1, 4)
+        put(f, lin((250, 214, 150), (220, 170, 110), 0, 300, 0, 820) if lit else lin((30, 32, 44), (22, 24, 34), 0, 300, 0, 820)); ink(f, 1.6)
+        put(R(x - 10, 240, x + 350, 300, .6), (40, 36, 44)); ink(R(x - 10, 240, x + 350, 300, .6), 1.2)
+        put(R(x + 168, 300, x + 172, 820, 0), (20, 20, 26))
+    put(R(0, 860, 1920, 1080), lin((50, 50, 60), (30, 30, 38), 0, 860, 0, 1080))
+    for x in (230, 1010, 1790):
+        put(R(x - 6, 420, x + 6, 900), (24, 24, 30)); put(mask_ell(x, 410, 24, 14), (255, 230, 170))
+        put(mask_poly([(x - 20, 412), (x + 20, 412), (x + 140, 900), (x - 140, 900)], round_=False, smooth=20), (255, 220, 150), .12)
+    img = to_img(end()); d = ImageDraw.Draw(img)
+    names = ("КОФЕ", "ПЕКАРНЯ", "КОФЕЙНЯ", "КАФЕ", "ДОНЕР")
+    for k in range(5):
+        x = 40 + k * 380 + 170
+        d.text((x, 272), names[k], font=F(MONT, 36, 900), fill=(240, 220, 180) if k in (1, 4) else (130, 124, 120), anchor="mm")
+        if k not in (1, 4):
+            pl = Image.new("RGBA", (240, 150), (0, 0, 0, 0)); pd = ImageDraw.Draw(pl)
+            pd.rectangle([0, 0, 239, 149], fill=(246, 244, 236, 255), outline=(30, 30, 30, 255), width=4)
+            pd.text((120, 60), ("АРЕНДА", "ПРОДАЁТСЯ", "СДАЁТСЯ")[k % 3], font=F(MONT, 34, 900), fill=(200, 30, 30), anchor="mm")
+            pd.text((120, 110), "8 9•• ••• •• ••", font=F(MONT, 20, 600), fill=(60, 60, 60), anchor="mm")
+            pl = pl.rotate((-4, 3, -2)[k % 3], Image.BICUBIC, expand=True); img.paste(pl, (x - 120, 470), pl)
+    return img
+
+
 def preview(out):
     os.makedirs(out, exist_ok=True)
     tiles = []
@@ -312,6 +404,7 @@ def preview(out):
     sh = Image.new("RGB", (1930, 1090), "white")
     for i, t in enumerate(tiles): sh.paste(t, ((i % 2) * 970, (i // 2) * 550))
     sh.save(os.path.join(out, "sheet_stat.png"))
+    for nm, fn in (("backroom", backroom), ("landlord", landlord), ("street", street)): fn().save(os.path.join(out, f"{nm}.png"))
     print(out)
 
 

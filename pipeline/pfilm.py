@@ -68,6 +68,7 @@ PAL = {
     "lilya": dict(hair=(110, 60, 40), hair2=(160, 96, 64), top=(176, 92, 116), top2=(204, 124, 146), shirt=False, watch=False, messy=False, long=True),
     "manager": dict(hair=(30, 26, 24), hair2=(60, 52, 46), top=(188, 206, 230), top2=(214, 228, 244), shirt=True, watch=True, messy=False),
     "rustam": dict(hair=(28, 24, 22), hair2=(58, 50, 44), top=(70, 92, 70), top2=(96, 120, 96), shirt=False, watch=False, messy=True),
+    "artem": dict(hair=(150, 96, 52), hair2=(196, 140, 84), top=(62, 52, 46), top2=(92, 76, 64), shirt=True, watch=True, messy=False),   # продавец кофейни, фартук
 }
 SH_R, EL_R, SH_L, EL_L = (806, 540), (792, 772), (1114, 540), (1128, 772)
 NECK = (960, 452)
