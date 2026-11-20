@@ -155,9 +155,9 @@ def build(path, out, accent=True, shirt="blue"):
     maxw = 3730 - 1840
     if l2.width > maxw:
         k = maxw / l2.width; l1 = l1.resize((int(l1.width * k), int(l1.height * k)), Image.LANCZOS); l2 = l2.resize((int(l2.width * k), int(l2.height * k)), Image.LANCZOS)
-    # строки выровнены по левому краю (как «ВСЕГО / СТОЛЬКО?»), блок — по центру правой половины, отступ сверху = отступу справа
-    bx = int(1840 + (maxw - l2.width) / 2); gap = int(l2.height * .16); top = max(110, 3840 - (bx + l2.width))
-    c.alpha_composite(l1, (bx, top)); c.alpha_composite(l2, (bx, top + l1.height + gap))
+    # строки по центру друг над другом; весь блок чуть сдвинут к центру кадра (владелец, 20.11)
+    cxT = 2560; gap = int(l2.height * .16); top = 110
+    c.alpha_composite(l1, (int(cxT - l1.width / 2), top)); c.alpha_composite(l2, (int(cxT - l2.width / 2), top + l1.height + gap))
     c = c.convert("RGB"); os.makedirs(out, exist_ok=True)
     name = "cover_long04_" + ("red" if accent else "black") + ("" if shirt == "blue" else "_" + shirt)
     c.save(os.path.join(out, name + ".png"))
