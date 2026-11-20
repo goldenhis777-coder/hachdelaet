@@ -52,6 +52,15 @@ def beaver_cut():
     out = src.convert("RGBA"); out.putalpha(al); return out.crop(out.getbbox())
 
 
+def beaver_pose(ra=-90, head=-4, talk=.2, h=700):
+    """бобр из рига в полный рост с жестом правой лапы (ra<0 — лапа вверх-вправо, к предмету); холст расширен под руку"""
+    sys.path.insert(0, HERE); import film; bd = film.mod("bobr_draw"); bd.head_layer()
+    w0 = bd.W0; bd.W0 = 1150
+    try: im = bd.draw(0, talk, 0, head, 0, ra, 0, scale=h / bd.H0)
+    finally: bd.W0 = w0
+    return im.crop(im.getbbox())
+
+
 def arrow(d, pts, w=12, col=INK):
     d.line(pts, fill=col, width=w, joint="curve")
     (x0, y0), (x1, y1) = pts[-2], pts[-1]; a = math.atan2(y1 - y0, x1 - x0); L = 34
@@ -81,8 +90,8 @@ def prop_ladder(img, box):
     d = ImageDraw.Draw(img); x0, y0, x1, y1 = box; sw = (x1 - x0 - 40) / 4
     for i, lab in enumerate(("1 МЕС", "3 МЕС", "6 МЕС", "12 МЕС")):
         x = x0 + 20 + i * sw; n = i + 1
-        for r in range(n): bundle(d, x + 8, y1 - 20 - (r + 1) * 48, sw - 20, 44)
-        d.text((x + sw / 2, y1 - 30 - n * 48 - 30), lab, font=_f(38), fill=RED if i == 3 else INK, anchor="mm")
+        for r in range(n): bundle(d, x + 8, y1 - 20 - (r + 1) * 48, sw - 18, 44)
+        d.text((x + sw / 2, y1 - 30 - n * 48 - 32), lab, font=_f(44), fill=RED if i == 3 else INK, anchor="mm")
 
 
 def prop_phone(img, box):
@@ -94,9 +103,12 @@ def prop_phone(img, box):
 PROPS = dict(hourglass=prop_hourglass, ladder=prop_ladder, phone=prop_phone)
 
 
-def build(out, lines, art=None, prop=None, red_line=None):
+def build(out, lines, art=None, prop=None, red_line=None, pose=None):
     img = Image.open(art).convert("RGBA").resize((W, H)) if art else Image.new("RGBA", (W, H), (255, 255, 255, 255))
-    if not art:
+    if not art and pose is not None:                                                 # бобр в полный рост с жестом
+        b = beaver_pose(ra=pose, h=700); img.alpha_composite(b, (6, H - b.height - 8))               # в полный рост, ботинки в кадре
+        if prop: PROPS[prop](img, (470, 290, 1262, 712))
+    elif not art:
         b = beaver_cut(); b = b.crop((0, 0, b.width, int(b.height * .78)))           # по пояс
         k = 690 / b.height; b = b.resize((int(b.width * k), 690), Image.LANCZOS); img.alpha_composite(b, (0, H - 660))
         if prop: PROPS[prop](img, PROP_BOX)
@@ -106,5 +118,6 @@ def build(out, lines, art=None, prop=None, red_line=None):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("out"); ap.add_argument("text"); ap.add_argument("--art"); ap.add_argument("--prop", choices=list(PROPS))
-    ap.add_argument("--red", type=int, help="номер строки красным (0, 1…)"); a = ap.parse_args()
-    print(build(a.out, a.text.split("|"), a.art, a.prop, a.red))
+    ap.add_argument("--red", type=int, help="номер строки красным (0, 1…)")
+    ap.add_argument("--pose", type=float, help="бобр в полный рост из рига, угол лапы (−90 — показывает вправо)"); a = ap.parse_args()
+    print(build(a.out, a.text.split("|"), a.art, a.prop, a.red, a.pose))
