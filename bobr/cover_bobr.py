@@ -3,7 +3,7 @@
 чёрным жирным узким капсом сверху (понятие, а не повтор названия); один предмет-метафора; иногда рисованная чёрная стрелка
 и цифра с маленькой красной подписью. Финальную картинку владелец делает в Nano Banana по промпту; этот скрипт —
 макет композиции на исходной картинке бобра (bobr/ref/bobr_original.png) и наложение текста на готовую картинку.
-    python3 bobr/cover_bobr.py out.jpg "ГОД БЕЗ|ЗАРПЛАТЫ" --num "384 000 ₽" --sub "С ЗАРПЛАТЫ 45 000" [--art картинка.png] [--arrow]"""
+    python3 bobr/cover_bobr.py out.jpg "СКОЛЬКО|ПРОДЕРЖИШЬСЯ?" [--art картинка.png] [--arrow]   (текст 2–3 слова к зрителю, без цифр-итогов)"""
 import os, sys, math, argparse
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -41,11 +41,16 @@ def arrow(d, pts, w=12):
 
 def build(out, lines, num=None, sub=None, art=None, do_arrow=False):
     img = Image.open(art).convert("RGBA").resize((W, H)) if art else Image.new("RGBA", (W, H), (255, 255, 255, 255))
+    free = W - 90
     if not art:
-        b = beaver_cut(); k = 690 / b.height; b = b.resize((int(b.width * k), 690), Image.LANCZOS); img.alpha_composite(b, (W - b.width - 40, H - b.height + 30))
+        b = beaver_cut(); k = 690 / b.height; b = b.resize((int(b.width * k), 690), Image.LANCZOS); bx = W - b.width - 40
+        img.alpha_composite(b, (bx, H - b.height + 30)); free = bx - 70
+    else: free = int(W * .62)
+    size = 170                                                     # один кегль на все строки: крупно, но в свободную часть
+    while size > 60 and max(cond(ln, size).width for ln in lines) > free: size -= 4
     y = 34
     for ln in lines:
-        spr = cond(ln, 118); x = 46; img.alpha_composite(spr, (x, y)); y += int(spr.height * .9)
+        spr = cond(ln, size); x = 46; img.alpha_composite(spr, (x, y)); y += int(spr.height * .9)
     d = ImageDraw.Draw(img)
     if num:
         spr = cond(num, 104); img.alpha_composite(spr, (46, y + 40)); y2 = y + 40 + spr.height
