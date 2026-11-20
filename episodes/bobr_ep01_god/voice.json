@@ -1,0 +1,69 @@
+{
+  "template_name": "Бобр ep01 — 3EuKH v3",
+  "provider": "lumean",
+  "tts_settings": {
+    "mode": "mode_v1",
+    "model_id": "eleven_v3",
+    "language_code": "ru",
+    "advanced_voice_settings": true,
+    "apply_text_normalization": "auto",
+    "voice_id": "3EuKHIEZbSzrHGNmdYsx",
+    "voice_settings": {
+      "stability": 1,
+      "similarity_boost": 0.75,
+      "style": 0,
+      "use_speaker_boost": false,
+      "speed": 1
+    }
+  },
+  "groups": [
+    [
+      0,
+      9
+    ],
+    [
+      10,
+      12
+    ],
+    [
+      13,
+      22
+    ],
+    [
+      23,
+      29
+    ],
+    [
+      30,
+      36
+    ],
+    [
+      37,
+      45
+    ],
+    [
+      46,
+      53
+    ],
+    [
+      54,
+      64
+    ],
+    [
+      65,
+      72
+    ],
+    [
+      73,
+      78
+    ],
+    [
+      79,
+      86
+    ]
+  ],
+  "gaps": [
+    1.4
+  ],
+  "gaps_note": "паузы после глав, с: первая — между хуком и байтом (1.4); остальные — 0.55 по умолчанию"
+}
