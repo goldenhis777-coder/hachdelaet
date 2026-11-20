@@ -18,21 +18,21 @@ MOUTH_IN, TEETH, TONGUE = (92, 30, 38, 255), (250, 250, 248, 255), (206, 96, 100
 PUPIL, GLINT = (8, 8, 14, 255), (250, 250, 250, 255)
 
 # позы: (плечо, локоть, запястье) — градусы «наружу/вверх» для каждой руки (L — слева в кадре).
-# Рука двигается ЦЕЛИКОМ от плеча; локоть гнётся чуть-чуть (до 16°, под манжетой), иначе предплечье «отрывается».
+# Рука — одна гибкая «кожа» (skin_w): рукав плавно выходит из плеча и гнётся в локте как трубка, без стыков.
 Z = (0, 0, 0)
-FA_MAX, UA_MAX = 16, 34
+FA_MAX, UA_MAX = 145, 34
 POSES = {
     "rest":    {"L": Z, "R": Z},
-    "present": {"L": Z, "R": (24, 10, 16)},           # рука в сторону — «смотри»
-    "open":    {"L": (20, 10, 16), "R": (20, 10, 16)},  # развёл руками
-    "shrug":   {"L": (16, 14, 26), "R": (16, 14, 26)},
-    "up":      {"L": Z, "R": (32, 14, 24)},           # рука выше — «внимание»
-    "one":     {"L": Z, "R": (30, 8, 6)},             # рука в сторону, ладонь прямо
-    "point":   {"L": Z, "R": (30, 8, 6)},
-    "wave":    {"L": Z, "R": (32, 14, 20)},
-    "hold":    {"L": Z, "R": (12, 8, 12)},
-    "chest":   {"L": Z, "R": (6, 6, 8)},
-    "thumb":   {"L": Z, "R": (22, 10, 14)},
+    "present": {"L": Z, "R": (18, 45, 18)},            # ладонь в сторону — «смотри»
+    "open":    {"L": (14, 40, 16), "R": (14, 40, 16)},  # развёл руками
+    "shrug":   {"L": (10, 60, 28), "R": (10, 60, 28)},
+    "up":      {"L": Z, "R": (14, 110, 8)},            # рука поднята — «внимание»
+    "one":     {"L": Z, "R": (24, 30, 6)},             # рука в сторону
+    "point":   {"L": Z, "R": (24, 30, 6)},
+    "wave":    {"L": Z, "R": (18, 135, 4)},
+    "hold":    {"L": Z, "R": (6, 30, 14)},
+    "chest":   {"L": Z, "R": (-6, -48, -12)},          # ладонь к груди/животу
+    "thumb":   {"L": Z, "R": (10, 70, 20)},
 }
 BROW = {  # сдвиги (внешний конец, внутренний конец) по y; минус — вверх
     "neutral": (0, 0), "happy": (-3, -3), "surprised": (-12, -14), "worried": (4, -10), "angry": (-2, 9), "doubt": (0, -8),
@@ -70,6 +70,35 @@ def chaikin(pts, n=2, closed=False):
     return np.array(p)
 
 
+def densify(P, step=4.):
+    """добавить точки, чтобы контур гнулся плавно, а не ломался на длинных отрезках."""
+    Q = np.vstack([P, P[:1]]); out = []
+    for a, b in zip(Q[:-1], Q[1:]):
+        n = max(1, int(np.hypot(*(b - a)) // step))
+        out.append(a + (b - a) * (np.arange(n)[:, None] / n))
+    return np.vstack(out)
+
+
+def _sst(x): x = np.clip(x, 0, 1); return x * x * (3 - 2 * x)
+
+
+SH_A, SH_B = np.array([548., 684.]), np.array([652., 808.])   # линия, где рукав выходит из плеча (левая рука)
+
+
+def skin_w(P, side):
+    """веса для плавного изгиба: wa — насколько точка уже «рука», а не тело (плечо гнётся мягко на ~140 px),
+    wf — предплечье (сгиб в районе манжеты), wh — кисть (сгиб в запястье)."""
+    X = P.copy()
+    if side == "R": X[:, 0] = 1760 - X[:, 0]
+    ab = SH_B - SH_A; n = np.array([-ab[1], ab[0]]) / np.hypot(*ab)
+    if np.dot(np.array([500., 900.]) - SH_A, n) < 0: n = -n
+    d = (X - SH_A) @ n
+    wa = _sst(d / 140.)
+    wf = _sst((X[:, 1] - 1095.) / 120.)
+    wh = _sst((X[:, 1] - 1362.) / 50.) if True else 0
+    return np.c_[wa, wf, wh]
+
+
 class Mad:
     def __init__(self):
         with gzip.open(os.path.join(HERE, "mad_vec.json.gz"), "rt") as f: D = json.load(f)
@@ -80,6 +109,10 @@ class Mad:
         for nm, p in D["parts"].items():
             self.parts[nm] = {"polys": [(k, [np.array(c, np.float64) for c in g]) for k, g in p["polys"]],
                               "cuts": [np.array(c, np.float64) for c in p["cuts"]]}
+        # руки — одна гибкая «кожа»: вершины гуще и у каждой веса костей (тело/плечо/предплечье/кисть)
+        for nm in ("ua_l", "fa_l", "ha_l", "ua_r", "fa_r", "ha_r"):
+            side = nm[-1].upper()
+            self.parts[nm]["skin"] = [(k, [(Q, skin_w(Q, side)) for Q in (densify(P) for P in g)]) for k, g in self.parts[nm]["polys"]]
         ys = [c[:, 1] for p in self.parts.values() for _, g in p["polys"] for c in g]
         self.top, self.bot = float(min(y.min() for y in ys)), float(max(y.max() for y in ys))
 
@@ -107,37 +140,24 @@ class Mad:
     def _line(self, M, P, col, w):
         cv2.polylines(self.cv, [self._pts(M, P)], False, col, max(1, int(round(w * self.k))), cv2.LINE_AA, shift=4)
 
+    def _skin_pts(self, Q, Wt, Ms):
+        T, U, F, H = Ms
+        ap = lambda M: Q @ M[:2, :2].T + M[:2, 2]
+        wa, wf, wh = Wt[:, :1], Wt[:, 1:2], Wt[:, 2:3]
+        q = (1 - wa) * ap(T) + wa * ((1 - wf) * ap(U) + wf * ((1 - wh) * ap(F) + wh * ap(H)))
+        return np.round((q - self.off) * self.k * 16).astype(np.int32)
+
+    def _skin_part(self, nm, Ms):
+        for k, g in self.parts[nm]["skin"]:
+            cv2.fillPoly(self.cv, [self._skin_pts(Q, Wt, Ms) for Q, Wt in g], self.pal[k], cv2.LINE_8, shift=4)
+
     def _part(self, nm, M, extra=None):
         if extra: extra(M)
         for c in self.parts[nm]["cuts"]: self._line(M, c, self.ink, 2 * INK_W)   # контур разреза: внутреннюю половину закроет заливка
         for k, g in self.parts[nm]["polys"]:
             cv2.fillPoly(self.cv, [self._pts(M, P) for P in g], self.pal[k], cv2.LINE_8, shift=4)
 
-    # ---------- подложки: что открывается при движении ----------
-    def _armpit(self, side):
-        def f(M):
-            P = np.array([(592, 714), (652, 806), (658, 880), (628, 858), (596, 800), (578, 772)], np.float64)
-            if side == "R": P[:, 0] = 1760 - P[:, 0]
-            self._fill(M, [P], self.pal[5])
-        return f
-
-    def _fore_root(self, side):
-        def f(M):
-            ex, ey = PIV["el_" + side.lower()]; cx = 558 if side == "L" else 1202
-            for r, col in ((46, self.ink), (41, self.pal[2])):
-                P = np.array([(cx - r, ey - 40), (cx + r, ey - 40), (cx + r, 1214), (cx - r, 1214)], np.float64)
-                self._fill(M, [P], col)
-                cv2.circle(self.cv, tuple(map(int, self._pts(M, np.array([[cx, ey - 40]], np.float64))[0])), int(r * self.k * 16), col, -1, cv2.LINE_8, shift=4)
-        return f
-
-    def _wrist_root(self, side):
-        def f(M):
-            c = np.array([PIV["wr_" + side.lower()]], np.float64); c[0, 1] -= 6
-            q = tuple(map(int, self._pts(M, c)[0]))
-            cv2.circle(self.cv, q, int(40 * self.k * 16), self.ink, -1, cv2.LINE_8, shift=4)
-            cv2.circle(self.cv, q, int(35.5 * self.k * 16), self.pal[2], -1, cv2.LINE_8, shift=4)
-        return f
-
+    # ---------- подложка шеи (под воротником) ----------
     def _neck_root(self, M):
         self._fill(M, [np.array([(806, 540), (954, 540), (958, 720), (802, 720)], np.float64)], self.pal[2])
 
@@ -239,10 +259,10 @@ class Mad:
         for sd in "LR":
             ua, fa, wr = (A[sd][i] + (B[sd][i] - A[sd][i]) * u for i in range(3))
             ph = 0 if sd == "R" else 1.9
-            ua += (.9 if ua > 8 else .4) * math.sin(t * 1.3 + ph); fa += .5 * math.sin(t * 1.1 + ph + .7)
-            wr += (1.6 if ua > 8 else .6) * math.sin(t * 1.4 + ph + 2.1)
-            if cur == "wave" and u >= 1: ua += 2 * math.sin((t - t0) * 6.5); wr += 10 * math.sin((t - t0) * 6.5 + .8)
-            out[sd] = (min(ua, UA_MAX), max(-FA_MAX, min(fa, FA_MAX)), wr)
+            ua += (.9 if abs(ua) > 8 else .4) * math.sin(t * 1.3 + ph); fa += (1.4 if abs(fa) > 20 else .5) * math.sin(t * 1.1 + ph + .7)
+            wr += (1.8 if abs(fa) > 20 else .6) * math.sin(t * 1.4 + ph + 2.1)
+            if cur == "wave" and u >= 1: fa += 7 * math.sin((t - t0) * 6.5); wr += 9 * math.sin((t - t0) * 6.5 + .8)
+            out[sd] = (max(-UA_MAX, min(ua, UA_MAX)), max(-FA_MAX, min(fa, FA_MAX)), wr)
         return out
 
     def render(self, t=0., seq=(), mouth="closed", eyes=None, expr="neutral", look=(0, 0), h=None, pose=None, win=None):
@@ -267,11 +287,9 @@ class Mad:
             Ms["fa_" + s_] = Mf = Mu @ _M(sg * fa, PIV["el_" + s_])
             Ms["ha_" + s_] = Mf @ _M(sg * wr, PIV["wr_" + s_])
         for nm in ORDER:
-            extra = {"head": self._neck_root, "fa_l": self._fore_root("L"), "fa_r": self._fore_root("R"),
-                     "ha_l": self._wrist_root("L"), "ha_r": self._wrist_root("R")}.get(nm)
-            if nm == "torso":
-                def extra(M): self._armpit("L")(M); self._armpit("R")(M)
-            self._part(nm, Ms[nm], extra)
+            if nm[:2] in ("ua", "fa", "ha"):
+                s_ = nm[-1]; self._skin_part(nm, (B, Ms["ua_" + s_], Ms["fa_" + s_], Ms["ha_" + s_])); continue
+            self._part(nm, Ms[nm], self._neck_root if nm == "head" else None)
             if nm == "head": self._face(Ms[nm], eyes, mouth, expr, look)
         out = cv2.resize(self.cv, (Wc // SS, Hc // SS), interpolation=cv2.INTER_AREA)
         return Image.fromarray(out, "RGBA")
