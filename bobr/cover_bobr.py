@@ -103,8 +103,13 @@ def prop_phone(img, box):
 PROPS = dict(hourglass=prop_hourglass, ladder=prop_ladder, phone=prop_phone)
 
 
-def build(out, lines, art=None, prop=None, red_line=None, pose=None):
-    img = Image.open(art).convert("RGBA").resize((W, H)) if art else Image.new("RGBA", (W, H), (255, 255, 255, 255))
+def build(out, lines, art=None, prop=None, red_line=None, pose=None, box=None):
+    if art:                                                                          # готовая картинка: в её родном размере
+        img = Image.open(art).convert("RGBA"); k = img.width / W
+        bx = [int(v * k) for v in (box or TEXT_BOX)]
+        img.alpha_composite(text_block(lines, tuple(bx), colors={red_line: RED} if red_line is not None else None), tuple(bx[:2]))
+        img.convert("RGB").save(out, quality=95); return out
+    img = Image.new("RGBA", (W, H), (255, 255, 255, 255))
     if not art and pose is not None:                                                 # бобр в полный рост с жестом
         b = beaver_pose(ra=pose, h=700); img.alpha_composite(b, (6, H - b.height - 8))               # в полный рост, ботинки в кадре
         if prop: PROPS[prop](img, (470, 290, 1262, 712))
@@ -119,5 +124,7 @@ def build(out, lines, art=None, prop=None, red_line=None, pose=None):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("out"); ap.add_argument("text"); ap.add_argument("--art"); ap.add_argument("--prop", choices=list(PROPS))
     ap.add_argument("--red", type=int, help="номер строки красным (0, 1…)")
-    ap.add_argument("--pose", type=float, help="бобр в полный рост из рига, угол лапы (−90 — показывает вправо)"); a = ap.parse_args()
-    print(build(a.out, a.text.split("|"), a.art, a.prop, a.red, a.pose))
+    ap.add_argument("--pose", type=float, help="бобр в полный рост из рига, угол лапы (−90 — показывает вправо)")
+    ap.add_argument("--box", help="блок текста x0,y0,x1,y1 в координатах 1280×720 (по умолчанию справа сверху)"); a = ap.parse_args()
+    box = tuple(int(v) for v in a.box.split(",")) if a.box else None
+    print(build(a.out, a.text.split("|"), a.art, a.prop, a.red, a.pose, box))
