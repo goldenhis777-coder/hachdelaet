@@ -31,6 +31,7 @@
 
 ## Персонажи
 - **Мэд** — только настоящий риг канала (`F._rig()`, `pfilm_cars.draw_mad / mad_at`), рот по гласным (`F.mad_mouth`). Не рисовать «другого Мэда». Мэда мало: байты, комментарии, финал.
+- **Мэд кодом (v1, 20.11.2026, ждёт ок владельца):** `mad/` — контуры сняты с `assets/mad_full.jpg` в вектор (`mad_trace.py` → `mad_vec.json.gz`), глаза/брови/рот рисует код (`mad_draw.py`). Шарниры: шея, плечи, локти, запястья; позы `rest/present/open/shrug/up/one/wave/hold/chest/thumb`, эмоции `neutral/happy/surprised/worried/angry/doubt`, рот по гласным (`mouth_from_words`), моргание, дыхание; движение плавное (переход 0.45 с), без суеты. API: `Mad().draw(dst, t, cx, floor, h, seq, mouth, eyes, expr)`. После ок — заменить им старый риг в монтаже.
 - Герои истории (pfilm `Person`): `dima`, `lilya`, `manager`, `rustam` (+ `PAL` в pfilm.py). Они действуют, Мэд комментирует.
 - Без реальных людей и чужих персонажей.
 
