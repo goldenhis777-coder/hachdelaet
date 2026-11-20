@@ -268,15 +268,17 @@ def expr_at(ep, t):
     return cur
 
 
+_MADC = {}
+
+
 def mad(img, ep, t, cx, floor, h, seq=(), talk=True, mouth=None, eyes=None, expr=None):
-    """Мэд целиком; floor — где стоят ноги (можно ниже кадра, тогда видно по пояс), h — рост в 1x пикселях."""
-    R = _rig(); r, bb = R["r"], R["bb"]
-    fr = r.frame(mad_pose(list(seq), t), eyes or mad_eyes(t), mouth or mad_mouth(ep, t, talk))
-    fr = mad_brows(fr, expr if expr is not None else expr_at(ep, t))
-    fr = fr.rotate(.6 * math.sin(t * 1.25), Image.BICUBIC, center=(fr.width / 2, bb[3]))
-    s = S(h) / (bb[3] - bb[1]) * (1 + .004 * math.sin(t * 1.7))
-    sp = fr.resize((round(fr.width * s), round(fr.height * s)), Image.LANCZOS)
-    img.alpha_composite(sp, (round(S(cx) - sp.width / 2), round(S(floor) - bb[3] * s)))
+    """Мэд целиком (риг кодом, mad/mad_draw.py); floor — где стоят ноги (можно ниже кадра, тогда видно по пояс), h — рост в 1x пикселях."""
+    if not _MADC:
+        sys.path.insert(0, os.path.join(ROOT, "mad"))
+        import mad_draw; _MADC.update(m=mad_draw.Mad(), Lips=mad_draw.Lips)
+    if talk and not mouth and ("lips", ep.voice) not in _MADC: _MADC["lips", ep.voice] = _MADC["Lips"](ep.voice, ep.words)
+    mo = mouth or (_MADC["lips", ep.voice](t) if talk else "closed")
+    _MADC["m"].draw(img, t, S(cx), S(floor), S(h), list(seq), mo, eyes, expr if expr is not None else expr_at(ep, t))
 
 
 # ---------- сцены ----------

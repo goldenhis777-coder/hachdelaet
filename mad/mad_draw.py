@@ -190,14 +190,19 @@ class Mad:
         # рот
         hmap = {"closed": 0, "slight": 7, "half": 15, "A": 26, "O": 24, "E": 12}
         wmap = {"O": .55, "slight": .9, "E": 1.0}
-        h = hmap.get(mouth, 0)
+        wf = None
+        if isinstance(mouth, tuple):                           # плавный рот: (форма, раскрытие)
+            mouth, h = mouth
+            wf = .92 + (wmap.get(mouth, .92) - .92) * min(1., h / 16)   # ширина меняется вместе с раскрытием, без скачков
+        else: h = hmap.get(mouth, 0)
+        if h < 2.5: h = 0
         base = np.array([(823, 489), (840, 491), (860, 492), (880, 491), (905, 488), (931, 485)], np.float64)
         if h == 0:
             self._line(M, chaikin(base, 2), self.ink, 6)
             lip_dy = 0
         else:
             ctr = np.array([877, 489.])
-            line = ctr + (base - ctr) * np.array([wmap.get(mouth, .92), 1])
+            line = ctr + (base - ctr) * np.array([wf if wf is not None else wmap.get(mouth, .92), 1])
             line[:, 1] -= 2.5 * np.sin(np.linspace(0, math.pi, len(line)))      # верхняя губа чуть вверх
             L0, R0 = line[0], line[-1]
             lowc = (ctr[0], ctr[1] + h * 2.0)
@@ -205,12 +210,13 @@ class Mad:
             shape = np.vstack([chaikin(line, 2), lower[::-1]])
             self._fill(M, [shape], MOUTH_IN)
             def inside():
-                if h >= 12:   # зубы сверху
-                    tb = chaikin(line, 2).copy(); tb2 = tb.copy(); tb2[:, 1] += min(7, h * .32)
+                if h >= 7:    # зубы сверху (растут плавно)
+                    tb = chaikin(line, 2).copy(); tb2 = tb.copy(); tb2[:, 1] += min(7, (h - 6) * .45)
                     cv2.fillPoly(self.cv, [self._pts(M, np.vstack([tb, tb2[::-1]]))], TEETH, cv2.LINE_AA, shift=4)
-                if h >= 18:   # язык снизу
+                if h >= 12:   # язык снизу (растёт плавно)
+                    g = min(1., (h - 11) / 10)
                     cv2.ellipse(self.cv, tuple(map(int, self._pts(M, np.array([[ctr[0], ctr[1] + h * .95]], np.float64))[0])),
-                                (int(22 * self.k * 16 * wmap.get(mouth, 1)), int(h * .4 * self.k * 16)), 0, 180, 360, TONGUE, -1, cv2.LINE_AA, shift=4)
+                                (int(22 * g * self.k * 16 * (wf or wmap.get(mouth, 1))), int(h * .4 * g * self.k * 16)), 0, 180, 360, TONGUE, -1, cv2.LINE_AA, shift=4)
             self._masked(M, shape, inside)
             cv2.polylines(self.cv, [self._pts(M, shape)], True, self.ink, max(1, int(5 * self.k)), cv2.LINE_AA, shift=4)
             lip_dy = h * .8
@@ -299,6 +305,66 @@ def blink(t):
     return "closed" if .06 <= ph < .14 else "open"
 
 
+PEAK = {"A": 30., "O": 26., "E": 16., "half": 18.}
+
+
+def _vk(v): return "O" if v in "оуёю" else ("A" if v in "ая" else ("E" if v in "еэиы" else "half"))
+
+
+def mouth_at(words, t, lead=.035):
+    """плавный рот под слова озвучки: пик раскрытия на каждой гласной, между ними — прикрыт,
+    вход/выход из слова мягкий. Рот чуть опережает звук (lead), как в живой речи. -> (форма, раскрытие)"""
+    t += lead
+    for w in words:
+        a, b = w["start"], w["end"]
+        if a - .07 <= t <= b + .07:
+            vs = re.findall(r"[аеёиоуыэюя]", w["word"].lower()) or ["ы"]
+            n = len(vs); u = min(max((t - a) / max(.05, b - a), 0.), .9999)
+            x = u * n - .5; i = int(min(n - 1, max(0, round(x)))); d = min(.5, abs(x - i))
+            env = min(1., (t - a + .07) / .12, (b + .07 - t) / .12)
+            o = PEAK[_vk(vs[i])] * (.3 + .7 * math.cos(math.pi * d) ** 2) * max(0., env)
+            return (_vk(vs[i]), o)
+    return ("closed", 0.)
+
+
+class Lips:
+    """Рот точно под звук. Тайминги слов от ElevenLabs идут чуть раньше звука (на long03 ~0.12 с) —
+    поэтому (1) сдвиг считаем сами по настоящей озвучке, (2) рот открыт, только пока реально звучит голос.
+    Форма (А/О/Е) и пики — по гласным слов; раскрытие гасится громкостью звука; рот опережает звук на 0.03 с."""
+    FPS = 100
+
+    def __init__(self, wav, words):
+        import wave
+        w = wave.open(wav); sr = w.getframerate(); n = w.getnframes(); ch = w.getnchannels(); sw = w.getsampwidth()
+        dt = {2: np.int16, 4: np.int32}.get(sw, np.int16)
+        a = np.frombuffer(w.readframes(n), dt).astype(np.float32).reshape(-1, ch).mean(1)
+        hop = sr // self.FPS; N = n // hop
+        e = np.sqrt((a[:N * hop].reshape(N, hop) ** 2).mean(1))
+        e = e / (np.percentile(e, 95) + 1e-6)
+        self.words = words
+        spk = np.zeros(N)
+        for x in words: spk[int(x["start"] * self.FPS):int(x["end"] * self.FPS)] = 1
+        el = np.log1p(e * 20)
+        best = (-9, 0)
+        for l in range(-15, 31):                                   # звук позже таймингов на l*10 мс
+            i0, i1 = max(0, -l), min(N, N - l)
+            c = np.corrcoef(el[i0 + l:i1 + l], spk[i0:i1])[0, 1]
+            if c > best[0]: best = (c, l)
+        self.shift = best[1] / self.FPS
+        # огибающая с быстрой атакой и мягким спадом (как у живого рта)
+        g = np.clip((e - .04) / .22, 0, 1); sm = np.zeros_like(g); v = 0.
+        for i, x in enumerate(g): v = x if x > v else v + (x - v) * .35; sm[i] = v
+        self.gate = sm
+
+    def __call__(self, t, lead=.03):
+        i = int((t + lead) * self.FPS)
+        gt = float(self.gate[i]) if 0 <= i < len(self.gate) else 0.
+        if gt < .02: return ("closed", 0.)
+        shp, o = mouth_at(self.words, t - self.shift, lead)
+        if o < 3: shp, o = ("half", 6.)                      # звук есть, а слово по таймингу кончилось — приоткрыт
+        return (shp, o * (.35 + .65 * gt))
+
+
 def mouth_from_words(words, t):
     """рот по гласным слов озвучки (words: [{'word','start','end'}])."""
     for w in words:
@@ -350,7 +416,7 @@ if __name__ == "__main__":
         bgc = np.zeros((Hv, Wv, 3), np.float32); bgc[:] = (236, 240, 246)
         for i in range(int(fps * dur)):
             t = i / fps; f = bgc.copy()
-            m.draw(f, t, 960, 1080 + 980, 2050, seq, mouth_from_words(words, t), None, ex(t))
+            m.draw(f, t, 960, 1080 + 980, 2050, seq, mouth_at(words, t), None, ex(t))
             p.stdin.write(np.clip(f, 0, 255).astype(np.uint8).tobytes())
         p.stdin.close(); p.wait()
     print(out)

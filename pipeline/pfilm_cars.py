@@ -84,26 +84,23 @@ def car_layer(col):
     return cached("car_" + col, fn)
 
 
-# ---------- настоящий Мэд (риг канала): рот по гласным слов, моргание, брови ----------
+# ---------- Мэд (риг канала кодом, mad/mad_draw.py): рот по словам, моргание, брови ----------
 from PIL import Image as _Im
 _PMAP = {"rest": "rest", "present": "present", "open": "shrug", "up": "up", "shrug": "shrug", "point": "one", "one": "one", "thumb": "thumb"}
 _EMAP = {"happy": "neutral", "doubt": "worried", "neutral": "neutral", "surprised": "surprised", "worried": "worried", "angry": "angry"}
 
 
+_MAD = {}
+
+
 def draw_mad(dst, ep, t, cx, floor, h, seq=(), expr="neutral", talk=True):
-    Rg = F._rig(); r, bb = Rg["r"], Rg["bb"]
-    sq = [(tt, _PMAP.get(ps, "rest")) for tt, ps in seq]
-    fr = r.frame(F.mad_pose(sq, t), F.mad_eyes(t), F.mad_mouth(ep, t, talk))
-    fr = F.mad_brows(fr, _EMAP.get(expr, "neutral"))
-    fr = fr.rotate(.6 * math.sin(t * 1.25), _Im.BICUBIC, center=(fr.width / 2, bb[3]))
-    sc = h / (bb[3] - bb[1]) * (1 + .004 * math.sin(t * 1.7))
-    w2, h2 = max(1, round(fr.width * sc)), max(1, round(fr.height * sc))
-    a = np.asarray(fr.resize((w2, h2), _Im.LANCZOS)).astype(np.float32)
-    x0, y0 = round(cx - w2 / 2), round(floor - bb[3] * sc)
-    xa, ya, xb, yb = max(0, x0), max(0, y0), min(W, x0 + w2), min(H, y0 + h2)
-    if xb <= xa or yb <= ya: return
-    sub = a[ya - y0:yb - y0, xa - x0:xb - x0]; al = sub[..., 3:4] / 255.
-    roi = dst[ya:yb, xa:xb]; roi *= 1 - al; roi += sub[..., :3] * al
+    """Мэд кодом (mad/mad_draw.py): плавные позы, рот по словам озвучки, моргание, дыхание."""
+    if not _MAD:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "mad"))
+        import mad_draw; _MAD.update(m=mad_draw.Mad(), Lips=mad_draw.Lips)
+    if talk and ("lips", ep.voice) not in _MAD: _MAD["lips", ep.voice] = _MAD["Lips"](ep.voice, ep.words)   # рот по настоящему звуку
+    mouth = _MAD["lips", ep.voice](t) if talk else "closed"
+    _MAD["m"].draw(dst, t, cx, floor, h, list(seq), mouth, None, expr or "neutral")
 
 
 def mad_at(dst, ep, t, cx, scale, seq=(), expr="neutral"):
