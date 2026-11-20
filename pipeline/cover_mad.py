@@ -13,6 +13,17 @@ FONT = os.path.join(os.path.dirname(HERE), "assets", "fonts", "Montserrat-VF.ttf
 INK, RED, YEL = (12, 12, 14), (214, 30, 30), (255, 206, 40)
 
 
+def cond(text, size, col=INK, sx=.78, track=.02, thick=.012):
+    """ШРИФТ КАНАЛА (закреплён владельцем 20.11.2026): плотный узкий гротеск капсом, как «ВСЕГО СТОЛЬКО?» —
+    Montserrat Black, сжатый по ширине ×0.78. Возвращает RGBA-картинку строки (обрезанную по буквам)."""
+    f = font(size); widths = [f.getlength(c) for c in text]; asc, desc = f.getmetrics(); sw = max(1, int(size * thick))
+    im = Image.new("RGBA", (int(sum(widths) + track * size * len(text)) + 40, asc + desc + 40), (0, 0, 0, 0)); d = ImageDraw.Draw(im); x = 20
+    for c, wd in zip(text, widths):
+        d.text((x, 20), c, font=f, fill=tuple(col) + (255,), stroke_width=sw, stroke_fill=tuple(col) + (255,)); x += wd + track * size
+    im = im.crop(im.getbbox())
+    return im.resize((int(im.width * sx), im.height), Image.LANCZOS)
+
+
 def font(sz):
     f = ImageFont.truetype(FONT, sz)
     try: f.set_variation_by_axes([900])

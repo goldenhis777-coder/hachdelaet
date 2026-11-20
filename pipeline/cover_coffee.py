@@ -12,14 +12,11 @@ W, H = 3840, 2160
 INK, RED, YEL = (14, 14, 16), (218, 28, 28), (255, 204, 36)
 
 
-def cond(text, size, col=INK, sx=.78, track=.02, thick=.012):
-    """плотный узкий гротеск капсом, как на обложках канала («ВСЕГО СТОЛЬКО?»): Montserrat Black, сжатый по ширине."""
-    f = font(size); widths = [f.getlength(c) for c in text]; asc, desc = f.getmetrics(); sw = max(1, int(size * thick))
-    im = Image.new("RGBA", (int(sum(widths) + track * size * len(text)) + 40, asc + desc + 40), (0, 0, 0, 0)); d = ImageDraw.Draw(im); x = 20
-    for c, wd in zip(text, widths):
-        d.text((x, 20), c, font=f, fill=col + (255,), stroke_width=sw, stroke_fill=col + (255,)); x += wd + track * size
-    im = im.crop(im.getbbox())
-    return im.resize((int(im.width * sx), im.height), Image.LANCZOS)
+def cond(text, size, col=INK, **kw):
+    """шрифт канала — один источник: cover_mad.cond"""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from cover_mad import cond as _cond
+    return _cond(text, size, col, **kw)
 
 
 def font(sz, w=900):
