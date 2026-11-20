@@ -446,14 +446,46 @@ def notch(img, x, y, s=1.):
 
 
 @lru_cache(None)
-def notif(title, letter, color, amount="−300 ₽"):
-    """карточка списания подписки (как уведомление в телефоне), без логотипов"""
+def notif(title, letter, color, amount="−300 ₽", sub="подписка · каждый месяц", amount_col=(196, 30, 34)):
+    """карточка (как уведомление в телефоне): списание/доход/расход, без логотипов"""
     w_, h_ = 660, 108; im = Image.new("RGBA", (w_ + 16, h_ + 18), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     d.rounded_rectangle([8, 12, w_ + 8, h_ + 12], 24, fill=(30, 40, 60, 70))
     d.rounded_rectangle([0, 0, w_, h_], 24, fill=(255, 255, 255, 255), outline=INK + (255,), width=4)
     d.ellipse([22, 18, 94, 90], fill=color + (255,), outline=INK + (255,), width=3)
     d.text((58, 55), letter, font=font("Nunito.ttf", 38, 900), fill=(255, 255, 255, 255), anchor="mm")
     d.text((118, 40), title, font=font("Nunito.ttf", 36, 800), fill=INK + (255,), anchor="lm")
-    d.text((118, 78), "подписка · каждый месяц", font=font("Nunito.ttf", 22, 600), fill=(120, 120, 128, 255), anchor="lm")
-    d.text((w_ - 24, 54), amount, font=font("Nunito.ttf", 40, 900), fill=(196, 30, 34, 255), anchor="rm")
+    d.text((118, 78), sub, font=font("Nunito.ttf", 22, 600), fill=(120, 120, 128, 255), anchor="lm")
+    d.text((w_ - 24, 54), amount, font=font("Nunito.ttf", 40, 900), fill=tuple(amount_col) + (255,), anchor="rm")
     return im
+
+
+@lru_cache(None)
+def phone_sprite(sender, text, clock="9:40"):
+    """крупно телефон с сообщением (без логотипов мессенджеров)"""
+    w_, h_ = 560, 1000; im = Image.new("RGBA", (w_ + 30, h_ + 30), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([18, 22, w_ + 18, h_ + 22], 70, fill=(20, 14, 10, 90))
+    d.rounded_rectangle([0, 0, w_, h_], 70, fill=(34, 36, 44, 255), outline=INK + (255,), width=6)
+    d.rounded_rectangle([24, 24, w_ - 24, h_ - 24], 50, fill=(236, 240, 246, 255))
+    d.rounded_rectangle([w_ / 2 - 70, 40, w_ / 2 + 70, 72], 16, fill=(34, 36, 44, 255))
+    d.text((60, 110), clock, font=font("Nunito.ttf", 34, 800), fill=INK + (255,), anchor="lm")
+    d.rectangle([24, 150, w_ - 24, 250], fill=(255, 255, 255, 255)); d.line([(24, 250), (w_ - 24, 250)], fill=(210, 214, 222, 255), width=3)
+    d.ellipse([50, 168, 114, 232], fill=(120, 130, 150, 255)); d.text((82, 200), sender[0], font=font("Nunito.ttf", 34, 900), fill=(255, 255, 255, 255), anchor="mm")
+    d.text((134, 200), sender, font=font("Nunito.ttf", 34, 800), fill=INK + (255,), anchor="lm")
+    f = font("Nunito.ttf", 40, 700); words = text.split(); rows = [""]
+    for wd in words:
+        if f.getlength((rows[-1] + " " + wd).strip()) > 360: rows.append(wd)
+        else: rows[-1] = (rows[-1] + " " + wd).strip()
+    bh = 40 + 52 * len(rows); d.rounded_rectangle([50, 300, 470, 300 + bh], 30, fill=(255, 255, 255, 255), outline=(200, 204, 214, 255), width=3)
+    for i, rtx in enumerate(rows): d.text((80, 340 + 52 * i), rtx, font=f, fill=INK + (255,), anchor="lm")
+    d.text((450, 300 + bh - 22), clock, font=font("Nunito.ttf", 22, 600), fill=(140, 140, 150, 255), anchor="rm")
+    return im.rotate(-4, Image.BICUBIC, expand=True)
+
+
+def snow(img, t, n=90, seed=7):
+    """зима: холодный оттенок и падающий снег поверх кадра"""
+    lay = Image.new("RGBA", img.size, (190, 214, 236, 70)); d = ImageDraw.Draw(lay); rng = np.random.default_rng(seed)
+    xs = rng.uniform(0, W, n); sp = rng.uniform(60, 140, n); ph = rng.uniform(0, H, n); rs = rng.uniform(3, 7, n)
+    for x, v, p, r in zip(xs, sp, ph, rs):
+        y = (p + v * t) % (H + 40) - 20; xx = x + 18 * math.sin(t * .8 + p)
+        d.ellipse([xx - r, y - r, xx + r, y + r], fill=(255, 255, 255, 230))
+    img.alpha_composite(lay)
