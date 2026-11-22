@@ -45,7 +45,8 @@ def main():
     ap.add_argument("--placeholder", action="store_true"); ap.add_argument("--game-vol", type=float, default=0.55)
     a = ap.parse_args()
     lines = [l[2:].strip() for l in open(os.path.join(HERE, "dialogue.txt"), encoding="utf-8") if l.startswith("A:")]
-    starts = json.load(open(os.path.join(HERE, "cues.json")))["starts"]
+    cues = json.load(open(os.path.join(HERE, "cues.json")))
+    starts, cuts = cues["starts"], cues.get("cuts", {})
     assert len(lines) == len(starts), (len(lines), len(starts))
     tmp = tempfile.mkdtemp(prefix="slots_mix_")
     clips = []
@@ -57,6 +58,11 @@ def main():
         else:
             p = os.path.join(HERE, "audio", "lines", f"{i:02d}_A", "voice.mp3")
             if not os.path.exists(p): raise SystemExit(f"нет озвучки реплики {i}: {p}")
+            if str(i) in cuts:                      # вырезать паузы внутри реплики: [[с, по], ...] в секундах
+                expr = "*".join(f"not(between(t,{x},{y}))" for x, y in cuts[str(i)])
+                q = os.path.join(tmp, f"{i:02d}_cut.wav")
+                subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", p, "-af", f"aselect='{expr}',asetpts=N/SR/TB", q], check=True)
+                p = q
         clips.append(p)
     vdur = dur(a.video)
     place, prev_end = [], 0.0
@@ -73,11 +79,26 @@ def main():
                 "ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
                 "Style: Sub,Inter,58,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,1,0,0,0,100,100,0,0,1,4,2,2,120,120,150,1\n\n"
                 "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n")
-        for t, (st, d) in zip(lines, place):
-            parts = chunks(clean(t)); tot = sum(len(x) for x in parts); c = st
-            for x in parts:
-                e = c + d * len(x) / tot
-                f.write(f"Dialogue: 0,{ts(c)},{ts(e)},Sub,,0,0,0,,{x}\n"); c = e
+        for i, (t, (st, d)) in enumerate(zip(lines, place)):
+            rj = os.path.join(HERE, "audio", "lines", f"{i:02d}_A", "result.json")
+            words = None
+            if not a.placeholder and os.path.exists(rj):      # точные тайминги слов из озвучки (с учётом вырезанных пауз)
+                cut = cuts.get(str(i), [])
+                def shift(x):
+                    return x - sum(min(max(x - p, 0), q - p) for p, q in cut)
+                words = [(w["word"], shift(w["start"]), shift(w["end"])) for w in json.load(open(rj, encoding="utf-8"))["words"]
+                         if not re.fullmatch(r"\[[^\]]*\]", w["word"])]
+            if not words:
+                parts = chunks(clean(t)); tot = sum(len(x) for x in parts); c = st
+                for x in parts:
+                    e = c + d * len(x) / tot
+                    f.write(f"Dialogue: 0,{ts(c)},{ts(e)},Sub,,0,0,0,,{x}\n"); c = e
+                continue
+            k = 0
+            for x in chunks(" ".join(w[0] for w in words)):
+                n = len(x.split()); grp = words[k:k + n]; k += n
+                nxt = words[k][1] if k < len(words) else grp[-1][2] + 0.3
+                f.write(f"Dialogue: 0,{ts(st + grp[0][1])},{ts(st + max(grp[-1][2] + 0.15, nxt))},Sub,,0,0,0,,{x}\n")
     # звук: голос из реплик + приглушённый слот
     cmd = ["ffmpeg", "-v", "error", "-y", "-i", a.video]
     for p in clips: cmd += ["-i", p]
