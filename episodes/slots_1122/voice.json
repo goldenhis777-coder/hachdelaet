@@ -1,5 +1,5 @@
 {
-  "template_name": "Слоты — живой комментарий (Andrey Permikin, Eleven v3)",
+  "template_name": "Слоты — живой комментарий (Evgeniy Rybakov, Eleven v3)",
   "provider": "lumean",
   "tts_settings": {
     "mode": "mode_v1",
@@ -7,8 +7,8 @@
     "language_code": "ru",
     "advanced_voice_settings": true,
     "apply_text_normalization": "auto",
-    "voice_id": "lsAmGFzUYusakA482527",
-    "public_owner_id": "83d6edef89c4477712ac954e9bab7279a65623f30d7f53a953fe7f83a3512b56",
+    "voice_id": "ws3YyKFd5whKb21yaXES",
+    "public_owner_id": "933ff031ab04d43e990d429e732baa31ad5e38a49ca38f6f001e5fe97383c316",
     "voice_settings": {
       "stability": 0.5,
       "similarity_boost": 0.75,
@@ -16,6 +16,5 @@
       "use_speaker_boost": false,
       "speed": 1
     }
-  },
-  "template_id": "01a203e6-f893-7174-b692-0ebc501742d7"
+  }
 }

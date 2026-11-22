@@ -43,6 +43,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--video", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--placeholder", action="store_true"); ap.add_argument("--game-vol", type=float, default=0.55)
+    ap.add_argument("--clean", action="store_true", help="без обработки «под гарнитуру»")
     a = ap.parse_args()
     lines = [l[2:].strip() for l in open(os.path.join(HERE, "dialogue.txt"), encoding="utf-8") if l.startswith("A:")]
     cues = json.load(open(os.path.join(HERE, "cues.json")))
@@ -106,9 +107,17 @@ def main():
     for i, (st, d) in enumerate(place):
         ms = int(st * 1000)
         fc.append(f"[{i + 1}:a]aresample=48000,aformat=channel_layouts=stereo,adelay={ms}|{ms}[v{i}]")
-    fc.append("".join(f"[v{i}]" for i in range(n)) + f"amix=inputs={n}:normalize=0,apad=whole_dur={total:.2f},volume=1.6,asplit=2[voice][sc]")
+    if a.clean:
+        fc.append("".join(f"[v{i}]" for i in range(n)) + f"amix=inputs={n}:normalize=0,apad=whole_dur={total:.2f},volume=1.6,asplit=2[voice][sc]")
+    else:   # «гарнитура стримера»: узкая полоса, присутствие, компрессия, немного комнаты + постоянный тихий шум микрофона
+        fc.append("".join(f"[v{i}]" for i in range(n)) + f"amix=inputs={n}:normalize=0,apad=whole_dur={total:.2f},"
+                  "highpass=f=140,lowpass=f=7500,equalizer=f=2800:t=q:w=1.2:g=3,equalizer=f=400:t=q:w=1:g=-2,"
+                  "acompressor=threshold=0.08:ratio=3:attack=5:release=90:makeup=1.6,aecho=0.85:0.5:17|36:0.10|0.06,volume=3.6[vraw]")
+        fc.append(f"anoisesrc=color=pink:amplitude=0.0035:duration={total:.2f}:sample_rate=48000,highpass=f=120,lowpass=f=5000,"
+                  "aformat=channel_layouts=stereo[hiss]")
+        fc.append("[vraw][hiss]amix=inputs=2:normalize=0,asplit=2[voice][sc]")
     fc.append(f"[0:a]aresample=48000,aformat=channel_layouts=stereo,apad=whole_dur={total:.2f},volume={a.game_vol}[game]")
-    fc.append("[game][sc]sidechaincompress=threshold=0.02:ratio=8:attack=15:release=350[duck]")
+    fc.append("[game][sc]sidechaincompress=threshold=0.03:ratio=5:attack=20:release=400[duck]")
     fc.append(f"[duck][voice]amix=inputs=2:normalize=0,alimiter=limit=0.95,atrim=0:{total:.2f}[aout]")
     pad = max(0.0, total - vdur)
     fc.append(f"[0:v]tpad=stop_mode=clone:stop_duration={pad:.2f},ass={ass}:fontsdir=/usr/share/fonts,format=yuv420p[vout]")
