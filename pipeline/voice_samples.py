@@ -48,9 +48,12 @@ def tts(role, i, x):
 
 
 index = []
-VID = os.environ.get("VOICE_ID", "").strip()   # проба одного голоса по voice_id: samples/voices/test_<id>.mp3
-if VID:
-    owner = os.environ.get("OWNER", "").strip() or None
+VIDS = [v.strip() for v in os.environ.get("VOICE_ID", "").split(",") if v.strip()]   # пробы голосов по voice_id (через запятую)
+OWNERS = [o.strip() for o in os.environ.get("OWNER", "").split(",")]                  # public_owner_id в том же порядке (можно пусто)
+base0 = SET
+for j, VID in enumerate(VIDS):
+    SET = base0
+    owner = (OWNERS[j] if j < len(OWNERS) else "") or None
     if not owner:                                 # у голосов из библиотеки нужен public_owner_id — ищем его там
         for gender in ("male", "female", None):
             for sort in ("trending", "usage_character_count_7d", "created_date"):
@@ -70,7 +73,7 @@ if VID:
             p = tts("T", k + 1, {"voice_id": VID, "public_owner_id": owner, "name": f"{model}_{VID}"}); print("::notice::sample", p)
         except ApiError as e: print(f"::warning::{model}: {str(e)[:300]}")
     SET = base
-    sys.exit(0)
+if VIDS: sys.exit(0)
 PICK = os.environ.get("PICK")          # повтор проб для выбранных голосов: "A:Ivan,Nikolay;B:Dmitry,Evgeniy"
 if PICK:
     old = json.load(open(os.path.join(OUT, "index.json")))
