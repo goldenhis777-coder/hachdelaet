@@ -1,0 +1,299 @@
+[
+{
+"t": 10.72,
+"credit_t": 11.0,
+"slot": "The Dog House",
+"amount": 127.2,
+"bet": 16.0,
+"x": 8.0,
+"level": 1
+},
+{
+"t": 145.38,
+"credit_t": 147.5,
+"slot": "The Dog House",
+"amount": 3647.2,
+"bet": 16.0,
+"x": 227.9,
+"level": 2
+},
+{
+"t": 201.52,
+"credit_t": 202.5,
+"slot": "The Dog House",
+"amount": 51.2,
+"bet": 16.0,
+"x": 3.2,
+"level": 1
+},
+{
+"t": 204.58,
+"credit_t": 206.5,
+"slot": "The Dog House",
+"amount": 323.2,
+"bet": 16.0,
+"x": 20.2,
+"level": 2
+},
+{
+"t": 234.98,
+"credit_t": 235.0,
+"slot": "The Dog House",
+"amount": 8.0,
+"bet": 16.0,
+"x": 0.5,
+"level": 0
+},
+{
+"t": 296.05,
+"credit_t": 298.0,
+"slot": "The Dog House",
+"amount": 24.0,
+"bet": 32.0,
+"x": 0.8,
+"level": 0
+},
+{
+"t": 386.45,
+"credit_t": 387.0,
+"slot": "The Dog House",
+"amount": 128.8,
+"bet": 16.0,
+"x": 8.1,
+"level": 1
+},
+{
+"t": 405.65,
+"credit_t": 407.0,
+"slot": "Dog or Alive",
+"amount": 70.4,
+"bet": 16.0,
+"x": 4.4,
+"level": 1
+},
+{
+"t": 433.65,
+"credit_t": 435.5,
+"slot": "Dog or Alive",
+"amount": 104.0,
+"bet": 32.0,
+"x": 3.2,
+"level": 1
+},
+{
+"t": 486.0,
+"credit_t": 486.0,
+"slot": "Dog or Alive",
+"amount": 542.4,
+"bet": 32.0,
+"x": 16.9,
+"level": 2
+},
+{
+"t": 500.5,
+"credit_t": 500.5,
+"slot": "Dog or Alive",
+"amount": 415.2,
+"bet": 32.0,
+"x": 13.0,
+"level": 2
+},
+{
+"t": 598.05,
+"credit_t": 597.5,
+"slot": "Dog or Alive",
+"amount": 2265.6,
+"bet": 48.0,
+"x": 47.2,
+"level": 2
+},
+{
+"t": 608.98,
+"credit_t": 609.0,
+"slot": "Dog or Alive",
+"amount": 4.8,
+"bet": 32.0,
+"x": 0.1,
+"level": 0
+},
+{
+"t": 760.05,
+"credit_t": 760.0,
+"slot": "Dog or Alive",
+"amount": 8865.6,
+"bet": 20.0,
+"x": 443.3,
+"level": 2
+},
+{
+"t": 773.92,
+"credit_t": 775.5,
+"slot": "Dog or Alive",
+"amount": 352.0,
+"bet": 32.0,
+"x": 11.0,
+"level": 2
+},
+{
+"t": 818.98,
+"credit_t": 820.0,
+"slot": "Dog or Alive",
+"amount": 24.0,
+"bet": 32.0,
+"x": 0.8,
+"level": 0
+},
+{
+"t": 827.0,
+"credit_t": 827.0,
+"slot": "Dog or Alive",
+"amount": 272.0,
+"bet": 32.0,
+"x": 8.5,
+"level": 1
+},
+{
+"t": 885.0,
+"credit_t": 885.0,
+"slot": "Le Bandit",
+"amount": 88.0,
+"bet": 32.0,
+"x": 2.8,
+"level": 1
+},
+{
+"t": 893.5,
+"credit_t": 893.5,
+"slot": "Le Bandit",
+"amount": 4.0,
+"bet": 32.0,
+"x": 0.1,
+"level": 0
+},
+{
+"t": 904.38,
+"credit_t": 905.5,
+"slot": "Le Bandit",
+"amount": 204.0,
+"bet": 32.0,
+"x": 6.4,
+"level": 1
+},
+{
+"t": 932.32,
+"credit_t": 933.5,
+"slot": "Le Bandit",
+"amount": 324.0,
+"bet": 32.0,
+"x": 10.1,
+"level": 2
+},
+{
+"t": 1018.65,
+"credit_t": 1020.5,
+"slot": "Le Bandit",
+"amount": 4806.0,
+"bet": 180.0,
+"x": 26.7,
+"level": 2
+},
+{
+"t": 1121.38,
+"credit_t": 1122.0,
+"slot": "Le Bandit",
+"amount": 6600.0,
+"bet": 240.0,
+"x": 27.5,
+"level": 2
+},
+{
+"t": 1140.0,
+"credit_t": 1140.0,
+"slot": "Le Bandit",
+"amount": 16.0,
+"bet": 60.0,
+"x": 0.3,
+"level": 0
+},
+{
+"t": 1227.98,
+"credit_t": 1229.5,
+"slot": "Le Bandit",
+"amount": 21990.0,
+"bet": 300.0,
+"x": 73.3,
+"level": 2
+},
+{
+"t": 1254.0,
+"credit_t": 1254.0,
+"slot": "Le Bandit",
+"amount": 50.0,
+"bet": 100.0,
+"x": 0.5,
+"level": 0
+},
+{
+"t": 1261.32,
+"credit_t": 1262.5,
+"slot": "Le Bandit",
+"amount": 1620.0,
+"bet": 100.0,
+"x": 16.2,
+"level": 2
+},
+{
+"t": 1296.0,
+"credit_t": 1296.0,
+"slot": "Le Bandit",
+"amount": 10.0,
+"bet": 100.0,
+"x": 0.1,
+"level": 0
+},
+{
+"t": 1311.45,
+"credit_t": 1313.0,
+"slot": "Le Bandit",
+"amount": 3726.0,
+"bet": 100.0,
+"x": 37.3,
+"level": 2
+},
+{
+"t": 1361.0,
+"credit_t": 1361.0,
+"slot": "Le Bandit",
+"amount": 4830.0,
+"bet": 10.0,
+"x": 483.0,
+"level": 2
+},
+{
+"t": 1436.78,
+"credit_t": 1438.0,
+"slot": "Le Bandit",
+"amount": 5912.0,
+"bet": 140.0,
+"x": 42.2,
+"level": 2
+},
+{
+"t": 1500.0,
+"credit_t": 1500.0,
+"slot": "Le Bandit",
+"amount": 20.0,
+"bet": 20.0,
+"x": 1.0,
+"level": 1
+},
+{
+"t": 1510.98,
+"credit_t": 1511.5,
+"slot": "Le Bandit",
+"amount": 10848.0,
+"bet": 20.0,
+"x": 542.4,
+"level": 2
+}
+]

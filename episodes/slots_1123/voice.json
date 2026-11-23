@@ -1,0 +1,110 @@
+{
+ "template_name": "Слоты — Andrey Permikin, Eleven v3 (абзацами)",
+ "provider": "lumean",
+ "groups": [
+  [
+   0,
+   7
+  ],
+  [
+   8,
+   15
+  ],
+  [
+   16,
+   22
+  ],
+  [
+   23,
+   26
+  ],
+  [
+   27,
+   34
+  ],
+  [
+   35,
+   47
+  ],
+  [
+   48,
+   55
+  ],
+  [
+   56,
+   65
+  ],
+  [
+   66,
+   73
+  ],
+  [
+   74,
+   81
+  ],
+  [
+   82,
+   90
+  ],
+  [
+   91,
+   94
+  ],
+  [
+   95,
+   103
+  ],
+  [
+   104,
+   113
+  ],
+  [
+   114,
+   123
+  ],
+  [
+   124,
+   132
+  ],
+  [
+   133,
+   141
+  ],
+  [
+   142,
+   152
+  ],
+  [
+   153,
+   153
+  ],
+  [
+   154,
+   164
+  ],
+  [
+   165,
+   174
+  ],
+  [
+   175,
+   179
+  ]
+ ],
+ "tts_settings": {
+  "mode": "mode_v1",
+  "model_id": "eleven_v3",
+  "language_code": "ru",
+  "advanced_voice_settings": true,
+  "apply_text_normalization": "auto",
+  "voice_id": "lsAmGFzUYusakA482527",
+  "public_owner_id": "83d6edef89c4477712ac954e9bab7279a65623f30d7f53a953fe7f83a3512b56",
+  "voice_settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": false,
+   "speed": 1
+  }
+ }
+}

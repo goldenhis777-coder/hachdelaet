@@ -23,13 +23,22 @@ rng = np.random.default_rng(7)
 
 # ---------- разметка ----------
 def motion(video):
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", video, "-vf", f"fps={FPS},scale={W}:{H},format=gray",
-                          "-f", "rawvideo", "-"], capture_output=True, check=True).stdout
-    fr = np.frombuffer(raw, np.uint8).reshape(-1, H, W).astype(np.int16)
+    """Кадры читаются потоком по одному — длинные записи не забивают память."""
+    proc = subprocess.Popen(["ffmpeg", "-v", "error", "-i", video, "-vf", f"fps={FPS},scale={W}:{H},format=gray",
+                             "-f", "rawvideo", "-"], stdout=subprocess.PIPE)
     x0, x1, y0, y1 = REELS
     e = np.linspace(x0, x1, 6).astype(int)
-    d = np.abs(np.diff(fr[:, y0:y1, :], axis=0))
-    return np.stack([d[:, :, e[i] + 6:e[i + 1] - 6].mean(axis=(1, 2)) for i in range(5)], 1)
+    out, prev = [], None
+    while True:
+        buf = proc.stdout.read(W * H)
+        if len(buf) < W * H: break
+        cur = np.frombuffer(buf, np.uint8).reshape(H, W)[y0:y1].astype(np.int16)
+        if prev is not None:
+            d = np.abs(cur - prev)
+            out.append([d[:, e[i] + 6:e[i + 1] - 6].mean() for i in range(5)])
+        prev = cur
+    proc.wait()
+    return np.array(out)
 
 
 def segments(on, min_len, gap=2):
