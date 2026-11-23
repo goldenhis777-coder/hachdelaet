@@ -44,6 +44,7 @@ def main():
     ap.add_argument("--video", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--placeholder", action="store_true"); ap.add_argument("--game-vol", type=float, default=0.55)
     ap.add_argument("--clean", action="store_true", help="без обработки «под гарнитуру»")
+    ap.add_argument("--sfx", help="звук слота из pipeline/slot_sfx.py вместо звука записи (если запись без звука)")
     a = ap.parse_args()
     lines = [l[2:].strip() for l in open(os.path.join(HERE, "dialogue.txt"), encoding="utf-8") if l.startswith("A:")]
     cues = json.load(open(os.path.join(HERE, "cues.json")))
@@ -103,6 +104,11 @@ def main():
     # звук: голос из реплик + приглушённый слот
     cmd = ["ffmpeg", "-v", "error", "-y", "-i", a.video]
     for p in clips: cmd += ["-i", p]
+    has_audio = bool(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", a.video],
+                                    capture_output=True, text=True).stdout.strip())
+    if a.sfx: cmd += ["-i", a.sfx]; game_in = f"[{len(clips) + 1}:a]"
+    elif has_audio: game_in = "[0:a]"
+    else: cmd += ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"]; game_in = f"[{len(clips) + 1}:a]"
     n = len(clips); fc = []
     for i, (st, d) in enumerate(place):
         ms = int(st * 1000)
@@ -116,7 +122,7 @@ def main():
         fc.append(f"anoisesrc=color=pink:amplitude=0.0035:duration={total:.2f}:sample_rate=48000,highpass=f=120,lowpass=f=5000,"
                   "aformat=channel_layouts=stereo[hiss]")
         fc.append("[vraw][hiss]amix=inputs=2:normalize=0,asplit=2[voice][sc]")
-    fc.append(f"[0:a]aresample=48000,aformat=channel_layouts=stereo,apad=whole_dur={total:.2f},volume={a.game_vol}[game]")
+    fc.append(f"{game_in}aresample=48000,aformat=channel_layouts=stereo,apad=whole_dur={total:.2f},volume={a.game_vol}[game]")
     fc.append("[game][sc]sidechaincompress=threshold=0.03:ratio=5:attack=20:release=400[duck]")
     fc.append(f"[duck][voice]amix=inputs=2:normalize=0,alimiter=limit=0.95,atrim=0:{total:.2f}[aout]")
     pad = max(0.0, total - vdur)
