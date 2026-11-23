@@ -117,7 +117,9 @@ def main():
     ap.add_argument("--ep", required=True); ap.add_argument("--video", required=True); ap.add_argument("--sfx", required=True)
     ap.add_argument("--out", required=True); ap.add_argument("--vf", default=""); ap.add_argument("--placeholder", action="store_true")
     ap.add_argument("--sfx-vol", type=float, default=0.6); ap.add_argument("--bed", help="фон из pipeline/slot_bed.py")
-    ap.add_argument("--bed-vol", type=float, default=0.55); ap.add_argument("--preview", type=float, default=0,
+    ap.add_argument("--bed-vol", type=float, default=0.55);
+    ap.add_argument("--target-mb", type=float, default=0, help="подогнать битрейт видео под размер файла (МБ), напр. 380")
+    ap.add_argument("--preview", type=float, default=0,
                     help="собрать только первые N секунд (проверка)")
     a = ap.parse_args()
     ep = a.ep.rstrip("/")
@@ -177,8 +179,10 @@ def main():
         fc.insert(4, f"[3:a]aresample={SR},aformat=channel_layouts=stereo,apad=whole_dur={total:.2f},aecho=1.0:1.0:60|110:0.15|0.08,volume={a.bed_vol}[bed]")
         fc.insert(5, "[sfx0][bed]amix=inputs=2:normalize=0[game]")
     cmd = ["ffmpeg", "-v", "error", "-y", "-i", a.video, "-i", vw, "-i", a.sfx] + (["-i", a.bed] if a.bed else []) + ["-filter_complex", ";".join(fc),
-           "-map", "[vout]", "-map", "[aout]", "-t", f"{total:.2f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
-           "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", a.out + ".part.mp4"]
+           "-map", "[vout]", "-map", "[aout]", "-t", f"{total:.2f}", "-c:v", "libx264", "-preset", "veryfast"] + (
+           ["-b:v", f"{int(a.target_mb * 8 * 1024 * 1024 / total / 1000 - 140)}k", "-maxrate", f"{int(a.target_mb * 8 * 1024 * 1024 / total / 1000 * 1.5)}k",
+            "-bufsize", f"{int(a.target_mb * 8 * 1024 * 1024 / total / 1000 * 3)}k"] if a.target_mb else ["-crf", "20"]) + [
+           "-c:a", "aac", "-b:a", "128k" if a.target_mb else "192k", "-movflags", "+faststart", a.out + ".part.mp4"]
     subprocess.run(cmd, check=True); os.replace(a.out + ".part.mp4", a.out)
     print("готово:", a.out, f"{total:.1f} с")
 
