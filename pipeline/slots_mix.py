@@ -90,11 +90,34 @@ def line_pieces(ep, lines, groups, placeholder):
     return pieces
 
 
+def apply_patches(ep, pieces):
+    """patches.json: {"номер фразы": ["episodes/<патч>", k]} — фраза берётся из отдельного заказа патча
+    (audio/lines/kk_A), родная пауза перед ней из абзаца сохраняется."""
+    pp = os.path.join(ep, "patches.json")
+    if not os.path.exists(pp): return pieces
+    patches = json.load(open(pp))
+    out = []
+    for li, seg, ws, gap in pieces:
+        if str(li) in patches:
+            pdir, k = patches[str(li)]
+            d = os.path.join(pdir, "audio", "lines", f"{k:02d}_A")
+            w = [x for x in json.load(open(os.path.join(d, "result.json"), encoding="utf-8"))["words"]
+                 if norm(x["word"]) and not re.fullmatch(r"\[[^\]]*\]", x["word"].strip())]
+            v = load(glob.glob(os.path.join(d, "voice.*"))[0])
+            s0 = max(0, w[0]["start"] - 0.08); s1 = min(len(v) / SR, w[-1]["end"] + 0.14)
+            seg = v[int(s0 * SR):int(s1 * SR)].copy(); f = int(0.006 * SR)
+            seg[:f] *= np.linspace(0, 1, f); seg[-f:] *= np.linspace(1, 0, f)
+            ws = [(x["word"], x["start"] - s0, x["end"] - s0) for x in w]
+        out.append((li, seg, ws, gap))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ep", required=True); ap.add_argument("--video", required=True); ap.add_argument("--sfx", required=True)
     ap.add_argument("--out", required=True); ap.add_argument("--vf", default=""); ap.add_argument("--placeholder", action="store_true")
-    ap.add_argument("--sfx-vol", type=float, default=0.6); ap.add_argument("--preview", type=float, default=0,
+    ap.add_argument("--sfx-vol", type=float, default=0.6); ap.add_argument("--bed", help="фон из pipeline/slot_bed.py")
+    ap.add_argument("--bed-vol", type=float, default=0.55); ap.add_argument("--preview", type=float, default=0,
                     help="собрать только первые N секунд (проверка)")
     a = ap.parse_args()
     ep = a.ep.rstrip("/")
@@ -104,6 +127,7 @@ def main():
     assert len(cues) == len(lines), (len(cues), len(lines))
     vdur = dur(a.video); total = vdur
     pieces = line_pieces(ep, lines, groups, a.placeholder)
+    if not a.placeholder: pieces = apply_patches(ep, pieces)
     placed, t_end, late = [], 0.0, []
     for li, seg, ws, gap in pieces:
         nat = t_end + (gap if gap is not None else 0.35)
@@ -148,7 +172,11 @@ def main():
           "[game][sc]sidechaincompress=threshold=0.03:ratio=5:attack=20:release=400[duck]",
           f"[duck][voice]amix=inputs=2:normalize=0,alimiter=limit=0.95,atrim=0:{total:.2f}[aout]",
           f"[0:v]{vf}[vout]"]
-    cmd = ["ffmpeg", "-v", "error", "-y", "-i", a.video, "-i", vw, "-i", a.sfx, "-filter_complex", ";".join(fc),
+    if a.bed:     # фон подмешивается к звуку слота до приглушения под голосом
+        fc[3] = fc[3].replace("[game]", "[sfx0]")
+        fc.insert(4, f"[3:a]aresample={SR},aformat=channel_layouts=stereo,apad=whole_dur={total:.2f},aecho=1.0:1.0:60|110:0.15|0.08,volume={a.bed_vol}[bed]")
+        fc.insert(5, "[sfx0][bed]amix=inputs=2:normalize=0[game]")
+    cmd = ["ffmpeg", "-v", "error", "-y", "-i", a.video, "-i", vw, "-i", a.sfx] + (["-i", a.bed] if a.bed else []) + ["-filter_complex", ";".join(fc),
            "-map", "[vout]", "-map", "[aout]", "-t", f"{total:.2f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
            "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", a.out + ".part.mp4"]
     subprocess.run(cmd, check=True); os.replace(a.out + ".part.mp4", a.out)
