@@ -22,9 +22,11 @@ def crop(im):
     return (int(x0), int(y0), a[y0:y1, x0:x1].copy())
 
 
-def thesis(lines, x=110, y=None, size=104, shadow=True):
-    """lines: [(текст, цвет)] — крупный тезис слева, как у Deepak."""
-    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im); f = font(size, 900)
+def thesis(lines, x=110, y=None, size=104, shadow=True, max_w=None):
+    """lines: [(текст, цвет)] — крупный тезис слева, как у Deepak. max_w — не шире (кегль уменьшается)."""
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    while max_w and size > 40 and max(d.textlength(t, font=font(size, 900)) for t, _ in lines) > max_w: size -= 4
+    f = font(size, 900)
     lh = int(size * 1.06); y = y if y is not None else (H - lh * len(lines)) // 2 - 60
     if shadow:
         sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ds = ImageDraw.Draw(sh)

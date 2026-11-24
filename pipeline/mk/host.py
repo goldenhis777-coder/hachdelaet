@@ -154,7 +154,7 @@ def align(a_wav, v_wav):
 
 # ---------------- дорожка ведущего ----------------
 class HostTrack:
-    def __init__(self, chunks, clip_dir, voice, zoom=((1.25, 0.0, 0.07), (1.42, 0.08, 0.06))):
+    def __init__(self, chunks, clip_dir, voice, zoom=((1.25, 0.0, 0.02), (1.42, 0.08, 0.0))):
         """voice: озвучка всего выпуска (float32 моно 16 кГц, от t=0). zoom: (масштаб, x0, y0) — чередуются по кускам."""
         self.chunks = [c for c in chunks if os.path.exists(os.path.join(clip_dir, c["id"] + ".mp4"))]
         self.dir, self.voice, self.zoom = clip_dir, voice, zoom
