@@ -138,23 +138,29 @@ def over(fr, lay, a=1.0):
     return fr
 
 
-# ---------------- субтитры ----------------
-def build_subs():
-    out, cur = [], []
-    for w in WORDS:
-        cur.append(w)
-        if (w[2][-1:] in ".?!,:;—" and len(cur) >= 3) or len(cur) >= 7:
-            out.append([cur[0][0], cur[-1][1] + 0.25, " ".join(x[2] for x in cur)]); cur = []
-    if cur: out.append([cur[0][0], cur[-1][1] + 0.4, " ".join(x[2] for x in cur)])
-    for a, b in zip(out, out[1:]): a[1] = min(a[1], b[0])
-    return out
-
-
-SUBS = build_subs()
-_sub_cache = {}
+# ---------------- плашки (субтитров снизу нет — правило владельца) ----------------
 TAG = L.tag()
 DISC = L.small("Не является инвестиционной рекомендацией", -30, 100, bg=(0, 0, 0, 150), fg=(230, 230, 230), size=20)
 SRC = L.small("Реальный график · BTC/USD · данные Kraken", 30, 30, size=22)
+
+
+def voice_track(sr):
+    """Озвучка всего выпуска по группам с паузами, от t=0."""
+    parts = [np.zeros(int(LEAD * sr), np.float32)]
+    for si, g in enumerate(G):
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(EP, "audio", "groups", g, "voice.mp3"), "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+        parts.append(np.frombuffer(raw, np.float32))
+        target = int((scene_t[si + 1][0] if si + 1 < len(scene_t) else TOTAL) * sr)
+        cur = sum(len(p) for p in parts)
+        parts.append(np.zeros(max(0, target - cur), np.float32))
+    return np.concatenate(parts)
+
+
+# ---------------- ведущий (Veo, губы подогнаны под озвучку) ----------------
+HOST = None
+if os.path.exists(os.path.join(EP, "host.json")) and "--final" not in sys.argv:
+    from mk import host as HM
+    HOST = HM.HostTrack(json.load(open(os.path.join(EP, "host.json"))), IMG.rstrip("/") + "_host", voice_track(HM.SR))
 
 
 # ---------------- раскадровка ----------------
@@ -162,7 +168,7 @@ spec = importlib.util.spec_from_file_location("plan", os.path.join(EP, "plan.py"
 plan = importlib.util.module_from_spec(spec)
 plan.T, plan.C, plan.L, plan.ChartBG, plan.scene_t = T, C, L, ChartBG, scene_t
 spec.loader.exec_module(plan)
-SHOTS = plan.build()   # [{"t": start, "bg": ("img", name)|("chart", ChartBG)|("black",)|("slats",)|("grey",), "over": [(t_in, t_out|None, layer)], "chart_label": bool}]
+SHOTS = plan.build()   # [{"t": start, "bg": ("host",)|("img", name)|("chart", ChartBG)|("black",)|("slats",)|("grey",), "over": [(t_in, t_out|None, layer)], "chart_label": bool}]
 SHOTS.sort(key=lambda s: s["t"])
 
 
@@ -177,7 +183,8 @@ def render_scene(si):
         idx = max([i for i, s in enumerate(SHOTS) if s["t"] <= t] or [0]); sh = SHOTS[idx]
         tn = SHOTS[idx + 1]["t"] if idx + 1 < len(SHOTS) else TOTAL
         k = sh["bg"]
-        if k[0] == "img": fr = kb(img_bg(k[1]), t, sh["t"], tn, idx)
+        if k[0] == "host": fr = HOST.frame(t) if HOST and HOST.has(t) else kb(img_bg("studio_empty"), t, sh["t"], tn, idx)
+        elif k[0] == "img": fr = kb(img_bg(k[1]), t, sh["t"], tn, idx)
         elif k[0] == "chart": fr = k[1].frame(t)
         elif k[0] == "black": fr = BLACK.copy()
         elif k[0] == "slats": fr = SLATS.copy()
@@ -186,10 +193,6 @@ def render_scene(si):
             to = to if to is not None else tn
             if ti <= t < to: fr = over(fr, lay, ease((t - ti) / 0.25))
         if k[0] == "chart": fr = over(fr, SRC)
-        for s in SUBS:
-            if s[0] <= t < s[1]:
-                if s[2] not in _sub_cache: _sub_cache[s[2]] = L.subtitle(s[2])
-                fr = over(fr, _sub_cache[s[2]]); break
         fr = over(fr, TAG); fr = over(fr, DISC)
         enc.stdin.write(np.clip(fr, 0, 255).astype(np.uint8).tobytes())
     enc.stdin.close(); enc.wait()
@@ -197,15 +200,7 @@ def render_scene(si):
 
 
 def final():
-    # звук: озвучка по группам с паузами
-    sr = 44100; parts = [np.zeros(int(LEAD * sr), np.float32)]
-    for si, g in enumerate(G):
-        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(EP, "audio", "groups", g, "voice.mp3"), "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"], capture_output=True, check=True).stdout
-        parts.append(np.frombuffer(raw, np.float32))
-        target = int((scene_t[si + 1][0] if si + 1 < len(scene_t) else TOTAL) * sr)
-        cur = sum(len(p) for p in parts)
-        parts.append(np.zeros(max(0, target - cur), np.float32))
-    a = np.concatenate(parts)
+    sr = 44100; a = voice_track(sr)
     open(os.path.join(OUT, "voice.f32"), "wb").write(a.tobytes())
     lst = os.path.join(OUT, "list.txt")
     open(lst, "w").write("".join(f"file 'scene_{i + 1:02d}.mp4'\n" for i in range(len(G))))
