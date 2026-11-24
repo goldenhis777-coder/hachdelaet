@@ -176,7 +176,8 @@
     "resolution": "1080p",
     "duration_sec": 8,
     "start_image_file": "samples/images/fin_host01/base.png"
-   }
+   },
+   "try": 2
   },
   {
    "id": "h17",
@@ -363,7 +364,8 @@
     "resolution": "1080p",
     "duration_sec": 8,
     "start_image_file": "samples/images/fin_host01/base.png"
-   }
+   },
+   "try": 2
   },
   {
    "id": "h34",
@@ -418,7 +420,8 @@
     "resolution": "1080p",
     "duration_sec": 8,
     "start_image_file": "samples/images/fin_host01/base.png"
-   }
+   },
+   "try": 2
   },
   {
    "id": "h39",
