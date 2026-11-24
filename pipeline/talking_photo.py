@@ -174,30 +174,55 @@ def main():
     enc = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS),
                             "-i", "-", "-i", a.audio, "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "medium",
                             "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", a.out], stdin=subprocess.PIPE)
-    prev_open = 0.0
+    # --- морфинг рта: одно лицо base плавно деформируется оптическим потоком к вариантам ---
+    x, y, w_, h_ = mbox; pad = 70
+    rx0, ry0, rx1, ry1 = max(0, x - pad), max(0, y - pad), min(W, x + w_ + pad), min(H, y + h_ + pad)
+    cr = lambda im: im[ry0:ry1, rx0:rx1]
+    B = cr(base).copy(); mR = cr(mm)
+    g8 = lambda im: cv2.cvtColor(np.clip(im, 0, 255).astype(np.uint8), cv2.COLOR_BGR2GRAY)
+    dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
+    gy_, gx_ = np.mgrid[0:ry1 - ry0, 0:rx1 - rx0].astype(np.float32)
+    def remap(img, fl, k): return cv2.remap(img, gx_ + k * fl[..., 0], gy_ + k * fl[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+    MK = [k for k in ("mouth_slight", "mouth_a", "mouth_o") if k in V]
+    Vc, Fb, Fv = {}, {}, {}
+    ring = (mR[..., 0] < .2)
+    for k in MK:
+        v = cr(V[k]).copy()
+        for c in range(3):                      # тон кожи — как у base (по области вокруг рта)
+            m0, s0 = B[..., c][ring].mean(), B[..., c][ring].std(); m1, s1 = v[..., c][ring].mean(), v[..., c][ring].std()
+            v[..., c] = (v[..., c] - m1) * (s0 / max(s1, 1e-3)) + m0
+        Vc[k] = np.clip(v, 0, 255)
+        Fb[k] = dis.calc(g8(Vc[k]), g8(B), None)     # V(p) ≈ B(p + Fb)
+        Fv[k] = dis.calc(g8(B), g8(Vc[k]), None)     # B(p) ≈ V(p + Fv)
+    # сглаживание: рот не дёргается каждый кадр
+    def smooth(sig, att, rel):
+        out = np.zeros_like(sig); v = 0.0
+        for q, t in enumerate(sig): v += (att if t > v else rel) * (t - v); out[q] = v
+        return out
+    o = smooth(np.convolve(o, np.exp(-np.linspace(-2, 2, 5) ** 2) / np.exp(-np.linspace(-2, 2, 5) ** 2).sum(), "same"), .55, .3)
+    rnd = smooth(rnd, .35, .25)
     for i in range(n):
         j = min(len(o) - 1, i + lead)
-        op = o[j] if j < len(o) else 0
-        op = max(op, prev_open * .55)          # рот закрывается не мгновенно
-        prev_open = op
-        r = rnd[j] if j < len(rnd) else 0
-        # смесь ртов: 0..0.45 — base→slight, 0.45..1 — slight→A/O
-        if op < .45: mouth = base * (1 - op / .45) + V["mouth_slight"] * (op / .45)
+        op = float(o[j]); r = float(rnd[j])
+        wk = {k: 0.0 for k in MK}
+        if op < .45: wk["mouth_slight"] = op / .45
         else:
-            k = (op - .45) / .55; wide = V["mouth_a"] * (1 - r) + V["mouth_o"] * r
-            mouth = V["mouth_slight"] * (1 - k) + wide * k
-        fr = base * (1 - mm) + mouth * mm
+            q = (op - .45) / .55; wk["mouth_slight"] = 1 - q
+            wk["mouth_a"] = q * (1 - r); wk["mouth_o"] = q * r
+        D = sum(wk[k] * Fb[k] for k in MK)
+        I = remap(B, D, 1.0) * (1 - sum(wk.values()))
+        for k in MK:
+            if wk[k] > .01: I = I + wk[k] * remap(Vc[k], Fv[k], 1 - wk[k])
+        fr = base.copy()
+        fr[ry0:ry1, rx0:rx1] = B * (1 - mR) + I * mR
         if em is not None and i in blinks:
             ph = i - min(b for b in range(i - 3, i + 1) if b in blinks)
             w = [.55, 1, 1, .45][min(ph, 3)]
             fr = fr * (1 - em * w) + V["eyes_closed"] * em * w
-        # камера: медленный наезд + «дыхание» + кивок на ударных
+        # камера: только медленный плавный наезд (без качки)
         tt_ = i / FPS
-        zoom = 1.0 + .035 * min(1, tt_ / max(dur, 1)) + .004 * math.sin(tt_ * 1.3)
-        nod = sum(math.exp(-((i - p - 3) / 4) ** 2) for p in peaks if abs(i - p) < 15) * 3.0
-        ang = .35 * math.sin(tt_ * .7) + .15 * math.sin(tt_ * 1.9)
-        M = cv2.getRotationMatrix2D((cx, cy), ang, zoom)
-        M[0, 2] += 3 * math.sin(tt_ * .9); M[1, 2] += 2 * math.sin(tt_ * 1.1) + nod
+        zoom = 1.0 + .03 * (tt_ / max(dur, 1))
+        M = cv2.getRotationMatrix2D((cx, cy), 0, zoom)
         fr = cv2.warpAffine(fr, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
         for tt in titles:
             if tt["t0"] <= tt_ < tt["t1"]:
