@@ -183,7 +183,7 @@ def render_scene(si):
         idx = max([i for i, s in enumerate(SHOTS) if s["t"] <= t] or [0]); sh = SHOTS[idx]
         tn = SHOTS[idx + 1]["t"] if idx + 1 < len(SHOTS) else TOTAL
         k = sh["bg"]
-        if k[0] == "host": fr = HOST.frame(t) if HOST and HOST.has(t) else kb(img_bg("studio_empty"), t, sh["t"], tn, idx)
+        if k[0] == "host": fr = HOST.frame(t) if HOST and HOST.has(t) else kb(img_bg("calm_desk"), t, sh["t"], tn, idx)
         elif k[0] == "img": fr = kb(img_bg(k[1]), t, sh["t"], tn, idx)
         elif k[0] == "chart": fr = k[1].frame(t)
         elif k[0] == "black": fr = BLACK.copy()
