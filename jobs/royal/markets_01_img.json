@@ -1,0 +1,105 @@
+{
+ "out_dir": "samples/royal/markets_01",
+ "concurrency": 3,
+ "steps": [
+  {
+   "id": "studio_empty",
+   "model": "nano-banana-pro",
+   "input": {
+    "prompt": "Cozy home trading studio at night, no people. Wooden desk, black podcast microphone on a boom arm, warm desk lamp glow, ceramic mug with light steam, notebook and pen, a large monitor in the background slightly out of focus showing a light-theme candlestick chart. Dark wooden slat wall, two green plants, warm orange and brown tones. Empty space on the left third of the frame. Photorealistic, cinematic lighting, shallow depth of field, 16:9 landscape, no text, no logos, no watermark, no real people's faces.",
+    "aspect_ratio": "landscape",
+    "resolution": "2k"
+   }
+  },
+  {
+   "id": "crowd_euphoria",
+   "model": "nano-banana-pro",
+   "input": {
+    "prompt": "Night crowd celebrating with confetti and golden fireworks above a city square, people raising hands, euphoric party mood, warm gold light, motion blur, faces not recognizable. Photorealistic, cinematic lighting, shallow depth of field, 16:9 landscape, no text, no logos, no watermark, no real people's faces.",
+    "aspect_ratio": "landscape",
+    "resolution": "2k"
+   }
+  },
+  {
+   "id": "empty_city",
+   "model": "nano-banana-pro",
+   "input": {
+    "prompt": "Completely empty wide city street in a European capital during a lockdown, overcast grey sky, closed shops, no cars, no people, eerie quiet mood. Photorealistic, cinematic lighting, shallow depth of field, 16:9 landscape, no text, no logos, no watermark, no real people's faces.",
+    "aspect_ratio": "landscape",
+    "resolution": "2k"
+   }
+  },
+  {
+   "id": "old_exchange",
+   "model": "nano-banana-pro",
+   "input": {
+    "prompt": "Abandoned crypto exchange office at night, empty desks, scattered papers, old computer monitors showing error screens and red numbers, single cold light, sense of collapse. Photorealistic, cinematic lighting, shallow depth of field, 16:9 landscape, no text, no logos, no watermark, no real people's faces.",
+    "aspect_ratio": "landscape",
+    "resolution": "2k"
+   }
+  },
+  {
+   "id": "heist",
+   "model": "nano-banana-pro",
+   "input": {
+    "prompt": "Dark server room lit by flashing red alarm lights, a hooded figure seen from behind in front of many screens with streams of code and red warning windows, cyber heist mood, cold blue and red tones. Photorealistic, cinematic lighting, shallow depth of field, 16:9 landscape, no text, no logos, no watermark, no real people's faces.",
+    "aspect_ratio": "landscape",
+    "resolution": "2k"
+   }
+  },
+  {
+   "id": "fund_outflow",
+   "model": "nano-banana-pro",
+   "input": {
+    "prompt": "Modern Wall Street style trading floor at dusk, large wall of screens with red falling charts, a few worried traders seen from behind, money leaving mood, cool tones with red highlights. Photorealistic, cinematic lighting, shallow depth of field, 16:9 landscape, no text, no logos, no watermark, no real people's faces.",
+    "aspect_ratio": "landscape",
+    "resolution": "2k"
+   }
+  },
+  {
+   "id": "fed_building",
+   "model": "nano-banana-pro",
+   "input": {
+    "prompt": "Neoclassical marble central bank building with tall columns at dusk, dramatic low angle, dark storm clouds, a few lit windows, sense of power and uncertainty, no flags with text. Photorealistic, cinematic lighting, shallow depth of field, 16:9 landscape, no text, no logos, no watermark, no real people's faces.",
+    "aspect_ratio": "landscape",
+    "resolution": "2k"
+   }
+  },
+  {
+   "id": "gold_drop",
+   "model": "nano-banana-pro",
+   "input": {
+    "prompt": "Stacks of gold and silver bars on a dark surface lit by harsh red light, one gold bar falling in motion, dramatic, financial crash mood. Photorealistic, cinematic lighting, shallow depth of field, 16:9 landscape, no text, no logos, no watermark, no real people's faces.",
+    "aspect_ratio": "landscape",
+    "resolution": "2k"
+   }
+  },
+  {
+   "id": "phone_liquidation",
+   "model": "nano-banana-pro",
+   "input": {
+    "prompt": "Close-up of a hand holding a smartphone in a dark room, the screen shows a steep red falling candlestick chart and a red warning banner (no readable text), tense mood, face not visible. Photorealistic, cinematic lighting, shallow depth of field, 16:9 landscape, no text, no logos, no watermark, no real people's faces.",
+    "aspect_ratio": "landscape",
+    "resolution": "2k"
+   }
+  },
+  {
+   "id": "calm_desk",
+   "model": "nano-banana-pro",
+   "input": {
+    "prompt": "Overhead view of a wooden desk at morning light: notebook with a hand-drawn horizontal line, pen, cup of coffee, a tablet with a calm candlestick chart, plants, quiet and calm mood, no hands. Photorealistic, cinematic lighting, shallow depth of field, 16:9 landscape, no text, no logos, no watermark, no real people's faces.",
+    "aspect_ratio": "landscape",
+    "resolution": "2k"
+   }
+  },
+  {
+   "id": "coin_crack",
+   "model": "nano-banana-pro",
+   "input": {
+    "prompt": "Dramatic 3D render of a large golden Bitcoin-style coin with a B symbol cracking in half and falling, sparks and red glowing light, dark red and black background with a blurred falling candlestick chart, high contrast. Empty space on the left half. Photorealistic, cinematic lighting, shallow depth of field, 16:9 landscape, no text, no logos, no watermark, no real people's faces.",
+    "aspect_ratio": "landscape",
+    "resolution": "2k"
+   }
+  }
+ ]
+}
