@@ -1,0 +1,22 @@
+name: lumean_image
+on:
+  push:
+    paths: ["jobs/lumean_img/**"]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: lumean_image, cancel-in-progress: false }
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate
+        env: { LUMEAN_API_KEY: "${{ secrets.LUMEAN_API_KEY }}" }
+        run: python3 pipeline/lumean_image.py
+      - name: Commit images
+        if: always()
+        run: |
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add samples/images 2>/dev/null && git commit -m "lumean images" || echo nothing
+          git pull --rebase && git push
