@@ -53,7 +53,7 @@ def build_chunks(shots, words, total):
 
 PROMPT = ("Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks "
           "directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately "
-          "and speaks at a natural, fairly brisk pace, clearly articulating every word. He says in Russian: \"{text}\" "
+          "and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"{text}\" "
           "After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements "
           "and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, "
           "lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. "
@@ -106,7 +106,7 @@ def feats(x):
 def speech_span(x, sr=SR):
     """Начало и конец речи по энергии (с)."""
     e = np.sqrt(np.convolve(x ** 2, np.ones(320) / 320, "same"))[::HOP]
-    db = 20 * np.log10(e + 1e-9); thr = max(db.max() - 32, np.percentile(db, 20) + 8)
+    db = 20 * np.log10(e + 1e-9); thr = max(db.max() - 22, np.percentile(db, 10) + 10)
     on = np.where(db > thr)[0]
     if len(on) == 0: return 0.0, len(x) / sr
     return max(0, on[0] - 3) * HOP / sr, min(len(e), on[-1] + 3) * HOP / sr

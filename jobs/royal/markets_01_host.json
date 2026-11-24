@@ -25,10 +25,439 @@
    }
   },
   {
+   "id": "h03",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"Те же люди, которые в октябре ждали полмиллиона, сейчас пишут мне про ноль.\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
    "id": "h04",
    "model": "veo-3.1",
    "input": {
     "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks at a natural, fairly brisk pace, clearly articulating every word. He says in Russian: \"Запомните это чувство. Оно нам ещё пригодится.\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h05",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"Сразу скажу: продавать они не обязаны, и раньше на падении никогда не продавали.\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h06",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"Но рынок понимает: главный покупатель теперь будет покупать осторожнее.\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h07",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"Первый: за биткоином нет прибыли.\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h08",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"Нет дивидендов, нет завода, нет продукта.\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h09",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"Его цена — это только то, сколько за него готов заплатить следующий покупатель.\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h10",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"Второй: он перестал быть «отдельным миром».\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h11",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"Теперь он падает вместе с акциями технологических компаний.\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h12",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"И фонды, которые его подняли, могут уйти так же быстро, как пришли.\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h13",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"Это мы сейчас и видим. Третий: биржи.\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h14",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"Если даже крупнейшую из них можно обокрасть на шесть миллиардов,\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h15",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"риск держать монеты на бирже никуда не делся.\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h16",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"Теперь мой взгляд.\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h17",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"Чтобы биткоин стал нулём, нужно, чтобы им перестали пользоваться и владеть все сразу.\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h18",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"Сеть работает почти восемнадцать лет, и такого не случилось ни в один из кризисов.\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h19",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"А вот ещё минус двадцать–тридцать процентов от текущих — это, по-моему,\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h20",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"вполне реальный сценарий. В прошлых циклах дно бывало и на минус восемьдесят от рекорда. Так что\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h21",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"Что смотреть, чтобы понять, какой сценарий включился? Три вещи.\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h22",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"Закрытие дневных свечей относительно пятидесяти пяти.\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h23",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"Потоки в фонды — если оттоки прекратятся, это первый хороший знак.\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h24",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"И ФРС: любой намёк на повышение ставки сейчас бьёт по всему рынку.\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h25",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"И последнее. Я не скажу вам «покупайте» или «продавайте».\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h26",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"Но расскажу, как в такие моменты ведут себя люди, которые пережили не один обвал.\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h27",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"Первое: они не берут плечо.\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h28",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"Плечо превращает просадку в ноль на вашем счету.\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h29",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"Второе: они не заходят всей суммой в один день.\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h30",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"Дно никто не угадает, поэтому делят на части и растягивают на месяцы.\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h31",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"Третье: только те деньги, которые не понадобятся в ближайшие годы.\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h32",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"Если минус пятьдесят процентов лишает вас сна — значит, сумма слишком большая.\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h33",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"Четвёртое: помнят про риск площадки.\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h34",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"История с Бинанс в октябре — хорошее напоминание.\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h35",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"И для тех, кто в России: с первого сентября действует закон о цифровых валютах. А с\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h36",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"ругать этот лимит. Но в такой месяц, как этот ноябрь,\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h37",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"он кое-кого защитил от самого себя.\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h38",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"Я буду следить за ней каждый день.\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h39",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"Сценарии на неделю, короткие разборы, если линию начнут пробивать, и ответы на ваши вопросы —\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h40",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"в нашем Телеграме. Ссылка в описании и в закреплённом комментарии.\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h41",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"А в следующем выпуске — проверяем табло. Удержали линию или нет.\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h42",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks quickly, at an energetic fast pace like a fast-talking YouTuber, without long pauses, clearly articulating every word. He says in Russian: \"До встречи, друзья. И без паники.\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
     "aspect_ratio": "landscape",
     "resolution": "1080p",
     "duration_sec": 8,
