@@ -1,0 +1,28 @@
+name: royal
+on:
+  push:
+    paths: ["jobs/royal/**"]
+  workflow_dispatch:
+    inputs:
+      check: { description: 'только проверить аккаунт и модели', type: boolean, default: true }
+permissions: { contents: write }
+concurrency: { group: royal, cancel-in-progress: false }
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check account
+        env: { ROYAL_API_KEY: "${{ secrets.ROYAL_API_KEY }}" }
+        run: python3 pipeline/royal.py check
+      - name: Generate
+        if: ${{ github.event_name == 'push' || !inputs.check }}
+        env: { ROYAL_API_KEY: "${{ secrets.ROYAL_API_KEY }}" }
+        run: python3 pipeline/royal.py run
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add samples/royal 2>/dev/null && git commit -m "royal results" || echo nothing
+          git pull --rebase && git push
