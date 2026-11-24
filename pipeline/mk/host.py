@@ -106,8 +106,10 @@ def feats(x):
 def speech_span(x, sr=SR):
     """Начало и конец речи по энергии (с)."""
     e = np.sqrt(np.convolve(x ** 2, np.ones(320) / 320, "same"))[::HOP]
-    db = 20 * np.log10(e + 1e-9); thr = max(db.max() - 22, np.percentile(db, 10) + 10)
-    on = np.where(db > thr)[0]
+    db = 20 * np.log10(e + 1e-9); thr = max(db.max() - 20, np.percentile(db, 10) + 10)
+    m = np.r_[False, db > thr, False]; d = np.diff(m.astype(int)); st, en = np.where(d == 1)[0], np.where(d == -1)[0]
+    keep = [(a, b) for a, b in zip(st, en) if b - a >= 8]          # отбрасываем щелчки и вдохи короче 80 мс
+    on = np.array([x for a, b in keep for x in (a, b - 1)], int)
     if len(on) == 0: return 0.0, len(x) / sr
     return max(0, on[0] - 3) * HOP / sr, min(len(e), on[-1] + 3) * HOP / sr
 
@@ -200,7 +202,7 @@ class HostTrack:
 
     def frame(self, t):
         k = self.chunk(t); M = self.prep(k)
-        v = self.vtime(k, t) * M["fps"]; i0 = min(int(v), M["n"] - 1); a = v - i0
+        v = float(self.vtime(k, t)) * M["fps"]; i0 = min(int(v), M["n"] - 1); a = np.float32(v - i0)
         f0 = self.read(k, i0).astype(np.float32)
         if a > 0.05 and i0 + 1 < M["n"]:
             f1 = self.read(k, i0 + 1).astype(np.float32); f0 = f0 * (1 - a) + f1 * a
