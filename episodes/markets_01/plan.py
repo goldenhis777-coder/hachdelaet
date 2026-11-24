@@ -139,12 +139,12 @@ def build():
          (T(7, 1, "Зону"), T(7, 2, "Зону"), L.scenario_cards(True, False)), (T(7, 2, "Зону"), T(7, 3), L.scenario_cards(True, True)))
     tv5.camera(T(7, 0), 0.5, 0.5, 1.0)
     tv5.add(T(7, 1, "Зону"), C.zone(c, 55000, 56000, GR))
-    tv5.add(T(7, 1, "шестьдесят"), C.hline(c, 64520, GR, "64 520", dash=True, x_from=last - 20 * d))
-    tv5.add(T(7, 1, "стена"), C.hline(c, 75451, GR, "75 451 · STRATEGY", dash=True, x_from=last - 20 * d))
+    tv5.add(T(7, 1, "шестьдесят"), C.hline(c, 64520, GR, "64 520", dash=True, x_from=last - 20 * d, label_side="right"))
+    tv5.add(T(7, 1, "стена"), C.hline(c, 75451, GR, "75 451 · STRATEGY", dash=True, x_from=last - 20 * d, label_side="right"))
     tv5.add(T(7, 1, "цель"), C.path(c, [(last, 59850), (last + 3 * d, 64520), (last + 4 * d, 62500), (last + 8 * d, 75000)], GR, width=6, dash=True))
     tv5.add(T(7, 2, "пробивают"), C.path(c, [(last, 59850), (last + 3 * d, 55200), (last + 4 * d, 57000), (last + 7 * d, 53200)], RR, width=6, dash=True))
-    tv5.add(T(7, 2, "три"), C.hline(c, 53000, RR, "53 000", dash=True, x_from=last - 20 * d))
-    tv5.add(T(7, 2, "круглая"), C.hline(c, 50000, RR, "50 000", dash=True, x_from=last - 20 * d))
+    tv5.add(T(7, 2, "три"), C.hline(c, 53000, RR, "53 000", dash=True, x_from=last - 20 * d, label_side="right"))
+    tv5.add(T(7, 2, "круглая"), C.hline(c, 50000, RR, "50 000", dash=True, x_from=last - 20 * d, label_side="right"))
     look = ["Закрытие дня у 55 000", "Потоки в фонды", "ФРС и ставка"]
     shot(T(7, 3), ("img", "studio_empty"), (T(7, 3, "Закрытие"), T(7, 3, "Потоки"), L.list_card("ЧТО СМОТРЕТЬ", look, 1)),
          (T(7, 3, "Потоки"), T(7, 3, "ФРС"), L.list_card("ЧТО СМОТРЕТЬ", look, 2)), (T(7, 3, "ФРС"), None, L.list_card("ЧТО СМОТРЕТЬ", look, 3)),
@@ -167,7 +167,7 @@ def build():
          (T(9, 1), T(9, 2), L.list_card("4 ПРАВИЛА", rules, 1)), (T(9, 2), T(9, 3), L.list_card("4 ПРАВИЛА", rules, 2)),
          (T(9, 3), T(9, 4), L.list_card("4 ПРАВИЛА", rules, 3)), (T(9, 4), None, L.list_card("4 ПРАВИЛА", rules, 4)))
     shot(T(9, 5), ("img", "calm_desk"), (T(9, 5), T(9, 5, "семнадцатого"), th("ДЛЯ ТЕХ,", "КТО В РОССИИ")))
-    shot(T(9, 5, "семнадцатого"), ("slats",), (T(9, 5, "семнадцатого"), None, L.number_card("С 17.11.2026 — неквалифицированным", "300 000 ₽ / год", "BTC · ETH · USDT · через каждого посредника · после теста", color=INK)))
+    shot(T(9, 5, "семнадцатого"), ("slats",), (T(9, 5, "семнадцатого"), None, L.number_card("С 17.11.2026 · неквал · на каждого посредника", "300 000 ₽ / год", "только BTC, ETH, USDT · после теста", color=INK)))
     shot(T(9, 5, "ругать"), ("img", "calm_desk"), (T(9, 5, "ругать"), None, th("ЗАЩИТА", "ОТ САМОГО СЕБЯ")))
 
     # ===== 11. Финал =====
