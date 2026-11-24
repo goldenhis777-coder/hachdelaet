@@ -1,0 +1,39 @@
+{
+ "out_dir": "samples/royal/markets_01_host",
+ "concurrency": 3,
+ "steps": [
+  {
+   "id": "h01",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks at a natural, fairly brisk pace, clearly articulating every word. He says in Russian: \"Друзья, за эту неделю мне пришли сотни сообщений.\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h02",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks at a natural, fairly brisk pace, clearly articulating every word. He says in Russian: \"И почти все про одно: биткоин уйдёт в ноль?\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  },
+  {
+   "id": "h04",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, medium shot. The man in the image sits at his desk in a dark cozy studio and talks directly to the camera in Russian, like a calm, confident YouTube finance host. He starts speaking immediately and speaks at a natural, fairly brisk pace, clearly articulating every word. He says in Russian: \"Запомните это чувство. Оно нам ещё пригодится.\" After he finishes he stays silent with his mouth closed, looking at the camera. Subtle natural head movements and blinks, no big gestures, no camera movement, no zoom. Keep exactly the same face, clothes, microphone, lighting and background as in the image. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/images/fin_host01/base.png"
+   }
+  }
+ ]
+}
