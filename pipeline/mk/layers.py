@@ -180,9 +180,9 @@ def scenario_cards(show_a, show_b):
     return crop(im)
 
 
-def tg_card():
+def tg_card(x0=None):
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    x0, y0, cw, ch = W - 820, 300, 700, 330
+    x0, y0, cw, ch = (W - 820 if x0 is None else x0), 300, 700, 330
     d.rounded_rectangle([x0, y0, x0 + cw, y0 + ch], 24, fill=(34, 158, 217, 250))
     d.text((x0 + 50, y0 + 46), "TELEGRAM", font=font(44, 900), fill=WHITE)
     d.text((x0 + 50, y0 + 120), "Сценарии на неделю", font=font(40, 700), fill=WHITE)
