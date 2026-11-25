@@ -1,4 +1,6 @@
 {"renders": [
- {"script": "pipeline/fx/bl_coin.py", "out": "samples/blender/coin_btc", "args": [48, 640, "₿"]},
- {"script": "pipeline/fx/bl_crash.py", "out": "samples/blender/crash", "args": [40, 900, 720]}
+ {"script": "pipeline/fx/bl_coin.py", "out": "samples/blender/coin_btc", "args": [48, 640, "₿"], "frames": [1, 12]},
+ {"script": "pipeline/fx/bl_coin.py", "out": "samples/blender/coin_btc", "args": [48, 640, "₿"], "frames": [13, 24]},
+ {"script": "pipeline/fx/bl_coin.py", "out": "samples/blender/coin_btc", "args": [48, 640, "₿"], "frames": [25, 36]},
+ {"script": "pipeline/fx/bl_coin.py", "out": "samples/blender/coin_btc", "args": [48, 640, "₿"], "frames": [37, 48]}
 ]}

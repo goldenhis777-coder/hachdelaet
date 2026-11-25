@@ -76,6 +76,9 @@ def smooth(obj, angle=35):
 
 
 def render(out_dir):
+    """BL_FRAMES="a-b" — отрендерить только часть кадров (кусок для параллельной машины)."""
     os.makedirs(out_dir, exist_ok=True)
+    fr = os.environ.get("BL_FRAMES")
+    if fr: a, b = map(int, fr.split("-")); bpy.context.scene.frame_start, bpy.context.scene.frame_end = a, b
     bpy.context.scene.render.filepath = os.path.join(os.path.abspath(out_dir), "f_")
     bpy.ops.render.render(animation=True)
