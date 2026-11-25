@@ -1,0 +1,33 @@
+name: fetch
+on:
+  push:
+    paths: ["jobs/fetch/**"]
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download public assets (без ключей; первый рабочий URL из списка)
+        run: |
+          python3 - <<'PY'
+          import glob, json, os, urllib.request
+          for jf in sorted(glob.glob("jobs/fetch/*.json")):
+              for f in json.load(open(jf))["files"]:
+                  if glob.glob(os.path.splitext(f["out"])[0] + ".*"): continue
+                  os.makedirs(os.path.dirname(f["out"]), exist_ok=True)
+                  for u in f["urls"]:
+                      try:
+                          r = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=60); b = r.read()
+                          if len(b) < 500: raise ValueError("tiny")
+                          out = os.path.splitext(f["out"])[0] + os.path.splitext(u)[1]
+                          open(out, "wb").write(b); print(f"::notice::{out} ← {u} ({len(b)//1024} КБ)"); break
+                      except Exception as e: print("miss", u, e)
+                  else: print("::warning::не скачалось:", f["out"])
+          PY
+      - name: Commit
+        run: |
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add -A assets/fx && git commit -q -m "fetch: assets" || echo nothing
+          git pull -q --rebase && git push -q

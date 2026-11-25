@@ -1,0 +1,37 @@
+name: blender
+on:
+  push:
+    paths: ["jobs/blender/**"]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: blender, cancel-in-progress: false }
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends blender >/dev/null
+          echo "::notice::$(blender --version 2>/dev/null | head -1)"
+      - name: Render (jobs/blender/*.json, кадры PNG с прозрачностью)
+        run: |
+          python3 - <<'PY'
+          import glob, json, os, subprocess, time
+          for jf in sorted(glob.glob("jobs/blender/*.json")):
+              j = json.load(open(jf))
+              if j.get("done"): continue
+              for r in j["renders"]:
+                  if glob.glob(os.path.join(r["out"], "f_*.png")): continue
+                  t = time.time()
+                  subprocess.run(["blender", "-b", "--factory-startup", "-noaudio", "-P", r["script"], "--", r["out"], *map(str, r.get("args", []))], check=True)
+                  print(f"::notice::{r['out']}: {len(glob.glob(os.path.join(r['out'], 'f_*.png')))} кадров за {time.time() - t:.0f} с")
+          PY
+      - name: Push frames to a branch
+        if: always()
+        run: |
+          shopt -s globstar nullglob; f=(samples/blender/**/*.png); [ ${#f[@]} -gt 0 ] || exit 0
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          b=media/blender-${{ github.run_id }}; git checkout -q -b "$b"; git add -f "${f[@]}"; git commit -q -m "blender frames"
+          git push -q origin "$b"; echo "::notice::frames → $b (${#f[@]} шт.)"

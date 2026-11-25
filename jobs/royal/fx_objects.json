@@ -1,0 +1,60 @@
+{
+ "out_dir": "samples/royal/fx_objects",
+ "concurrency": 3,
+ "steps": [
+  {
+   "id": "bear",
+   "model": "nano-banana-pro",
+   "input": {
+    "prompt": "Single cute stylized 3D angry grizzly bear character standing on hind legs, roaring, brown fur, cartoon proportions, glossy clay-like 3D icon render made in Blender: smooth rounded chunky shapes, soft subsurface, subtle bevels, vibrant saturated colors, soft studio lighting from the top left, 3/4 view. The whole object is centered and fully visible with generous empty margin around it. Isolated on a perfectly flat, uniform, pure green (#00FF00) chroma key background, no gradient, no floor, no shadow on the background, no reflections of the background on the object. No text, no letters, no logos, no watermark.",
+    "aspect_ratio": "landscape",
+    "resolution": "2k"
+   }
+  },
+  {
+   "id": "bull",
+   "model": "nano-banana-pro",
+   "input": {
+    "prompt": "Single cute stylized 3D strong muscular cartoon bull character in a charging pose, golden-brown body, big horns, glossy clay-like 3D icon render made in Blender: smooth rounded chunky shapes, soft subsurface, subtle bevels, vibrant saturated colors, soft studio lighting from the top left, 3/4 view. The whole object is centered and fully visible with generous empty margin around it. Isolated on a perfectly flat, uniform, pure green (#00FF00) chroma key background, no gradient, no floor, no shadow on the background, no reflections of the background on the object. No text, no letters, no logos, no watermark.",
+    "aspect_ratio": "landscape",
+    "resolution": "2k"
+   }
+  },
+  {
+   "id": "whale",
+   "model": "nano-banana-pro",
+   "input": {
+    "prompt": "Single cute stylized 3D friendly big blue whale swimming, cartoon proportions, glossy clay-like 3D icon render made in Blender: smooth rounded chunky shapes, soft subsurface, subtle bevels, vibrant saturated colors, soft studio lighting from the top left, 3/4 view. The whole object is centered and fully visible with generous empty margin around it. Isolated on a perfectly flat, uniform, pure green (#00FF00) chroma key background, no gradient, no floor, no shadow on the background, no reflections of the background on the object. No text, no letters, no logos, no watermark.",
+    "aspect_ratio": "landscape",
+    "resolution": "2k"
+   }
+  },
+  {
+   "id": "moneybag",
+   "model": "nano-banana-pro",
+   "input": {
+    "prompt": "Single cute stylized 3D fat money bag tied with a rope, a few green dollar banknotes sticking out of the top, glossy clay-like 3D icon render made in Blender: smooth rounded chunky shapes, soft subsurface, subtle bevels, vibrant saturated colors, soft studio lighting from the top left, 3/4 view. The whole object is centered and fully visible with generous empty margin around it. Isolated on a perfectly flat, uniform, pure magenta (#FF00FF) chroma key background, no gradient, no floor, no shadow on the background, no reflections of the background on the object. No text, no letters, no logos, no watermark.",
+    "aspect_ratio": "landscape",
+    "resolution": "2k"
+   }
+  },
+  {
+   "id": "piggy",
+   "model": "nano-banana-pro",
+   "input": {
+    "prompt": "Single cute stylized 3D pink piggy bank cracked in half with gold coins falling out, glossy clay-like 3D icon render made in Blender: smooth rounded chunky shapes, soft subsurface, subtle bevels, vibrant saturated colors, soft studio lighting from the top left, 3/4 view. The whole object is centered and fully visible with generous empty margin around it. Isolated on a perfectly flat, uniform, pure green (#00FF00) chroma key background, no gradient, no floor, no shadow on the background, no reflections of the background on the object. No text, no letters, no logos, no watermark.",
+    "aspect_ratio": "landscape",
+    "resolution": "2k"
+   }
+  },
+  {
+   "id": "coin_btc",
+   "model": "nano-banana-pro",
+   "input": {
+    "prompt": "Single cute stylized 3D shiny gold bitcoin coin standing slightly tilted, with the bitcoin symbol embossed on its face, glossy clay-like 3D icon render made in Blender: smooth rounded chunky shapes, soft subsurface, subtle bevels, vibrant saturated colors, soft studio lighting from the top left, 3/4 view. The whole object is centered and fully visible with generous empty margin around it. Isolated on a perfectly flat, uniform, pure magenta (#FF00FF) chroma key background, no gradient, no floor, no shadow on the background, no reflections of the background on the object. No text, no letters, no logos, no watermark.",
+    "aspect_ratio": "landscape",
+    "resolution": "2k"
+   }
+  }
+ ]
+}

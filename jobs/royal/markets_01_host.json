@@ -1,4 +1,5 @@
 {
+ "done": true,
  "out_dir": "samples/royal/markets_01_host",
  "concurrency": 3,
  "steps": [

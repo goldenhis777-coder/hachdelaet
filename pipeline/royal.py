@@ -1,7 +1,7 @@
 """RoyalTechno API (Veo 3.1, Nano Banana, Seedance, ElevenLabs) — проверка аккаунта и генерации по job-файлам.
     python3 pipeline/royal.py check            # баланс, лимиты, модели и цены → лог + samples/royal/models.json
     python3 pipeline/royal.py run              # все jobs/royal/*.json: шаги без готового файла
-job: {"out_dir": "samples/royal/<name>", "concurrency": 2,
+job: {"out_dir": "samples/royal/<name>", "concurrency": 2, ["done": true — больше не генерировать],
       "steps": [{"id": "clip01", "model": "veo-3.1", "input": {...}}]}
 В input можно писать "start_image_file": "путь/к/кадру.png" — уйдёт как data URI в start_image_url.
 Ключ — только из секрета ROYAL_API_KEY; в лог и файлы не пишется."""
@@ -83,6 +83,7 @@ def run():
     rc = 0
     for p in sorted(glob.glob("jobs/royal/*.json")):
         job = json.load(open(p, encoding="utf-8")); out_dir = job["out_dir"]; os.makedirs(out_dir, exist_ok=True)
+        if job.get("done"): print("job:", p, "— done, пропуск"); continue      # mp4 нет в git: без флага всё сгенерилось бы заново
         todo = [s for s in job["steps"] if not glob.glob(os.path.join(out_dir, s["id"] + ".*"))]
         print("job:", p, "шагов к генерации:", len(todo))
         with ThreadPoolExecutor(max_workers=job.get("concurrency", 2)) as ex:
