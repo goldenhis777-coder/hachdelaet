@@ -1,0 +1,3 @@
+{"source": "samples/vc/src_daniel_v3.mp3", "reference": "samples/vc/ref_daniel_v2.wav", "out_dir": "samples/vc/daniel_v3_to_v2",
+ "variants": [{"name": "speech22k_s30", "f0": false, "steps": 30, "cfg": 0.7},
+              {"name": "f0_44k_s30", "f0": true, "steps": 30, "cfg": 0.7}]}

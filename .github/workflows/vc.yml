@@ -1,0 +1,33 @@
+name: vc
+on:
+  push:
+    paths: ["jobs/vc/**"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: vc, cancel-in-progress: false }
+jobs:
+  vc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.10" }
+      - name: Seed-VC (CPU)
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg libsndfile1 portaudio19-dev > /dev/null
+          git clone -q --depth 1 https://github.com/Plachtaa/seed-vc /tmp/seed-vc
+          pip -q install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          grep -viE "^(torch|torchaudio|torchvision)([=<> ]|$)|--extra-index-url|FreeSimpleGUI|sounddevice" /tmp/seed-vc/requirements.txt > /tmp/req.txt || true
+          cat /tmp/req.txt
+          pip -q install -r /tmp/req.txt
+          cd /tmp/seed-vc && python inference.py --help | head -60
+      - name: Convert
+        run: python3 pipeline/vc_seed.py
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add -A samples/vc && git commit -q -m "vc results" || echo "nothing"
+          git pull -q --rebase && git push -q
