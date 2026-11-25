@@ -68,7 +68,9 @@ class Rec:
         self.pos = (clip["x"] + clip["width"] * 0.7, clip["y"] + clip["height"] * 0.45)
         os.makedirs(d, exist_ok=True); self.p.mouse.move(*self.pos)
 
-    def shot(self, path): self.p.screenshot(path=path, clip=self.clip, type="jpeg", quality=92)
+    def shot(self, path):
+        if path.endswith(".png"): self.p.screenshot(path=path, clip=self.clip, type="png")      # для анализа — без артефактов JPEG
+        else: self.p.screenshot(path=path, clip=self.clip, type="jpeg", quality=92)
 
     def snap(self, wait=0):
         if wait: self.p.wait_for_timeout(wait)
@@ -182,7 +184,7 @@ class Map:
 
 
 def analyze(R, rows, log, tf_sec, tag):
-    p = f"/tmp/tvscene_{tag}.jpg"
+    p = f"/tmp/tvscene_{tag}.png"
     R.p.mouse.move(R.clip["x"] + R.clip["width"] * 0.5, R.clip["y"] + R.clip["height"] + 14)   # курсор с графика — без перекрестия
     R.p.wait_for_timeout(150); R.shot(p); R.p.mouse.move(*R.pos); an = candles(p)
     if not an: R.log.append({"map_fail": "нет свечей"}); return None
@@ -203,7 +205,7 @@ def fit_view(R, page, rows, it):
         dbg = {"fit": it_}
         if M: dbg.update(res=round(M.m["res"], 2), bars=M.m["n"], o=M.m["o"])
         R.log.append(dbg)
-        if it_ < 2 or not M: shutil.copy("/tmp/tvscene_fit.jpg", os.path.join(R.d, f"dbg_{it_:02d}.jpg"))
+        if it_ < 2 or not M: Image.open("/tmp/tvscene_fit.png").convert("RGB").save(os.path.join(R.d, f"dbg_{it_:02d}.jpg"), quality=90)
         if not M:                                          # не сопоставилось: откатить последний зум (или приблизить)
             fails += 1; page.mouse.move(R.clip["x"] + W * 0.8, R.clip["y"] + H * 0.5)
             if last_zoom: page.mouse.wheel(0, -last_zoom); last_zoom = 0; locked = True
@@ -348,7 +350,7 @@ def record(page, it, od, rows):
     page.mouse.click(clip["x"] + clip["width"] * 0.5, clip["y"] + clip["height"] * 0.5)      # фокус в график (горячие клавиши)
     if it.get("log"):                                   # логарифмическая шкала (Alt+L); проверить, включилась ли
         page.keyboard.press("Alt+KeyL"); page.wait_for_timeout(900)
-        p = "/tmp/tvscene_log.jpg"; R.shot(p); an = candles(p)
+        p = "/tmp/tvscene_log.png"; R.shot(p); an = candles(p)
         if an:
             ml, mn = fit_map(an, rows, True), fit_map(an, rows, False)
             it["log"] = bool(ml and (not mn or ml["res"] < mn["res"])); R.log.append({"log": it["log"], "res_log": ml and round(ml["res"], 1), "res_lin": mn and round(mn["res"], 1)})
