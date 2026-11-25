@@ -1,5 +1,5 @@
 """Проба 3D-объектов в монтаже: Veo-персонаж на хромакее, настоящее 3D из Blender, объекты Nano Banana с анимацией,
-бесплатный набор 3dicons. Каждая сцена подписана источником (для выбора владельцем).
+бесплатный набор 3dicons. Служебных подписей на экране нет.
     python3 pipeline/mk/fx_demo.py <out.mp4> [название_канала]"""
 import os, sys, math, glob, subprocess
 import numpy as np, cv2
@@ -85,6 +85,7 @@ def draw_obj(im, spr, cx, cy, pose, shadow_y=None, gl=None):
 
 
 def label(im, text, bottom=False):
+    """Служебная подпись — НЕ для выпусков (владелец 25.11.2026: подписи «Veo / Blender / Nano Banana» на экране не писать)."""
     f = F(30, 800); d = ImageDraw.Draw(im); tw = d.textlength(text, font=f)
     pill = Image.new("RGBA", (int(tw) + 44, 58), (0, 0, 0, 0)); ImageDraw.Draw(pill).rounded_rectangle((0, 0, pill.width - 1, 57), 14, fill=(20, 20, 24, 200))
     ImageDraw.Draw(pill).text((22, 29), text, font=f, fill=WHITE, anchor="lm"); over(im, pill, 40, H - 96 if bottom else 36)
@@ -111,7 +112,6 @@ def s_bear_veo(seg, clip, bear, T=4.6):
                 over(im, fr, 360 - fr.width / 2, 1080 - fr.height + 40 + dy)
         else:
             B.kinetic_line(t - 0.7, [("МЕДВЕЖИЙ", WHITE, 0.0), ("РЫНОК", YEL, 0.35)], base=im, tag=False)
-            label(im, "Veo: живой 3D-персонаж на хромакее")
     yield from host_scene(clip, seg, T, draw)
 
 
@@ -124,7 +124,6 @@ def s_bull_veo(seg, clip, bull, T=4.4):
                 over(im, fr, 380 - fr.width / 2, 1080 - fr.height + 10 + dy)
         else:
             B.kinetic_line(t - 0.7, [("БЫКИ", WHITE, 0.0), ("ВЕРНУТСЯ?", YEL, 0.35)], base=im, tag=False)
-            label(im, "Veo: живой 3D-персонаж на хромакее")
     yield from host_scene(clip, seg, T, draw)
 
 
@@ -134,7 +133,6 @@ def s_coin_blender(seg, clip, coin, T=4.2):
             p = pop_pose(t, 0.35, T - 0.4, amp=14, rot0=0)
             if p: draw_obj(im, coin.frame(t * 0.8), 1530, 430, p)
             B.kinetic_line(t - 0.6, [("БИТКОИН", WHITE, 0.0), ("$60 200", YEL, 0.35)], base=im, tag=False)
-            label(im, "Blender: настоящее 3D, монета крутится")
     yield from host_scene(clip, seg, T, draw, behind=False)
 
 
@@ -152,7 +150,7 @@ def s_crash_blender(name, crash, T=4.4):
         if t > 0.45:
             fr = crash.frame(t - 0.45); fy = -8 * math.sin(2 * math.pi * 0.4 * max(0, t - 2)) if t > 2 else 0
             over(im, fr, 1300 - fr.width / 2, 560 - fr.height / 2 + fy)
-        label(im, "Blender: 3D-линия обвала рисуется сама", bottom=True); yield im
+        yield im
 
 
 def s_cards_nb(name, objs, T=4.8):
@@ -167,7 +165,7 @@ def s_cards_nb(name, objs, T=4.8):
             d = ImageDraw.Draw(im); d.text((x + 240, y + 470), cap, font=F(52, 900), fill=INK, anchor="mm")
             p = pop_pose(t, t0 + 0.3, amp=8)
             draw_obj(im, spr, x + 240, y + 210, p, gl=(t - t0 - 0.9) / 0.6)
-        label(im, "Nano Banana: картинка + анимация (выпрыгнул, дышит, блик)", bottom=True); yield im
+        yield im
 
 
 def s_versus_nb(name, bull, bear, T=4.0):
@@ -179,7 +177,7 @@ def s_versus_nb(name, bull, bear, T=4.0):
         draw_obj(im, bear, 1390, 600, pop_pose(t, 0.55, amp=12, rot0=18), shadow_y=885, gl=(t - 1.35) / 0.6)
         u = (t - 0.9) / 0.35
         if u > 0: B.put(im, tl("VS", 150, RED), W / 2, 600, scale=0.5 + 0.5 * ease_back(u), alpha=min(1, u * 3))
-        label(im, "Nano Banana: персонажи картинкой + анимация", bottom=True); yield im
+        yield im
 
 
 def s_rules_3dicons(name, icons, T=4.8):
@@ -197,7 +195,7 @@ def s_rules_3dicons(name, icons, T=4.8):
             if p: draw_obj(im, icons[ic], 450, y, p, gl=(t - t0 - 0.5) / 0.6)
             v = (t - t0 - 0.15) / 0.35
             if v > 0: B.put(im, tl(txt, 46, INK), 560 + tl(txt, 46, INK).width / 2 - 60, y, alpha=min(1, v * 2.5), dy=0)
-        label(im, "3dicons: бесплатный набор (CC0) + анимация", bottom=True); yield im
+        yield im
 
 
 def main(out, name="РЫНКИ"):
