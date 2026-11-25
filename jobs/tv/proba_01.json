@@ -1,0 +1,7 @@
+{"out_dir": "samples/tv/proba_01",
+ "items": [
+  {"id": "btc_widget_light", "mode": "widget", "symbol": "BITSTAMP:BTCUSD", "interval": "D", "range": "12M", "theme": "light", "locale": "ru"},
+  {"id": "btc_widget_dark", "mode": "widget", "symbol": "BITSTAMP:BTCUSD", "interval": "D", "range": "12M", "theme": "dark", "locale": "ru"},
+  {"id": "btc_page_light", "mode": "page", "symbol": "BITSTAMP:BTCUSD", "interval": "D", "theme": "light"},
+  {"id": "btc_page_dark", "mode": "page", "symbol": "BITSTAMP:BTCUSD", "interval": "D", "theme": "dark"}
+ ]}
