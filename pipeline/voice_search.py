@@ -69,7 +69,7 @@ def try_voices(j, res):
     lines = [l[2:].strip() for l in open(t["text_file"], encoding="utf-8") if l[:2] in ("A:", "B:")]
     text = " ".join(lines)
     vs = [v for v in voices_of(res) if v.get("voice_id")][:t.get("n", 8)]
-    vs = [v for v in vs if not os.path.exists(os.path.join(od, v["voice_id"] + ".mp3"))]
+    vs = [v for v in vs if not os.path.exists(os.path.join(od, v["voice_id"] + ".mp3")) and v["voice_id"] not in t.get("skip", [])]
     pend = []
     for v in vs:
         vid = v["voice_id"]
