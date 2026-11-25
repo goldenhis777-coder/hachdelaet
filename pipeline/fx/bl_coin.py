@@ -9,7 +9,7 @@ sym = a[3] if len(a) > 3 else "₿"
 FONT = os.path.abspath("assets/fonts/Montserrat-Black.ttf")
 B.scene(res, res, frames)
 
-gold = B.mat("gold", (1.0, 0.62, 0.12), metallic=1.0, rough=0.28)
+gold = B.mat("gold", (1.0, 0.62, 0.12), metallic=1.0, rough=0.33)
 gold_hi = B.mat("gold_hi", (1.0, 0.70, 0.20), metallic=1.0, rough=0.14)
 root = bpy.data.objects.new("coin", None); bpy.context.collection.objects.link(root)
 
@@ -25,9 +25,9 @@ for s in (-1, 1):                     # выпуклый бортик с обе�
 
 font = bpy.data.fonts.load(FONT)
 for s, flip in ((-1, False), (1, True)):   # символ на обеих сторонах, читается с каждой
-    bpy.ops.object.text_add(location=(0, s * 0.088, 0.02), rotation=(math.pi / 2, 0, math.pi if flip else 0))
+    bpy.ops.object.text_add(location=(0, s * 0.088, 0.03), rotation=(math.pi / 2, 0, math.pi if flip else 0))
     tx = bpy.context.object; tx.data.body = sym; tx.data.font = font
-    tx.data.align_x = "CENTER"; tx.data.align_y = "CENTER"; tx.data.size = 1.25
+    tx.data.align_x = "CENTER"; tx.data.align_y = "CENTER"; tx.data.size = 1.65
     tx.data.extrude = 0.035; tx.data.bevel_depth = 0.01; tx.data.bevel_resolution = 3
     tx.data.materials.append(gold_hi); tx.parent = root
 
@@ -39,4 +39,5 @@ for fc in root.animation_data.action.fcurves:
 
 B.camera((0, -6.6, 1.1), lens=72)
 B.light("key", (-3.5, -4.0, 4.0), 900, 4.0); B.light("rim", (3.5, 3.0, 2.5), 700, 3.0, (1, 0.9, 0.75)); B.light("fill", (3.0, -4.0, 0.0), 250, 4.0)
+B.light("front", (0, -10.0, 2.0), 1800, 9.0)          # большой софтбокс за камерой: плоские грани монеты светлые
 B.render(out)

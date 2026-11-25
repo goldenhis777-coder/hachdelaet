@@ -14,7 +14,7 @@ cu = bpy.data.curves.new("line", "CURVE"); cu.dimensions = "3D"; cu.use_path = T
 sp = cu.splines.new("POLY"); sp.points.add(len(pts) - 1)
 for p, (x, y, z) in zip(sp.points, pts): p.co = (x, y, z, 1)
 cu.bevel_depth = 0.085; cu.bevel_resolution = 8; cu.use_fill_caps = True
-cu.bevel_factor_mapping_end = "LENGTH"
+cu.bevel_factor_mapping_end = "SPLINE"   # по длине сплайна — как offset у Follow Path
 line = bpy.data.objects.new("line", cu); bpy.context.collection.objects.link(line); line.data.materials.append(red)
 
 bpy.ops.mesh.primitive_cone_add(vertices=64, radius1=0.24, radius2=0.0, depth=0.42)

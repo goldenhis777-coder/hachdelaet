@@ -7,10 +7,11 @@ def args():
     return sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 
 
-def scene(res_x, res_y, frames, samples=64, fps=24):
+def scene(res_x, res_y, frames, samples=40, fps=24):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = samples
+    sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = 0.03
     try: sc.cycles.use_denoising = True; sc.cycles.denoiser = "OPENIMAGEDENOISE"
     except Exception: sc.cycles.use_denoising = False
     sc.render.film_transparent = True
