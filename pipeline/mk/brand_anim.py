@@ -1,6 +1,6 @@
 """Видео-фрагменты новых приёмов монтажа (по мотивам КриптоБоша), на живом ведущем:
   1) текст за ведущим — слова выезжают из-за головы;  2) знак выпрыгивает из-за плеча;
-  3) печатная машинка (план выпуска);  4) заставка главы;  5) счётчики и полоса прогресса.
+  3) печатная машинка (план выпуска);  4) счётчики и полоса прогресса.  (Заставку главы владелец отклонил.)
     python3 pipeline/mk/brand_anim.py <out.mp4> [название_канала]
 Ведущий для демо — клип Veo (samples/royal/markets_01_host/*.mp4); в выпуске будет HeyGen. Маска человека — MediaPipe."""
 import os, sys, math, subprocess
@@ -160,7 +160,7 @@ def seg_typewriter(clip, T=5.0):
 
 # ---------- 4. заставка главы ----------
 def seg_chapter(n=None, text="ТАКОЕ УЖЕ БЫЛО", T=3.4):
-    """Заставка темы. Номер главы («ГЛАВА №N») НЕ пишем (владелец 25.11.2026) — n оставлен только для совместимости."""
+    """НЕ ИСПОЛЬЗОВАТЬ в выпусках: заставки между блоками владелец отклонил 25.11.2026. Оставлено только как старое демо."""
     title = tl(text, 120, WHITE); badge = Image.new("RGBA", (360, 110), (0, 0, 0, 0)); d = ImageDraw.Draw(badge)
     d.rounded_rectangle((10, 10, 350, 100), 18, fill=YEL); d.text((180, 55), f"ГЛАВА №{n}", font=F(48, 900), fill=INK, anchor="mm")
     I, J = np.meshgrid(np.arange(70) / 69, np.arange(40) / 39, indexing="ij")
@@ -230,7 +230,7 @@ def main(out, name="РЫНКИ"):
                            stdin=subprocess.PIPE)
     seg = Seg(); marks, n = [], 0
     parts = [("Текст за ведущим", seg_text_behind(f"{hc}/h04.mp4", seg)), ("Знак из-за плеча", seg_sign(f"{hc}/h12.mp4", seg)),
-             ("Печатная машинка", seg_typewriter(f"{hc}/h22.mp4")), ("Заставка главы", seg_chapter()), ("Счётчики", seg_counters(name))]
+             ("Печатная машинка", seg_typewriter(f"{hc}/h22.mp4")), ("Счётчики", seg_counters(name))]
     for label, gen in parts:
         marks.append((label, n / FPS)); seg.prev = None
         for im in gen: enc.stdin.write(im.convert("RGB").tobytes()); n += 1
