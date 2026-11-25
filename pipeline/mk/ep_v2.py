@@ -148,7 +148,7 @@ def tg_card():
 
 
 def r_host(seg, ctx, line, t0, T, spec, appearance):
-    n = int(round(T * FPS)); zoom = (1.0, 1.14)[appearance % 2]
+    n = int(round(T * FPS)); zoom = (1.0, 1.1)[appearance % 2]
     frs = ctx["host"].frames(line, t0, n, zoom); sg = ctx["seg"]; sg.prev = None
     need_mask = bool(spec.get("behind") or spec.get("tg") or spec.get("side"))
     tgc = tg_card() if spec.get("tg") else None
