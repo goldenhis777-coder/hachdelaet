@@ -1,0 +1,90 @@
+"""Похожие голоса по записи (Lumean voice_search, одна ставка за заказ) + проба кандидатов на нашем тексте.
+
+jobs/casting/<name>.json с "type": "search":
+  {"type": "search", "audio": "path.mp3", "top": 30, "out": "samples/voices/<name>.json",
+   "try": {"template_id": "...", "text_file": "episodes/.../dialogue.txt", "n": 8, "out_dir": "samples/voices/<name>_tts"}}
+Шаг 1 — заказ voice_search → out (список похожих голосов). Шаг 2 (если есть "try") — первые n голосов озвучивают
+один и тот же текст через тот же шаблон (config_override.voice_id) → out_dir/<voice_id>.mp3 + .json (тайминги слов)."""
+import json, os, sys, time, uuid, urllib.request
+sys.path.insert(0, os.path.dirname(__file__))
+from lumean import call, download, ApiError, BASE, _key
+
+
+def multipart_order(fields, path):
+    b = uuid.uuid4().hex; out = bytearray()
+    for k, v in fields.items(): out += f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
+    out += (f'--{b}\r\nContent-Disposition: form-data; name="input_files[]"; filename="{os.path.basename(path)}"\r\n'
+            f'Content-Type: audio/mpeg\r\n\r\n').encode() + open(path, "rb").read() + b"\r\n" + f"--{b}--\r\n".encode()
+    req = urllib.request.Request(BASE + "/orders", data=bytes(out), method="POST", headers={
+        "X-API-KEY": _key(), "Accept": "application/json", "Content-Type": f"multipart/form-data; boundary={b}", "X-Locale": "ru"})
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r: return json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        raise ApiError(f"{e.code}: {e.read().decode(errors='replace')[:600]}")
+
+
+def wait(oid, limit=1800):
+    t0 = time.time()
+    while time.time() - t0 < limit:
+        _, s = call("GET", f"/orders/{oid}"); d = s["data"]
+        if d["status"] in ("completed", "result_delivered", "failed", "cancelled", "compensated", "partially_completed"): return d
+        time.sleep(8)
+    raise ApiError("timeout")
+
+
+def search(j):
+    if os.path.exists(j["out"]): return json.load(open(j["out"]))
+    r = multipart_order({"task_type": "voice_search", "task_data[top]": str(j.get("top", 30))}, j["audio"])
+    oid = r["data"]["id"]; print("voice_search order", oid, flush=True)
+    d = wait(oid); res = d.get("result") or {}
+    os.makedirs(os.path.dirname(j["out"]), exist_ok=True)
+    json.dump({"status": d["status"], "result": res}, open(j["out"], "w"), ensure_ascii=False, indent=1)
+    print("::notice::voice_search:", d["status"], json.dumps(res, ensure_ascii=False)[:1500], flush=True)
+    return json.load(open(j["out"]))
+
+
+def voices_of(res):
+    """Достаём список голосов из результата, как бы он ни был вложен."""
+    r = res.get("result", res)
+    for k in ("voices", "items", "matches", "results", "data"):
+        if isinstance(r.get(k), list): return r[k]
+    for v in r.values():
+        if isinstance(v, list) and v and isinstance(v[0], dict) and "voice_id" in v[0]: return v
+        if isinstance(v, dict):
+            for k in ("voices", "items", "matches"):
+                if isinstance(v.get(k), list): return v[k]
+    return []
+
+
+def try_voices(j, res):
+    t = j["try"]; od = t["out_dir"]; os.makedirs(od, exist_ok=True)
+    lines = [l[2:].strip() for l in open(t["text_file"], encoding="utf-8") if l[:2] in ("A:", "B:")]
+    text = " ".join(lines)
+    vs = [v for v in voices_of(res) if v.get("voice_id")][:t.get("n", 8)]
+    pend = []
+    for v in vs:
+        vid = v["voice_id"]
+        if os.path.exists(os.path.join(od, vid + ".mp3")): continue
+        ov = {"tts_settings": {"voice_id": vid}}
+        if v.get("public_owner_id"): ov["tts_settings"]["public_owner_id"] = v["public_owner_id"]
+        try:
+            _, o = call("POST", "/orders", {"template_id": t["template_id"], "input_text": text, "config_override": ov, "name": f"try-{vid}"})
+            pend.append((vid, o["data"]["id"])); print("tts", vid, v.get("name"), flush=True)
+        except ApiError as e: print("::warning::", vid, str(e)[:300])
+    for vid, oid in pend:
+        try: d = wait(oid)
+        except ApiError as e: print("::warning::", vid, e); continue
+        res_ = d.get("result") or {}
+        for p in res_.get("files") or []: download(p, os.path.join(od, vid + os.path.splitext(p)[1]))
+        for p in res_.get("service_files") or []:
+            if p.endswith(".json"): download(p, os.path.join(od, vid + ".json"))
+        print("::notice::готово", vid, d["status"], flush=True)
+
+
+if __name__ == "__main__":
+    import glob
+    for jp in sorted(glob.glob("jobs/casting/*.json")):
+        j = json.load(open(jp))
+        if j.get("type") != "search": continue
+        res = search(j)
+        if j.get("try"): try_voices(j, res)

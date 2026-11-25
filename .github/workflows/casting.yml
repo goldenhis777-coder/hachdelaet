@@ -15,7 +15,7 @@ jobs:
       - name: Voice catalogs + previews (free)
         env:
           LUMEAN_API_KEY: ${{ secrets.LUMEAN_API_KEY }}
-        run: python3 pipeline/voice_casting.py
+        run: python3 pipeline/voice_casting.py && python3 pipeline/voice_search.py
       - name: Commit results
         if: always()
         run: |
