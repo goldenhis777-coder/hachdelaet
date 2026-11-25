@@ -6,6 +6,7 @@
 
 ## Решения владельца (чат 24.11.2026)
 - Голос — Andrey Permikin (Lumean, eleven_v3, voice_id lsAmGFzUYusakA482527), тон спокойного наставника: «друзья», без крика.
+- Голос — Андрей Пермикин остаётся (кастинг 25.11.2026: 12 русских мужских голосов ElevenLabs — samples/voices/markets_male, пробы Alex Bell и Alan на одном тексте — episodes/voicetest_*; владелец: «свой голос получше всех этих»).
 - Ведущий — HeyGen (проба 25.11.2026, владелец: «с хайген вообще пушка»): фото-аватар из
   samples/images/fin_host01/base.png, Avatar 6 Turbo, 1080p, 16:9, «More expressive» выкл., в Custom motion —
   спокойная подсказка (без больших жестов, микрофон на месте). Звук — НАША озвучка (upload/record), губы HeyGen
