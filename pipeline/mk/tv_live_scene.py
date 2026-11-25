@@ -44,7 +44,7 @@ def main(out, rec, meta_path, name="РЫНКИ", width=1760):
     dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", rec, "-vf", f"scale={width}:{vh}:flags=lanczos", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                             "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
-    bg = B.background(name); cs = cursor_sprite(36); k = width / clip["width"]; n = 0; ripple = []
+    bg = B.background(name); cs = cursor_sprite(46); k = width / clip["width"]; n = 0; ripple = []
     while True:
         raw = dec.stdout.read(width * vh * 3)
         if len(raw) < width * vh * 3: break

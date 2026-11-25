@@ -84,6 +84,19 @@ def record(page, it, od):
         R.move((clip["x"] + clip["width"] * 0.82, cy), 0.4); R.wheel(-900, 1.1); R.hold(0.3)
     an = analyze(R.snap()); Wc = clip["width"]
     to_page = lambda x, y: (clip["x"] + x / SCALE, clip["y"] + y / SCALE)
+    if "trend" in script and an:                      # трендовая: от главной вершины к следующей, более низкой
+        cand = [x for x in an["xs"] if 0.25 * an["W"] <= x <= 0.85 * an["W"]]
+        p1x = min(cand, key=lambda x: an["top"][x]) if cand else None
+        later = [x for x in an["xs"] if p1x is not None and p1x + 0.06 * an["W"] <= x <= 0.95 * an["W"] and an["top"][x] > an["top"][p1x] + 6]
+        btn = fr.query_selector('[data-name="linetool-group-trend-line"]')
+        if p1x is not None and later and btn:
+            # вторая точка — самая высокая из более поздних вершин (касание сверху)
+            p2x = min(later, key=lambda x: an["top"][x])
+            a1 = to_page(p1x, an["top"][p1x] - 3 * SCALE); a2 = to_page(p2x, an["top"][p2x] - 3 * SCALE)
+            k = (clip["x"] + Wc * 0.93 - a1[0]) / max(1, a2[0] - a1[0]); e = (a1[0] + (a2[0] - a1[0]) * k, a1[1] + (a2[1] - a1[1]) * k)
+            bb = btn.bounding_box(); R.move((bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2), 0.6); R.click(); R.hold(0.1)
+            R.move(a1, 0.7); R.click(); R.move(e, 1.3, wait=10); R.click(); R.hold(0.3); R.log.append({"trend": [a1, e]})
+        else: R.log.append({"trend": "нет точек/кнопки", "p1x": p1x})
     if "long" in script and an:                       # сетап «как заходил»: вход у минимума, стоп под ним, цель — следующая вершина
         names = fr.evaluate("""() => [...document.querySelectorAll('[data-name]')].map(e => e.getAttribute('data-name'))""")
         lows = [x for x in an["xs"] if 0.30 * an["W"] <= x <= 0.62 * an["W"]]
@@ -103,24 +116,10 @@ def record(page, it, od):
                 top_h, bot_h = ys.min() / SCALE + clip["y"], ys.max() / SCALE + clip["y"]
                 xs_h = np.where(band[ys.min()])[0]; hxp = clip["x"] + (max(0, cx - 14 * SCALE) + xs_h.mean()) / SCALE
                 R.log.append({"long": {"entry": entry, "handles": [top_h, bot_h], "target_y": tgt_y, "stop_y": stop_y}})
-                R.move((hxp, top_h), 0.4); R.drag((hxp, min(top_h, tgt_y)), 0.9); R.hold(0.15)
-                R.move((hxp, bot_h), 0.4); R.drag((hxp, max(bot_h, stop_y)), 0.6); R.hold(0.2)
+                R.move((hxp, top_h), 0.4); R.drag((hxp, tgt_y), 0.9); R.hold(0.15)            # цель — следующая вершина
+                R.move((hxp, bot_h), 0.4); R.drag((hxp, stop_y), 0.6); R.hold(0.2)          # стоп — сразу под минимумом
             else: R.log.append({"long": "ручки не найдены", "entry": entry})
         else: R.log.append({"long": "нет минимума/кнопки", "names": names[:40]})
-        an = analyze(R.snap())
-    if "trend" in script and an:                      # трендовая: от главной вершины к следующей, более низкой
-        cand = [x for x in an["xs"] if 0.25 * an["W"] <= x <= 0.85 * an["W"]]
-        p1x = min(cand, key=lambda x: an["top"][x]) if cand else None
-        later = [x for x in an["xs"] if p1x is not None and p1x + 0.06 * an["W"] <= x <= 0.95 * an["W"] and an["top"][x] > an["top"][p1x] + 6]
-        btn = fr.query_selector('[data-name="linetool-group-trend-line"]')
-        if p1x is not None and later and btn:
-            # вторая точка — самая высокая из более поздних вершин (касание сверху)
-            p2x = min(later, key=lambda x: an["top"][x])
-            a1 = to_page(p1x, an["top"][p1x] - 3 * SCALE); a2 = to_page(p2x, an["top"][p2x] - 3 * SCALE)
-            k = (clip["x"] + Wc * 0.93 - a1[0]) / max(1, a2[0] - a1[0]); e = (a1[0] + (a2[0] - a1[0]) * k, a1[1] + (a2[1] - a1[1]) * k)
-            bb = btn.bounding_box(); R.move((bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2), 0.6); R.click(); R.hold(0.1)
-            R.move(a1, 0.7); R.click(); R.move(e, 1.3, wait=10); R.click(); R.hold(0.3); R.log.append({"trend": [a1, e]})
-        else: R.log.append({"trend": "нет точек/кнопки", "p1x": p1x})
     R.move((clip["x"] + Wc * 0.5, clip["y"] + clip["height"] * 0.3), 0.5)
     R.hold(1.2)
     print("журнал:", json.dumps([x for x in R.log if "toolbar" not in x], ensure_ascii=False)[:1500])

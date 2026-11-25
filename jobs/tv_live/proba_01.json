@@ -11,8 +11,8 @@
    "script": [
     "pan",
     "zoom",
-    "long",
-    "trend"
+    "trend",
+    "long"
    ]
   }
  ]
