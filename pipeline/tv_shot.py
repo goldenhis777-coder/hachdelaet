@@ -62,7 +62,7 @@ def candles(png, box, theme):
     a = np.asarray(Image.open(png).convert("RGB")).astype(int)[box[1]:box[3], box[0]:box[2]]
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     up = (g > r + 40) & (g > 100) & (b > 60) & (b < g)             # бирюзово-зелёные свечи TV (#089981 / #26a69a)
-    dn = (r > g + 60) & (r > 150) & (b < 140)                      # красные (#f23645 / #ef5350)
+    dn = (r > g + 120) & (r > 150) & (b < 140) & (b > g - 40)      # красные (#f23645 / #ef5350), не оранжевый значок
     m = up | dn; ys, xs = np.where(m)
     if not len(xs): return None
     top = int(np.argmin(ys)); bot = int(np.argmax(ys)); xr = xs.max()
