@@ -1,5 +1,5 @@
-"""Монтаж живого графика TradingView (запись pipeline/tv_live.py): крупное окно с адресом tradingview.com, появляется НА МЕСТЕ
-(чуть «растягивается», без выезда снизу), поверх — курсор мыши с нажатиями. Тёмная тема, логотип TradingView в кадре.
+"""Монтаж живого графика TradingView (запись pipeline/tv_live.py): НА ПОЛНЫЙ ЭКРАН, без фона и окна (владелец 25.11.2026),
+появляется лёгким наездом на месте, поверх — курсор мыши с нажатиями. Тёмная тема, логотип TradingView в кадре.
     python3 pipeline/mk/tv_live_scene.py <out.mp4> <rec.mp4> <rec.json> [название_канала]"""
 import os, sys, json, subprocess, math
 import numpy as np
@@ -35,37 +35,36 @@ def window(view, bar=48):
     body.putalpha(m); win.alpha_composite(body, (pad, pad)); return win, pad, bar
 
 
-def main(out, rec, meta_path, name="РЫНКИ", width=1760):
+def main(out, rec, meta_path, name=None):
+    """График на ПОЛНЫЙ ЭКРАН без фона и окна (владелец 25.11.2026); вход — лёгкий наезд 1.04→1.0, без краёв."""
     meta = json.load(open(meta_path, encoding="utf-8")); cur = meta["cursor"]; clip = meta["clip_css"]
     info = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", rec],
                           capture_output=True, text=True).stdout.strip().split(","); rw, rh = int(info[0]), int(info[1])
-    vh = int(rh * width / rw)
-    if vh + 48 + 68 > H - 20: width = int((H - 20 - 48 - 68) * rw / rh); vh = int(rh * width / rw)
-    dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", rec, "-vf", f"scale={width}:{vh}:flags=lanczos", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+    sc0 = max(W / rw, H / rh); fw, fh = int(round(rw * sc0)), int(round(rh * sc0))       # заполнить кадр (16:9 — без обрезки)
+    dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", rec, "-vf", f"scale={fw}:{fh}:flags=lanczos", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-                            "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
-    bg = B.background(name); cs = cursor_sprite(46); k = width / clip["width"]; n = 0; ripple = []
+                            "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
+    cs = cursor_sprite(50); k = fw / clip["width"]; ox, oy = (fw - W) // 2, (fh - H) // 2; n = 0; ripple = []
     while True:
-        raw = dec.stdout.read(width * vh * 3)
-        if len(raw) < width * vh * 3: break
-        t = n / FPS; view = Image.frombytes("RGB", (width, vh), raw).convert("RGBA")
-        if n < len(cur):                                              # курсор + «круги» от нажатий
+        raw = dec.stdout.read(fw * fh * 3)
+        if len(raw) < fw * fh * 3: break
+        t = n / FPS; view = Image.frombytes("RGB", (fw, fh), raw).convert("RGBA")
+        if n < len(cur):
             cx, cy, dn = cur[n]; px, py = cx * k, cy * k
             if dn and (n == 0 or not cur[n - 1][2]): ripple.append([px, py, n])
             dv = ImageDraw.Draw(view)
             for rx, ry, n0 in ripple:
                 u = (n - n0) / 12
-                if 0 <= u <= 1: r = 10 + 26 * u; dv.ellipse((rx - r, ry - r, rx + r, ry + r), outline=YEL + (int(230 * (1 - u)),), width=4)
+                if 0 <= u <= 1: r = 12 + 30 * u; dv.ellipse((rx - r, ry - r, rx + r, ry + r), outline=YEL + (int(230 * (1 - u)),), width=5)
             c = cs if not dn else cs.resize((int(cs.width * 0.88), int(cs.height * 0.88)), Image.LANCZOS)
             view.alpha_composite(c, (int(px), int(py)))
-        win, pad, bar = window(view)
-        u = t / 0.45; sc = 0.94 + 0.06 * ease_back(u); al = min(1.0, t / 0.25)      # появляется на месте, чуть «растягиваясь»
-        im = bg.copy(); w2 = win.resize((int(win.width * sc), int(win.height * sc)), Image.LANCZOS) if sc != 1 else win
-        if al < 1: w2.putalpha(w2.split()[3].point(lambda v: int(v * al)))
-        over(im, w2, W / 2 - w2.width / 2, H / 2 - w2.height / 2)
-        enc.stdin.write(im.convert("RGB").tobytes()); n += 1
+        view = view.crop((ox, oy, ox + W, oy + H))
+        z = 1.04 - 0.04 * ease_out(t / 0.5)                             # лёгкий наезд на месте, края не видны
+        if z > 1.0005:
+            zw, zh = int(W * z), int(H * z); view = view.resize((zw, zh), Image.LANCZOS).crop(((zw - W) // 2, (zh - H) // 2, (zw - W) // 2 + W, (zh - H) // 2 + H))
+        enc.stdin.write(view.convert("RGB").tobytes()); n += 1
     enc.stdin.close(); enc.wait(); dec.wait(); print(out, n, "кадров")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2], sys.argv[3], *(sys.argv[4:5]))
+    main(sys.argv[1], sys.argv[2], sys.argv[3])

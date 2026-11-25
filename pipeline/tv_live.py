@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
-FPS = 30; SCALE = 2; VIEW = {"width": 1600, "height": 900}
+FPS = 30; SCALE = 2; VIEW = {"width": 1600, "height": 932}     # график (iframe) ровно 1600×900 = 16:9 → на весь кадр 1920×1080
 WIDGET = """<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#000}</style></head><body>
 <div class="tradingview-widget-container" style="height:100%;width:100%">
  <div class="tradingview-widget-container__widget" style="height:calc(100% - 32px);width:100%"></div>
