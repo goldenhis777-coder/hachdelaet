@@ -136,7 +136,7 @@ def s_stack(name, items, T=6.0):
         yield im
 
 
-def s_host(clip, news, seg, T=6.5, width=780, view_h=540):
+def s_host(clip, news, seg, T=6.5, width=700, view_h=520):
     """Новость у плеча ведущего: карточка выпрыгивает слева (чуть за плечом), маркер по заголовку, прокрутка к тексту."""
     frs = A.clip_frames(clip, 0.3, T + 0.2); sc_to = scroll_to(news, 1, width, view_h) if news.groups > 1 else 0.0
     for k in range(int(T * FPS)):
@@ -146,7 +146,7 @@ def s_host(clip, news, seg, T=6.5, width=780, view_h=540):
             p = [ease_out((t - 1.0) / 0.8), ease_out((t - 3.9) / 0.9)]
             sc = sc_to * (lambda v: v * v * (3 - 2 * v))(min(1, max(0, (t - 2.1) / 1.5)))
             win, _, _, _ = window(news, p, width, view_h, sc)
-            put_win(im, win, 450, 500 + 6 * math.sin(2 * math.pi * 0.35 * t), rot=-3 + 6 * (1 - ease_out(u)), scale=0.25 + 0.75 * ease_back(u))
+            put_win(im, win, 410, 500 + 6 * math.sin(2 * math.pi * 0.35 * t), rot=-3 + 6 * (1 - ease_out(u)), scale=0.25 + 0.75 * ease_back(u))
         A.with_fg(im, host, m); B.tg(im); yield im
 
 
