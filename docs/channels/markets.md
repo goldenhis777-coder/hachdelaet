@@ -89,7 +89,7 @@
 - Озвучка: tts.yml, episodes/<slug>/dialogue.txt + voice.json (groups, без template_id у нового шаблона).
 
 ## Выпуски
-- №1 «Биткоин уйдёт в ноль? Правда об этом обвале» — сценарий: claude.ai/artifact/LRwEYzRd6UH5VJX7Vb39Ni
+- №1 «Биткоин уйдёт в ноль? Правда об этом обвале» — сценарий: claude.ai/artifact/LRwEYzRd6UH5VJX7Vb39Ni (v1, отклонён как скучный); v2 в стиле Боша — claude.ai/artifact/256qonsYLbzk2brZDw47y9 (на проверке у владельца)
   (факты на 24.11.2026, 11 сцен, 9:45). Линия на табло: $55 000. Собран целиком без участия владельца
   (комп был выключен): графики не скрины TradingView, а свои свечные графики из данных Kraken
   (pipeline/fetch_ohlc.py → data/markets) с подписью «Реальный график · BTC/USD · данные Kraken».
