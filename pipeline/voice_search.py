@@ -69,6 +69,7 @@ def try_voices(j, res):
     lines = [l[2:].strip() for l in open(t["text_file"], encoding="utf-8") if l[:2] in ("A:", "B:")]
     text = " ".join(lines)
     vs = [v for v in voices_of(res) if v.get("voice_id")][:t.get("n", 8)]
+    vs = [v for v in vs if not os.path.exists(os.path.join(od, v["voice_id"] + ".mp3"))]
     pend = []
     for v in vs:
         vid = v["voice_id"]
@@ -89,10 +90,25 @@ def try_voices(j, res):
         print("::notice::готово", vid, d["status"], flush=True)
 
 
+def lookup(vid):
+    """Голос библиотеки ElevenLabs по voice_id → {voice_id, name, public_owner_id, ...}."""
+    for q in ({"search": vid}, {"search": vid, "required_languages": "ru"}):
+        try: _, v = call("GET", "/voices/elevenlabs/library", query=dict(q, page_size=30))
+        except ApiError as e: print("lookup", vid, str(e)[:200]); continue
+        for x in (v.get("data") or {}).get("voices") or []:
+            if x.get("voice_id") == vid: return x
+    return {"voice_id": vid, "name": vid}
+
+
 if __name__ == "__main__":
     import glob
     for jp in sorted(glob.glob("jobs/casting/*.json")):
         j = json.load(open(jp))
+        if j.get("type") == "try":                      # проба голосов, присланных владельцем
+            vs = [lookup(v) for v in j["voices"]]
+            json.dump(vs, open(j["try"]["out_dir"].rstrip("/") + "_meta.json", "w"), ensure_ascii=False, indent=1) if os.makedirs(j["try"]["out_dir"], exist_ok=True) is None else None
+            print("::notice::голоса:", ", ".join(f"{v.get('name')} (owner {'есть' if v.get('public_owner_id') else 'нет'})" for v in vs))
+            try_voices(j, {"result": {"voices": vs}}); continue
         if j.get("type") != "search": continue
         res = search(j); res = search(j)
         if j.get("try"): try_voices(j, res)

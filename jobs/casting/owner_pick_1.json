@@ -1,0 +1,14 @@
+{
+ "type": "try",
+ "voices": [
+  "2KsuPkJhxe5cAlbCpZ1Q",
+  "TOpPPdZFlJSA22SJ2wt2",
+  "aG9q1I1wTbfHh5sbpJnp"
+ ],
+ "try": {
+  "template_id": "01a20ef4-fa3d-715d-86fc-6feae5c62df1",
+  "text_file": "episodes/voicetest_alexbell/dialogue.txt",
+  "n": 3,
+  "out_dir": "samples/voices/owner_pick_1"
+ }
+}
