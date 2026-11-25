@@ -145,6 +145,7 @@ SRC = L.small("Реальный график · BTC/USD · данные Kraken",
 
 
 from debreath import debreath
+from mk.voice_chain import CHAIN as VOICE_CHAIN      # дикторская обработка (одобрена владельцем)
 DEBREATH = "--keep-breaths" not in sys.argv
 
 
@@ -212,7 +213,7 @@ def final():
     lst = os.path.join(OUT, "list.txt")
     open(lst, "w").write("".join(f"file 'scene_{i + 1:02d}.mp4'\n" for i in range(len(G))))
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst, "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", os.path.join(OUT, "voice.f32"),
-                    "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", "loudnorm=I=-15:TP=-1.5:LRA=9", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-shortest",
+                    "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", VOICE_CHAIN, "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-shortest",
                     os.path.join(OUT, "final.mp4")], check=True)
     print("final:", os.path.join(OUT, "final.mp4"))
 
