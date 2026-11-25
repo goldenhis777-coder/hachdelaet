@@ -48,6 +48,25 @@ def video_frames(path, start, dur, w=W, h=H):
     return np.frombuffer(raw, np.uint8).reshape(-1, h, w, 3)
 
 
+class Reader:
+    """Кадры видео по одному из ffmpeg (индексы только по возрастанию) — без загрузки всего ролика в память."""
+    def __init__(self, path, start=0.0, dur=None, w=W, h=H):
+        cmd = ["ffmpeg", "-v", "error", "-ss", f"{max(0, start):.3f}"] + (["-t", f"{dur:.3f}"] if dur else []) + \
+              ["-i", path, "-an", "-vf", f"scale={w}:{h}:flags=lanczos", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
+        self.p = subprocess.Popen(cmd, stdout=subprocess.PIPE); self.w, self.h = w, h; self.i = -1; self.cur = None
+
+    def get(self, idx):
+        while self.i < idx:
+            raw = self.p.stdout.read(self.w * self.h * 3)
+            if len(raw) < self.w * self.h * 3: break
+            self.cur = np.frombuffer(raw, np.uint8).reshape(self.h, self.w, 3); self.i += 1
+        return self.cur
+
+    def close(self):
+        try: self.p.stdout.close(); self.p.kill(); self.p.wait()
+        except Exception: pass
+
+
 def vfps(path):
     r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=r_frame_rate,duration", "-of", "json", path],
                        capture_output=True, text=True).stdout
@@ -91,16 +110,15 @@ class Host:
     def frames(self, line, t0, n, zoom=1.0):
         """n кадров ведущего для времени ролика t0.. (сек), зум по центру лица (лицо — середина кадра по x)."""
         if self.photo is not None:
-            out = []
-            for k in range(n):
-                z = zoom * (1 + 0.025 * k / max(1, n))                     # медленный наезд
-                out.append(zoom_center(self.photo, z))
-            return out
+            return (zoom_center(self.photo, zoom * (1 + 0.025 * k / max(1, n))) for k in range(n))   # медленный наезд
         c = next(c for c in self.cuts if line in c["lines"])
         off = json.load(open(self.mp4.replace("heygen.mp4", "heygen_meta.json"))).get("offset", 0.0) if os.path.exists(self.mp4.replace("heygen.mp4", "heygen_meta.json")) else 0.0
         ft = c["file_t0"] + (t0 - c["ep_t0"]) + off
-        frs = video_frames(self.mp4, ft, n / FPS + 0.2)
-        return [zoom_center(frs[min(len(frs) - 1, k)], zoom * (1 + 0.02 * k / max(1, n))) for k in range(n)]
+        rd = Reader(self.mp4, ft, n / FPS + 0.2)
+        def gen():
+            for k in range(n): yield zoom_center(rd.get(k), zoom * (1 + 0.02 * k / max(1, n)))
+            rd.close()
+        return gen()
 
 
 def zoom_center(a, z, cy=0.42):
@@ -152,8 +170,8 @@ def r_host(seg, ctx, line, t0, T, spec, appearance):
     frs = ctx["host"].frames(line, t0, n, zoom); sg = ctx["seg"]; sg.prev = None
     need_mask = bool(spec.get("behind") or spec.get("tg") or spec.get("side"))
     tgc = tg_card() if spec.get("tg") else None
-    for k in range(n):
-        t = k / FPS; fr = frs[k]; im = Image.fromarray(fr).convert("RGBA")
+    for k, fr in enumerate(frs):
+        t = k / FPS; im = Image.fromarray(fr).convert("RGBA")
         if need_mask:
             m = sg(fr)
             if spec.get("behind"): behind_words(im, m, t, spec["behind"], T)
@@ -175,18 +193,18 @@ def r_tv(seg, ctx, line, t0, T, spec):
     cur = meta["cursor"]; clip = meta["clip_css"]; nrec = meta["frames"]; n = int(round(T * FPS))
     # подгонка под реплику: длиннее — ускоряем (до 1.8×); короче — паузы между шагами (экран в этот момент неподвижен)
     sp = min(1.8, max(1.0, (nrec - 1) / max(1, n - 8)))
-    frs = video_frames(rec, 0, nrec / FPS + 0.1)
-    fmap = [min(len(frs) - 1, int(j * sp)) for j in range(n)]
+    rd = Reader(rec); last = nrec - 1
+    fmap = [min(last, int(j * sp)) for j in range(n)]
     if nrec < n:
         cuts = [st["f1"] for st in meta["log"] if "f1" in st and st.get("do") not in ("hold",)][:-1]   # после каждого шага
         extra = n - nrec; per = extra // max(1, len(cuts) + 1); fmap = []
         for f in range(nrec):
             fmap.append(f)
             if f in cuts: fmap += [f] * per
-        fmap += [nrec - 1] * (n - len(fmap)); fmap = [min(len(frs) - 1, f) for f in fmap[:n]]
+        fmap += [nrec - 1] * (n - len(fmap)); fmap = [min(last, f) for f in fmap[:n]]
     cs = cursor_sprite(46); k = W / clip["width"]; ripple = []
     for j in range(n):
-        t = j / FPS; fi = fmap[j]; view = Image.fromarray(frs[fi]).convert("RGBA")
+        t = j / FPS; fi = fmap[j]; view = Image.fromarray(rd.get(fi)).convert("RGBA")
         if fi < len(cur):
             cx, cy, dn = cur[fi]; px, py = cx * k, cy * k
             if dn and (fi == 0 or not cur[max(0, fi - 1)][2]) and not any(r[2] == fi for r in ripple): ripple.append([px, py, fi, j])
@@ -292,12 +310,13 @@ def r_card(seg, ctx, line, t0, T, spec):
                     d.rectangle((x0 + (x1 - x0) * i / 100, y0, x0 + (x1 - x0) * (i + 1) / 100 + 1, y0 + 26), fill=c)
                 px = x0 + (x1 - x0) * v / 100; d.polygon([(px, y0 - 6), (px - 18, y0 - 34), (px + 18, y0 - 34)], fill=INK)
         elif typ == "list":                                   # нумерованные пункты появляются по очереди (машинка)
-            items = spec["items"]; gap = min(1.1, (T - 1.0) / max(1, len(items)))
+            items = spec["items"]; gap = min(1.1, (T - 1.0) / max(1, len(items) - spec.get("done", 0)))
             x0, y_top = 330, H / 2 - len(items) * 80 + 40
             card_box(im, (250, y_top - 60, 1670, y_top + len(items) * 160 + 20)); d = ImageDraw.Draw(im)
             if spec.get("title"): d.text((W / 2, y_top - 130), spec["title"], font=F(70, 900), fill=INK, anchor="mm")
             for i, it in enumerate(items):
-                ts = 0.2 + i * gap; y = y_top + 30 + i * 160
+                done = spec.get("done", 0)                       # пункты из прошлых реплик — сразу, печатается только новый
+                ts = -10 if i < done else 0.2 + (i - done) * gap; y = y_top + 30 + i * 160
                 if t < ts: continue
                 icon = it.get("icon") if isinstance(it, dict) else None; txt = it["text"] if isinstance(it, dict) else it
                 nch = int(len(txt) * min(1, (t - ts) / max(0.3, len(txt) * 0.035)))
@@ -401,11 +420,11 @@ def final(ep, out_dir):
     open(lst, "w").write("".join(f"file 'seg_{i:03d}.mp4'\n" for i in range(len(L))))
     out = os.path.join(out_dir, "final.mp4")
     # звук: озвучка + тихий собственный звук Veo-сценок (толпа, уведомления) под голосом
-    ins = ["-f", "concat", "-safe", "0", "-i", lst, "-i", os.path.join(ep, "audio", "voice_chain.wav")]; fl = []; mix = ["[1:a]"]
+    ins = ["-f", "concat", "-safe", "0", "-i", lst, "-i", os.path.join(ep, "audio", "voice_chain.wav")]; fl = []; mix = ["[1:a]"]; nin = 2
     for i, m in enumerate(mont):
         spec = plan.get(i, {})
         if m["kind"] != "veo" or not spec.get("clip"): continue
-        k = len(ins) // 2; T = (fb[i + 1] - fb[i]) / FPS; ms = int(fb[i] / FPS * 1000)
+        k = nin; nin += 1; T = (fb[i + 1] - fb[i]) / FPS; ms = int(fb[i] / FPS * 1000)
         ins += ["-ss", f"{spec.get('start', 0):.2f}", "-i", spec["clip"]]
         fl.append(f"[{k}:a]atrim=0:{T:.2f},afade=t=in:d=0.3,afade=t=out:st={max(0, T - 0.6):.2f}:d=0.6,volume=0.16,adelay={ms}|{ms}[s{k}]"); mix.append(f"[s{k}]")
     fc = ";".join(fl + [f"{''.join(mix)}amix=inputs={len(mix)}:normalize=0:duration=first,alimiter=limit=0.95[a]"])
@@ -420,5 +439,5 @@ if __name__ == "__main__":
     L = load(ep)[0]; idx = list(range(len(L)))
     if "--only" in sys.argv: idx = [int(x) for x in sys.argv[sys.argv.index("--only") + 1].split(",")]
     jobs = int(sys.argv[sys.argv.index("--jobs") + 1]) if "--jobs" in sys.argv else 2
-    with Pool(jobs) as p:
+    with Pool(jobs, maxtasksperchild=1) as p:
         for i, n in p.imap_unordered(render_seg, [(ep, out_dir, i) for i in idx]): print(f"seg {i:03d}: {n} кадров", flush=True)
