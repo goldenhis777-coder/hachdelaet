@@ -17,8 +17,8 @@ from debreath import debreath
 from voice_chain import CHAIN
 
 SR = 44100
-PAUSE, LEAD, PRE, POST = 1.0, 0.5, 0.10, 0.25          # PRE/POST — ведущий в кадре чуть раньше/позже своих слов
-HANDLE_PRE, HANDLE_POST, MERGE = 3.0, 2.0, 8.0          # запас речи вокруг выхода ведущего; склейка близких выходов
+PAUSE, LEAD, PRE, POST = 0.15, 0.3, 0.10, 0.25          # PRE/POST — ведущий в кадре чуть раньше/позже своих слов
+HANDLE_PRE, HANDLE_POST, MERGE = 1.0, 0.4, 0.0          # разгон 1 с до выхода ведущего; близкие выходы НЕ склеиваем (лимиты HeyGen)
 KIND = {"host": "ВЕДУЩИЙ", "tv": "график TradingView", "news": "новость", "card": "карточка/3D", "veo": "сценка Veo"}
 
 
