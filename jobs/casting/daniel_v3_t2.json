@@ -1,0 +1,22 @@
+{
+ "type": "try",
+ "voices": [
+  "GC6lSBdDbTgPRulcGFDX"
+ ],
+ "try": {
+  "template_id": "01a20ef4-fa3d-715d-86fc-6feae5c62df1",
+  "text_file": "samples/voices/dense_text.txt",
+  "n": 1,
+  "tts": {
+   "model_id": "eleven_v3",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "use_speaker_boost": false,
+    "speed": 1
+   }
+  },
+  "out_dir": "samples/voices/daniel_v3_t2"
+ }
+}
