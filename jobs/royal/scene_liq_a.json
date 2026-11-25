@@ -1,0 +1,15 @@
+{
+ "out_dir": "samples/royal/scene_liq",
+ "concurrency": 2,
+ "steps": [
+  {
+   "id": "liq_start",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "A long row of young retail traders sitting side by side at desks in a dark open-plan trading office at night, seen from a low side angle along the row, each one with two monitors and a smartphone. On every screen a candlestick chart; the nearest screens already show red candles sliding down, the farther screens are still green. The nearest trader in a grey hoodie stares at his phone in shock, the others are still calm and focused. Cold blue monitor light, a few red reflections on faces, tense atmosphere. Cinematic photorealistic film still, 35mm, shallow depth of field, anonymous generic people, no celebrities. No text, no letters, no numbers, no real logos, no watermark."
+   }
+  }
+ ]
+}
