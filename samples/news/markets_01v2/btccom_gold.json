@@ -1,0 +1,80 @@
+{
+ "url": "https://news.bitcoin.com/market-updates/global-markets-bleed-trillions-as-bitcoin-gold-and-wall-street-tumble",
+ "title": "Global Markets Bleed Trillions as Bitcoin, Gold and Wall Street Tumble",
+ "h1": {
+  "x": 160,
+  "y": 568.375,
+  "w": 1883.25,
+  "h": 134.375
+ },
+ "lede": {
+  "x": 160,
+  "y": 750.75,
+  "w": 1883.25,
+  "h": 230
+ },
+ "logo": {
+  "x": 160,
+  "y": 50,
+  "w": 334,
+  "h": 70
+ },
+ "date": {
+  "x": 160,
+  "y": 510,
+  "w": 528,
+  "h": 42.375
+ },
+ "date_text": "PUBLISHED:\nNOV 25, 2026, 7:15 PM GMT+3",
+ "paras": [
+  {
+   "x": 160,
+   "y": 750.75,
+   "w": 1883.25,
+   "h": 230
+  },
+  {
+   "x": 160,
+   "y": 3017.6875,
+   "w": 1883.25,
+   "h": 240
+  },
+  {
+   "x": 160,
+   "y": 3537.6875,
+   "w": 1883.25,
+   "h": 180
+  },
+  {
+   "x": 160,
+   "y": 3767.6875,
+   "w": 1883.25,
+   "h": 300
+  }
+ ],
+ "marks": [
+  {
+   "phrase": "Bitcoin, Gold and Wall Street Tumble",
+   "x": 1132.21875,
+   "y": 560.375,
+   "w": 851.46875,
+   "h": 80
+  },
+  {
+   "phrase": "Bitcoin, Gold and Wall Street Tumble",
+   "x": 160,
+   "y": 627.5625,
+   "w": 218.1875,
+   "h": 80
+  },
+  {
+   "phrase": "gold fell beneath $3,450",
+   "x": 338.78125,
+   "y": 814.75,
+   "w": 428.84375,
+   "h": 50
+  }
+ ],
+ "scale": 2,
+ "height_css": 2193
+}

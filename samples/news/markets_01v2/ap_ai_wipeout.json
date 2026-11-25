@@ -1,0 +1,68 @@
+{
+ "url": "https://www.wfsb.com/2026/11/17/another-wipeout-hits-wall-street-nvidia-other-jittery-ai-stocks-swing-lower/",
+ "title": "Another wipeout hits Wall Street as Nvidia, other jittery AI stocks swing lower",
+ "h1": {
+  "x": 170,
+  "y": 465.96875,
+  "w": 1876,
+  "h": 192
+ },
+ "lede": {
+  "x": 140,
+  "y": 673.96875,
+  "w": 1936,
+  "h": 1219.6875
+ },
+ "logo": {
+  "x": 170,
+  "y": 80,
+  "w": 520,
+  "h": 145.59375
+ },
+ "date": null,
+ "date_text": null,
+ "paras": [
+  {
+   "x": 140,
+   "y": 673.96875,
+   "w": 1936,
+   "h": 1219.6875
+  },
+  {
+   "x": 170,
+   "y": 2133.65625,
+   "w": 1876,
+   "h": 96
+  },
+  {
+   "x": 170,
+   "y": 2261.65625,
+   "w": 1876,
+   "h": 96
+  },
+  {
+   "x": 170,
+   "y": 2389.65625,
+   "w": 1876,
+   "h": 96
+  }
+ ],
+ "marks": [
+  {
+   "phrase": "Another wipeout hits Wall Street",
+   "x": 170,
+   "y": 469.96875,
+   "w": 1228.21875,
+   "h": 88
+  },
+  {
+   "phrase": "led widespread losses",
+   "x": 290.9375,
+   "y": 2187.65625,
+   "w": 314.84375,
+   "h": 34
+  }
+ ],
+ "scale": 2,
+ "height_css": 1402
+}

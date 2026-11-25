@@ -1,0 +1,61 @@
+{
+ "url": "https://99bitcoins.com/bitcoin-obituaries/",
+ "title": "Bitcoin Obituaries",
+ "h1": {
+  "x": 88,
+  "y": 498,
+  "w": 1640,
+  "h": 72
+ },
+ "lede": {
+  "x": 88,
+  "y": 762,
+  "w": 2704,
+  "h": 168
+ },
+ "logo": {
+  "x": 88,
+  "y": 190.4375,
+  "w": 370,
+  "h": 79.125
+ },
+ "date": {
+  "x": 140,
+  "y": 1362,
+  "w": 286,
+  "h": 60
+ },
+ "date_text": "AUGUST, 2025",
+ "paras": [
+  {
+   "x": 88,
+   "y": 762,
+   "w": 2704,
+   "h": 168
+  },
+  {
+   "x": 88,
+   "y": 930,
+   "w": 2704,
+   "h": 112
+  }
+ ],
+ "marks": [
+  {
+   "phrase": "Bitcoin Obituaries",
+   "x": 88,
+   "y": 486,
+   "w": 606,
+   "h": 96
+  },
+  {
+   "phrase": "Bitcoin has died",
+   "x": 1101.0,
+   "y": 1104,
+   "w": 416,
+   "h": 74
+  }
+ ],
+ "scale": 2,
+ "height_css": 681
+}

@@ -1,0 +1,75 @@
+{
+ "url": "https://cointelegraph.com/markets/bitcoin-etfs-third-largest-weekly-outflows-1-8-billion",
+ "title": "Bitcoin ETFs shed $1.8B in third-largest weekly outflow",
+ "h1": {
+  "x": 225.0,
+  "y": 662.46875,
+  "w": 1536,
+  "h": 224
+ },
+ "lede": {
+  "x": 225.0,
+  "y": 966.4375,
+  "w": 1536,
+  "h": 108
+ },
+ "logo": {
+  "x": 225.0,
+  "y": 32,
+  "w": 384,
+  "h": 96
+ },
+ "date": null,
+ "date_text": null,
+ "paras": [
+  {
+   "x": 225.0,
+   "y": 966.4375,
+   "w": 1536,
+   "h": 108
+  },
+  {
+   "x": 225.0,
+   "y": 2290.03125,
+   "w": 1536,
+   "h": 115.1875
+  },
+  {
+   "x": 225.0,
+   "y": 2448.40625,
+   "w": 1536,
+   "h": 172.78125
+  },
+  {
+   "x": 225.0,
+   "y": 2664.375,
+   "w": 1536,
+   "h": 115.1875
+  }
+ ],
+ "marks": [
+  {
+   "phrase": "third-largest weekly outflow",
+   "x": 1175.0,
+   "y": 654.46875,
+   "w": 450,
+   "h": 110
+  },
+  {
+   "phrase": "third-largest weekly outflow",
+   "x": 225.0,
+   "y": 750.46875,
+   "w": 554,
+   "h": 110
+  },
+  {
+   "phrase": "$1.79 billion in net outflows",
+   "x": 1139.53125,
+   "y": 2294.03125,
+   "w": 457.59375,
+   "h": 48
+  }
+ ],
+ "scale": 2,
+ "height_css": 1549
+}
