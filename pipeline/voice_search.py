@@ -74,7 +74,7 @@ def try_voices(j, res):
     for v in vs:
         vid = v["voice_id"]
         if os.path.exists(os.path.join(od, vid + ".mp3")): continue
-        ov = {"tts_settings": {"voice_id": vid}}
+        ov = {"tts_settings": dict(t.get("tts", {}), voice_id=vid)}
         if v.get("public_owner_id"): ov["tts_settings"]["public_owner_id"] = v["public_owner_id"]
         try:
             _, o = call("POST", "/orders", {"template_id": t["template_id"], "input_text": text, "config_override": ov, "name": f"try-{vid}"})
