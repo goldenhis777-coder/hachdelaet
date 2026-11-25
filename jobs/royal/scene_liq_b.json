@@ -1,0 +1,18 @@
+{
+ "out_dir": "samples/royal/scene_liq",
+ "concurrency": 1,
+ "steps": [
+  {
+   "id": "liq_end",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/scene_liq/liq_start_ref.jpg"
+    ],
+    "prompt": "The SAME office, the same camera angle and the SAME row of young traders as in the reference image, a few seconds later: now EVERY monitor along the whole row shows red candlestick charts crashing down, a red glow fills the room. All the traders react in shock: the nearest one in the grey hoodie holds his head with one hand while staring at a red chart on his phone, the next ones lean back with hands on their heads, one stands up from his chair, one buries his face in his hands. Cinematic photorealistic film still, same lighting style but with red light from the screens, anonymous generic people, no celebrities. No text, no letters, no numbers, no real logos, no watermark."
+   }
+  }
+ ]
+}
