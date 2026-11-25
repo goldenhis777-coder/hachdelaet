@@ -1,0 +1,50 @@
+{
+ "voice_id": "lsAmGFzUYusakA482527",
+ "public_owner_id": "83d6edef89c4477712ac954e9bab7279a65623f30d7f53a953fe7f83a3512b56",
+ "voice_name": "Andrey Permikin",
+ "model_id": "eleven_multilingual_sts_v2",
+ "remove_background_noise": true,
+ "transcribe": true,
+ "files": [
+  {
+   "in": "samples/sts/markets_01/in/h25.mp3",
+   "out": "samples/sts/markets_01/out/h25.mp3"
+  },
+  {
+   "in": "samples/sts/markets_01/in/h26.mp3",
+   "out": "samples/sts/markets_01/out/h26.mp3"
+  },
+  {
+   "in": "samples/sts/markets_01/in/h27.mp3",
+   "out": "samples/sts/markets_01/out/h27.mp3"
+  },
+  {
+   "in": "samples/sts/markets_01/in/h28.mp3",
+   "out": "samples/sts/markets_01/out/h28.mp3"
+  },
+  {
+   "in": "samples/sts/markets_01/in/h29.mp3",
+   "out": "samples/sts/markets_01/out/h29.mp3"
+  },
+  {
+   "in": "samples/sts/markets_01/in/h30.mp3",
+   "out": "samples/sts/markets_01/out/h30.mp3"
+  },
+  {
+   "in": "samples/sts/markets_01/in/h31.mp3",
+   "out": "samples/sts/markets_01/out/h31.mp3"
+  },
+  {
+   "in": "samples/sts/markets_01/in/h32.mp3",
+   "out": "samples/sts/markets_01/out/h32.mp3"
+  },
+  {
+   "in": "samples/sts/markets_01/in/h33.mp3",
+   "out": "samples/sts/markets_01/out/h33.mp3"
+  },
+  {
+   "in": "samples/sts/markets_01/in/h34.mp3",
+   "out": "samples/sts/markets_01/out/h34.mp3"
+  }
+ ]
+}
