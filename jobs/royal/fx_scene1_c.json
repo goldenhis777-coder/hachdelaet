@@ -1,0 +1,30 @@
+{
+ "out_dir": "samples/royal/fx_scene1",
+ "concurrency": 2,
+ "steps": [
+  {
+   "id": "cart_veo",
+   "model": "veo-3.1",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/fx_scene1/cart_start_ref.jpg",
+    "end_image_file": "samples/royal/fx_scene1/cart_end_ref.jpg",
+    "prompt": "Smooth bouncy cartoon 3D animation, slow cinematic push-in, same stage, characters and glossy clay style as in the images. The excited little clay traders run across the stage toward the giant glowing golden coin, waving phones with green charts and tossing their money bags at it; the coin glows brighter and the green chart on the huge screen rockets up. Suddenly the chart flips: a giant red candle crashes down, the screen turns red, the lights dim, the coin cracks down the middle, banknotes blow away into the air, and the traders freeze in shock: grabbing their heads, staring at red charts on their phones, one sits down on the floor. Audio: excited crowd cheering and coins jingling, then a loud crack, a deep bass hit and a collective gasp; no speech, no music. No text, no captions, no subtitles."
+   }
+  },
+  {
+   "id": "real_veo",
+   "model": "veo-3.1",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/fx_scene1/real_start_ref.jpg",
+    "end_image_file": "samples/royal/fx_scene1/real_end_ref.jpg",
+    "prompt": "Cinematic photorealistic handheld shot, slow push-in, same hall, crowd and LED wall as in the images. The euphoric crowd of young traders cheers and waves cash and phones with green charts as the chart on the giant LED wall skyrockets. Suddenly the chart flips: a huge red candle crashes down, the wall turns red, the golden coin on the screen cracks and shatters, red light floods the hall, cash falls to the floor, and the crowd freezes in shock: hands on heads, staring at red charts on their phones, someone sinks to the floor. Faces partly turned or in silhouette. Audio: excited crowd cheering and coins jingling, then a loud crack, a deep bass hit and a collective gasp; no speech, no music. No text, no captions, no subtitles."
+   }
+  }
+ ]
+}
