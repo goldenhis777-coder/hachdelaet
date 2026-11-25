@@ -7,7 +7,7 @@
    "interval": "D",
    "range": "12M",
    "view": {
-    "from": "2025-09-20",
+    "from": "2025-08-25",
     "to": "last",
     "left": 0.05,
     "right": 0.9
@@ -656,6 +656,5 @@
     }
    ]
   }
- ],
- "done": true
+ ]
 }

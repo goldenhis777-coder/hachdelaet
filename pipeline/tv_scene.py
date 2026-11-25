@@ -303,7 +303,8 @@ def run_steps(R, page, fr, rows, it, M):
                 btn = tool_button(fr, ["linetool-group-trend-line"])
                 if btn:
                     bb = btn.bounding_box(); R.move((bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2), 0.5); R.click()
-                R.move(a, 0.6); R.click(); R.move(b, st.get("sec", 1.1), wait=8); R.click(); R.hold(st.get("hold", 0.3))
+                R.move(a, 0.6); R.click(); R.move(b, st.get("sec", 1.1), wait=8); R.click(); R.hold(0.1)
+                page.keyboard.press("Escape"); R.hold(st.get("hold", 0.3))            # снять выделение (плавающая панель)
             elif do == "long":
                 e = M.pt(st["entry"]); info["entry"] = e
                 btn = tool_button(fr, ["linetool-group-prediction-and-measurement"])
