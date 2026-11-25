@@ -1,5 +1,5 @@
 {
-  "template_name": "Тест «живее»: Andrey Permikin, v3, stability 0.35",
+  "template_name": "Тест «живее»: Andrey Permikin, v3, stability 0 (Creative)",
   "provider": "lumean",
   "groups": [
     [
@@ -24,7 +24,7 @@
     "voice_id": "lsAmGFzUYusakA482527",
     "public_owner_id": "83d6edef89c4477712ac954e9bab7279a65623f30d7f53a953fe7f83a3512b56",
     "voice_settings": {
-      "stability": 0.35,
+      "stability": 0.0,
       "similarity_boost": 0.75,
       "style": 0,
       "use_speaker_boost": false,
