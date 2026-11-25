@@ -46,17 +46,82 @@ def tg(base):
     x, y, a = L.tag(); base.alpha_composite(Image.fromarray(a), (x, y))
 
 
+def host_center():
+    """Кадр ведущего, ведущий по центру (лицо ≈ середина кадра)."""
+    src = Image.open("samples/images/fin_host01/base.png").convert("RGB").resize((W, H), Image.LANCZOS)
+    z = 1.25; big = src.resize((int(W * z), int(H * z)), Image.LANCZOS)
+    x0 = int(0.17 * W * z) - 0; y0 = int(0.02 * H * z)
+    im = big.crop((x0, y0, x0 + W, y0 + H)).convert("RGBA")
+    g = np.zeros((H, W, 4), np.uint8); g[..., 3] = (np.clip((np.arange(H) - H * 0.55) / (H * 0.45), 0, 1) * 150).astype(np.uint8)[:, None]
+    im.alpha_composite(Image.fromarray(g)); return im
+
+
+def ease_back(u):
+    u = min(max(u, 0), 1); c = 1.9; return 1 + (c + 1) * (u - 1) ** 3 + c * (u - 1) ** 2
+
+
+def ease_out(u):
+    u = min(max(u, 0), 1); return 1 - (1 - u) ** 3
+
+
+def text_layer(text, size, color, glow=(255, 255, 255), stroke=0):
+    f = F(size, 900); d0 = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
+    bb = d0.textbbox((0, 0), text, font=f, stroke_width=stroke); w, h = bb[2] - bb[0] + 120, bb[3] - bb[1] + 120
+    t = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(t)
+    d.text((60 - bb[0], 60 - bb[1]), text, font=f, fill=color + (255,), stroke_width=stroke, stroke_fill=color + (255,))
+    a = t.split()[3]
+    sh = Image.new("RGBA", (w, h), (0, 0, 0, 0)); sh.putalpha(a.filter(ImageFilter.GaussianBlur(10)).point(lambda v: v * 0.55))
+    gl = Image.new("RGBA", (w, h), glow + (0,)); gl.putalpha(a.filter(ImageFilter.GaussianBlur(16)).point(lambda v: min(255, v * 0.9)))
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0)); out.alpha_composite(sh, (0, 6)); out.alpha_composite(gl); out.alpha_composite(gl); out.alpha_composite(t)
+    return out
+
+
+def put(base, lay, cx, cy, scale=1.0, alpha=1.0, dy=0):
+    if alpha <= 0.01 or scale <= 0.01: return
+    l = lay.resize((max(1, int(lay.width * scale)), max(1, int(lay.height * scale))), Image.LANCZOS)
+    if alpha < 1: l.putalpha(l.split()[3].point(lambda v: int(v * alpha)))
+    base.alpha_composite(l, (int(cx - l.width / 2), int(cy - l.height / 2 + dy)))
+
+
+def kinetic_pop(t, lines):
+    """lines: [(текст, кегль, цвет, старт_с)] — слово «выпрыгивает» с отскоком и свечением, следующая строка выезжает снизу."""
+    im = host_center(); y = 820
+    for k, (txt, size, col, t0) in enumerate(lines):
+        u = (t - t0) / 0.32
+        if u <= 0: y += size * 0.95; continue
+        lay = text_layer(txt, size, col)
+        if k == 0: put(im, lay, W / 2, y, scale=0.55 + 0.45 * ease_back(u), alpha=min(1, u * 3))
+        else: put(im, lay, W / 2, y, alpha=min(1, u * 2.5), dy=60 * (1 - ease_out(u)))
+        y += size * 0.95
+    tg(im); return im
+
+
+def kinetic_count(t, start, end, fmt, sub, t_sub=0.9):
+    im = host_center(); u = ease_out(t / 0.9); v = start + (end - start) * u
+    lay = text_layer(fmt(v), 190, (255, 255, 255), glow=(150, 225, 255))
+    put(im, lay, W / 2, 800, scale=0.85 + 0.15 * ease_back(min(1, t / 0.3)), alpha=min(1, t * 4))
+    us = (t - t_sub) / 0.35
+    if us > 0: put(im, text_layer(sub, 74, (255, 210, 31)), W / 2, 950, alpha=min(1, us * 2.5), dy=50 * (1 - ease_out(us)))
+    tg(im); return im
+
+
 def frame_host(out, name):
-    src = Image.open("samples/images/fin_host01/base.png").convert("RGB").resize((W, int(W * 768 / 1376)), Image.LANCZOS)
-    z = 1.25; im = src.resize((int(W * z), int(src.height * z * H / src.height * 1.0 / 1.0 * src.height / src.height)), Image.LANCZOS) if False else src.resize((int(W * z), int(H * z)), Image.LANCZOS)
-    im = im.crop((0, int(0.02 * H * z), W, int(0.02 * H * z) + H)).convert("RGBA")
-    g = np.zeros((H, W, 4), np.uint8); g[..., 3] = (np.clip((np.arange(H) - H * 0.55) / (H * 0.45), 0, 1) * 170).astype(np.uint8)[:, None]
-    im.alpha_composite(Image.fromarray(g))
-    t = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(t); f = F(150, 900)
-    d.text((W // 2, 880), "БИТКОИН", font=f, fill=(255, 255, 255, 255), anchor="mm")
-    d.text((W // 2, 1010), "В НОЛЬ?", font=f, fill=YEL + (255,), anchor="mm")
-    glow = t.filter(ImageFilter.GaussianBlur(18)); im.alpha_composite(glow); im.alpha_composite(glow); im.alpha_composite(t)
-    tg(im); im.convert("RGB").save(out, quality=92)
+    L1 = [("БИТКОИН", 150, (255, 255, 255), 0.0), ("В НОЛЬ?", 150, (255, 210, 31), 0.45)]
+    kinetic_pop(1.4, L1).convert("RGB").save(out, quality=92)
+    # раскадровка анимации (4 фазы) и короткий ролик
+    od = os.path.dirname(out); strip = Image.new("RGB", (960 * 4, 540 * 2), "white")
+    for i, t in enumerate((0.08, 0.2, 0.55, 1.2)):
+        strip.paste(kinetic_pop(t, L1).convert("RGB").resize((960, 540)), (i * 960, 0))
+    pct = lambda v: f"−{abs(v):.0f}%"
+    for i, t in enumerate((0.12, 0.35, 0.9, 1.4)):
+        strip.paste(kinetic_count(t, 0, -56, pct, "ОТ РЕКОРДА").convert("RGB").resize((960, 540)), (i * 960, 540))
+    strip.save(os.path.join(od, "1b_animatsiya_po_shagam.jpg"), quality=88)
+    import subprocess
+    enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", "30", "-i", "-",
+                            "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", os.path.join(od, "1c_animatsiya.mp4")], stdin=subprocess.PIPE)
+    for k in range(75): enc.stdin.write(kinetic_pop(k / 30 - 0.3, L1).convert("RGB").tobytes())
+    for k in range(75): enc.stdin.write(kinetic_count(k / 30 - 0.2, 0, -56, pct, "ОТ РЕКОРДА").convert("RGB").tobytes())
+    enc.stdin.close(); enc.wait()
 
 
 def frame_table(out, name):
@@ -75,7 +140,7 @@ def frame_table(out, name):
         d.text((520, y), dd, font=F(44, 900), fill=RED, anchor="lm")
         d.text((800, y), why, font=F(40, 600), fill=INK, anchor="lm")
         d.text((1340, y), back, font=F(44, 900), fill=GRN if back != "?" else INK, anchor="lm")
-    tg(im); im.convert("RGB").save(out, quality=92)
+    im.convert("RGB").save(out, quality=92)
 
 
 def frame_reasons(out, name):
@@ -91,7 +156,7 @@ def frame_reasons(out, name):
         d.multiline_text((x + 40, 590), s, font=F(30, 600), fill=INK if act else GREY, spacing=10)
         x += w + gap
     d.text((W // 2, 860), "и они наложились друг на друга", font=F(40, 700), fill=GREY, anchor="mm")
-    tg(im); im.convert("RGB").save(out, quality=92)
+    im.convert("RGB").save(out, quality=92)
 
 
 def frame_rules(out, name):
@@ -105,7 +170,7 @@ def frame_rules(out, name):
         d.rounded_rectangle((bx, y - 34, bx + 68, y + 34), 14, fill=YEL if on else (255, 255, 255), outline=INK, width=5)
         if on: d.line([(bx + 15, y + 2), (bx + 30, y + 18), (bx + 55, y - 16)], fill=INK, width=9, joint="curve")
         d.text((bx + 110, y), t, font=F(46, 800 if on else 600), fill=INK if on else GREY, anchor="lm")
-    tg(im); im.convert("RGB").save(out, quality=92)
+    im.convert("RGB").save(out, quality=92)
 
 
 def frame_chart(out, name):
@@ -122,7 +187,7 @@ def frame_chart(out, name):
     pic = base.resize((cw, int(cw * base.height / base.width)), Image.LANCZOS)
     if pic.height > chh: pic = base.resize((int(chh * base.width / base.height), chh), Image.LANCZOS)
     im.alpha_composite(pic, (x0 + 20 + (cw - pic.width) // 2, y0 + 64 + 15))
-    tg(im); im.convert("RGB").save(out, quality=92)
+    im.convert("RGB").save(out, quality=92)
 
 
 if __name__ == "__main__":
