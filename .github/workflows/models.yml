@@ -1,0 +1,27 @@
+name: models
+on:
+  push:
+    paths: ["jobs/models/**"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download model files (публичные модели, без ключей)
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          for jf in os.listdir("jobs/models"):
+              for f in json.load(open(os.path.join("jobs/models", jf)))["files"]:
+                  if os.path.exists(f["out"]): continue
+                  os.makedirs(os.path.dirname(f["out"]), exist_ok=True)
+                  urllib.request.urlretrieve(f["url"], f["out"]); print(f["out"], os.path.getsize(f["out"]))
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add -A models && git commit -q -m "models" || echo nothing
+          git pull -q --rebase && git push -q
