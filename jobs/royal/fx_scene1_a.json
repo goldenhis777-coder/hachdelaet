@@ -1,0 +1,24 @@
+{
+ "out_dir": "samples/royal/fx_scene1",
+ "concurrency": 2,
+ "steps": [
+  {
+   "id": "cart_start",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "A crowd of small cute 3D clay young traders in hoodies, caps and sneakers, holding smartphones that show bright green candlestick charts and carrying fat money bags, excitedly running across a stage toward a giant glowing golden crypto coin with an abstract made-up symbol. Behind the coin a huge trading screen shows a green candlestick chart shooting straight up like a rocket. Euphoric FOMO mood, confetti in the air, warm golden light. Glossy clay-like 3D animated movie still made in Blender, cute stylized characters with chunky rounded shapes, soft studio lighting, vibrant saturated colors, 16:9 wide shot, cinematic composition. No text, no letters, no numbers, no real logos, no watermark."
+   }
+  },
+  {
+   "id": "real_start",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "A dense crowd of excited young retail traders at night in a dark modern trading hall, faces lit by smartphone screens showing green candlestick charts, some waving cash, pushing toward a giant LED wall where a green candlestick chart is skyrocketing and a huge glowing golden crypto coin with an abstract made-up symbol is displayed. Euphoric FOMO atmosphere, green light. Cinematic photorealistic film still, 35mm, shallow depth of field, dramatic lighting, 16:9 wide shot. Generic anonymous people, faces partly turned or in silhouette, no celebrities. No text, no letters, no numbers, no real logos, no watermark."
+   }
+  }
+ ]
+}
