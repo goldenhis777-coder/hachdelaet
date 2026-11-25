@@ -15,7 +15,7 @@ jobs:
         run: |
           pip install -q playwright numpy pillow
           python -m playwright install --with-deps chromium >/dev/null
-          sudo apt-get install -y -q fonts-noto-core >/dev/null
+          sudo apt-get update -q >/dev/null; sudo apt-get install -y -q ffmpeg fonts-noto-core >/dev/null
       - name: Record live TradingView (jobs/tv_live/*.json)
         run: python3 pipeline/tv_live.py || echo "::warning::часть записей не удалась"
       - name: Commit cursor json

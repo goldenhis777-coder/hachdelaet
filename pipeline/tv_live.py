@@ -114,14 +114,15 @@ def record(page, it, od):
                     R.move((hx, bot - 1), 0.4); R.drag((hx, ey + (bot - ey) * 1.1), 0.6); R.hold(0.1)
         R.move((clip["x"] + clip["width"] * 0.5, clip["y"] + clip["height"] * 0.35), 0.5)
     R.hold(1.2)
+    print("журнал:", json.dumps([x for x in R.log if "toolbar" not in x], ensure_ascii=False)[:1500])
+    tb = [x for x in R.log if "toolbar" in x]
+    if tb: print("toolbar:", json.dumps(tb[0]["toolbar"], ensure_ascii=False)[:3000])
     mp4 = os.path.join(od, rid + ".mp4")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", os.path.join(d, "f_%05d.jpg"), "-c:v", "libx264", "-preset", "slow",
                     "-crf", "14", "-pix_fmt", "yuv420p", mp4], check=True)
     meta = {**it, "fps": FPS, "scale": SCALE, "clip_css": clip, "frames": R.n, "cursor": R.cur, "log": R.log}
     json.dump(meta, open(os.path.join(od, rid + ".json"), "w"), ensure_ascii=False)
     print(f"::notice::{rid}: {R.n} кадров ({R.n / FPS:.1f} с), шаги: " + "; ".join(json.dumps(x, ensure_ascii=False)[:160] for x in R.log if "toolbar" not in x))
-    tb = [x for x in R.log if "toolbar" in x]
-    if tb: print("toolbar:", json.dumps(tb[0]["toolbar"], ensure_ascii=False)[:3000])
 
 
 def main():
