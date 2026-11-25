@@ -2,14 +2,6 @@
  "out_dir": "samples/news/markets_01v2",
  "items": [
   {
-   "id": "forbes_kz_binance",
-   "url": "https://forbes.kz/articles/hakery-vyveli-s-binance-63-mlrd-krupneyshaya-kriptokrazha-v-istorii-361609",
-   "highlight": [
-    "крупнейшая криптокража в истории",
-    "6,36 млрд"
-   ]
-  },
-  {
    "id": "ct_etf",
    "url": "https://cointelegraph.com/markets/bitcoin-etfs-third-largest-weekly-outflows-1-8-billion",
    "highlight": [
@@ -26,27 +18,11 @@
    ]
   },
   {
-   "id": "theblock_strategy",
-   "url": "https://www.theblock.co/news/business/2026-11-23-the-dots-arent-done-michael-saylor-bitcoin-444907",
-   "highlight": [
-    "another 457 BTC",
-    "851,305 BTC"
-   ]
-  },
-  {
    "id": "ap_ai_wipeout",
    "url": "https://www.wfsb.com/2026/11/17/another-wipeout-hits-wall-street-nvidia-other-jittery-ai-stocks-swing-lower/",
    "highlight": [
     "Another wipeout hits Wall Street",
     "led widespread losses"
-   ]
-  },
-  {
-   "id": "te_fed_hike",
-   "url": "https://tradingeconomics.com/united-states/implied-rates/news/602003",
-   "highlight": [
-    "Expected to Hike 25bps in December",
-    "more than 90% probability"
    ]
   },
   {
@@ -58,27 +34,83 @@
    ]
   },
   {
-   "id": "defiant_liq",
-   "url": "https://thedefiant.io/news/markets/bitcoin-falls-8-as-liquidations-reach-2-38-billion",
-   "highlight": [
-    "Liquidations Reach $2.38 Billion",
-    "343,889 traders"
-   ]
-  },
-  {
-   "id": "bic_ru_law",
-   "url": "https://ru.beincrypto.com/kriptopravila-czb-vstupili-v-silu/",
-   "highlight": [
-    "300 тыс. рублей в год",
-    "с 22 ноября"
-   ]
-  },
-  {
    "id": "obituaries",
    "url": "https://99bitcoins.com/bitcoin-obituaries/",
    "highlight": [
     "Bitcoin Obituaries",
     "Bitcoin has died"
+   ]
+  },
+  {
+   "id": "forbes_kz_binance_amp",
+   "url": "https://forbes.kz/articles/hakery-vyveli-s-binance-63-mlrd-krupneyshaya-kriptokrazha-v-istorii-361609/amp",
+   "highlight": [
+    "крупнейшая криптокража в истории",
+    "около $6,3 млрд"
+   ]
+  },
+  {
+   "id": "marketpower_binance",
+   "url": "https://marketpower.pro/publications/khakery-ukrali-u-kriptobirzhi-binance-rekordnye-6-3-mlrd-klientskikh-sredstv",
+   "highlight": [
+    "рекордные $6.3 млрд",
+    "Злоумышленники вывели с кошельков Binance"
+   ]
+  },
+  {
+   "id": "mentoday_binance",
+   "url": "https://www.mentoday.ru/life/news/30-10-2026/binance-obokrali-na-6-mlrd-za-chas-chto-izvestno-o-vzlome-krupneishei-kriptobirji-mira/",
+   "highlight": [
+    "Binance обокрали на $6 млрд за час",
+    "заморозили любые транзакции"
+   ]
+  },
+  {
+   "id": "cryptonews_strategy",
+   "url": "https://crypto.news/saylor-strategy-buy-all-unmined-bitcoin/",
+   "highlight": [
+    "851,305 BTC",
+    "$75,446"
+   ]
+  },
+  {
+   "id": "memeburn_liq",
+   "url": "https://memeburn.com/crypto-traders-lost-2-4-billion-in-leveraged-bets-in-24-hours/",
+   "highlight": [
+    "Lost $2.4 Billion in Leveraged Bets",
+    "$2.42 billion in crypto liquidations"
+   ]
+  },
+  {
+   "id": "cryptonewsnet_liq",
+   "url": "https://cryptonews.net/news/bitcoin/33785319/",
+   "highlight": [
+    "Crypto liquidations top $2 billion in 24 hours",
+    "$2.02 billion"
+   ]
+  },
+  {
+   "id": "investinglive_fed",
+   "url": "https://investinglive.com/central-banks/icymi-citi-now-expects-a-december-fed-rate-hike-after-hotter-september-us-inflation/",
+   "highlight": [
+    "December Fed rate hike",
+    "94% chance of a December hike"
+   ]
+  },
+  {
+   "id": "www1_ru_law",
+   "url": "https://www1.ru/news/2026/11/11/bitkoin-vyxodit-na-rossiiskie-birzi-cb-razresil-zapusk-torgov-s-22-noiabria.amp.html",
+   "highlight": [
+    "ЦБ разрешил запуск торгов с 22 ноября",
+    "годовым ограничением в 300 тысяч"
+   ]
+  },
+  {
+   "id": "securitylab_ru_law",
+   "url": "https://www.securitylab.ru/news/579793.php",
+   "highlight": [
+    "остальным — только три",
+    "в пределах 300 тысяч рублей"
    ]
   }
  ]
