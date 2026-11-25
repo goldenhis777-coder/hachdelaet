@@ -26,6 +26,10 @@ class News:
             y0 = min(y0, lg["y"] - 24 * S); x0 = min(x0, lg["x"] - 30 * S)
         w = self.img.width; x0, x1 = max(0, int(x0)), min(w, int(x1)); y0, y1 = max(0, int(y0)), min(self.img.height, int(y1))
         if x1 - x0 < 0.55 * (y1 - y0) * 1.6: c = (x0 + x1) / 2; half = 0.55 * (y1 - y0) * 0.8; x0, x1 = max(0, int(c - half)), min(w, int(c + half))
+        if not ld: y1 = min(y1, int(h1["y"] + h1["h"] + 16 * S))        # без лида — не цеплять обрезанную строку ниже
+        g = np.asarray(self.img.convert("L").crop((x0, y0, x1, min(y1, y0 + 90 * S)))).mean(1)
+        if len(g) and g[:6].mean() < 110:                                  # сверху тёмная полоса (тикер/меню) — отрезать
+            light = np.where(g > 200)[0]; y0 += int(light[0]) + 6 if len(light) else 0
         self.box = (x0, y0, x1, y1)
         self.crop = np.asarray(self.img.crop(self.box)).astype(np.float32) / 255
         self.marks = sorted([(r["y"] - y0, r["x"] - x0, r["w"], r["h"]) for r in self.m["marks"]], key=lambda r: (round(r[0] / 20), r[1]))
@@ -115,24 +119,20 @@ def s_host(clip, news, seg, T=5.0):
         t = k / FPS; host = A.host_frame(frs[min(len(frs) - 1, int(t * 24))], push=0.03 * t / T); m = seg(host)
         im = Image.fromarray(host).convert("RGBA"); u = (t - 0.3) / 0.5
         if u > 0:
-            p = ease_out((t - 1.0) / 0.8); win, _, _ = window(news, p, 900, 520)
-            put_win(im, win, 470, 470 + 6 * math.sin(2 * math.pi * 0.35 * t), rot=-3 + 6 * (1 - ease_out(u)), scale=0.25 + 0.75 * ease_back(u))
+            p = ease_out((t - 1.0) / 0.8); win, _, _ = window(news, p, 760, 470)
+            put_win(im, win, 440, 470 + 6 * math.sin(2 * math.pi * 0.35 * t), rot=-3 + 6 * (1 - ease_out(u)), scale=0.25 + 0.75 * ease_back(u))
         A.with_fg(im, host, m); B.tg(im); yield im
 
 
 def main(out, folder, name="РЫНКИ"):
     have = {os.path.splitext(os.path.basename(p))[0] for p in glob.glob(os.path.join(folder, "*.png"))}
     get = lambda *ids: [News(folder, i) for i in ids if i in have]
-    parts = []
-    one = get("bfm_btc_low", "forbes_btc")
-    if one: parts.append(s_single(name, one[0]))
-    trump = get("rbc_trump")
-    seg = A.Seg()
-    if trump: parts.append(s_host("samples/royal/markets_01_host/h04.mp4", trump[0], seg))
-    stack = get("forbes_btc", "kommersant_cbr", "akm_cbr", "ppt_cbr", "bfm_btc_low")
-    if len(stack) >= 2: parts.append(s_stack(name, stack[:3]))
-    cb = get("akm_cbr", "ppt_cbr", "kommersant_cbr")
-    if cb: parts.append(s_single(name, cb[0]))
+    parts = []; seg = A.Seg()
+    if "bfm_btc_low" in have: parts.append(s_single(name, News(folder, "bfm_btc_low")))                       # крах — крупно
+    if "rbc_trump" in have: parts.append(s_host("samples/royal/markets_01_host/h04.mp4", News(folder, "rbc_trump"), seg))  # у плеча
+    if "kommersant_cbr" in have: parts.append(s_single(name, News(folder, "kommersant_cbr"), T=4.5))          # ЦБ — крупно
+    st = get("bfm_btc_low", "ppt_cbr", "kommersant_cbr")
+    if len(st) >= 2: parts.append(s_stack(name, st[:3]))                                                     # «пишут все»
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                             "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
     n = 0
