@@ -1,0 +1,85 @@
+{
+ "out_dir": "samples/news/markets_01v2",
+ "items": [
+  {
+   "id": "forbes_kz_binance",
+   "url": "https://forbes.kz/articles/hakery-vyveli-s-binance-63-mlrd-krupneyshaya-kriptokrazha-v-istorii-361609",
+   "highlight": [
+    "крупнейшая криптокража в истории",
+    "6,36 млрд"
+   ]
+  },
+  {
+   "id": "ct_etf",
+   "url": "https://cointelegraph.com/markets/bitcoin-etfs-third-largest-weekly-outflows-1-8-billion",
+   "highlight": [
+    "third-largest weekly outflow",
+    "$1.79 billion in net outflows"
+   ]
+  },
+  {
+   "id": "ct_etf_ibit",
+   "url": "https://cointelegraph.com/markets/bitcoin-etfs-third-largest-weekly-outflows-1-8-billion",
+   "highlight": [
+    "third-largest weekly outflow",
+    "iShares Bitcoin Trust (IBIT)"
+   ]
+  },
+  {
+   "id": "theblock_strategy",
+   "url": "https://www.theblock.co/news/business/2026-11-23-the-dots-arent-done-michael-saylor-bitcoin-444907",
+   "highlight": [
+    "another 457 BTC",
+    "851,305 BTC"
+   ]
+  },
+  {
+   "id": "ap_ai_wipeout",
+   "url": "https://www.wfsb.com/2026/11/17/another-wipeout-hits-wall-street-nvidia-other-jittery-ai-stocks-swing-lower/",
+   "highlight": [
+    "Another wipeout hits Wall Street",
+    "led widespread losses"
+   ]
+  },
+  {
+   "id": "te_fed_hike",
+   "url": "https://tradingeconomics.com/united-states/implied-rates/news/602003",
+   "highlight": [
+    "Expected to Hike 25bps in December",
+    "more than 90% probability"
+   ]
+  },
+  {
+   "id": "btccom_gold",
+   "url": "https://news.bitcoin.com/market-updates/global-markets-bleed-trillions-as-bitcoin-gold-and-wall-street-tumble",
+   "highlight": [
+    "Bitcoin, Gold and Wall Street Tumble",
+    "gold fell beneath $3,450"
+   ]
+  },
+  {
+   "id": "defiant_liq",
+   "url": "https://thedefiant.io/news/markets/bitcoin-falls-8-as-liquidations-reach-2-38-billion",
+   "highlight": [
+    "Liquidations Reach $2.38 Billion",
+    "343,889 traders"
+   ]
+  },
+  {
+   "id": "bic_ru_law",
+   "url": "https://ru.beincrypto.com/kriptopravila-czb-vstupili-v-silu/",
+   "highlight": [
+    "300 тыс. рублей в год",
+    "с 22 ноября"
+   ]
+  },
+  {
+   "id": "obituaries",
+   "url": "https://99bitcoins.com/bitcoin-obituaries/",
+   "highlight": [
+    "Bitcoin Obituaries",
+    "Bitcoin has died"
+   ]
+  }
+ ]
+}
