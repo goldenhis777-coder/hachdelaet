@@ -17,7 +17,8 @@ from debreath import debreath
 from voice_chain import CHAIN
 
 SR = 44100
-PAUSE, LEAD, PRE, POST = 0.8, 0.3, 0.10, 0.25
+PAUSE, LEAD, PRE, POST = 1.0, 0.5, 0.10, 0.25          # PRE/POST — ведущий в кадре чуть раньше/позже своих слов
+HANDLE_PRE, HANDLE_POST, MERGE = 3.0, 2.0, 8.0          # запас речи вокруг выхода ведущего; склейка близких выходов
 KIND = {"host": "ВЕДУЩИЙ", "tv": "график TradingView", "news": "новость", "card": "карточка/3D", "veo": "сценка Veo"}
 
 
@@ -43,21 +44,35 @@ def main(ep):
     v = load_wav(os.path.join(au, "voice_chain.wav"), SR).astype(np.float32)
     lines = res["lines"]; assert len(lines) == len(mont), (len(lines), len(mont))
 
-    runs = []                                            # подряд идущие реплики ведущего — один кусок
+    runs = []                                            # подряд идущие реплики ведущего — один выход в кадр
     for i, m in enumerate(mont):
         if m["kind"] != "host": continue
         if runs and runs[-1][-1] == i - 1: runs[-1].append(i)
         else: runs.append([i])
+    T = len(v) / SR; ws = res["words"]
+    # Куски для HeyGen — НЕПРЕРЫВНАЯ речь с запасом: HANDLE_PRE с до выхода ведущего и HANDLE_POST после (губы и мимика
+    # успевают «войти» в речь, на склейке ведущий уже говорит). Близкие выходы (разрыв < MERGE с) — один общий кусок.
+    # Запасы потом отрезаются в монтаже; в кадре остаётся только своё время (ep_t0..ep_t1).
+    chunks = []
+    for r in runs:
+        a0, b0 = lines[r[0]]["start"], lines[r[-1]]["end"]
+        a = max([0.0] + [w["start"] for w in ws if w["start"] <= a0 - HANDLE_PRE])          # от начала слова
+        b = min([T] + [w["end"] + .08 for w in ws if w["end"] >= b0 + HANDLE_POST])          # до конца слова
+        if chunks and a - chunks[-1]["b"] < MERGE: chunks[-1]["b"] = b; chunks[-1]["runs"].append(r)
+        else: chunks.append(dict(a=a, b=b, runs=[r]))
     parts, cuts, t = [np.zeros(int(LEAD * SR), np.float32)], [], LEAD
-    for k, r in enumerate(runs):
-        a = max(0.0, lines[r[0]]["start"] - PRE)
-        nxt = lines[r[-1] + 1]["start"] if r[-1] + 1 < len(lines) else len(v) / SR
-        b = min(lines[r[-1]]["end"] + POST, (lines[r[-1]]["end"] + nxt) / 2 if nxt > lines[r[-1]]["end"] else lines[r[-1]]["end"] + POST)
-        seg = v[int(a * SR):int(b * SR)].copy(); f = int(.01 * SR); seg[:f] *= np.linspace(0, 1, f); seg[-f:] *= np.linspace(1, 0, f)
-        cuts.append(dict(seg=k + 1, lines=r, ep_t0=round(a, 3), ep_t1=round(b, 3), file_t0=round(t, 3), file_t1=round(t + len(seg) / SR, 3),
-                         text=" ".join(lines[i]["text"] for i in r)))
+    for ci_, c in enumerate(chunks):
+        seg = v[int(c["a"] * SR):int(c["b"] * SR)].copy(); f = int(.02 * SR); seg[:f] *= np.linspace(0, 1, f); seg[-f:] *= np.linspace(1, 0, f)
+        c["file_a"] = t
+        for r in c["runs"]:
+            e0 = max(c["a"], lines[r[0]]["start"] - PRE); e1 = min(c["b"], lines[r[-1]]["end"] + POST)
+            cuts.append(dict(seg=len(cuts) + 1, chunk=ci_ + 1, lines=r, ep_t0=round(e0, 3), ep_t1=round(e1, 3),
+                             file_t0=round(t + e0 - c["a"], 3), file_t1=round(t + e1 - c["a"], 3),
+                             text=" ".join(lines[i]["text"] for i in r)))
         parts += [seg, np.zeros(int(PAUSE * SR), np.float32)]; t += len(seg) / SR + PAUSE
     host = np.concatenate(parts)
+    print("кусков для HeyGen:", len(chunks), "; выходов ведущего:", len(cuts),
+          "; самый короткий кусок %.1f с" % min(c["b"] - c["a"] for c in chunks))
     wav_out(host, os.path.join(au, "_host.wav"))
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", os.path.join(au, "_host.wav"), "-c:a", "libmp3lame", "-b:a", "256k",
                     os.path.join(au, "heygen_host.mp3")], check=True); os.remove(os.path.join(au, "_host.wav"))
@@ -65,12 +80,14 @@ def main(ep):
 
     total, hsum = len(v) / SR, sum(c["ep_t1"] - c["ep_t0"] for c in cuts)
     md = [f"# Карта монтажа — {os.path.basename(ep)}", "",
-          f"Ролик ≈ {mmss(total)}, ведущий в кадре ≈ {mmss(hsum)} ({len(cuts)} кусков). Файл для HeyGen — {mmss(len(host) / SR)}.", "",
+          f"Ролик ≈ {mmss(total)}, ведущий в кадре ≈ {mmss(hsum)} ({len(cuts)} выходов). Файл для HeyGen — {mmss(len(host) / SR)}: "
+          f"{len(chunks)} кусков непрерывной речи, у каждого запас {HANDLE_PRE:g} с до и {HANDLE_POST:g} с после выхода ведущего "
+          f"(запас в ролик не идёт), между кусками {PAUSE:g} с тишины.", "",
           "| Время в ролике | Что в кадре | Файл HeyGen | Текст |", "|---|---|---|---|"]
     ci = {i: c for c in cuts for i in c["lines"]}
     for i, m in enumerate(mont):
         L = lines[i]; c = ci.get(i)
-        hg = f"кусок {c['seg']}: {mmss(c['file_t0'])}–{mmss(c['file_t1'])}" if c and c["lines"][0] == i else ""
+        hg = f"кусок {c['chunk']}: {mmss(c['file_t0'])}–{mmss(c['file_t1'])}" if c and c["lines"][0] == i else ""
         what = KIND[m["kind"]] + (f" — {m['note']}" if m["note"] else "")
         txt = L["text"] if len(L["text"]) < 70 else L["text"][:67] + "…"
         md.append(f"| {mmss(L['start'])} | {what} | {hg} | {txt} |")
