@@ -4,3 +4,4 @@ frames/
 *.mp4
 out/
 assets/icons/
+episodes/*/heygen.mp4

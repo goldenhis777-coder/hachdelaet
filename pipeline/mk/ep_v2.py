@@ -97,7 +97,8 @@ class Host:
                 out.append(zoom_center(self.photo, z))
             return out
         c = next(c for c in self.cuts if line in c["lines"])
-        ft = c["file_t0"] + (t0 - c["ep_t0"])
+        off = json.load(open(self.mp4.replace("heygen.mp4", "heygen_meta.json"))).get("offset", 0.0) if os.path.exists(self.mp4.replace("heygen.mp4", "heygen_meta.json")) else 0.0
+        ft = c["file_t0"] + (t0 - c["ep_t0"]) + off
         frs = video_frames(self.mp4, ft, n / FPS + 0.2)
         return [zoom_center(frs[min(len(frs) - 1, k)], zoom * (1 + 0.02 * k / max(1, n))) for k in range(n)]
 
