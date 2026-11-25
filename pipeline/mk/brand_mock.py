@@ -52,7 +52,7 @@ def host_center():
     z = 1.25; big = src.resize((int(W * z), int(H * z)), Image.LANCZOS)
     x0 = int(0.17 * W * z) - 0; y0 = int(0.02 * H * z)
     im = big.crop((x0, y0, x0 + W, y0 + H)).convert("RGBA")
-    g = np.zeros((H, W, 4), np.uint8); g[..., 3] = (np.clip((np.arange(H) - H * 0.55) / (H * 0.45), 0, 1) * 150).astype(np.uint8)[:, None]
+    g = np.zeros((H, W, 4), np.uint8); g[..., 3] = (np.clip((np.arange(H) - H * 0.72) / (H * 0.28), 0, 1) * 140).astype(np.uint8)[:, None]
     im.alpha_composite(Image.fromarray(g)); return im
 
 
@@ -108,6 +108,32 @@ def kinetic_count(t, start, end, fmt, sub, t_sub=0.9):
     put(im, lay, W / 2, 800, scale=0.85 + 0.15 * ease_back(min(1, t / 0.3)), alpha=min(1, t * 4))
     us = (t - t_sub) / 0.35
     if us > 0: put(im, text_layer(sub, 74, (255, 210, 31)), W / 2, 950, alpha=min(1, us * 2.5), dy=50 * (1 - ease_out(us)))
+    tg(im); return im
+
+
+def kinetic_line(t, parts, size=100, y=985, counter=None):
+    """Текст в ОДНУ строку внизу кадра, чтобы не закрывать ведущего (владелец 25.11.2026).
+    parts: [(текст, цвет, старт_с)]; первая часть «выпрыгивает», остальные выезжают снизу.
+    counter: (start, end, fmt, длительность) — первая часть набегает счётчиком."""
+    im = host_center(); f = F(size, 900); d0 = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
+    texts = [p[0] for p in parts]
+    if counter: texts[0] = counter[2](counter[1])
+    gap = size * 0.32; ws = [d0.textlength(x, font=f) for x in texts]
+    # строка всегда по центру: пока следующее слово «въезжает», группа плавно сдвигается
+    vis = [ease_out((t - p[2]) / 0.3) if k else (1.0 if t > p[2] else 0.0) for k, p in enumerate(parts)]
+    tot = sum((w + (gap if k else 0)) * v for k, (w, v) in enumerate(zip(ws, vis)))
+    x = W / 2 - tot / 2
+    for k, ((txt, col, t0), w) in enumerate(zip(parts, ws)):
+        u = (t - t0) / 0.3
+        if k: x += gap * vis[k]
+        cx = x + w / 2; x += w * (vis[k] if k else 1)
+        if u <= 0: continue
+        if k == 0:
+            if counter:
+                st, en, fmt, dur = counter; txt = fmt(st + (en - st) * ease_out((t - t0) / dur))
+            put(im, text_layer(txt, size, col), cx, y, scale=0.6 + 0.4 * ease_back(u), alpha=min(1, u * 3))
+        else:
+            put(im, text_layer(txt, size, col), cx, y, alpha=min(1, u * 2.5), dy=45 * (1 - ease_out(u)))
     tg(im); return im
 
 
