@@ -1,0 +1,37 @@
+{
+ "id": "btc_page_dark",
+ "mode": "page",
+ "symbol": "BITSTAMP:BTCUSD",
+ "interval": "D",
+ "theme": "dark",
+ "scale": 2,
+ "plot": [
+  8,
+  160,
+  3044,
+  1660
+ ],
+ "axis": [
+  3052,
+  160,
+  3192,
+  1660
+ ],
+ "price_map": null,
+ "axis_ocr": [],
+ "candles": {
+  "high": [
+   130,
+   160
+  ],
+  "low": [
+   186,
+   1659
+  ],
+  "last": [
+   3043,
+   652
+  ],
+  "x_first": 112
+ }
+}
