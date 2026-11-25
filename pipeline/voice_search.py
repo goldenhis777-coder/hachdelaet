@@ -33,7 +33,15 @@ def wait(oid, limit=1800):
 
 
 def search(j):
-    if os.path.exists(j["out"]): return json.load(open(j["out"]))
+    if os.path.exists(j["out"]):
+        r = json.load(open(j["out"]))
+        files = (r.get("result") or {}).get("files") or []
+        if not voices_of(r) and files:                       # результат лежит файлом — скачиваем
+            tmp = j["out"] + ".raw.json"; download(files[0], tmp)
+            r = {"status": r.get("status"), "result": json.load(open(tmp))}; os.remove(tmp)
+            json.dump(r, open(j["out"], "w"), ensure_ascii=False, indent=1)
+            print("::notice::похожие голоса:", ", ".join(f"{v.get('name')}" for v in voices_of(r)[:30])[:1500], flush=True)
+        return r
     r = multipart_order({"task_type": "voice_search", "task_data[top]": str(j.get("top", 30))}, j["audio"])
     oid = r["data"]["id"]; print("voice_search order", oid, flush=True)
     d = wait(oid); res = d.get("result") or {}
@@ -86,5 +94,5 @@ if __name__ == "__main__":
     for jp in sorted(glob.glob("jobs/casting/*.json")):
         j = json.load(open(jp))
         if j.get("type") != "search": continue
-        res = search(j)
+        res = search(j); res = search(j)
         if j.get("try"): try_voices(j, res)
