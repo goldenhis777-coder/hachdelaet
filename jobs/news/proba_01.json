@@ -5,28 +5,32 @@
    "id": "bfm_btc_low",
    "url": "https://www.bfm.ru/news/623901",
    "highlight": [
-    "до уровней середины августа"
+    "до уровней середины августа",
+    "это минимум с 19 августа"
    ]
   },
   {
    "id": "rbc_trump",
    "url": "https://www.rbc.ru/crypto/news/6af1ae9975e895b707a108d3",
    "highlight": [
-    "расследовать криптобизнес Трампа"
+    "расследовать криптобизнес Трампа",
+    "не в курсе сторонних инвестиций"
    ]
   },
   {
    "id": "ppt_cbr",
    "url": "https://ppt.ru/news/kriptovalyuta/torgi-kriptovalyutoy-na-rossiyskikh-birzhakh-smogut-nachatsya-s-22-noyabrya",
    "highlight": [
-    "с 22 ноября"
+    "с 22 ноября",
+    "Минюст зарегистрировал указание Банка России"
    ]
   },
   {
    "id": "kommersant_cbr",
    "url": "https://kommersant.ru/doc/8781730",
    "highlight": [
-    "первые операции с криптовалютой"
+    "первые операции с криптовалютой",
+    "могут начаться уже в ноябре 2026 года"
    ]
   }
  ]

@@ -39,19 +39,30 @@ JS_MEASURE = r"""
   const vis = el => { const r = el.getBoundingClientRect(); return r.width > 50 && r.height > 10; };
   let h1 = [...document.querySelectorAll('h1')].filter(vis)[0];
   if (!h1) h1 = [...document.querySelectorAll('[class*=title], [class*=headline]')].filter(vis).sort((a, b) => parseFloat(getComputedStyle(b).fontSize) - parseFloat(getComputedStyle(a).fontSize))[0];
-  const out = {h1: h1 ? R(h1.getBoundingClientRect()) : null, h1_text: h1 ? h1.innerText.trim() : null, lede: null, logo: null, marks: []};
-  if (h1) {   // лид: первый заметный абзац под заголовком
-    const y0 = h1.getBoundingClientRect().bottom;
+  const out = {h1: h1 ? R(h1.getBoundingClientRect()) : null, h1_text: h1 ? h1.innerText.trim() : null, lede: null, logo: null, date: null, date_text: null, paras: [], marks: []};
+  let paraEls = [];
+  if (h1) {   // лид и первые абзацы статьи под заголовком (в колонке статьи, не в боковой ленте)
+    const hr = h1.getBoundingClientRect(), y0 = hr.bottom;
+    const inCol = r => Math.abs(r.left - hr.left) < 160 && r.width > 250;
     const ps = [...document.querySelectorAll('p, [class*=lead], [class*=subtitle], [class*=anons], [class*=announce]')]
-      .filter(p => vis(p) && p.getBoundingClientRect().top >= y0 - 5 && p.getBoundingClientRect().top < y0 + 500 && (p.innerText || '').trim().length > 60);
+      .filter(p => { const r = p.getBoundingClientRect(); return vis(p) && inCol(r) && r.top >= y0 - 5 && r.top < y0 + 1600 && (p.innerText || '').trim().length > 60; })
+      .filter((p, i, a) => !a.some(q => q !== p && q.contains(p)))
+      .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
     if (ps.length) out.lede = R(ps[0].getBoundingClientRect());
+    paraEls = ps.slice(0, 4); out.paras = paraEls.map(p => R(p.getBoundingClientRect()));
+    // дата/время публикации рядом с заголовком
+    const ds = [...document.querySelectorAll('time, [datetime], [itemprop=datePublished], [class*=date], [class*=time], [class*=publish]')]
+      .filter(e => { const r = e.getBoundingClientRect(); const t = (e.innerText || '').trim();
+        return vis(e) && t.length > 4 && t.length < 60 && /\d/.test(t) && Math.abs(r.top - hr.top) < 700 && r.left < hr.right && r.right > hr.left - 300; })
+      .sort((a, b) => Math.abs(a.getBoundingClientRect().top - hr.top) - Math.abs(b.getBoundingClientRect().top - hr.top));
+    if (ds.length) { out.date = R(ds[0].getBoundingClientRect()); out.date_text = ds[0].innerText.trim(); }
   }
   const lg = [...document.querySelectorAll('header a[href="/"], a[href="/"] img, a[href="/"] svg, [class*=logo] img, [class*=logo] svg, img[alt*=logo i], [class*=logo]')].filter(vis)
     .filter(e => e.getBoundingClientRect().top < 200)[0];
   if (lg) out.logo = R(lg.getBoundingClientRect());
   // фразы для маркера: ищем в заголовке, потом в лиде, потом по всей странице
   const norm = s => s.replace(/[ \s]+/g, ' ').toLowerCase();
-  const scopes = [h1, document.body].filter(Boolean);
+  const scopes = [h1, ...paraEls, document.body].filter(Boolean);
   for (const ph of phrases) {
     let done = false;
     for (const sc of scopes) {
@@ -86,8 +97,8 @@ def shoot(page, item, out_dir):
     page.evaluate(JS_PREP); page.wait_for_timeout(800); page.evaluate(JS_PREP)
     m = page.evaluate(JS_MEASURE, item.get("highlight", []))
     if not m["h1"]: raise RuntimeError("не нашёл заголовок")
-    bottom = (m["lede"]["y"] + m["lede"]["h"]) if m["lede"] else (m["h1"]["y"] + m["h1"]["h"])
-    H = int(min(bottom + 180, 2600))
+    ends = [m["h1"]["y"] + m["h1"]["h"]] + [p["y"] + p["h"] for p in (m.get("paras") or [])]
+    H = int(min(max(ends) + 160, 3600))
     page.set_viewport_size({"width": VIEW["width"], "height": max(VIEW["height"], H)})
     page.evaluate("window.scrollTo(0, 0)"); page.wait_for_timeout(600); page.evaluate(JS_PREP)
     m = page.evaluate(JS_MEASURE, item.get("highlight", []))           # пересчёт после смены размера окна
@@ -95,10 +106,11 @@ def shoot(page, item, out_dir):
     page.screenshot(path=png, clip={"x": 0, "y": 0, "width": VIEW["width"], "height": H})
     sc = lambda r: None if r is None else {k: (v * SCALE if isinstance(v, (int, float)) else v) for k, v in r.items()}
     meta = {"url": item["url"], "title": m["h1_text"], "h1": sc(m["h1"]), "lede": sc(m["lede"]), "logo": sc(m["logo"]),
+            "date": sc(m.get("date")), "date_text": m.get("date_text"), "paras": [sc(r) for r in (m.get("paras") or [])],
             "marks": [sc(r) for r in m["marks"]], "scale": SCALE, "height_css": H}
     json.dump(meta, open(os.path.join(out_dir, item["id"] + ".json"), "w"), ensure_ascii=False, indent=1)
     found = sorted({r["phrase"] for r in m["marks"]}); miss = [p for p in item.get("highlight", []) if p not in found]
-    print(f"::notice::{item['id']}: «{(m['h1_text'] or '')[:80]}» маркер: {len(m['marks'])} строк" + (f", НЕ найдено: {miss}" if miss else ""))
+    print(f"::notice::{item['id']}: «{(m['h1_text'] or '')[:80]}» дата: {m.get('date_text')}, абзацев: {len(m.get('paras') or [])}, маркер: {len(m['marks'])} строк" + (f", НЕ найдено: {miss}" if miss else ""))
 
 
 def main():
