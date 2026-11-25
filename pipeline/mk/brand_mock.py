@@ -56,6 +56,9 @@ def host_center():
     im.alpha_composite(Image.fromarray(g)); return im
 
 
+GLOW = 0.3          # сила свечения текста: 0 — только тень
+
+
 def ease_back(u):
     u = min(max(u, 0), 1); c = 1.9; return 1 + (c + 1) * (u - 1) ** 3 + c * (u - 1) ** 2
 
@@ -70,9 +73,12 @@ def text_layer(text, size, color, glow=(255, 255, 255), stroke=0):
     t = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(t)
     d.text((60 - bb[0], 60 - bb[1]), text, font=f, fill=color + (255,), stroke_width=stroke, stroke_fill=color + (255,))
     a = t.split()[3]
-    sh = Image.new("RGBA", (w, h), (0, 0, 0, 0)); sh.putalpha(a.filter(ImageFilter.GaussianBlur(10)).point(lambda v: v * 0.55))
-    gl = Image.new("RGBA", (w, h), glow + (0,)); gl.putalpha(a.filter(ImageFilter.GaussianBlur(16)).point(lambda v: min(255, v * 0.9)))
-    out = Image.new("RGBA", (w, h), (0, 0, 0, 0)); out.alpha_composite(sh, (0, 6)); out.alpha_composite(gl); out.alpha_composite(gl); out.alpha_composite(t)
+    sh = Image.new("RGBA", (w, h), (0, 0, 0, 0)); sh.putalpha(a.filter(ImageFilter.GaussianBlur(9)).point(lambda v: v * 0.6))
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0)); out.alpha_composite(sh, (0, 5))
+    if GLOW > 0:   # лёгкое свечение (владелец: «слишком много свечения — не красиво»)
+        gl = Image.new("RGBA", (w, h), glow + (0,)); gl.putalpha(a.filter(ImageFilter.GaussianBlur(7)).point(lambda v: min(255, v * GLOW)))
+        out.alpha_composite(gl)
+    out.alpha_composite(t)
     return out
 
 
@@ -98,7 +104,7 @@ def kinetic_pop(t, lines):
 
 def kinetic_count(t, start, end, fmt, sub, t_sub=0.9):
     im = host_center(); u = ease_out(t / 0.9); v = start + (end - start) * u
-    lay = text_layer(fmt(v), 190, (255, 255, 255), glow=(150, 225, 255))
+    lay = text_layer(fmt(v), 190, (255, 255, 255))
     put(im, lay, W / 2, 800, scale=0.85 + 0.15 * ease_back(min(1, t / 0.3)), alpha=min(1, t * 4))
     us = (t - t_sub) / 0.35
     if us > 0: put(im, text_layer(sub, 74, (255, 210, 31)), W / 2, 950, alpha=min(1, us * 2.5), dy=50 * (1 - ease_out(us)))
