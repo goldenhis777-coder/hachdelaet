@@ -58,10 +58,17 @@ JS_MEASURE = r"""
       if (done) break;
       const walker = document.createTreeWalker(sc, NodeFilter.SHOW_TEXT); const nodes = []; let full = '';
       while (walker.nextNode()) { const n = walker.currentNode; nodes.push([n, full.length]); full += n.nodeValue; }
-      const i = norm(full).indexOf(norm(ph));
+      // нормализуем пробелы, но помним, какой символ исходного текста стоит за каждым символом нормализованного
+      let nf = '', map = [], prevSp = false;
+      for (let c = 0; c < full.length; c++) {
+        const sp = /[\s\u00a0]/.test(full[c]);
+        if (sp && prevSp) continue;
+        nf += sp ? ' ' : full[c].toLowerCase(); map.push(c); prevSp = sp;
+      }
+      const q = norm(ph).trim(); const i = nf.indexOf(q);
       if (i < 0) continue;
       const loc = pos => { for (let k = nodes.length - 1; k >= 0; k--) if (nodes[k][1] <= pos) return [nodes[k][0], pos - nodes[k][1]]; };
-      const [sn, so] = loc(i), [en, eo] = loc(i + ph.length);
+      const [sn, so] = loc(map[i]), [en, eo] = loc(map[i + q.length - 1] + 1);
       const rg = document.createRange(); rg.setStart(sn, so); rg.setEnd(en, Math.min(eo, en.nodeValue.length));
       for (const r of rg.getClientRects()) if (r.width > 2) out.marks.push({phrase: ph, ...R(r)});
       done = true;
