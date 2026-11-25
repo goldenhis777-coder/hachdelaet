@@ -7,23 +7,34 @@ permissions: { contents: write }
 jobs:
   fetch:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: Download public assets (без ключей; первый рабочий URL из списка)
         run: |
           python3 - <<'PY'
-          import glob, json, os, urllib.request
+          import glob, json, os, urllib.request, time
+          def get(u):
+              r = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=15); b = r.read()
+              if len(b) < 500: raise ValueError("tiny")
+              return b
           for jf in sorted(glob.glob("jobs/fetch/*.json")):
-              for f in json.load(open(jf))["files"]:
+              job = json.load(open(jf)); good = None          # шаблон URL, который сработал первым, пробуем сначала для остальных
+              for f in job["files"]:
                   if glob.glob(os.path.splitext(f["out"])[0] + ".*"): continue
                   os.makedirs(os.path.dirname(f["out"]), exist_ok=True)
-                  for u in f["urls"]:
-                      try:
-                          r = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=60); b = r.read()
-                          if len(b) < 500: raise ValueError("tiny")
-                          out = os.path.splitext(f["out"])[0] + os.path.splitext(u)[1]
-                          open(out, "wb").write(b); print(f"::notice::{out} ← {u} ({len(b)//1024} КБ)"); break
-                      except Exception as e: print("miss", u, e)
+                  urls = f["urls"]
+                  if good is not None and "keys" in f: urls = [good.format(**f["keys"])] + urls
+                  t_file = time.time()
+                  for u in urls[: job.get("max_tries", 40)]:
+                      if time.time() - t_file > 90: print("::warning::долго, пропуск:", f["out"]); break
+                      t = time.time()
+                      try: b = get(u)
+                      except Exception as e: print("miss", u, type(e).__name__, f"{time.time() - t:.1f}s"); continue
+                      out = os.path.splitext(f["out"])[0] + os.path.splitext(u)[1]; open(out, "wb").write(b)
+                      print(f"::notice::{out} ← {u} ({len(b)//1024} КБ)")
+                      if "template" in f and good is None: good = f["template"][f["urls"].index(u)] if u in f["urls"] else None
+                      break
                   else: print("::warning::не скачалось:", f["out"])
           PY
       - name: Commit
