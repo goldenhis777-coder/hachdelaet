@@ -1,0 +1,62 @@
+{
+ "url": "https://memeburn.com/crypto-traders-lost-2-4-billion-in-leveraged-bets-in-24-hours/",
+ "title": "Crypto Traders Lost $2.4 Billion in Leveraged Bets in 24 Hours. The AI Selloff Is Why",
+ "h1": {
+  "x": 480,
+  "y": 428.375,
+  "w": 1400,
+  "h": 363.0
+ },
+ "lede": {
+  "x": 480,
+  "y": 1059.375,
+  "w": 1920,
+  "h": 126
+ },
+ "logo": {
+  "x": 270,
+  "y": 53.0,
+  "w": 378,
+  "h": 54
+ },
+ "date": {
+  "x": 1447.46875,
+  "y": 872.96875,
+  "w": 251.53125,
+  "h": 36
+ },
+ "date_text": "24 NOVEMBER 2026",
+ "paras": [
+  {
+   "x": 480,
+   "y": 1059.375,
+   "w": 1920,
+   "h": 126
+  }
+ ],
+ "marks": [
+  {
+   "phrase": "Lost $2.4 Billion in Leveraged Bets",
+   "x": 1009.5,
+   "y": 416.375,
+   "w": 632.03125,
+   "h": 142
+  },
+  {
+   "phrase": "Lost $2.4 Billion in Leveraged Bets",
+   "x": 480,
+   "y": 537.375,
+   "w": 542.625,
+   "h": 142
+  },
+  {
+   "phrase": "$2.42 billion in crypto liquidations",
+   "x": 1156,
+   "y": 16746.0625,
+   "w": 502,
+   "h": 42
+  }
+ ],
+ "scale": 2,
+ "height_css": 752
+}

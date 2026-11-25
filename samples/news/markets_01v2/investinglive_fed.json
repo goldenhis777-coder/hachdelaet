@@ -1,0 +1,68 @@
+{
+ "url": "https://investinglive.com/central-banks/icymi-citi-now-expects-a-december-fed-rate-hike-after-hotter-september-us-inflation/",
+ "title": "ICYMI: Citi now expects a December Fed rate hike after hotter September US inflation",
+ "h1": {
+  "x": 240,
+  "y": 714,
+  "w": 1780,
+  "h": 152
+ },
+ "lede": {
+  "x": 240,
+  "y": 2604.34375,
+  "w": 1780,
+  "h": 264
+ },
+ "logo": null,
+ "date": {
+  "x": 812,
+  "y": 918,
+  "w": 384,
+  "h": 40
+ },
+ "date_text": "15/10/2026 | 02:29 GMT+3\n, published 15/10/2026 at 02:29 AM",
+ "paras": [
+  {
+   "x": 240,
+   "y": 2604.34375,
+   "w": 1780,
+   "h": 264
+  },
+  {
+   "x": 240,
+   "y": 2908.34375,
+   "w": 1780,
+   "h": 132
+  },
+  {
+   "x": 240,
+   "y": 3596.34375,
+   "w": 1780,
+   "h": 132
+  },
+  {
+   "x": 240,
+   "y": 3768.34375,
+   "w": 1780,
+   "h": 88
+  }
+ ],
+ "marks": [
+  {
+   "phrase": "December Fed rate hike",
+   "x": 992,
+   "y": 712,
+   "w": 674,
+   "h": 78
+  },
+  {
+   "phrase": "94% chance of a December hike",
+   "x": 1430,
+   "y": 1058,
+   "w": 585.40625,
+   "h": 48
+  }
+ ],
+ "scale": 2,
+ "height_css": 2088
+}

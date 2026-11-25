@@ -1,0 +1,61 @@
+{
+ "url": "https://crypto.news/saylor-strategy-buy-all-unmined-bitcoin/",
+ "title": "Saylor says Strategy plans to buy all Bitcoin left to be mined",
+ "h1": {
+  "x": 60,
+  "y": 833.84375,
+  "w": 2040,
+  "h": 175.625
+ },
+ "lede": {
+  "x": 240,
+  "y": 2731.1875,
+  "w": 1860,
+  "h": 204.46875
+ },
+ "logo": {
+  "x": 60,
+  "y": 220,
+  "w": 400,
+  "h": 80
+ },
+ "date": {
+  "x": 456,
+  "y": 1057.5,
+  "w": 442,
+  "h": 43.9375
+ },
+ "date_text": "Nov 25, 2026 at 06:16 PM GMT+3",
+ "paras": [
+  {
+   "x": 240,
+   "y": 2731.1875,
+   "w": 1860,
+   "h": 204.46875
+  },
+  {
+   "x": 240,
+   "y": 3703.65625,
+   "w": 1860,
+   "h": 263.75
+  }
+ ],
+ "marks": [
+  {
+   "phrase": "851,305 BTC",
+   "x": 570,
+   "y": 3277.65625,
+   "w": 182,
+   "h": 44
+  },
+  {
+   "phrase": "$75,446",
+   "x": 1262,
+   "y": 5597.5625,
+   "w": 156,
+   "h": 56
+  }
+ ],
+ "scale": 2,
+ "height_css": 2143
+}

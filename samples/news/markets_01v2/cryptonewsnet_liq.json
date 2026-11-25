@@ -1,0 +1,80 @@
+{
+ "url": "https://cryptonews.net/news/bitcoin/33785319/",
+ "title": "Crypto liquidations top $2 billion in 24 hours as Bitcoin slides toward $62,000",
+ "h1": {
+  "x": 360,
+  "y": 752.78125,
+  "w": 1424,
+  "h": 288
+ },
+ "lede": {
+  "x": 360,
+  "y": 1987.40625,
+  "w": 1424,
+  "h": 156
+ },
+ "logo": {
+  "x": 40,
+  "y": 32,
+  "w": 336,
+  "h": 72
+ },
+ "date": {
+  "x": 620.40625,
+  "y": 1072.78125,
+  "w": 372.59375,
+  "h": 48
+ },
+ "date_text": "20 November 2026 16:41, UTC",
+ "paras": [
+  {
+   "x": 360,
+   "y": 1987.40625,
+   "w": 1424,
+   "h": 156
+  },
+  {
+   "x": 360,
+   "y": 2159.40625,
+   "w": 1424,
+   "h": 104
+  },
+  {
+   "x": 360,
+   "y": 2279.40625,
+   "w": 1424,
+   "h": 104
+  },
+  {
+   "x": 360,
+   "y": 2575.40625,
+   "w": 1424,
+   "h": 156
+  }
+ ],
+ "marks": [
+  {
+   "phrase": "Crypto liquidations top $2 billion in 24 hours",
+   "x": 360,
+   "y": 746.78125,
+   "w": 1344.1875,
+   "h": 108
+  },
+  {
+   "phrase": "Crypto liquidations top $2 billion in 24 hours",
+   "x": 360,
+   "y": 842.78125,
+   "w": 460.65625,
+   "h": 108
+  },
+  {
+   "phrase": "$2.02 billion",
+   "x": 1268.40625,
+   "y": 2045.40625,
+   "w": 184.75,
+   "h": 40
+  }
+ ],
+ "scale": 2,
+ "height_css": 1525
+}
