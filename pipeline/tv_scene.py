@@ -101,8 +101,9 @@ def candles(png):
     col = ((g > r + 40) & (g > 100) & (b > 60) & (b < g)) | ((r > g + 120) & (r > 150) & (b < 140) & (b > g - 40))
     H, W = col.shape
     col[: 70 * S] = False; col[H - 40 * S:] = False; col[:, W - 105 * S:] = False; col[:, : 60 * S] = False   # шкала цены (с копейками) и панель слева
-    full = col.mean(1) > 0.25                              # пунктир текущей цены и прочие горизонтали — убрать
-    for y in np.where(full)[0]: col[max(0, y - 1): y + 2] = False
+    cov = col.mean(1)                                      # пунктир текущей цены — тонкая полоса через весь график (тела свечей — толстые)
+    near = np.maximum(np.roll(cov, 4), np.roll(cov, -4))
+    for y in np.where((cov > 0.25) & (cov > 3 * near + 0.05))[0]: col[max(0, y - 1): y + 2] = False
     on = col.any(0); xs = np.where(on)[0]
     if len(xs) < 10: return None
     runs, s0 = [], xs[0]
@@ -116,6 +117,13 @@ def candles(png):
             x0 = a_ + (b_ - a_ + 1) * j / k; x1 = a_ + (b_ - a_ + 1) * (j + 1) / k - 1
             sub = col[:, int(x0): int(x1) + 1]; ys = np.where(sub.any(1))[0]
             out.append(((x0 + x1) / 2, ys.min(), ys.max()))
+    if len(out) > 3:                                       # свеча, разрезанная линией курсора/сетки, — склеить обратно
+        sp = np.median(np.diff([c[0] for c in out])); merged = [out[0]]
+        for c in out[1:]:
+            p = merged[-1]
+            if c[0] - p[0] < 0.5 * sp: merged[-1] = ((p[0] + c[0]) / 2, min(p[1], c[1]), max(p[2], c[2]))
+            else: merged.append(c)
+        out = merged
     return {"c": out, "W": W, "H": H}
 
 
@@ -126,15 +134,18 @@ def fit_map(an, rows, log=False):
     yt = np.array([c[1] for c in C], float); yb = np.array([c[2] for c in C], float)
     hi = np.array([r[2] for r in rows]); lo = np.array([r[3] for r in rows])
     f = np.log if log else (lambda v: v)
-    best = None; Y = np.concatenate([yt, yb])
-    for o in range(0, len(rows) - idx[-1]):
-        ph = f(hi[o + idx]); pl = f(lo[o + idx]); P = np.concatenate([ph, pl])
+    best = None; n = idx[-1] + 1
+    for o in range(-n // 4, len(rows) - n + n // 4 + 1):  # допускаем свечи левее/правее наших данных (частичное перекрытие)
+        ok = (o + idx >= 0) & (o + idx < len(rows))
+        if ok.mean() < 0.75: continue
+        ii = (o + idx)[ok]; Y = np.concatenate([yt[ok], yb[ok]])
+        P = np.concatenate([f(hi[ii]), f(lo[ii])])
         A = np.vstack([P, np.ones_like(P)]).T; (a, b), *_ = np.linalg.lstsq(A, Y, rcond=None)
         if a >= 0: continue                                # цена вверх — y вниз
         med = float(np.median(np.abs(A @ [a, b] - Y)))   # устойчиво к выбросам (фитили, подписи, крестик)
-        if best is None or med < best[0]: best = (med, o, a, b, A)
+        if best is None or med < best[0]: best = (med, o, a, b, A, Y)
     if best is None: return None
-    med, o, a, b, A = best
+    med, o, a, b, A, Y = best
     for _ in range(2):                                     # уточнить по «хорошим» свечам
         e = np.abs(A @ [a, b] - Y); keep = e < max(4.0, 2.5 * np.median(e))
         (a, b), *_ = np.linalg.lstsq(A[keep], Y[keep], rcond=None)
@@ -171,7 +182,9 @@ class Map:
 
 
 def analyze(R, rows, log, tf_sec, tag):
-    p = f"/tmp/tvscene_{tag}.jpg"; R.shot(p); an = candles(p)
+    p = f"/tmp/tvscene_{tag}.jpg"
+    R.p.mouse.move(R.clip["x"] + R.clip["width"] * 0.5, R.clip["y"] + R.clip["height"] + 14)   # курсор с графика — без перекрестия
+    R.p.wait_for_timeout(150); R.shot(p); R.p.mouse.move(*R.pos); an = candles(p)
     if not an: R.log.append({"map_fail": "нет свечей"}); return None
     m = fit_map(an, rows, log)
     if not m or m["res"] > 4:
@@ -184,26 +197,30 @@ def fit_view(R, page, rows, it):
     v = it.get("view") or {}; log = it.get("log", False); tf = TF.get(it.get("interval", "D"))
     W = R.clip["width"]; H = R.clip["height"]; L = v.get("left", 0.05); Rt = v.get("right", 0.90)
     chart_mid = (R.clip["x"] + W * 0.5, R.clip["y"] + H * 0.5)
-    M = None; fails = 0
+    M = None; good = None; fails = 0; last_zoom = 0; locked = False
     for it_ in range(24):
         M = analyze(R, rows, log, tf, "fit")
         dbg = {"fit": it_}
         if M: dbg.update(res=round(M.m["res"], 2), bars=M.m["n"], o=M.m["o"])
         R.log.append(dbg)
         if it_ < 2 or not M: shutil.copy("/tmp/tvscene_fit.jpg", os.path.join(R.d, f"dbg_{it_:02d}.jpg"))
-        if not M:                                          # не сопоставилось: чаще всего свечи слишком тонкие — приблизить
+        if not M:                                          # не сопоставилось: откатить последний зум (или приблизить)
             fails += 1; page.mouse.move(R.clip["x"] + W * 0.8, R.clip["y"] + H * 0.5)
-            page.mouse.wheel(0, -120 if fails <= 4 else 120); page.wait_for_timeout(500); continue
+            if last_zoom: page.mouse.wheel(0, -last_zoom); last_zoom = 0; locked = True
+            else: page.mouse.wheel(0, -120 if fails <= 4 else 120)
+            page.wait_for_timeout(500); continue
+        good = M
         xa, xb = M.x(v.get("from", "last")), M.x(v.get("to", "last"))
         wa, wb = R.clip["x"] + W * L, R.clip["x"] + W * Rt
         ratio = (xb - xa) / (wb - wa)
-        if abs(ratio - 1) > 0.06:
+        if abs(ratio - 1) > 0.10 and not locked:
             # колесо: вниз (+) — отдалить. Шаг по логарифму отношения, у правого края области
             ticks = max(-5, min(5, round(math.log(ratio) / math.log(1.18))))
             if ticks == 0: ticks = 1 if ratio > 1 else -1
             page.mouse.move(R.clip["x"] + W * 0.8, R.clip["y"] + H * 0.5)
             for _ in range(abs(ticks)): page.mouse.wheel(0, 100 if ticks > 0 else -100); page.wait_for_timeout(120)
-            page.wait_for_timeout(400); continue
+            last_zoom = 100 * ticks; page.wait_for_timeout(400); continue
+        last_zoom = 0
         dx = wb - xb
         if abs(dx) > 3:
             sx, sy = R.clip["x"] + W * (0.5 if dx > 0 else 0.7), R.clip["y"] + H * 0.55
@@ -224,7 +241,7 @@ def fit_view(R, page, rows, it):
         if not need: break
         ax = R.clip["x"] + W - 30; ay = R.clip["y"] + H * 0.5
         page.mouse.move(ax, ay); page.mouse.down(); page.mouse.move(ax, ay + 60, steps=8); page.mouse.up(); page.wait_for_timeout(400)
-    M = analyze(R, rows, log, tf, "fit2") or M
+    M = analyze(R, rows, log, tf, "fit2") or M or good
     if M: R.log.append({"view": {"res": round(M.m["res"], 2), "o": M.m["o"], "bars": M.m["n"], "x_from": round(M.x(v.get('from', 'last')), 1),
                                  "x_to": round(M.x(v.get('to', 'last')), 1)}})
     return M
@@ -255,7 +272,7 @@ def run_steps(R, page, fr, rows, it, M):
             elif do == "drift":
                 sx, sy = R.clip["x"] + W * 0.55, R.clip["y"] + H * 0.55
                 R.move((sx, sy), 0.4); R.drag((sx + st.get("dx", 60), sy + st.get("dy", 0)), st.get("sec", 1.0)); R.hold(0.15)
-                M = analyze(R, rows, log, tf, "drift") or M
+                if M: M = analyze(R, rows, log, tf, "drift") or M
             elif do == "pan":                                  # протащить (за 1–3 движения руки), пока дата не встанет в x
                 for k in range(3):
                     want = R.clip["x"] + W * st.get("x", 0.5); dx = want - M.x(st["to"])
@@ -269,7 +286,8 @@ def run_steps(R, page, fr, rows, it, M):
                 R.move((R.clip["x"] + W * 0.75, R.clip["y"] + H * 0.5), 0.3)
                 for _ in range(abs(st.get("ticks", -2))):
                     page.mouse.wheel(0, -100 if st.get("ticks", -2) < 0 else 100); R.snap(60); R.snap(40)
-                R.hold(0.3); M = analyze(R, rows, log, tf, "zoom") or M
+                R.hold(0.3)
+                if M: M = analyze(R, rows, log, tf, "zoom") or M
             elif do == "measure":
                 a, b = M.pt(st["a"]), M.pt(st["b"]); info["a"], info["b"] = a, b
                 btn = tool_button(fr, ["measure", "Measure", "linetool-measure"])
@@ -334,8 +352,8 @@ def record(page, it, od, rows):
         if an:
             ml, mn = fit_map(an, rows, True), fit_map(an, rows, False)
             it["log"] = bool(ml and (not mn or ml["res"] < mn["res"])); R.log.append({"log": it["log"], "res_log": ml and round(ml["res"], 1), "res_lin": mn and round(mn["res"], 1)})
-    M = fit_view(R, page, rows, it)
-    if not M: raise RuntimeError("не удалось сопоставить график с данными")
+    M = None if it.get("nomap") else fit_view(R, page, rows, it)
+    if not M and not it.get("nomap"): raise RuntimeError("не удалось сопоставить график с данными")
     page.mouse.move(*R.pos); page.wait_for_timeout(300)
     R.hold(0.5)
     run_steps(R, page, fr, rows, it, M)

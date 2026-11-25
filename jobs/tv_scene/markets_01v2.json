@@ -338,47 +338,29 @@
    "id": "l38_nasdaq",
    "symbol": "KRAKEN:XBTUSD",
    "interval": "D",
-   "range": "6M",
-   "view": {
-    "from": "2026-08-01",
-    "to": "last",
-    "left": 0.05,
-    "right": 0.9
-   },
    "steps": [
     {
      "do": "hold",
-     "sec": 0.4
+     "sec": 0.6
     },
     {
      "do": "drift",
-     "dx": 50
+     "dx": 70
     },
     {
-     "do": "point",
-     "at": [
-      "2026-11-05",
-      "close"
-     ],
-     "sec": 0.9
-    },
-    {
-     "do": "point",
-     "at": [
-      "2026-11-21",
-      "low"
-     ],
-     "sec": 0.9
+     "do": "hold",
+     "sec": 0.8
     },
     {
      "do": "away",
-     "x": 0.5,
-     "y": 0.3
+     "x": 0.6,
+     "y": 0.35
     }
    ],
    "compare": [
-    "NASDAQ:NDX"
-   ]
+    "FOREXCOM:NSXUSD"
+   ],
+   "nomap": true
   },
   {
    "id": "l41_cycles",
@@ -439,7 +421,6 @@
    "id": "l45_hour",
    "symbol": "KRAKEN:XBTUSD",
    "interval": "60",
-   "range": "5D",
    "view": {
     "from": "2026-11-19 12:00",
     "to": "2026-11-21 18:00",
