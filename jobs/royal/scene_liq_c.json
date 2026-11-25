@@ -1,0 +1,18 @@
+{
+ "out_dir": "samples/royal/scene_liq",
+ "concurrency": 1,
+ "steps": [
+  {
+   "id": "liq_veo",
+   "model": "veo-3.1",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/scene_liq/liq_start_ref.jpg",
+    "end_image_file": "samples/royal/scene_liq/liq_end_ref.jpg",
+    "prompt": "Cinematic photorealistic shot, slow camera push along the row of desks, same office, same traders and monitors as in the images. Like falling dominoes, the monitors along the row turn from green to red one after another, from the nearest to the farthest, each chart collapsing with a red candle. With each screen that turns red, the trader in front of it reacts: one grabs his head, one leans back in shock, one stands up from his chair. The nearest young trader in the grey hoodie stares at his phone, then raises his hand to his head. The room fills with red light from the screens. Audio: rapid phone notification buzzes and alert pings cascading, tense low rumble, a sharp collective gasp; no speech, no music. No text, no captions, no subtitles."
+   }
+  }
+ ]
+}
