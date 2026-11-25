@@ -1,0 +1,9 @@
+{"out_dir": "samples/news/proba_01",
+ "items": [
+  {"id": "bfm_btc_low", "url": "https://www.bfm.ru/news/623901", "highlight": ["минимума почти за три месяца"]},
+  {"id": "rbc_trump", "url": "https://www.rbc.ru/crypto/news/6af1ae9975e895b707a108d3", "highlight": ["расследование криптобизнеса Трампа", "расследовать криптобизнес Трампа"]},
+  {"id": "akm_cbr", "url": "https://www.akm.ru/news/tsb_razreshil_birzham_nachat_torgi_kriptovalyutoy_s_22_noyabrya/", "highlight": ["с 22 ноября"]},
+  {"id": "ppt_cbr", "url": "https://ppt.ru/news/kriptovalyuta/torgi-kriptovalyutoy-na-rossiyskikh-birzhakh-smogut-nachatsya-s-22-noyabrya", "highlight": ["с 22 ноября"]},
+  {"id": "forbes_btc", "url": "https://www.forbes.ru/investicii/572550-na-urovne-dvuhletnej-davnosti-pocemu-bitkoin-poteral-pocti-tret-stoimosti", "highlight": ["почти треть стоимости"]},
+  {"id": "kommersant_cbr", "url": "https://kommersant.ru/doc/8781730", "highlight": ["первые операции с криптовалютой"]}
+ ]}
