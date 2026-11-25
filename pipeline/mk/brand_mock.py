@@ -226,3 +226,88 @@ if __name__ == "__main__":
     od = sys.argv[1]; name = sys.argv[2] if len(sys.argv) > 2 else "РЫНКИ"; os.makedirs(od, exist_ok=True)
     frame_host(f"{od}/1_vedushchiy.jpg", name); frame_table(f"{od}/2_tablitsa.jpg", name); frame_reasons(f"{od}/3_prichiny.jpg", name)
     frame_rules(f"{od}/4_pravila.jpg", name); frame_chart(f"{od}/5_grafik.jpg", name); print("ok", od)
+
+
+# ---------------- новые приёмы (по видео КриптоБоша) ----------------
+def person_mask(path="samples/images/fin_host01/base.png"):
+    """Маска человека (MediaPipe selfie multiclass, models/*.tflite) — для текста «за ведущим»."""
+    import mediapipe as mp, cv2
+    from mediapipe.tasks import python as mpt
+    from mediapipe.tasks.python import vision
+    rgb = np.asarray(Image.open(path).convert("RGB"))
+    opts = vision.ImageSegmenterOptions(base_options=mpt.BaseOptions(model_asset_path="models/selfie_multiclass_256x256.tflite"), output_confidence_masks=True)
+    with vision.ImageSegmenter.create_from_options(opts) as seg:
+        r = seg.segment(mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)); m = 1 - np.array(r.confidence_masks[0].numpy_view())[..., 0]
+    m = cv2.GaussianBlur(np.clip((m - 0.35) / 0.3, 0, 1).astype(np.float32), (0, 0), 2)
+    return Image.fromarray((m * 255).astype(np.uint8))
+
+
+def host_center_with_mask():
+    src = Image.open("samples/images/fin_host01/base.png").convert("RGB").resize((W, H), Image.LANCZOS)
+    msk = person_mask().resize((W, H), Image.LANCZOS)
+    z = 1.25; x0 = int(0.17 * W * z); y0 = int(0.02 * H * z)
+    a = src.resize((int(W * z), int(H * z)), Image.LANCZOS).crop((x0, y0, x0 + W, y0 + H)).convert("RGBA")
+    m = msk.resize((int(W * z), int(H * z)), Image.LANCZOS).crop((x0, y0, x0 + W, y0 + H))
+    return a, m
+
+
+def frame_text_behind(out, left="ГДЕ", right="ДНО?"):
+    """Два крупных слова по бокам от головы, низ букв уходит за плечи ведущего."""
+    bg, m = host_center_with_mask(); im = bg.copy()
+    a = text_layer(left, 250, (255, 255, 255)); b = text_layer(right, 250, (255, 210, 31))
+    im.alpha_composite(a, (int(800 - a.width + 60), int(400 - a.height / 2)))
+    im.alpha_composite(b, (int(1120 - 60), int(400 - b.height / 2)))
+    fg = bg.copy(); fg.putalpha(m); im.alpha_composite(fg)
+    tg(im); im.convert("RGB").save(out, quality=92)
+
+
+def frame_sign_behind(out):
+    bg, m = host_center_with_mask(); im = bg.copy()
+    s = Image.new("RGBA", (760, 700), (0, 0, 0, 0)); d = ImageDraw.Draw(s)
+    tri = [(380, 30), (730, 650), (30, 650)]
+    d.polygon([(p[0] + 10, p[1] + 16) for p in tri], fill=(0, 0, 0, 110))
+    d.polygon(tri, fill=(225, 29, 46)); d.polygon([(380, 110), (650, 600), (110, 600)], fill=(255, 255, 255))
+    d.text((380, 430), "−56%", font=F(150, 900), fill=INK, anchor="mm"); d.text((380, 545), "ОТ РЕКОРДА", font=F(46, 900), fill=(225, 29, 46), anchor="mm")
+    s = s.resize((600, 553), Image.LANCZOS).rotate(-8, resample=Image.BICUBIC, expand=True); im.alpha_composite(s, (70, 300))
+    fg = bg.copy(); fg.putalpha(m); im.alpha_composite(fg)
+    tg(im); im.convert("RGB").save(out, quality=92)
+
+
+def frame_typewriter(out):
+    im = host_center(); d = ImageDraw.Draw(im); f = F(52, 900)
+    lines = ["1. ПОЧЕМУ ОН УПАЛ", "2. ТАКОЕ УЖЕ БЫЛО?", "3. ГДЕ ДНО"]
+    shown = [lines[0], lines[1], lines[2][:7]]
+    y = 760
+    for i, t in enumerate(shown):
+        lay = text_layer(t + ("|" if i == 2 else ""), 52, (255, 255, 255) if i < 2 else (255, 210, 31))
+        im.alpha_composite(lay, (60, int(y - 60))); y += 78
+    tg(im); im.convert("RGB").save(out, quality=92)
+
+
+def frame_chapter(out, n=2, text="ТАКОЕ УЖЕ БЫЛО"):
+    im = Image.new("RGBA", (W, H), (10, 10, 12, 255)); d = ImageDraw.Draw(im)
+    for i in range(70):            # «поверхность» из точек
+        for j in range(40):
+            u, v = i / 69, j / 39
+            x = 80 + u * 1500 + v * 260; z = math.sin(u * 7 + v * 3) * 0.5 + math.sin(u * 3 - v * 5) * 0.5
+            y = 200 + v * 820 - z * 90 * (0.4 + v)
+            r = 1.2 + 2.6 * v; c = int(70 + 120 * v)
+            d.ellipse((x - r, y - r, x + r, y + r), fill=(c, c, c + 8, 255))
+    gr = Image.new("RGBA", (W, H), (0, 0, 0, 0)); gd = ImageDraw.Draw(gr)
+    for k in range(18): gd.rectangle((0, 0, W, H), outline=None)
+    tagb = (1460, 90, 1800, 180); d.rounded_rectangle(tagb, 18, fill=YEL); d.text(((tagb[0] + tagb[2]) / 2, 135), f"ГЛАВА №{n}", font=F(48, 900), fill=INK, anchor="mm")
+    put(im, text_layer(text, 120, (255, 255, 255)), W / 2, H / 2 + 20)
+    im.convert("RGB").save(out, quality=92)
+
+
+def frame_counters(out, name):
+    im = background(name); d = ImageDraw.Draw(im); title(d, "ЧТО СЛУЧИЛОСЬ ЗА НОЯБРЬ")
+    for k, (lab, val, col) in enumerate((("за ноябрь", "−29%", RED), ("от рекорда", "−56%", RED), ("сейчас", "$60 200", INK))):
+        x = 190 + k * 530; card(im, (x, 230, x + 480, 560)); d = ImageDraw.Draw(im)
+        d.text((x + 240, 300), lab, font=F(38, 700), fill=GREY, anchor="mm"); d.text((x + 240, 440), val, font=F(110, 900), fill=col, anchor="mm")
+    card(im, (190, 640, 1730, 900)); d = ImageDraw.Draw(im)
+    d.text((260, 705), "Путь от рекорда $126 198 до дна", font=F(40, 800), fill=INK, anchor="lm")
+    d.rounded_rectangle((260, 780, 1660, 820), 20, fill=(236, 236, 240)); d.rounded_rectangle((260, 780, 260 + int(1400 * 0.56), 820), 20, fill=RED)
+    cx = 260 + int(1400 * 0.56); d.ellipse((cx - 34, 766, cx + 34, 834), fill=YEL, outline=INK, width=4); d.text((cx, 800), "₿", font=F(40, 900), fill=INK, anchor="mm")
+    d.text((cx, 862), "56%", font=F(34, 900), fill=RED, anchor="mm")
+    im.convert("RGB").save(out, quality=92)
