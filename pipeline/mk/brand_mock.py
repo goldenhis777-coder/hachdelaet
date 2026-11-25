@@ -111,11 +111,11 @@ def kinetic_count(t, start, end, fmt, sub, t_sub=0.9):
     tg(im); return im
 
 
-def kinetic_line(t, parts, size=100, y=985, counter=None):
+def kinetic_line(t, parts, size=100, y=985, counter=None, base=None, tag=True):
     """Текст в ОДНУ строку внизу кадра, чтобы не закрывать ведущего (владелец 25.11.2026).
     parts: [(текст, цвет, старт_с)]; первая часть «выпрыгивает», остальные выезжают снизу.
     counter: (start, end, fmt, длительность) — первая часть набегает счётчиком."""
-    im = host_center(); f = F(size, 900); d0 = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
+    im = host_center() if base is None else base; f = F(size, 900); d0 = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
     texts = [p[0] for p in parts]
     if counter: texts[0] = counter[2](counter[1])
     gap = size * 0.32; ws = [d0.textlength(x, font=f) for x in texts]
@@ -134,7 +134,8 @@ def kinetic_line(t, parts, size=100, y=985, counter=None):
             put(im, text_layer(txt, size, col), cx, y, scale=0.6 + 0.4 * ease_back(u), alpha=min(1, u * 3))
         else:
             put(im, text_layer(txt, size, col), cx, y, alpha=min(1, u * 2.5), dy=45 * (1 - ease_out(u)))
-    tg(im); return im
+    if tag: tg(im)
+    return im
 
 
 def frame_host(out, name):

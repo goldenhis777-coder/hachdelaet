@@ -36,6 +36,25 @@ def key_out(rgb, key=None, t0=22, t1=48, keep_min=0.01):
     return np.dstack([out.clip(0, 255), a * 255]).astype(np.uint8)
 
 
+def key_white(rgb, thr=236, soft=40):
+    """Белый фон (3dicons и т.п.): убираем только белое, связанное с краем кадра, — блики внутри объекта остаются."""
+    mn = rgb.min(2); near = (mn > thr).astype(np.uint8)
+    n, lab = cv2.connectedComponents(near, connectivity=4)
+    edge = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]])); edge = edge[edge > 0]
+    bg = np.isin(lab, edge)
+    band = cv2.dilate(bg.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool) & ~bg
+    a = np.ones(mn.shape, np.float32); a[bg] = 0
+    a[band] = np.clip((255 - mn[band].astype(np.float32)) / soft, 0, 1)
+    out = rgb.astype(np.float32); m = band & (a > 0.02)
+    out[m] = (out[m] - 255 * (1 - a[m, None])) / a[m, None]            # убрать белую кайму
+    return np.dstack([out.clip(0, 255), cv2.GaussianBlur(a, (0, 0), 0.6) * 255]).astype(np.uint8)
+
+
+def auto_key(rgb):
+    k = border_key(rgb)
+    return key_white(rgb) if k.min() > 225 else key_out(rgb, k)
+
+
 def trim(rgba, pad=16):
     ys, xs = np.where(rgba[..., 3] > 8)
     if not len(ys): return rgba
@@ -57,4 +76,4 @@ if __name__ == "__main__":
         print(dst, len(fr), "кадров")
     else:
         from PIL import Image
-        rgb = np.asarray(Image.open(src).convert("RGB")); Image.fromarray(trim(key_out(rgb))).save(dst); print(dst)
+        rgb = np.asarray(Image.open(src).convert("RGB")); Image.fromarray(trim(auto_key(rgb))).save(dst); print(dst)
