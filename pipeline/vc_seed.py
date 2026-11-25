@@ -20,8 +20,9 @@ for jp in sorted(glob.glob("jobs/vc/*.json")):
                "--output", tmp, "--diffusion-steps", str(v.get("steps", 30)), "--length-adjust", "1.0",
                "--inference-cfg-rate", str(v.get("cfg", 0.7)), "--f0-condition", str(v.get("f0", False)),
                "--auto-f0-adjust", "False", "--semi-tone-shift", str(v.get("semitones", 0)), "--fp16", "False"]
+        import time; t0 = time.time()
         print("::group::", v["name"]); print(" ".join(cmd), flush=True)
-        r = subprocess.run(cmd, cwd=REPO); print("::endgroup::")
+        r = subprocess.run(cmd, cwd=REPO); print("::endgroup::"); print(f"::notice::{v['name']}: {time.time() - t0:.0f} с", flush=True)
         wavs = sorted(glob.glob(os.path.join(tmp, "*.wav")))
         if r.returncode or not wavs: print(f"::warning::{v['name']}: не получилось (код {r.returncode})"); continue
         shutil.copy(wavs[-1], out); print(f"::notice::{v['name']}: готово → {out}")

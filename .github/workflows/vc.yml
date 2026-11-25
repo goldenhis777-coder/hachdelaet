@@ -14,10 +14,19 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.10" }
+      - name: Restore model cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cache/huggingface
+            ~/.cache/pip
+            /tmp/seed-vc/checkpoints
+          key: seedvc-cpu-v1
+          restore-keys: seedvc-cpu-v1-
       - name: Seed-VC (CPU)
         run: |
           sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg libsndfile1 portaudio19-dev > /dev/null
-          git clone -q --depth 1 https://github.com/Plachtaa/seed-vc /tmp/seed-vc
+          if [ -d /tmp/seed-vc/.git ]; then echo "repo from cache"; else rm -rf /tmp/seed-vc; git clone -q --depth 1 https://github.com/Plachtaa/seed-vc /tmp/seed-vc; fi
           pip -q install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
           grep -viE "^(torch|torchaudio|torchvision)([=<> ]|$)|--extra-index-url|FreeSimpleGUI|sounddevice" /tmp/seed-vc/requirements.txt > /tmp/req.txt || true
           cat /tmp/req.txt
@@ -25,6 +34,15 @@ jobs:
           cd /tmp/seed-vc && python inference.py --help | head -60
       - name: Convert
         run: python3 pipeline/vc_seed.py
+      - name: Save model cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cache/huggingface
+            ~/.cache/pip
+            /tmp/seed-vc/checkpoints
+          key: seedvc-cpu-v1-${{ github.run_id }}
       - name: Commit results
         if: always()
         run: |
