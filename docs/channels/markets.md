@@ -109,8 +109,20 @@
   Озвучка v2 — Daniel v3 по 9 главам (10:21), вдохи приглушены + дикторская цепочка №2 (audio/voice_chain.wav).
   Ведущий в кадре 19 выходов ≈ 3:56; аудио для HeyGen — audio/heygen_host.mp3 (4:33, 19 кусков, разгон 1 с),
   карта — montage.md, нарезка — heygen_cuts.json. 26.11.2026 отправлено владельцу на генерацию в HeyGen.
+  Владелец 26.11.2026 про озвучку v2: «с фразами реально беда есть, решим попозже» — вернуться к интонациям до публикации.
 
-## Монтаж (pipeline/markets_render.py)
+## Монтаж v2 (стиль Боша): pipeline/mk/ep_v2.py
+- Сегмент = реплика (от её начала до следующей), жёсткие склейки. Что в кадре — episodes/<ep>/montage.json (kind), как — plan.json:
+  host {behind: [лево, право] — слова за головой | front: [[текст, w|y], …] — одна строка внизу | tg: карточка Telegram у плеча};
+  tv {rec: id записи tv_scene, pill: «СЦЕНАРИЙ А»}; news {id | stack: [id, id, id]}; veo {clip, start, end} — жёлтая обводка;
+  card {type: big | list | grid | leverage | strategy} — светлый фирменный фон, белые карточки, 3D-значки.
+  `python3 pipeline/mk/ep_v2.py episodes/<ep> <out> [--only 1,2] --jobs 2` → seg_NNN.mp4; `--final` → final.mp4 (озвучка цепочки №2 +
+  тихий звук Veo-сценок). Ведущий — heygen.mp4 по heygen_cuts.json; пока его нет — фото center.png с наездом.
+- Графики по сценарию — pipeline/tv_scene.py (tv_scene.yml, jobs/tv_scene/*.json): свечи на снимке сопоставляются с данными
+  Kraken (KRAKEN:XBTUSD), курсор идёт в точку «дата + цена»: линейка TradingView (%), уровни (Alt+H), трендовые, путь цены
+  в пустое место справа. Запись 3200×1800 → на весь кадр; паузы между шагами растягиваются под длину реплики.
+
+## Монтаж v1 (pipeline/markets_render.py)
 - Раскадровка выпуска — episodes/<ep>/plan.py: кадры привязаны к словам озвучки T(сцена, реплика, «слово»).
 - Озвучка — группы по сценам (episodes/<ep>/scenes.json → dialogue.txt + voice.json), между сценами 0,6 с.
 - Графики — pipeline/mk/chart.py (светлая тема, пометки появляются: линии «прорисовываются», круги/подписи проявляются,

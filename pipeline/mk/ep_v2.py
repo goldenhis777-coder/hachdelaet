@@ -1,0 +1,423 @@
+"""Сборка выпуска «Рынки» (стиль КриптоБоша) по карте монтажа и озвучке.
+
+    python3 pipeline/mk/ep_v2.py episodes/<ep> <out_dir> [--only 0,1,5] [--jobs 2]   # сегменты → out_dir/seg_NNN.mp4
+    python3 pipeline/mk/ep_v2.py episodes/<ep> <out_dir> --final                     # склейка + звук → out_dir/final.mp4
+
+Входы: audio/result_final.json (реплики и слова со временем), audio/voice_chain.wav (озвучка после цепочки №2),
+montage.json (что в кадре у каждой реплики), plan.json (параметры кадра у реплики), heygen_cuts.json (+ heygen.mp4, когда
+владелец пришлёт ролик HeyGen; до этого ведущий — фото по центру с медленным наездом, без губ).
+Сегмент = реплика: от её начала до начала следующей. Склейки — жёсткие, анимации внутри сегмента."""
+import json, math, os, subprocess, sys
+from multiprocessing import Pool
+import numpy as np, cv2
+from PIL import Image, ImageDraw, ImageFilter
+sys.path.insert(0, os.path.dirname(__file__)); sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+import brand_mock as B
+from brand_mock import W, H, F, INK, YEL, RED, GRN, GREY, ease_back, ease_out
+
+FPS = 30; WHITE = (255, 255, 255); NAME = os.environ.get("CHANNEL_NAME", "РЫНКИ")
+TVDIR = "samples/tv_scene/markets_01v2"; NEWSDIR = "samples/news/markets_01v2"
+
+
+def ease_in(u): u = min(max(u, 0), 1); return u ** 3
+def smooth(u): u = min(max(u, 0), 1); return u * u * (3 - 2 * u)
+
+
+def over(base, lay, x, y):
+    x, y = int(round(x)), int(round(y))
+    x0, y0 = max(0, x), max(0, y); x1, y1 = min(base.width, x + lay.width), min(base.height, y + lay.height)
+    if x1 <= x0 or y1 <= y0: return
+    base.alpha_composite(lay.crop((x0 - x, y0 - y, x1 - x, y1 - y)), (x0, y0))
+
+
+_tl = {}
+def tl(text, size, color):
+    k = (text, size, color)
+    if k not in _tl: _tl[k] = B.text_layer(text, size, color)
+    return _tl[k]
+
+
+def fit_size(text, max_w, size=250):
+    f = F(size, 900); w = ImageDraw.Draw(Image.new("RGBA", (4, 4))).textlength(text, font=f)
+    return int(size * min(1.0, max_w / max(w, 1)))
+
+
+def video_frames(path, start, dur, w=W, h=H):
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{max(0, start):.3f}", "-t", f"{dur:.3f}", "-i", path, "-an",
+                          "-vf", f"scale={w}:{h}:flags=lanczos", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.uint8).reshape(-1, h, w, 3)
+
+
+def vfps(path):
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=r_frame_rate,duration", "-of", "json", path],
+                       capture_output=True, text=True).stdout
+    s = json.loads(r)["streams"][0]; a, b = s["r_frame_rate"].split("/"); return float(a) / float(b), float(s.get("duration", 0) or 0)
+
+
+# ---------------- ведущий ----------------
+class Seg:
+    """Маска человека (MediaPipe selfie multiclass), сглаживание между кадрами."""
+    def __init__(self):
+        import mediapipe as mp
+        from mediapipe.tasks import python as mpt
+        from mediapipe.tasks.python import vision
+        self.mp = mp
+        opts = vision.ImageSegmenterOptions(base_options=mpt.BaseOptions(model_asset_path="models/selfie_multiclass_256x256.tflite"),
+                                            output_confidence_masks=True)
+        self.seg = vision.ImageSegmenter.create_from_options(opts); self.prev = None
+
+    def __call__(self, rgb):
+        r = self.seg.segment(self.mp.Image(image_format=self.mp.ImageFormat.SRGB, data=np.ascontiguousarray(rgb)))
+        m = 1 - np.squeeze(np.array(r.confidence_masks[0].numpy_view()))
+        if m.shape != (H, W): m = cv2.resize(m, (W, H))
+        m = np.clip((m - 0.35) / 0.3, 0, 1).astype(np.float32)
+        if self.prev is not None: m = 0.6 * m + 0.4 * self.prev
+        self.prev = m
+        return cv2.GaussianBlur(m, (0, 0), 2)
+
+
+_grad = (np.clip((np.arange(H) - H * 0.74) / (H * 0.26), 0, 1) * 120 / 255).astype(np.float32)[:, None, None]
+
+
+class Host:
+    """Кадры ведущего: из ролика HeyGen (heygen.mp4 + heygen_cuts.json) или, пока его нет, из фото по центру."""
+    def __init__(self, ep):
+        self.mp4 = os.path.join(ep, "heygen.mp4"); self.cuts = json.load(open(os.path.join(ep, "heygen_cuts.json")))
+        self.photo = None
+        if not os.path.exists(self.mp4):
+            im = Image.open("samples/images/fin_host01/center.png").convert("RGB")
+            self.photo = np.asarray(im.resize((W, H), Image.LANCZOS))
+
+    def frames(self, line, t0, n, zoom=1.0):
+        """n кадров ведущего для времени ролика t0.. (сек), зум по центру лица (лицо — середина кадра по x)."""
+        if self.photo is not None:
+            out = []
+            for k in range(n):
+                z = zoom * (1 + 0.025 * k / max(1, n))                     # медленный наезд
+                out.append(zoom_center(self.photo, z))
+            return out
+        c = next(c for c in self.cuts if line in c["lines"])
+        ft = c["file_t0"] + (t0 - c["ep_t0"])
+        frs = video_frames(self.mp4, ft, n / FPS + 0.2)
+        return [zoom_center(frs[min(len(frs) - 1, k)], zoom * (1 + 0.02 * k / max(1, n))) for k in range(n)]
+
+
+def zoom_center(a, z, cy=0.42):
+    if z <= 1.0005: out = a
+    else:
+        h, w = a.shape[:2]; cw, ch = int(w / z), int(h / z); x0 = (w - cw) // 2; y0 = int(min(h - ch, max(0, h * cy - ch * cy)))
+        out = cv2.resize(a[y0:y0 + ch, x0:x0 + cw], (W, H), interpolation=cv2.INTER_LINEAR)
+    return (out.astype(np.float32) * (1 - _grad)).clip(0, 255).astype(np.uint8)
+
+
+def with_fg(im, host, m):
+    fg = Image.fromarray(host).convert("RGBA"); fg.putalpha(Image.fromarray((m * 255).astype(np.uint8))); im.alpha_composite(fg)
+
+
+def behind_words(im, m, t, words, T, y=None):
+    """Слова за головой: левое выезжает справа налево из-за головы, правое — наоборот. Видно только снаружи силуэта."""
+    left, right = (words + ["", ""])[:2]
+    on_rows = m[200:700] > 0.5
+    xs = np.arange(W)
+    le_col = np.where(on_rows.any(1), np.where(on_rows, xs, W).min(1), 880); re_col = np.where(on_rows.any(1), np.where(on_rows, xs, 0).max(1), 1040)
+    head_l, head_r = int(np.percentile(le_col, 20)), int(np.percentile(re_col, 80))
+    y = y or 330
+    for word, col, side, t0 in ((left, WHITE, -1, 0.25), (right, YEL, +1, 0.45)):
+        if not word: continue
+        room = (head_l - 70) if side < 0 else (W - head_r - 70)
+        size = fit_size(word, max(260, room), 230); lay = tl(word, size, col)
+        u_in = (t - t0) / 0.5; u_out = (t - (T - 0.45)) / 0.35
+        if u_in <= 0: continue
+        x_fin = (head_l + 40 - lay.width) if side < 0 else (head_r - 40)
+        off = 420 * (1 - ease_back(u_in)) + 420 * ease_in(u_out)
+        x = x_fin - side * off
+        L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); over(L, lay, x, y - lay.height / 2)
+        im.alpha_composite(L)
+
+
+def tg_card():
+    c = Image.new("RGBA", (620, 250), (0, 0, 0, 0)); sh = Image.new("RGBA", c.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle((20, 34, 600, 236), 34, fill=(0, 0, 0, 90)); c.alpha_composite(sh.filter(ImageFilter.GaussianBlur(14)))
+    d = ImageDraw.Draw(c); d.rounded_rectangle((20, 20, 600, 222), 34, fill=(255, 255, 255, 255))
+    d.ellipse((50, 61, 170, 181), fill=(42, 171, 238, 255))
+    d.polygon([(82, 120), (146, 92), (134, 152), (116, 136), (104, 146), (104, 130), (130, 106), (96, 126)], fill=WHITE)
+    d.text((196, 92), "Телеграм-канал", font=F(42, 900), fill=INK, anchor="lm")
+    d.text((196, 148), "ссылка в описании", font=F(34, 700), fill=GREY, anchor="lm")
+    return c
+
+
+def r_host(seg, ctx, line, t0, T, spec, appearance):
+    n = int(round(T * FPS)); zoom = (1.0, 1.14)[appearance % 2]
+    frs = ctx["host"].frames(line, t0, n, zoom); sg = ctx["seg"]; sg.prev = None
+    need_mask = bool(spec.get("behind") or spec.get("tg") or spec.get("side"))
+    tgc = tg_card() if spec.get("tg") else None
+    for k in range(n):
+        t = k / FPS; fr = frs[k]; im = Image.fromarray(fr).convert("RGBA")
+        if need_mask:
+            m = sg(fr)
+            if spec.get("behind"): behind_words(im, m, t, spec["behind"], T)
+            if tgc is not None:
+                u = (t - spec.get("tg_at", 0.4)) / 0.5
+                if u > 0:
+                    s = 0.3 + 0.7 * ease_back(u); c = tgc.resize((int(tgc.width * s), int(tgc.height * s)), Image.LANCZOS)
+                    over(im, c, 430 - c.width / 2, 560 - c.height / 2 + 6 * math.sin(2 * math.pi * 0.35 * t))
+            with_fg(im, fr, m)
+        if spec.get("front"):
+            parts = [(txt, YEL if c == "y" else WHITE, 0.25 + 0.3 * j) for j, (txt, c) in enumerate(spec["front"])]
+            B.kinetic_line(t, parts, size=spec.get("size", 92), y=985, base=im, tag=False)
+        B.tg(im); yield im
+
+
+# ---------------- TradingView ----------------
+def r_tv(seg, ctx, line, t0, T, spec):
+    rec = os.path.join(TVDIR, spec["rec"] + ".mp4"); meta = json.load(open(os.path.join(TVDIR, spec["rec"] + ".json"), encoding="utf-8"))
+    cur = meta["cursor"]; clip = meta["clip_css"]; nrec = meta["frames"]; n = int(round(T * FPS))
+    # подгонка под реплику: длиннее — ускоряем (до 1.8×); короче — паузы между шагами (экран в этот момент неподвижен)
+    sp = min(1.8, max(1.0, (nrec - 1) / max(1, n - 8)))
+    frs = video_frames(rec, 0, nrec / FPS + 0.1)
+    fmap = [min(len(frs) - 1, int(j * sp)) for j in range(n)]
+    if nrec < n:
+        cuts = [st["f1"] for st in meta["log"] if "f1" in st and st.get("do") not in ("hold",)][:-1]   # после каждого шага
+        extra = n - nrec; per = extra // max(1, len(cuts) + 1); fmap = []
+        for f in range(nrec):
+            fmap.append(f)
+            if f in cuts: fmap += [f] * per
+        fmap += [nrec - 1] * (n - len(fmap)); fmap = [min(len(frs) - 1, f) for f in fmap[:n]]
+    cs = cursor_sprite(46); k = W / clip["width"]; ripple = []
+    for j in range(n):
+        t = j / FPS; fi = fmap[j]; view = Image.fromarray(frs[fi]).convert("RGBA")
+        if fi < len(cur):
+            cx, cy, dn = cur[fi]; px, py = cx * k, cy * k
+            if dn and (fi == 0 or not cur[max(0, fi - 1)][2]) and not any(r[2] == fi for r in ripple): ripple.append([px, py, fi, j])
+            dv = ImageDraw.Draw(view)
+            for rx, ry, _, j0 in ripple:
+                u = (j - j0) / 12
+                if 0 <= u <= 1: r = 12 + 30 * u; dv.ellipse((rx - r, ry - r, rx + r, ry + r), outline=YEL + (int(230 * (1 - u)),), width=5)
+            view.alpha_composite(cs if not dn else cs.resize((int(cs.width * 0.88), int(cs.height * 0.88)), Image.LANCZOS), (int(px), int(py)))
+        z = 1.04 - 0.04 * ease_out(t / 0.5)
+        if z > 1.0005:
+            zw, zh = int(W * z), int(H * z); view = view.resize((zw, zh), Image.LANCZOS).crop(((zw - W) // 2, (zh - H) // 2, (zw - W) // 2 + W, (zh - H) // 2 + H))
+        if spec.get("pill"): pill(view, spec["pill"], t)
+        yield view
+
+
+def cursor_sprite(h=34):
+    s = 4; pts = [(0, 0), (0, 25), (6, 19), (10, 29), (14, 27), (10, 18), (18, 18)]
+    im = Image.new("RGBA", (24 * s, 34 * s), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    P = [(x * s + 2 * s, y * s + 2 * s) for x, y in pts]; d.polygon(P, fill=(255, 255, 255, 255), outline=(0, 0, 0, 255), width=int(1.6 * s))
+    sh = Image.new("RGBA", im.size, (0, 0, 0, 0)); ImageDraw.Draw(sh).polygon([(x + 3 * s, y + 4 * s) for x, y in P], fill=(0, 0, 0, 110))
+    out = Image.new("RGBA", im.size, (0, 0, 0, 0)); out.alpha_composite(sh.filter(ImageFilter.GaussianBlur(2 * s))); out.alpha_composite(im)
+    return out.resize((int(out.width * h / out.height), h), Image.LANCZOS)
+
+
+def pill(im, text, t):
+    u = (t - 0.3) / 0.4
+    if u <= 0: return
+    f = F(44, 900); d = ImageDraw.Draw(im); w = d.textlength(text, font=f) + 56
+    x0 = W / 2 - w / 2; y0 = 108 - 40 * (1 - ease_out(u))
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dl = ImageDraw.Draw(lay)
+    dl.rounded_rectangle((x0, y0, x0 + w, y0 + 76), 38, fill=YEL + (int(255 * min(1, u * 2)),))
+    dl.text((W / 2, y0 + 38), text, font=f, fill=INK, anchor="mm"); im.alpha_composite(lay)
+
+
+# ---------------- новости ----------------
+def r_news(seg, ctx, line, t0, T, spec):
+    import news_card as N
+    bg = ctx["bg"]
+    if spec.get("stack"):
+        items = [N.News(NEWSDIR, i) for i in spec["stack"]]; dirs = [(-1400, 200), (1400, -100), (0, 900)]
+        step = min(1.3, (T - 1.2) / max(1, len(items)))
+        for k in range(int(round(T * FPS))):
+            t = k / FPS; im = bg.copy()
+            for i, nw in enumerate(items):
+                ts = 0.1 + i * step; u = (t - ts) / 0.5
+                if u <= 0: continue
+                win, _, _, _ = N.window(nw, [ease_out((t - ts - 0.55) / 0.7), 0], 1180, 640, 0)
+                fx, fy = dirs[i]; e = ease_back(u)
+                cx = W / 2 + [-260, 230, 0][i] + fx * (1 - e); cy = H / 2 + [-150, -20, 140][i] + fy * (1 - e)
+                rot = [-5, 4, -1.5][i] + 10 * (1 - ease_out(u)) * (1 if i % 2 else -1)
+                N.put_win(im, win, cx, cy, rot=rot, scale=0.74)
+            yield im
+        return
+    nw = N.News(NEWSDIR, spec["id"]); width, view_h = spec.get("width", 1400), spec.get("view_h", 800)
+    sc_to = N.scroll_to(nw, 1, width, view_h) if nw.groups > 1 else 0.0
+    # маркер по заголовку сразу, прокрутка и маркер по тексту — к середине реплики
+    tm = spec.get("t_body", max(1.6, T * 0.45))
+    for k in range(int(round(T * FPS))):
+        t = k / FPS; im = bg.copy()
+        p = [ease_out((t - 0.55) / 0.7), ease_out((t - tm - 0.3) / 0.8)]
+        sc = sc_to * smooth((t - (tm - 1.2)) / 1.3)
+        win, _, _, _ = N.window(nw, p, width, view_h, sc)
+        u = t / 0.5; dy = 700 * (1 - ease_back(u)); rot = -4 * (1 - ease_out(u)) + 0.6
+        N.put_win(im, win, W / 2, H / 2 + 10 + dy, rot=rot, scale=1 + 0.035 * ease_out(max(0, t - 0.5) / max(0.5, T - 0.5)))
+        yield im
+
+
+# ---------------- Veo-сценка (жёлтая обводка) ----------------
+def r_veo(seg, ctx, line, t0, T, spec):
+    import scene_frames as SF
+    fps, dur = vfps(spec["clip"]); a = spec.get("start", 0.0); b = spec.get("end", dur)
+    frs = video_frames(spec["clip"], a, b - a); n = int(round(T * FPS)); rate = len(frs) / n   # растянуть/сжать под реплику
+    for k in range(n):
+        t = k / FPS; fr = frs[min(len(frs) - 1, int(k * rate))]
+        u = ease_out(t / 0.45); sc = 1.0 - 0.14 * u
+        yield SF.v_yellow(fr, t, scale=sc, prog=ease_out((t - 0.25) / 0.7)) if t < 1.0 else SF.v_yellow(fr, t)
+
+
+# ---------------- карточки ----------------
+def card_box(im, box, r=34, fill=(255, 255, 255)): B.card(im, box, radius=r, fill=fill)
+
+
+def counter_text(v, fmt): return fmt.format(v).replace(",", " ")
+
+
+def r_card(seg, ctx, line, t0, T, spec):
+    bg = ctx["bg"]; typ = spec["type"]; n = int(round(T * FPS))
+    for k in range(n):
+        t = k / FPS; im = bg.copy(); d = ImageDraw.Draw(im)
+        if typ == "big":                                      # одна большая цифра + подпись (+ вторая строка)
+            u = (t - 0.15) / 0.9; v = spec["from"] + (spec["to"] - spec["from"]) * ease_out(u)
+            card_box(im, (360, 250, 1560, 830)); d = ImageDraw.Draw(im)
+            d.text((W / 2, 340), spec["title"], font=F(54, 800), fill=GREY, anchor="mm")
+            txt = spec.get("prefix", "") + counter_text(v, spec.get("fmt", "{:,.0f}")) + spec.get("suffix", "")
+            B.put(im, tl(txt, fit_size(txt, 1080, 190), (14, 14, 16)), W / 2, 480 if spec.get("bar") else 540, scale=0.7 + 0.3 * ease_back(min(1, t / 0.35)))
+            us = (t - 1.0) / 0.4
+            if us > 0 and spec.get("sub"):
+                B.put(im, tl(spec["sub"], 58, (225, 29, 46) if spec.get("sub_red", True) else (14, 14, 16)), W / 2, 760 if spec.get("bar") else 730, alpha=min(1, us * 2.5), dy=40 * (1 - ease_out(us)))
+            if spec.get("bar"):                               # шкала (индекс страха 0..100)
+                x0, x1, y0 = 520, 1400, 660; d = ImageDraw.Draw(im)
+                for i in range(100):
+                    c = tuple(int(a + (b - a) * i / 99) for a, b in zip((225, 29, 46), (22, 163, 74)))
+                    d.rectangle((x0 + (x1 - x0) * i / 100, y0, x0 + (x1 - x0) * (i + 1) / 100 + 1, y0 + 26), fill=c)
+                px = x0 + (x1 - x0) * v / 100; d.polygon([(px, y0 - 6), (px - 18, y0 - 34), (px + 18, y0 - 34)], fill=INK)
+        elif typ == "list":                                   # нумерованные пункты появляются по очереди (машинка)
+            items = spec["items"]; gap = min(1.1, (T - 1.0) / max(1, len(items)))
+            x0, y_top = 330, H / 2 - len(items) * 80 + 40
+            card_box(im, (250, y_top - 60, 1670, y_top + len(items) * 160 + 20)); d = ImageDraw.Draw(im)
+            if spec.get("title"): d.text((W / 2, y_top - 130), spec["title"], font=F(70, 900), fill=INK, anchor="mm")
+            for i, it in enumerate(items):
+                ts = 0.2 + i * gap; y = y_top + 30 + i * 160
+                if t < ts: continue
+                icon = it.get("icon") if isinstance(it, dict) else None; txt = it["text"] if isinstance(it, dict) else it
+                nch = int(len(txt) * min(1, (t - ts) / max(0.3, len(txt) * 0.035)))
+                if icon:
+                    ic = icon_img(icon, 130); B.put(im, ic, x0 + 50, y + 40, scale=0.5 + 0.5 * ease_back((t - ts) / 0.4))
+                else: B.num(d, x0 + 40, y + 40, i + 1, r=38)
+                d.text((x0 + 140, y + 40), txt[:nch], font=F(72, 900), fill=INK, anchor="lm")
+                if spec.get("strike") and t > ts + len(txt) * 0.035 + 0.25:
+                    us = min(1, (t - ts - len(txt) * 0.035 - 0.25) / 0.3); tw = d.textlength(txt, font=F(72, 900))
+                    d.line((x0 + 130, y + 44, x0 + 130 + (tw + 20) * us, y + 44), fill=RED, width=12)
+        elif typ == "grid":                                   # 2–4 карточки-причины с 3D-объектами
+            items = spec["items"]; nn = len(items); cw = 400; gx = (W - nn * cw - (nn - 1) * 40) / 2
+            for i, it in enumerate(items):
+                ts = 0.15 + i * min(0.55, (T - 1.2) / nn); u = (t - ts) / 0.45
+                if u <= 0: continue
+                x = gx + i * (cw + 40); yo = 260 * (1 - ease_back(u))
+                card_box(im, (x, 290 + yo, x + cw, 790 + yo)); d = ImageDraw.Draw(im)
+                ic = icon_img(it["icon"], 230); B.put(im, ic, x + cw / 2, 470 + yo, scale=0.6 + 0.4 * ease_back(u))
+                d.text((x + cw / 2, 680 + yo), it["text"], font=F(fit_size(it["text"], cw - 50, 56), 900), fill=INK, anchor="mm")
+                if it.get("sub"): d.text((x + cw / 2, 740 + yo), it["sub"], font=F(34, 700), fill=GREY, anchor="mm")
+        elif typ == "leverage":                               # плечо: ×5 / ×50 / ×100 → падение до ликвидации
+            rows = spec["rows"]; card_box(im, (300, 170, 1620, 910)); d = ImageDraw.Draw(im)
+            d.text((W / 2, 250), spec.get("title", "100 000 ₽ НА ДЕПОЗИТЕ"), font=F(56, 900), fill=INK, anchor="mm")
+            for i, (lev, pct) in enumerate(rows):
+                ts = 0.4 + i * min(1.4, (T - 1.5) / len(rows)); u = (t - ts) / 0.5; y = 380 + i * 170
+                if u <= 0: continue
+                d.text((420, y + 45), f"×{lev}", font=F(96, 900), fill=INK, anchor="lm")
+                x0, x1 = 680, 1500; d.rounded_rectangle((x0, y + 20, x1, y + 70), 25, fill=(232, 232, 236))
+                fill = x0 + (x1 - x0) * min(1, pct / 20) * ease_out(u)
+                d.rounded_rectangle((x0, y + 20, max(x0 + 50, fill), y + 70), 25, fill=RED)
+                d.text((x1, y + 110), f"депозит сгорает при −{pct:g}%", font=F(40, 800), fill=RED, anchor="rm")
+        elif typ == "strategy":
+            card_box(im, (300, 200, 1620, 880)); d = ImageDraw.Draw(im)
+            coin = icon_img("coin_btc", 260); B.put(im, coin, 500, 470, scale=0.6 + 0.4 * ease_back(min(1, t / 0.4)))
+            d.text((720, 330), "STRATEGY", font=F(60, 900), fill=GREY, anchor="lm")
+            u = ease_out((t - 0.2) / 1.0); v = 851305 * u
+            d.text((720, 450), f"{v:,.0f} BTC".replace(",", " "), font=F(110, 900), fill=INK, anchor="lm")
+            if t > 1.2:
+                us = ease_out((t - 1.2) / 0.4); d.text((720, 570), "средняя цена покупки", font=F(44, 700), fill=GREY, anchor="lm")
+                B.put(im, tl("$75 446", 100, (14, 14, 16)), 720 + 220, 670, alpha=us)
+            if spec.get("below") and t > 2.4:
+                us = ease_out((t - 2.4) / 0.4); B.put(im, tl("цена ниже с 8 ноября", 56, (225, 29, 46)), W / 2, 800, alpha=us, dy=30 * (1 - us))
+        yield im
+
+
+_icons = {}
+def icon_img(name, h):
+    k = (name, h)
+    if k in _icons: return _icons[k]
+    p = f"assets/fx/3dicons/{name}_color.webp"
+    if os.path.exists(p):
+        from fx.chroma import key_white, trim
+        a = np.asarray(Image.open(p).convert("RGB")); rgba = trim(key_white(a))
+        im = Image.fromarray(rgba) if isinstance(rgba, np.ndarray) else rgba
+    else:
+        from fx.chroma import auto_key, trim
+        src = {"coin_btc": "samples/royal/fx_objects/coin_btc.jpg", "moneybag": "samples/royal/fx_objects/moneybag.jpg",
+               "bear": "samples/royal/fx_objects/bear2.jpg", "bull": "samples/royal/fx_objects/bull.jpg",
+               "whale": "samples/royal/fx_objects/whale.jpg", "piggy": "samples/royal/fx_objects/piggy.jpg"}[name]
+        rgba = trim(auto_key(np.asarray(Image.open(src).convert("RGB")))); im = Image.fromarray(rgba) if isinstance(rgba, np.ndarray) else rgba
+    im = im.convert("RGBA"); im = im.resize((max(1, int(im.width * h / im.height)), h), Image.LANCZOS); _icons[k] = im; return im
+
+
+# ---------------- сборка ----------------
+def load(ep):
+    res = json.load(open(os.path.join(ep, "audio", "result_final.json"))); mont = json.load(open(os.path.join(ep, "montage.json")))
+    plan = {int(k): v for k, v in json.load(open(os.path.join(ep, "plan.json"), encoding="utf-8")).items()}
+    L = res["lines"]; total = res["duration_seconds"]
+    bounds = [0.0] + [round(L[i]["start"] - 0.06, 3) for i in range(1, len(L))] + [round(total + 0.4, 3)]
+    # кадры считаем от общей сетки, чтобы склейка не «плыла»
+    fb = [int(round(b * FPS)) for b in bounds]
+    app = {}; c = 0
+    for i, m in enumerate(mont):
+        if m["kind"] == "host" and (i == 0 or mont[i - 1]["kind"] != "host"): c += 1
+        app[i] = c
+    return L, mont, plan, fb, app
+
+
+def render_seg(args):
+    ep, out_dir, i = args
+    L, mont, plan, fb, app = load(ep)
+    n = fb[i + 1] - fb[i]; T = n / FPS; t0 = fb[i] / FPS; kind = mont[i]["kind"]; spec = plan.get(i, {})
+    ctx = {"bg": B.background(NAME), "host": Host(ep), "seg": Seg() if kind == "host" else None}
+    gen = {"host": lambda: r_host(None, ctx, i, t0, T, spec, app[i]), "tv": lambda: r_tv(None, ctx, i, t0, T, spec),
+           "news": lambda: r_news(None, ctx, i, t0, T, spec), "veo": lambda: r_veo(None, ctx, i, t0, T, spec),
+           "card": lambda: r_card(None, ctx, i, t0, T, spec)}[spec.get("as", kind)]()
+    out = os.path.join(out_dir, f"seg_{i:03d}.mp4")
+    enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+                            "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
+    k = 0; last = None
+    for im in gen:
+        if k >= n: break
+        last = im.convert("RGB").tobytes(); enc.stdin.write(last); k += 1
+    while k < n: enc.stdin.write(last); k += 1                # недостающие кадры — последний кадр
+    enc.stdin.close(); enc.wait(); return i, n
+
+
+def final(ep, out_dir):
+    L, mont, plan, fb, app = load(ep)
+    lst = os.path.join(out_dir, "list.txt")
+    open(lst, "w").write("".join(f"file 'seg_{i:03d}.mp4'\n" for i in range(len(L))))
+    out = os.path.join(out_dir, "final.mp4")
+    # звук: озвучка + тихий собственный звук Veo-сценок (толпа, уведомления) под голосом
+    ins = ["-f", "concat", "-safe", "0", "-i", lst, "-i", os.path.join(ep, "audio", "voice_chain.wav")]; fl = []; mix = ["[1:a]"]
+    for i, m in enumerate(mont):
+        spec = plan.get(i, {})
+        if m["kind"] != "veo" or not spec.get("clip"): continue
+        k = len(ins) // 2; T = (fb[i + 1] - fb[i]) / FPS; ms = int(fb[i] / FPS * 1000)
+        ins += ["-ss", f"{spec.get('start', 0):.2f}", "-i", spec["clip"]]
+        fl.append(f"[{k}:a]atrim=0:{T:.2f},afade=t=in:d=0.3,afade=t=out:st={max(0, T - 0.6):.2f}:d=0.6,volume=0.16,adelay={ms}|{ms}[s{k}]"); mix.append(f"[s{k}]")
+    fc = ";".join(fl + [f"{''.join(mix)}amix=inputs={len(mix)}:normalize=0:duration=first,alimiter=limit=0.95[a]"])
+    subprocess.run(["ffmpeg", "-v", "error", "-y", *ins, "-filter_complex", fc, "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac",
+                    "-b:a", "192k", "-shortest", "-movflags", "+faststart", out], check=True)
+    print(out)
+
+
+if __name__ == "__main__":
+    ep, out_dir = sys.argv[1].rstrip("/"), sys.argv[2]; os.makedirs(out_dir, exist_ok=True)
+    if "--final" in sys.argv: final(ep, out_dir); sys.exit()
+    L = load(ep)[0]; idx = list(range(len(L)))
+    if "--only" in sys.argv: idx = [int(x) for x in sys.argv[sys.argv.index("--only") + 1].split(",")]
+    jobs = int(sys.argv[sys.argv.index("--jobs") + 1]) if "--jobs" in sys.argv else 2
+    with Pool(jobs) as p:
+        for i, n in p.imap_unordered(render_seg, [(ep, out_dir, i) for i in idx]): print(f"seg {i:03d}: {n} кадров", flush=True)
