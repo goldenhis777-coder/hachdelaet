@@ -126,15 +126,20 @@ def fit_map(an, rows, log=False):
     yt = np.array([c[1] for c in C], float); yb = np.array([c[2] for c in C], float)
     hi = np.array([r[2] for r in rows]); lo = np.array([r[3] for r in rows])
     f = np.log if log else (lambda v: v)
-    best = None
+    best = None; Y = np.concatenate([yt, yb])
     for o in range(0, len(rows) - idx[-1]):
-        ph = f(hi[o + idx]); pl = f(lo[o + idx]); P = np.concatenate([ph, pl]); Y = np.concatenate([yt, yb])
+        ph = f(hi[o + idx]); pl = f(lo[o + idx]); P = np.concatenate([ph, pl])
         A = np.vstack([P, np.ones_like(P)]).T; (a, b), *_ = np.linalg.lstsq(A, Y, rcond=None)
         if a >= 0: continue                                # цена вверх — y вниз
-        res = np.sqrt(np.mean((A @ [a, b] - Y) ** 2))
-        if best is None or res < best[0]: best = (res, o, a, b)
+        med = float(np.median(np.abs(A @ [a, b] - Y)))   # устойчиво к выбросам (фитили, подписи, крестик)
+        if best is None or med < best[0]: best = (med, o, a, b, A)
     if best is None: return None
-    res, o, a, b = best
+    med, o, a, b, A = best
+    for _ in range(2):                                     # уточнить по «хорошим» свечам
+        e = np.abs(A @ [a, b] - Y); keep = e < max(4.0, 2.5 * np.median(e))
+        (a, b), *_ = np.linalg.lstsq(A[keep], Y[keep], rcond=None)
+    e = np.abs(A @ [a, b] - Y); res = float(np.median(e)); inl = float((e < 6).mean())
+    if inl < 0.6: res = max(res, 99.0)
     A = np.vstack([idx, np.ones_like(idx)]).T; (k, x0), *_ = np.linalg.lstsq(A, cx, rcond=None)
     return {"res": float(res), "o": int(o), "a": float(a), "b": float(b), "k": float(k), "x0": float(x0), "log": log,
             "n": int(idx[-1] + 1), "W": an["W"], "H": an["H"]}
@@ -169,7 +174,7 @@ def analyze(R, rows, log, tf_sec, tag):
     p = f"/tmp/tvscene_{tag}.jpg"; R.shot(p); an = candles(p)
     if not an: R.log.append({"map_fail": "нет свечей"}); return None
     m = fit_map(an, rows, log)
-    if not m or m["res"] > 6:
+    if not m or m["res"] > 4:
         R.log.append({"map_fail": m and round(m["res"], 2), "candles": len(an["c"]), "rows": len(rows)}); return None
     return Map(m, rows, R.clip, tf_sec)
 
