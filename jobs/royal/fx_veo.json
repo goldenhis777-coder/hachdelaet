@@ -12,6 +12,17 @@
     "duration_sec": 8,
     "start_image_file": "samples/royal/fx_objects/bull.jpg"
    }
+  },
+  {
+   "id": "bear",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Static locked-off camera, no camera movement, no zoom. The cartoon bear roars angrily at the camera, shakes its raised front paws with claws out, stomps one foot and growls, staying in place. The character stays in the center of the frame and fully visible the whole time. The background stays a perfectly flat, uniform, pure chroma key green (#00FF00) for the entire clip: no floor, no shadows, no dust, no particles, no other objects. Keep exactly the same character design, proportions, colors and glossy clay-like 3D render style as in the image. Smooth, bouncy cartoon animation. No text, no captions.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/fx_objects/bear2.jpg"
+   }
   }
  ]
 }
