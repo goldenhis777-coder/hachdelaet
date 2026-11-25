@@ -26,7 +26,8 @@ jobs:
       - name: Seed-VC (CPU)
         run: |
           sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg libsndfile1 portaudio19-dev > /dev/null
-          if [ -d /tmp/seed-vc/.git ]; then echo "repo from cache"; else rm -rf /tmp/seed-vc; git clone -q --depth 1 https://github.com/Plachtaa/seed-vc /tmp/seed-vc; fi
+          mkdir -p /tmp/seed-vc; ls /tmp/seed-vc/checkpoints 2>/dev/null | head -3 || true
+          git clone -q --depth 1 https://github.com/Plachtaa/seed-vc /tmp/sv && cp -a /tmp/sv/. /tmp/seed-vc/
           pip -q install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
           grep -viE "^(torch|torchaudio|torchvision)([=<> ]|$)|--extra-index-url|FreeSimpleGUI|sounddevice" /tmp/seed-vc/requirements.txt > /tmp/req.txt || true
           cat /tmp/req.txt
