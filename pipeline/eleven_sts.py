@@ -45,7 +45,9 @@ def multipart(fields, files):
 
 
 def subscription():
-    s = req("GET", "/user/subscription")
+    try: s = req("GET", "/user/subscription")
+    except RuntimeError as e:
+        print("::notice::тариф не прочитать (у ключа нет права user_read) — не мешает работе", flush=True); return {}
     used, lim = s.get("character_count"), s.get("character_limit")
     print(f"::notice::ElevenLabs: тариф {s.get('tier')}, статус {s.get('status')}, кредиты {used}/{lim} "
           f"(осталось {None if lim is None else lim - used})", flush=True)
@@ -56,6 +58,8 @@ def ensure_voice(vid, owner=None, name=None):
     try:
         v = req("GET", f"/voices/{vid}"); print(f"::notice::голос доступен: {v.get('name')}", flush=True); return True
     except RuntimeError as e:
+        if "missing_permissions" in str(e):
+            print("::notice::список голосов не прочитать (нет права voices_read) — пробую конвертировать сразу", flush=True); return True
         print("голоса нет в «Моих голосах»:", str(e)[:200], flush=True)
     if not owner: print("::error::нет public_owner_id — добавьте голос в ElevenLabs → Voice Library → Add to my voices"); return False
     body = json.dumps({"new_name": name or vid}).encode()
