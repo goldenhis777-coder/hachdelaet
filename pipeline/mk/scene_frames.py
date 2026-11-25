@@ -80,6 +80,15 @@ def v_brand_corners(fr, t=0, L=120, th=10):
     return im
 
 
+def scene_yellow(clip, T=None, start=0.0, fps=30):
+    """ВЫБРАННОЕ оформление (владелец 25.11.2026): кадр из полного экрана «отъезжает» в рамку, жёлтая обводка прорисовывается по периметру."""
+    frs = A.clip_frames(clip, start, (T or 8.0) + 0.1); T = T or len(frs) / 24
+    for k in range(int(T * fps)):
+        t = k / fps; fr = frs[min(len(frs) - 1, int(t * 24))]
+        u = B.ease_out(t / 0.45); sc = 1.0 - 0.14 * u
+        yield v_yellow(fr, t, scale=sc, prog=B.ease_out((t - 0.25) / 0.7)) if u < 1 or t < 1.0 else v_yellow(fr, t)
+
+
 VARIANTS = [("1", v_full), ("2", v_cinema), ("3", v_yellow), ("4", v_photo), ("5", v_card_brand), ("6", v_brand_corners)]
 
 if __name__ == "__main__":
