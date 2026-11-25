@@ -1,0 +1,33 @@
+{
+ "url": "https://ppt.ru/news/kriptovalyuta/torgi-kriptovalyutoy-na-rossiyskikh-birzhakh-smogut-nachatsya-s-22-noyabrya",
+ "title": "Торги криптовалютой на российских биржах смогут начаться с 22 ноября",
+ "h1": {
+  "x": 608,
+  "y": 969.3125,
+  "w": 1492,
+  "h": 168
+ },
+ "lede": {
+  "x": 608,
+  "y": 1461.3125,
+  "w": 1492,
+  "h": 60
+ },
+ "logo": {
+  "x": 0,
+  "y": 0,
+  "w": 298,
+  "h": 120
+ },
+ "marks": [
+  {
+   "phrase": "с 22 ноября",
+   "x": 1178.375,
+   "y": 1053.3125,
+   "w": 393.4375,
+   "h": 84
+  }
+ ],
+ "scale": 2,
+ "height_css": 940
+}
