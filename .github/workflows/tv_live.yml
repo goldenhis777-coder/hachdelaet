@@ -1,0 +1,31 @@
+name: tv_live
+on:
+  push:
+    paths: ["jobs/tv_live/**"]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: tv_live, cancel-in-progress: false }
+jobs:
+  rec:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Playwright + Chromium
+        run: |
+          pip install -q playwright numpy pillow
+          python -m playwright install --with-deps chromium >/dev/null
+          sudo apt-get install -y -q fonts-noto-core >/dev/null
+      - name: Record live TradingView (jobs/tv_live/*.json)
+        run: python3 pipeline/tv_live.py || echo "::warning::часть записей не удалась"
+      - name: Commit cursor json
+        run: |
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add samples/tv_live 2>/dev/null && git commit -q -m "tv_live: курсор и журнал записи" || echo nothing
+          git pull -q --rebase && git push -q
+      - name: Push videos to a branch (mp4 в .gitignore)
+        if: always()
+        run: |
+          shopt -s globstar nullglob; f=(samples/tv_live/**/*.mp4); [ ${#f[@]} -gt 0 ] || exit 0
+          b=media/tvlive-${{ github.run_id }}; git checkout -q -b "$b"; git add -f "${f[@]}"; git commit -q -m "tv_live videos"
+          git push -q origin "$b"; echo "::notice::videos → $b (${#f[@]} шт.)"

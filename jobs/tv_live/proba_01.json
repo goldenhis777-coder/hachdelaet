@@ -1,0 +1,4 @@
+{"out_dir": "samples/tv_live/proba_01",
+ "items": [
+  {"id": "btc_live", "symbol": "BITSTAMP:BTCUSD", "interval": "D", "range": "12M", "theme": "dark", "locale": "ru", "script": ["pan", "zoom", "trend", "long"]}
+ ]}
