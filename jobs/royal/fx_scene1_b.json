@@ -1,0 +1,30 @@
+{
+ "out_dir": "samples/royal/fx_scene1",
+ "concurrency": 2,
+ "steps": [
+  {
+   "id": "cart_end",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/fx_scene1/cart_start.png"
+    ],
+    "prompt": "The SAME scene, same stage, same camera angle, same characters and the same glossy clay 3D style as in the reference image, a few seconds later: the giant golden coin has cracked in half and is crumbling into pieces, the huge trading screen behind it now shows a massive red candle crashing down to the bottom and the whole chart is red, the lighting turned dim and cold red, the confetti is gone, green banknotes fly away into the air. The small clay traders stand devastated: empty money bags lying on the floor, pockets turned inside out, one holding his head with both hands, one staring at his phone with a red chart, one sitting on the floor. Sad, shocked faces. No text, no letters, no numbers, no real logos."
+   }
+  },
+  {
+   "id": "real_end",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/fx_scene1/real_start.jpg"
+    ],
+    "prompt": "The SAME place, same camera angle and the same crowd of retail traders as in the reference image, minutes later: the giant LED wall now shows a huge red candle crashing the chart down, the golden coin on the screen has cracked and shattered, the whole hall is bathed in red light. The traders are shocked and devastated: hands on heads, staring at phones with red charts, some sitting on the floor, cash scattered on the floor. Cinematic photorealistic film still, faces partly turned or in silhouette, no celebrities. No text, no letters, no numbers, no real logos."
+   }
+  }
+ ]
+}
