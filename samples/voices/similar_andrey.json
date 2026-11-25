@@ -1,8 +1,141 @@
 {
  "status": "completed",
  "result": {
-  "files": [
-   "storage/2089/orders/01a211d4-39ae-705c-b5b2-5e7300afa2ca/output/chunks/0/result.json"
+  "found": true,
+  "voice_id": "lsAmGFzUYusakA482527",
+  "score": 0.6764893531799316,
+  "probability": 83.1,
+  "margin": 0.2222159504890442,
+  "threshold": 0.6679319560527801,
+  "windows": 8,
+  "speech_ratio": 0.94352,
+  "consistency": 0.7704516649246216,
+  "reliable": true,
+  "duration": 50.0,
+  "source_duration": 50.0,
+  "truncated": false,
+  "elapsed_ms": 1215.5,
+  "hits": [
+   {
+    "voice_id": "lsAmGFzUYusakA482527",
+    "score": 0.6764893531799316,
+    "probability": 83.1,
+    "name": "Andrey Permikin - Expressive and Natural",
+    "gender": "male",
+    "accent": "standard",
+    "language": "ru",
+    "category": "professional",
+    "cloned_by_count": 11190,
+    "preview_url": "https://storage.googleapis.com/eleven-public-prod/database/user/9JHZGs0qb7OHejl8Ntmari6ARLu2/voices/lsAmGFzUYusakA482527/pioyWA1IhJAXjCkF7PiH.mp3"
+   },
+   {
+    "voice_id": "MWyJiWDobXN8FX3CJTdE",
+    "score": 0.45427340269088745,
+    "probability": 30.5,
+    "name": "Oleg - Calm, Natural and Clear",
+    "gender": "male",
+    "accent": "standard",
+    "language": "ru",
+    "category": "professional",
+    "cloned_by_count": 71472,
+    "preview_url": "https://storage.googleapis.com/eleven-public-prod/database/user/0ImSdBa7cse6BJyY1DNvKHDOodf1/voices/MWyJiWDobXN8FX3CJTdE/fce24e64-e306-4504-81e5-afb1615726d0.mp3"
+   },
+   {
+    "voice_id": "nPp39J2088saeyQdcbVD",
+    "score": 0.42889344692230225,
+    "probability": 25.0,
+    "name": "Harun - Confident Technical Nerd",
+    "gender": "male",
+    "accent": "istanbul",
+    "language": "tr",
+    "category": "professional",
+    "cloned_by_count": 1360,
+    "preview_url": "https://api.us.elevenlabs.io/v1/voices/nPp39J2088saeyQdcbVD/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ1c2VyX2lkIjoiSk1RRncwRXRhM1h3b0pyYnMwd3Yyc2tGd2w1MyIsImZpbGVuYW1lIjoicUJja1ZnOTA0WURLNVJiTUdiVjkubXAzIiwidGltZXN0YW1wIjoxNzg1MTM1NjAwMDAwMDAwfQ%3D%3D"
+   },
+   {
+    "voice_id": "k4pwbpzo9LzBgpVEqamn",
+    "score": 0.4075254201889038,
+    "probability": 20.9,
+    "name": "Kamil - Balanced and Reflective",
+    "gender": "male",
+    "accent": "standard",
+    "language": "pl",
+    "category": "professional",
+    "cloned_by_count": 1883,
+    "preview_url": "https://storage.googleapis.com/eleven-public-prod/database/user/1O2gg7cVJ6dpGMrUVxUd3AyQCVa2/voices/k4pwbpzo9LzBgpVEqamn/ec970906-3d9c-4b79-adab-acd3bb2db156.mp3"
+   },
+   {
+    "voice_id": "TgOeD7klye637sG2MesF",
+    "score": 0.4029633402824402,
+    "probability": 20.1,
+    "name": "Hiro",
+    "gender": "male",
+    "accent": "standard",
+    "language": "ja",
+    "category": "professional",
+    "cloned_by_count": 731,
+    "preview_url": "https://storage.googleapis.com/eleven-public-prod/database/user/VgstuH4Pmbc2YuV3KhkrLk10zLq1/voices/TgOeD7klye637sG2MesF/0fMpF8iInjpVzMkHvOsl.mp3"
+   },
+   {
+    "voice_id": "HF0hjxElqeS2vwmlzj6g",
+    "score": 0.39986175298690796,
+    "probability": 19.6,
+    "name": "Jamie",
+    "gender": "male",
+    "accent": "british",
+    "language": "en",
+    "category": "professional",
+    "cloned_by_count": 2230,
+    "preview_url": "https://storage.googleapis.com/eleven-public-prod/database/user/j8w7iDsn56OfjjQApeWrTpQiobn1/voices/HF0hjxElqeS2vwmlzj6g/9lINyDEGPbxY9ElApgbg.mp3"
+   },
+   {
+    "voice_id": "IpCcRCVYm2nsZJjBFn4H",
+    "score": 0.3967169523239136,
+    "probability": 19.0,
+    "name": "Cristiano - Hopeful, Calm and Natural",
+    "gender": "male",
+    "accent": "portuguese",
+    "language": "en",
+    "category": "professional",
+    "cloned_by_count": 27830,
+    "preview_url": "https://storage.googleapis.com/eleven-public-prod/rR7aHecIupOZWwsJyl1CvrOMoTE3/voices/IpCcRCVYm2nsZJjBFn4H/4b78b95a-bef6-4882-b797-1e9d5dff7320.mp3"
+   },
+   {
+    "voice_id": "A6CfBSp8JazAJyTxRmON",
+    "score": 0.39485248923301697,
+    "probability": 18.7,
+    "name": "Rodrigo",
+    "gender": "male",
+    "accent": "european",
+    "language": "pt",
+    "category": "professional",
+    "cloned_by_count": 153,
+    "preview_url": "https://api.us.elevenlabs.io/v1/voices/A6CfBSp8JazAJyTxRmON/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ3b3Jrc3BhY2VfaWQiOiI2YTdlNzNhZTFhNWU0YmRiOGE5Y2E5YTdjOTg5Yjg2MyIsImZpbGVuYW1lIjoiZkRodVM3amRud1FhdmdUZUVkNkEubXAzIiwidGltZXN0YW1wIjoxNzg1MTM1NjAwMDAwMDAwfQ%3D%3D"
+   },
+   {
+    "voice_id": "sOeuOvw0rPHlDRwXJTbg",
+    "score": 0.38485389947891235,
+    "probability": 17.1,
+    "name": "Roman - Velvet Horizon",
+    "gender": "male",
+    "accent": "standard",
+    "language": "ru",
+    "category": "professional",
+    "cloned_by_count": 457,
+    "preview_url": "https://storage.googleapis.com/eleven-public-prod/database/workspace/2aa42fe1010c4250988795f648bb4a37/voices/sOeuOvw0rPHlDRwXJTbg/94aae2ef-642c-49d4-9f29-9e2161efc072.mp3"
+   },
+   {
+    "voice_id": "JgRkiumy1Qg5V0slai3j",
+    "score": 0.3696596622467041,
+    "probability": 14.9,
+    "name": "Steven - Detached and Authoritative",
+    "gender": "male",
+    "accent": "standard",
+    "language": "tr",
+    "category": "professional",
+    "cloned_by_count": 364,
+    "preview_url": "https://api.us.elevenlabs.io/v1/voices/JgRkiumy1Qg5V0slai3j/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ1c2VyX2lkIjoiejlrb090aHk1SWJ2YzlNWnF2aGliTXhEWGJPMiIsImZpbGVuYW1lIjoiNDE5ZjkxNDItYjVmMS00ZjgxLWJjZjMtZDZkMzNkNDA3YTgyLm1wMyIsInRpbWVzdGFtcCI6MTc4NTEzNTYwMDAwMDAwMH0%3D"
+   }
   ]
  }
 }
