@@ -1,0 +1,127 @@
+{
+ "out_dir": "samples/tv_scene/test",
+ "items": [
+  {
+   "id": "l02_ath",
+   "symbol": "KRAKEN:XBTUSD",
+   "interval": "D",
+   "range": "12M",
+   "view": {
+    "from": "2025-09-20",
+    "to": "last",
+    "left": 0.05,
+    "right": 0.9
+   },
+   "steps": [
+    {
+     "do": "hold",
+     "sec": 0.3
+    },
+    {
+     "do": "point",
+     "at": [
+      "2025-10-06",
+      "high"
+     ],
+     "sec": 0.6
+    },
+    {
+     "do": "measure",
+     "a": [
+      "2025-10-06",
+      "high"
+     ],
+     "b": [
+      "2026-11-21",
+      "low"
+     ],
+     "sec": 1.2,
+     "hold": 0.8
+    },
+    {
+     "do": "away",
+     "x": 0.45,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "id": "l14_summer",
+   "symbol": "KRAKEN:XBTUSD",
+   "interval": "D",
+   "range": "12M",
+   "view": {
+    "from": "2026-05-15",
+    "to": "last",
+    "left": 0.05,
+    "right": 0.9
+   },
+   "steps": [
+    {
+     "do": "hold",
+     "sec": 0.4
+    },
+    {
+     "do": "point",
+     "at": [
+      "2026-07-01",
+      "low"
+     ],
+     "sec": 0.8
+    },
+    {
+     "do": "hline",
+     "at": [
+      "2026-07-01",
+      "low"
+     ]
+    },
+    {
+     "do": "trend",
+     "a": [
+      "2026-07-01",
+      "low"
+     ],
+     "b": [
+      "2026-09-21",
+      "high"
+     ],
+     "sec": 1.2
+    },
+    {
+     "do": "point",
+     "at": [
+      "2026-09-21",
+      "high"
+     ],
+     "sec": 0.4
+    },
+    {
+     "do": "trend",
+     "a": [
+      "2026-09-21",
+      "high"
+     ],
+     "b": [
+      "2026-11-21",
+      "low"
+     ],
+     "sec": 1.2
+    },
+    {
+     "do": "point",
+     "at": [
+      "2026-11-21",
+      "low"
+     ],
+     "sec": 0.5
+    },
+    {
+     "do": "away",
+     "x": 0.55,
+     "y": 0.25
+    }
+   ]
+  }
+ ]
+}

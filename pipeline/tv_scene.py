@@ -100,7 +100,7 @@ def candles(png):
     a = np.asarray(Image.open(png).convert("RGB")).astype(int); r, g, b = a[..., 0], a[..., 1], a[..., 2]
     col = ((g > r + 40) & (g > 100) & (b > 60) & (b < g)) | ((r > g + 120) & (r > 150) & (b < 140) & (b > g - 40))
     H, W = col.shape
-    col[: 70 * S] = False; col[H - 40 * S:] = False; col[:, W - 75 * S:] = False; col[:, : 56 * S] = False
+    col[: 70 * S] = False; col[H - 40 * S:] = False; col[:, W - 105 * S:] = False; col[:, : 60 * S] = False   # шкала цены (с копейками) и панель слева
     full = col.mean(1) > 0.25                              # пунктир текущей цены и прочие горизонтали — убрать
     for y in np.where(full)[0]: col[max(0, y - 1): y + 2] = False
     on = col.any(0); xs = np.where(on)[0]
@@ -167,9 +167,10 @@ class Map:
 
 def analyze(R, rows, log, tf_sec, tag):
     p = f"/tmp/tvscene_{tag}.jpg"; R.shot(p); an = candles(p)
-    if not an: return None
+    if not an: R.log.append({"map_fail": "нет свечей"}); return None
     m = fit_map(an, rows, log)
-    if not m or m["res"] > 6: R.log.append({"map_fail": m and round(m["res"], 2)}); return None
+    if not m or m["res"] > 6:
+        R.log.append({"map_fail": m and round(m["res"], 2), "candles": len(an["c"]), "rows": len(rows)}); return None
     return Map(m, rows, R.clip, tf_sec)
 
 
@@ -178,10 +179,16 @@ def fit_view(R, page, rows, it):
     v = it.get("view") or {}; log = it.get("log", False); tf = TF.get(it.get("interval", "D"))
     W = R.clip["width"]; H = R.clip["height"]; L = v.get("left", 0.05); Rt = v.get("right", 0.90)
     chart_mid = (R.clip["x"] + W * 0.5, R.clip["y"] + H * 0.5)
-    M = None
+    M = None; fails = 0
     for it_ in range(24):
         M = analyze(R, rows, log, tf, "fit")
-        if not M: page.mouse.move(*chart_mid); page.mouse.wheel(0, 120); page.wait_for_timeout(500); continue
+        dbg = {"fit": it_}
+        if M: dbg.update(res=round(M.m["res"], 2), bars=M.m["n"], o=M.m["o"])
+        R.log.append(dbg)
+        if it_ < 2 or not M: shutil.copy("/tmp/tvscene_fit.jpg", os.path.join(R.d, f"dbg_{it_:02d}.jpg"))
+        if not M:                                          # не сопоставилось: чаще всего свечи слишком тонкие — приблизить
+            fails += 1; page.mouse.move(R.clip["x"] + W * 0.8, R.clip["y"] + H * 0.5)
+            page.mouse.wheel(0, -120 if fails <= 4 else 120); page.wait_for_timeout(500); continue
         xa, xb = M.x(v.get("from", "last")), M.x(v.get("to", "last"))
         wa, wb = R.clip["x"] + W * L, R.clip["x"] + W * Rt
         ratio = (xb - xa) / (wb - wa)
@@ -305,10 +312,15 @@ def run_steps(R, page, fr, rows, it, M):
     return M
 
 
+LAST_LOG = []
+
+
 def record(page, it, od, rows):
+    global LAST_LOG
     rid = it["id"]; d = os.path.join("/tmp/tvscene", rid); shutil.rmtree(d, ignore_errors=True)
     box = page.query_selector("iframe").bounding_box(); clip = {"x": box["x"], "y": box["y"], "width": box["width"], "height": box["height"]}
-    R = Rec(page, clip, d); fr = page.frames[1] if len(page.frames) > 1 else page.main_frame
+    R = Rec(page, clip, d); LAST_LOG = R.log; fr = page.frames[1] if len(page.frames) > 1 else page.main_frame
+    R.log.append({"rows": len(rows), "first": rows[0][0] if rows else None, "last": rows[-1][0] if rows else None})
     page.mouse.click(clip["x"] + clip["width"] * 0.5, clip["y"] + clip["height"] * 0.5)      # фокус в график (горячие клавиши)
     if it.get("log"):                                   # логарифмическая шкала (Alt+L); проверить, включилась ли
         page.keyboard.press("Alt+KeyL"); page.wait_for_timeout(900)
@@ -362,6 +374,9 @@ def main():
                     print(f"::warning::{it['id']}: {type(e).__name__}: {str(e)[:400]}"); rc = 1
                     try: page.screenshot(path=os.path.join(od, it["id"] + "_fail.jpg"))
                     except Exception: pass
+                    dd = os.path.join("/tmp/tvscene", it["id"])
+                    for f in sorted(glob.glob(os.path.join(dd, "dbg_*.jpg")))[:3]: shutil.copy(f, os.path.join(od, it["id"] + "_" + os.path.basename(f)))
+                    print("журнал:", json.dumps(getattr(e, "log", None) or LAST_LOG, ensure_ascii=False)[:2500])
                 finally: ctx.close()
         br.close()
     srv.shutdown(); return rc
