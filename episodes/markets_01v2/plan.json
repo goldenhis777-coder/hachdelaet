@@ -96,7 +96,27 @@
 ]
 },
 "12": {
-"id": "obituaries"
+"as": "card",
+"type": "list",
+"title": "«БИТКОИН УМЕР» — УЖЕ БЫЛО",
+"items": [
+{
+"text": "2014 — минус 86%",
+"icon": "fire"
+},
+{
+"text": "2018 — минус 84%",
+"icon": "fire"
+},
+{
+"text": "2022 — минус 77%",
+"icon": "fire"
+},
+{
+"text": "Март 2020 — вдвое за 1,5 дня",
+"icon": "bell"
+}
+]
 },
 "13": {
 "front": [
@@ -174,10 +194,14 @@
 ]
 },
 "24": {
-"id": "ct_etf"
+"id": "ct_etf",
+"logo": false,
+"top": 28
 },
 "25": {
-"id": "ct_etf_ibit"
+"id": "ct_etf_ibit",
+"logo": false,
+"top": 28
 },
 "26": {
 "behind": [
@@ -200,7 +224,19 @@
 "sub": "бумажный убыток Strategy"
 },
 "29": {
-"id": "cryptonews_strategy"
+"as": "card",
+"type": "list",
+"title": "STRATEGY: ПОКУПКИ И ПРОДАЖИ",
+"items": [
+{
+"text": "16–22 ноября: +457 BTC ($29,6 млн)",
+"icon": "coin_btc"
+},
+{
+"text": "Лето 2026: продавали BTC на дивиденды",
+"icon": "dollar"
+}
+]
 },
 "30": {
 "front": [
@@ -225,7 +261,9 @@
 "ap_ai_wipeout",
 "investinglive_fed",
 "btccom_gold"
-]
+],
+"logo": false,
+"top": 28
 },
 "33": {
 "front": [
@@ -343,7 +381,10 @@
 "rec": "l45_hour"
 },
 "46": {
-"id": "cryptonewsnet_liq"
+"id": "cryptonewsnet_liq",
+"logo": false,
+"top": 28,
+"side": 12
 },
 "47": {
 "clip": "samples/royal/scene_liq/liq_veo.mp4"

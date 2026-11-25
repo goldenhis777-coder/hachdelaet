@@ -225,7 +225,7 @@ def r_news(seg, ctx, line, t0, T, spec):
     import news_card as N
     bg = ctx["bg"]
     if spec.get("stack"):
-        items = [N.News(NEWSDIR, i) for i in spec["stack"]]; dirs = [(-1400, 200), (1400, -100), (0, 900)]
+        items = [N.News(NEWSDIR, i, logo=spec.get("logo", True), top=spec.get("top", 50)) for i in spec["stack"]]; dirs = [(-1400, 200), (1400, -100), (0, 900)]
         step = min(1.3, (T - 1.2) / max(1, len(items)))
         for k in range(int(round(T * FPS))):
             t = k / FPS; im = bg.copy()
@@ -239,7 +239,7 @@ def r_news(seg, ctx, line, t0, T, spec):
                 N.put_win(im, win, cx, cy, rot=rot, scale=0.74)
             yield im
         return
-    nw = N.News(NEWSDIR, spec["id"]); width, view_h = spec.get("width", 1400), spec.get("view_h", 800)
+    nw = N.News(NEWSDIR, spec["id"], logo=spec.get("logo", True), top=spec.get("top", 50), side=spec.get("side", 50)); width, view_h = spec.get("width", 1400), spec.get("view_h", 800)
     sc_to = N.scroll_to(nw, 1, width, view_h) if nw.groups > 1 else 0.0
     # маркер по заголовку сразу, прокрутка и маркер по тексту — к середине реплики
     tm = spec.get("t_body", max(1.6, T * 0.45))

@@ -14,18 +14,18 @@ MARK = np.array([255, 221, 0], np.float32) / 255           # цвет марке
 
 
 class News:
-    def __init__(self, folder, nid):
+    def __init__(self, folder, nid, logo=True, top=50, side=50):
         self.img = Image.open(os.path.join(folder, nid + ".png")).convert("RGB")
         self.m = json.load(open(os.path.join(folder, nid + ".json"), encoding="utf-8"))
         self.domain = urlparse(self.m["url"]).netloc.replace("www.", "")
         S = self.m["scale"]; h1, ld, lg, dt = self.m["h1"], self.m["lede"], self.m["logo"], self.m.get("date")
         paras = self.m.get("paras") or ([ld] if ld else [])
         col = [h1] + paras
-        x0 = min(b["x"] for b in col) - 50 * S; x1 = max(b["x"] + b["w"] for b in col) + 50 * S
-        y0 = h1["y"] - 50 * S; y1 = max(b["y"] + b["h"] for b in col) + 30 * S
+        x0 = min(b["x"] for b in col) - side * S; x1 = max(b["x"] + b["w"] for b in col) + side * S
+        y0 = h1["y"] - top * S; y1 = max(b["y"] + b["h"] for b in col) + 30 * S          # top — запас над заголовком (меньше — не цеплять рекламу)
         if dt and abs(dt["y"] - h1["y"]) < 700 * S:                         # дата/время публикации — обязательно в кадре
             y0 = min(y0, dt["y"] - 24 * S); y1 = max(y1, dt["y"] + dt["h"] + 24 * S); x0 = min(x0, dt["x"] - 30 * S)
-        if lg and lg["y"] < h1["y"] and h1["y"] - lg["y"] < 420 * S and lg["x"] > x0 - 500 * S:   # логотип сайта близко — берём в кадр
+        if logo and lg and lg["y"] < h1["y"] and h1["y"] - lg["y"] < 420 * S and lg["x"] > x0 - 500 * S:   # логотип сайта близко — берём в кадр
             y0 = min(y0, lg["y"] - 24 * S); x0 = min(x0, lg["x"] - 30 * S)
         w = self.img.width; x0, x1 = max(0, int(x0)), min(w, int(x1)); y0, y1 = max(0, int(y0)), min(self.img.height, int(y1))
         mb = [r["y"] + r["h"] for r in self.m["marks"] if r["y"] > h1["y"] + h1["h"]]
