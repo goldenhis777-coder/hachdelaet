@@ -159,7 +159,8 @@ def seg_typewriter(clip, T=5.0):
 
 
 # ---------- 4. заставка главы ----------
-def seg_chapter(n=2, text="ТАКОЕ УЖЕ БЫЛО", T=3.4):
+def seg_chapter(n=None, text="ТАКОЕ УЖЕ БЫЛО", T=3.4):
+    """Заставка темы. Номер главы («ГЛАВА №N») НЕ пишем (владелец 25.11.2026) — n оставлен только для совместимости."""
     title = tl(text, 120, WHITE); badge = Image.new("RGBA", (360, 110), (0, 0, 0, 0)); d = ImageDraw.Draw(badge)
     d.rounded_rectangle((10, 10, 350, 100), 18, fill=YEL); d.text((180, 55), f"ГЛАВА №{n}", font=F(48, 900), fill=INK, anchor="mm")
     I, J = np.meshgrid(np.arange(70) / 69, np.arange(40) / 39, indexing="ij")
@@ -174,7 +175,7 @@ def seg_chapter(n=2, text="ТАКОЕ УЖЕ БЫЛО", T=3.4):
             cv2.circle(a, (int(x * 16), int(y_ * 16)), int(r * 16), (int(c), int(c), int(c) + 8), -1, cv2.LINE_AA, shift=4)
         im = Image.fromarray(a).convert("RGBA")
         ub = (t - 0.25) / 0.45
-        if ub > 0: over(im, badge, 1450 + 520 * (1 - ease_back(ub)) + 600 * ease_in((t - (T - 0.35)) / 0.3), 80)
+        if n and ub > 0: over(im, badge, 1450 + 520 * (1 - ease_back(ub)) + 600 * ease_in((t - (T - 0.35)) / 0.3), 80)
         ut = (t - 0.5) / 0.4
         if ut > 0:
             al = min(1, ut * 3) * (1 - ease_in((t - (T - 0.3)) / 0.25))

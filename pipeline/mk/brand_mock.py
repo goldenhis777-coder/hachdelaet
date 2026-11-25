@@ -285,7 +285,7 @@ def frame_typewriter(out):
     tg(im); im.convert("RGB").save(out, quality=92)
 
 
-def frame_chapter(out, n=2, text="ТАКОЕ УЖЕ БЫЛО"):
+def frame_chapter(out, n=None, text="ТАКОЕ УЖЕ БЫЛО"):      # без «ГЛАВА №N» (владелец 25.11.2026)
     im = Image.new("RGBA", (W, H), (10, 10, 12, 255)); d = ImageDraw.Draw(im)
     for i in range(70):            # «поверхность» из точек
         for j in range(40):
@@ -296,7 +296,8 @@ def frame_chapter(out, n=2, text="ТАКОЕ УЖЕ БЫЛО"):
             d.ellipse((x - r, y - r, x + r, y + r), fill=(c, c, c + 8, 255))
     gr = Image.new("RGBA", (W, H), (0, 0, 0, 0)); gd = ImageDraw.Draw(gr)
     for k in range(18): gd.rectangle((0, 0, W, H), outline=None)
-    tagb = (1460, 90, 1800, 180); d.rounded_rectangle(tagb, 18, fill=YEL); d.text(((tagb[0] + tagb[2]) / 2, 135), f"ГЛАВА №{n}", font=F(48, 900), fill=INK, anchor="mm")
+    if n:
+        tagb = (1460, 90, 1800, 180); d.rounded_rectangle(tagb, 18, fill=YEL); d.text(((tagb[0] + tagb[2]) / 2, 135), f"ГЛАВА №{n}", font=F(48, 900), fill=INK, anchor="mm")
     put(im, text_layer(text, 120, (255, 255, 255)), W / 2, H / 2 + 20)
     im.convert("RGB").save(out, quality=92)
 
