@@ -11,10 +11,15 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - name: Install Blender
+      - name: Install Blender (официальная сборка, без apt)
         run: |
-          sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends blender >/dev/null
-          echo "::notice::$(blender --version 2>/dev/null | head -1)"
+          for v in 4.2.3 4.2.2 4.2.1 4.2.0; do
+            u="https://download.blender.org/release/Blender4.2/blender-$v-linux-x64.tar.xz"
+            if curl -sSfL --retry 2 -o /tmp/bl.tar.xz "$u"; then echo "::notice::Blender $v"; break; fi
+          done
+          mkdir -p /opt/blender && tar -xJf /tmp/bl.tar.xz -C /opt/blender --strip-components=1
+          sudo apt-get install -y -q --no-install-recommends libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 >/dev/null || true
+          sudo ln -sf /opt/blender/blender /usr/local/bin/blender; blender --version | head -1
       - name: Render (jobs/blender/*.json, кадры PNG с прозрачностью)
         run: |
           python3 - <<'PY'
