@@ -9,7 +9,7 @@
     "aspect_ratio": "landscape",
     "resolution": "2k",
     "reference_image_files": [
-     "samples/royal/fx_scene1/cart_start.png"
+     "samples/royal/fx_scene1/cart_start_ref.jpg"
     ],
     "prompt": "The SAME scene, same stage, same camera angle, same characters and the same glossy clay 3D style as in the reference image, a few seconds later: the giant golden coin has cracked in half and is crumbling into pieces, the huge trading screen behind it now shows a massive red candle crashing down to the bottom and the whole chart is red, the lighting turned dim and cold red, the confetti is gone, green banknotes fly away into the air. The small clay traders stand devastated: empty money bags lying on the floor, pockets turned inside out, one holding his head with both hands, one staring at his phone with a red chart, one sitting on the floor. Sad, shocked faces. No text, no letters, no numbers, no real logos."
    }

@@ -26,7 +26,7 @@ def call(method, path, body=None, idem=None, timeout=120):
             with urllib.request.urlopen(r, timeout=timeout) as f: return json.loads(f.read() or b"{}")
         except urllib.error.HTTPError as e:
             txt = e.read().decode(errors="replace")[:600]
-            if e.code in (429, 503):
+            if e.code in (429, 502, 503, 504, 520, 522, 524):      # перегрузка/сбой прокси — подождать и повторить
                 time.sleep(int(e.headers.get("Retry-After") or 10)); continue
             raise RuntimeError(f"{method} {path}: HTTP {e.code}: {txt}")
     raise RuntimeError(f"{method} {path}: слишком много повторов")
