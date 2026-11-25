@@ -1,0 +1,371 @@
+"""Живой TradingView ПО СЦЕНАРИЮ: курсор работает с настоящим графиком в точках «дата + цена» (рекорд, дно, уровень),
+а не наугад. Как у КриптоБоша: двигает график, ставит уровни, замеряет % линейкой, рисует путь цены в пустое место справа.
+
+    python3 pipeline/tv_scene.py            # все jobs/tv_scene/*.json, у которых ещё нет <id>.json (в GitHub Actions: tv_scene.yml)
+
+job: {"out_dir": "samples/tv_scene/<ep>", "items": [{
+   "id": "l02_ath", "symbol": "KRAKEN:XBTUSD", "interval": "D", "range": "12M", "log": false,
+   "view": {"from": "2025-09-15", "to": "last", "left": 0.05, "right": 0.90, "lo": null, "hi": null},   # подгонка до записи
+   "steps": [{"do": "hold", "sec": 0.6},
+             {"do": "drift", "dx": 60},                                   # лёгкое «живое» движение графика рукой
+             {"do": "point", "at": ["2025-10-06", "high"], "sec": 0.7},   # курсор к свече/цене (крестик TradingView)
+             {"do": "measure", "a": ["2025-10-06", "high"], "b": ["2026-11-21", "low"]},   # линейка: %, бары, дни
+             {"do": "hline", "price": 55000}, {"do": "vline", "at": "2026-10-29"},
+             {"do": "trend", "a": ["last", "close"], "b": ["+10", 64500]},  # "+N" — N баров вправо от последнего
+             {"do": "pan", "to": "2025-10-06", "x": 0.45, "sec": 1.6},     # протащить график, чтобы дата встала в x
+             {"do": "zoom", "ticks": -3}]}]}
+Цена: число, или "high"/"low"/"open"/"close" свечи этой даты. Дата: "YYYY-MM-DD[ HH:MM]" (UTC), "last", "+N".
+Связь дата/цена ↔ пиксель: свечи на снимке сопоставляются с данными Kraken (API) — тот же инструмент KRAKEN:XBTUSD.
+На выходе: <id>.mp4 (30 к/с) и <id>.json (курсор по кадрам; шаги с кадрами начала/конца — для подгонки под голос)."""
+import datetime as D, glob, http.server, json, math, os, shutil, subprocess, sys, threading, time, urllib.request
+from functools import partial
+import numpy as np
+from PIL import Image
+
+FPS = 30; S = 2; VIEW = {"width": 1600, "height": 932}
+WIDGET = """<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#000}</style></head><body>
+<div class="tradingview-widget-container" style="height:100%;width:100%">
+ <div class="tradingview-widget-container__widget" style="height:calc(100% - 32px);width:100%"></div>
+ <div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank"><span class="blue-text">Track all markets on TradingView</span></a></div>
+ <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>CFG</script>
+</div></body></html>"""
+TF = {"60": 3600, "240": 14400, "D": 86400, "M": None}
+KR = {"60": 60, "240": 240, "D": 1440, "M": 10080}      # недели Kraken (с четверга) ≠ недели TradingView — берём D или M
+
+
+# ---------------- данные Kraken ----------------
+def kraken(interval):
+    url = f"https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval={KR[interval]}"
+    for k in range(4):
+        try:
+            d = json.load(urllib.request.urlopen(url, timeout=30))
+            rows = list(d["result"].values())[0]; break
+        except Exception as e:
+            print("kraken retry", e); time.sleep(3 + 3 * k)
+    rows = [(int(r[0]), float(r[1]), float(r[2]), float(r[3]), float(r[4])) for r in rows]
+    if interval == "M":                                   # месяцы из недель (границы — по дате начала недели)
+        m = {}
+        for t, o, h, l, c in rows:
+            dt = D.datetime.fromtimestamp(t, D.UTC); k = (dt.year, dt.month)
+            if k not in m: m[k] = [int(D.datetime(dt.year, dt.month, 1, tzinfo=D.UTC).timestamp()), o, h, l, c]
+            else: m[k][2] = max(m[k][2], h); m[k][3] = min(m[k][3], l); m[k][4] = c
+        rows = [tuple(v) for _, v in sorted(m.items())]
+    return rows
+
+
+def ts_of(s):
+    s = s.strip(); fmt = "%Y-%m-%d %H:%M" if " " in s else "%Y-%m-%d"
+    return int(D.datetime.strptime(s, fmt).replace(tzinfo=D.UTC).timestamp())
+
+
+# ---------------- запись кадров ----------------
+def ease(u): u = min(max(u, 0.0), 1.0); return u * u * (3 - 2 * u)
+
+
+class Rec:
+    def __init__(self, page, clip, d):
+        self.p, self.clip, self.d = page, clip, d; self.n = 0; self.cur = []; self.down = False; self.log = []
+        self.pos = (clip["x"] + clip["width"] * 0.7, clip["y"] + clip["height"] * 0.45)
+        os.makedirs(d, exist_ok=True); self.p.mouse.move(*self.pos)
+
+    def shot(self, path): self.p.screenshot(path=path, clip=self.clip, type="jpeg", quality=92)
+
+    def snap(self, wait=0):
+        if wait: self.p.wait_for_timeout(wait)
+        f = os.path.join(self.d, f"f_{self.n:05d}.jpg"); self.shot(f)
+        self.cur.append([round(self.pos[0] - self.clip["x"], 1), round(self.pos[1] - self.clip["y"], 1), int(self.down)]); self.n += 1; return f
+
+    def hold(self, sec):
+        f = self.snap(80)
+        for _ in range(max(0, int(sec * FPS) - 1)):
+            shutil.copy(f, os.path.join(self.d, f"f_{self.n:05d}.jpg")); self.cur.append(self.cur[-1]); self.n += 1
+
+    def move(self, to, sec, wait=0):
+        x0, y0 = self.pos; k = max(1, int(sec * FPS))
+        for i in range(1, k + 1):
+            u = ease(i / k); self.pos = (x0 + (to[0] - x0) * u, y0 + (to[1] - y0) * u); self.p.mouse.move(*self.pos); self.snap(wait)
+
+    def drag(self, to, sec):
+        self.p.mouse.down(); self.down = True; self.move(to, sec, wait=12); self.p.mouse.up(); self.down = False
+
+    def click(self, mods=None):
+        if mods: self.p.keyboard.down(mods)
+        self.p.mouse.down(); self.down = True; self.snap(30); self.p.mouse.up(); self.down = False
+        if mods: self.p.keyboard.up(mods)
+        self.snap(40)
+
+
+# ---------------- снимок → свечи → связь с данными ----------------
+def candles(png):
+    a = np.asarray(Image.open(png).convert("RGB")).astype(int); r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    col = ((g > r + 40) & (g > 100) & (b > 60) & (b < g)) | ((r > g + 120) & (r > 150) & (b < 140) & (b > g - 40))
+    H, W = col.shape
+    col[: 70 * S] = False; col[H - 40 * S:] = False; col[:, W - 75 * S:] = False; col[:, : 56 * S] = False
+    full = col.mean(1) > 0.25                              # пунктир текущей цены и прочие горизонтали — убрать
+    for y in np.where(full)[0]: col[max(0, y - 1): y + 2] = False
+    on = col.any(0); xs = np.where(on)[0]
+    if len(xs) < 10: return None
+    runs, s0 = [], xs[0]
+    for p, q in zip(xs[:-1], xs[1:]):
+        if q != p + 1: runs.append((s0, p)); s0 = q
+    runs.append((s0, xs[-1]))
+    wid = np.median([b - a + 1 for a, b in runs]); out = []
+    for a_, b_ in runs:                                    # слипшиеся свечи — поделить поровну
+        k = max(1, int(round((b_ - a_ + 1) / max(wid, 1))))
+        for j in range(k):
+            x0 = a_ + (b_ - a_ + 1) * j / k; x1 = a_ + (b_ - a_ + 1) * (j + 1) / k - 1
+            sub = col[:, int(x0): int(x1) + 1]; ys = np.where(sub.any(1))[0]
+            out.append(((x0 + x1) / 2, ys.min(), ys.max()))
+    return {"c": out, "W": W, "H": H}
+
+
+def fit_map(an, rows, log=False):
+    """Сопоставить видимые свечи с рядами данных: сдвиг o, где верх/низ свечей ложатся на high/low линейно."""
+    C = an["c"]; cx = np.array([c[0] for c in C]); dd = np.diff(cx); sp = np.median(dd)
+    idx = np.concatenate([[0], np.cumsum(np.maximum(1, np.round(dd / sp)))]).astype(int)   # шаг по соседям (без накопления ошибки)
+    yt = np.array([c[1] for c in C], float); yb = np.array([c[2] for c in C], float)
+    hi = np.array([r[2] for r in rows]); lo = np.array([r[3] for r in rows])
+    f = np.log if log else (lambda v: v)
+    best = None
+    for o in range(0, len(rows) - idx[-1]):
+        ph = f(hi[o + idx]); pl = f(lo[o + idx]); P = np.concatenate([ph, pl]); Y = np.concatenate([yt, yb])
+        A = np.vstack([P, np.ones_like(P)]).T; (a, b), *_ = np.linalg.lstsq(A, Y, rcond=None)
+        if a >= 0: continue                                # цена вверх — y вниз
+        res = np.sqrt(np.mean((A @ [a, b] - Y) ** 2))
+        if best is None or res < best[0]: best = (res, o, a, b)
+    if best is None: return None
+    res, o, a, b = best
+    A = np.vstack([idx, np.ones_like(idx)]).T; (k, x0), *_ = np.linalg.lstsq(A, cx, rcond=None)
+    return {"res": float(res), "o": int(o), "a": float(a), "b": float(b), "k": float(k), "x0": float(x0), "log": log,
+            "n": int(idx[-1] + 1), "W": an["W"], "H": an["H"]}
+
+
+class Map:
+    def __init__(self, m, rows, clip, tf_sec):
+        self.m, self.rows, self.clip, self.tf = m, rows, clip, tf_sec
+        self.ts = [r[0] for r in rows]
+
+    def row_index(self, d):
+        if d == "last": return len(self.rows) - 1
+        if isinstance(d, str) and d.startswith("+"): return len(self.rows) - 1 + int(d[1:])
+        t = ts_of(d); i = int(np.searchsorted(self.ts, t, side="right") - 1)
+        return max(0, i)
+
+    def x(self, d):                                        # css-пиксель страницы
+        i = self.row_index(d) - self.m["o"]; return self.clip["x"] + (self.m["x0"] + self.m["k"] * i) / S
+
+    def price(self, d, p):
+        if isinstance(p, (int, float)): return float(p)
+        i = min(self.row_index(d), len(self.rows) - 1); r = self.rows[i]
+        return {"open": r[1], "high": r[2], "low": r[3], "close": r[4]}[p]
+
+    def y(self, p):
+        v = math.log(p) if self.m["log"] else p; return self.clip["y"] + (self.m["a"] * v + self.m["b"]) / S
+
+    def pt(self, at): return (self.x(at[0]), self.y(self.price(at[0], at[1])))
+
+
+def analyze(R, rows, log, tf_sec, tag):
+    p = f"/tmp/tvscene_{tag}.jpg"; R.shot(p); an = candles(p)
+    if not an: return None
+    m = fit_map(an, rows, log)
+    if not m or m["res"] > 6: R.log.append({"map_fail": m and round(m["res"], 2)}); return None
+    return Map(m, rows, R.clip, tf_sec)
+
+
+# ---------------- подгонка вида (до записи) ----------------
+def fit_view(R, page, rows, it):
+    v = it.get("view") or {}; log = it.get("log", False); tf = TF.get(it.get("interval", "D"))
+    W = R.clip["width"]; H = R.clip["height"]; L = v.get("left", 0.05); Rt = v.get("right", 0.90)
+    chart_mid = (R.clip["x"] + W * 0.5, R.clip["y"] + H * 0.5)
+    M = None
+    for it_ in range(24):
+        M = analyze(R, rows, log, tf, "fit")
+        if not M: page.mouse.move(*chart_mid); page.mouse.wheel(0, 120); page.wait_for_timeout(500); continue
+        xa, xb = M.x(v.get("from", "last")), M.x(v.get("to", "last"))
+        wa, wb = R.clip["x"] + W * L, R.clip["x"] + W * Rt
+        ratio = (xb - xa) / (wb - wa)
+        if abs(ratio - 1) > 0.06:
+            # колесо: вниз (+) — отдалить. Шаг по логарифму отношения, у правого края области
+            ticks = max(-5, min(5, round(math.log(ratio) / math.log(1.18))))
+            if ticks == 0: ticks = 1 if ratio > 1 else -1
+            page.mouse.move(R.clip["x"] + W * 0.8, R.clip["y"] + H * 0.5)
+            for _ in range(abs(ticks)): page.mouse.wheel(0, 100 if ticks > 0 else -100); page.wait_for_timeout(120)
+            page.wait_for_timeout(400); continue
+        dx = wb - xb
+        if abs(dx) > 3:
+            sx, sy = R.clip["x"] + W * (0.5 if dx > 0 else 0.7), R.clip["y"] + H * 0.55
+            dx = max(-W * 0.6, min(W * 0.6, dx))
+            page.mouse.move(sx, sy); page.mouse.down()
+            for i in range(1, 11): page.mouse.move(sx + dx * i / 10, sy, steps=1); page.wait_for_timeout(15)
+            page.mouse.up(); page.wait_for_timeout(400); continue
+        break
+    # вертикальный запас: нужные цены внутри кадра (тянем шкалу цены)
+    lo, hi = v.get("lo"), v.get("hi")
+    for _ in range(12):
+        if not (lo or hi) or not M: break
+        M = analyze(R, rows, log, tf, "fitv") or M
+        top, bot = R.clip["y"] + H * 0.10, R.clip["y"] + H * 0.86
+        need = []
+        if hi and M.y(hi) < top: need.append("out")
+        if lo and M.y(lo) > bot: need.append("out")
+        if not need: break
+        ax = R.clip["x"] + W - 30; ay = R.clip["y"] + H * 0.5
+        page.mouse.move(ax, ay); page.mouse.down(); page.mouse.move(ax, ay + 60, steps=8); page.mouse.up(); page.wait_for_timeout(400)
+    M = analyze(R, rows, log, tf, "fit2") or M
+    if M: R.log.append({"view": {"res": round(M.m["res"], 2), "o": M.m["o"], "bars": M.m["n"], "x_from": round(M.x(v.get('from', 'last')), 1),
+                                 "x_to": round(M.x(v.get('to', 'last')), 1)}})
+    return M
+
+
+def tool_button(fr, names):
+    for n in names:
+        b = fr.query_selector(f'[data-name="{n}"]')
+        if b and b.bounding_box(): return b
+    return None
+
+
+def blue_rows(png, y_css, tol=6):
+    a = np.asarray(Image.open(png).convert("RGB")).astype(int); r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    m = (b > 180) & (r < 110) & (g > 60) & (g < 170); y = int(y_css * S)
+    band = m[max(0, y - tol * S): y + tol * S]; return band.mean(1).max() if band.size else 0
+
+
+# ---------------- шаги сценария ----------------
+def run_steps(R, page, fr, rows, it, M):
+    log = it.get("log", False); tf = TF.get(it.get("interval", "D")); W = R.clip["width"]; H = R.clip["height"]
+    for si, st in enumerate(it.get("steps", [])):
+        f0 = R.n; do = st["do"]; info = {"i": si, "do": do}
+        try:
+            if do == "hold": R.hold(st.get("sec", 0.5))
+            elif do == "point":
+                R.move(M.pt(st["at"]), st.get("sec", 0.7)); R.hold(st.get("hold", 0.2))
+            elif do == "drift":
+                sx, sy = R.clip["x"] + W * 0.55, R.clip["y"] + H * 0.55
+                R.move((sx, sy), 0.4); R.drag((sx + st.get("dx", 60), sy + st.get("dy", 0)), st.get("sec", 1.0)); R.hold(0.15)
+                M = analyze(R, rows, log, tf, "drift") or M
+            elif do == "pan":                                  # протащить (за 1–3 движения руки), пока дата не встанет в x
+                for k in range(3):
+                    want = R.clip["x"] + W * st.get("x", 0.5); dx = want - M.x(st["to"])
+                    if abs(dx) < 15: break
+                    step = max(-W * 0.8, min(W * 0.8, dx))
+                    sx = R.clip["x"] + (W * 0.1 if step > 0 else W * 0.9); sy = R.clip["y"] + H * 0.55
+                    R.move((sx, sy), 0.4); R.drag((sx + step, sy), st.get("sec", 1.5) * abs(step) / (W * 0.8) + 0.4); R.hold(0.15)
+                    M = analyze(R, rows, log, tf, "pan") or M
+                info["x_after"] = round(M.x(st["to"]), 1)
+            elif do == "zoom":
+                R.move((R.clip["x"] + W * 0.75, R.clip["y"] + H * 0.5), 0.3)
+                for _ in range(abs(st.get("ticks", -2))):
+                    page.mouse.wheel(0, -100 if st.get("ticks", -2) < 0 else 100); R.snap(60); R.snap(40)
+                R.hold(0.3); M = analyze(R, rows, log, tf, "zoom") or M
+            elif do == "measure":
+                a, b = M.pt(st["a"]), M.pt(st["b"]); info["a"], info["b"] = a, b
+                btn = tool_button(fr, ["measure", "Measure", "linetool-measure"])
+                R.move(a, st.get("sec_a", 0.7))
+                if btn:
+                    bb = btn.bounding_box(); R.move((bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2), 0.5); R.click(); R.move(a, 0.6); R.click()
+                    info["via"] = "button"
+                else:
+                    R.click(mods="Shift"); info["via"] = "shift"
+                R.move(b, st.get("sec", 1.3), wait=8); R.click(); R.hold(st.get("hold", 0.4))
+            elif do in ("hline", "vline"):
+                if do == "hline":
+                    pr = float(st["price"]) if "price" in st else M.price(*st["at"])
+                    p = (R.clip["x"] + W * st.get("x", 0.6) if "at" not in st else M.x(st["at"][0]), M.y(pr)); info["price"] = pr
+                else: p = (M.x(st["at"]), R.clip["y"] + H * 0.5)
+                R.move(p, st.get("sec", 0.6)); R.hold(0.1)
+                page.keyboard.press("Alt+KeyH" if do == "hline" else "Alt+KeyV"); R.snap(60); R.snap(60)
+                ok = True
+                if do == "hline":
+                    ok = blue_rows(R.snap(40), p[1] - R.clip["y"]) > 0.5
+                    if not ok:                                   # горячая клавиша не сработала → трендовая поперёк
+                        btn = tool_button(fr, ["linetool-group-trend-line"])
+                        if btn:
+                            bb = btn.bounding_box(); R.move((bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2), 0.4); R.click()
+                            R.move((R.clip["x"] + W * 0.06, p[1]), 0.5); R.click(); R.move((R.clip["x"] + W * 0.93, p[1]), 0.9, wait=8); R.click()
+                            info["via"] = "trend"
+                    else: info["via"] = "alt+h"
+                R.hold(st.get("hold", 0.3))
+            elif do == "trend":
+                a, b = M.pt(st["a"]), M.pt(st["b"]); info["a"], info["b"] = a, b
+                btn = tool_button(fr, ["linetool-group-trend-line"])
+                if btn:
+                    bb = btn.bounding_box(); R.move((bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2), 0.5); R.click()
+                R.move(a, 0.6); R.click(); R.move(b, st.get("sec", 1.1), wait=8); R.click(); R.hold(st.get("hold", 0.3))
+            elif do == "long":
+                e = M.pt(st["entry"]); info["entry"] = e
+                btn = tool_button(fr, ["linetool-group-prediction-and-measurement"])
+                bb = btn.bounding_box(); R.move((bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2), 0.5); R.click()
+                R.move(e, 0.7); R.click(); R.hold(0.2)
+            elif do == "away":
+                R.move((R.clip["x"] + W * st.get("x", 0.5), R.clip["y"] + H * st.get("y", 0.25)), st.get("sec", 0.5)); R.hold(st.get("hold", 0.5))
+        except Exception as ex:
+            info["error"] = f"{type(ex).__name__}: {str(ex)[:200]}"
+        info["f0"], info["f1"] = f0, R.n; R.log.append(info)
+    return M
+
+
+def record(page, it, od, rows):
+    rid = it["id"]; d = os.path.join("/tmp/tvscene", rid); shutil.rmtree(d, ignore_errors=True)
+    box = page.query_selector("iframe").bounding_box(); clip = {"x": box["x"], "y": box["y"], "width": box["width"], "height": box["height"]}
+    R = Rec(page, clip, d); fr = page.frames[1] if len(page.frames) > 1 else page.main_frame
+    page.mouse.click(clip["x"] + clip["width"] * 0.5, clip["y"] + clip["height"] * 0.5)      # фокус в график (горячие клавиши)
+    if it.get("log"):                                   # логарифмическая шкала (Alt+L); проверить, включилась ли
+        page.keyboard.press("Alt+KeyL"); page.wait_for_timeout(900)
+        p = "/tmp/tvscene_log.jpg"; R.shot(p); an = candles(p)
+        if an:
+            ml, mn = fit_map(an, rows, True), fit_map(an, rows, False)
+            it["log"] = bool(ml and (not mn or ml["res"] < mn["res"])); R.log.append({"log": it["log"], "res_log": ml and round(ml["res"], 1), "res_lin": mn and round(mn["res"], 1)})
+    M = fit_view(R, page, rows, it)
+    if not M: raise RuntimeError("не удалось сопоставить график с данными")
+    page.mouse.move(*R.pos); page.wait_for_timeout(300)
+    R.hold(0.5)
+    run_steps(R, page, fr, rows, it, M)
+    R.hold(0.6)
+    mp4 = os.path.join(od, rid + ".mp4")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", os.path.join(d, "f_%05d.jpg"), "-c:v", "libx264",
+                    "-preset", "slow", "-crf", "14", "-pix_fmt", "yuv420p", mp4], check=True)
+    meta = {**it, "fps": FPS, "scale": S, "clip_css": clip, "frames": R.n, "cursor": R.cur, "log": R.log}
+    json.dump(meta, open(os.path.join(od, rid + ".json"), "w"), ensure_ascii=False)
+    print(f"::notice::{rid}: {R.n / FPS:.1f} с; " + "; ".join(json.dumps({k: v for k, v in x.items() if k not in ('a', 'b', 'entry')},
+                                                                     ensure_ascii=False)[:140] for x in R.log))
+
+
+def main():
+    root = "/tmp/tvw"; os.makedirs(root, exist_ok=True)
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 8767), partial(http.server.SimpleHTTPRequestHandler, directory=root))
+    threading.Thread(target=srv.serve_forever, daemon=True).start(); rc = 0; cache = {}
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        br = p.chromium.launch(args=["--disable-blink-features=AutomationControlled"])
+        for jf in sorted(glob.glob("jobs/tv_scene/*.json")):
+            job = json.load(open(jf, encoding="utf-8")); od = job["out_dir"]; os.makedirs(od, exist_ok=True)
+            if job.get("done"): continue
+            for it in job["items"]:
+                if os.path.exists(os.path.join(od, it["id"] + ".json")): continue
+                iv = it.get("interval", "D")
+                if iv not in cache: cache[iv] = kraken(iv)
+                ctx = br.new_context(viewport=VIEW, device_scale_factor=S, locale="ru-RU", timezone_id="UTC", color_scheme="dark",
+                                     user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36")
+                page = ctx.new_page()
+                try:
+                    cfg = {"autosize": True, "symbol": it.get("symbol", "KRAKEN:XBTUSD"), "interval": iv, "timezone": "Etc/UTC",
+                           "theme": "dark", "style": "1", "locale": it.get("locale", "ru"), "allow_symbol_change": False,
+                           "hide_side_toolbar": False, "hide_volume": True, "calendar": False, "save_image": False, "withdateranges": False,
+                           "support_host": "https://www.tradingview.com"}
+                    if it.get("range"): cfg["range"] = it["range"]
+                    if it.get("compare"): cfg["compareSymbols"] = [{"symbol": s, "position": "NewPriceScale"} for s in it["compare"]]
+                    open(os.path.join(root, it["id"] + ".html"), "w").write(WIDGET.replace("CFG", json.dumps(cfg)))
+                    page.goto(f"http://127.0.0.1:8767/{it['id']}.html", wait_until="load", timeout=60000); page.wait_for_timeout(9000)
+                    t = time.time(); record(page, it, od, cache[iv]); print(f"{it['id']}: запись {time.time() - t:.0f} с")
+                except Exception as e:
+                    print(f"::warning::{it['id']}: {type(e).__name__}: {str(e)[:400]}"); rc = 1
+                    try: page.screenshot(path=os.path.join(od, it["id"] + "_fail.jpg"))
+                    except Exception: pass
+                finally: ctx.close()
+        br.close()
+    srv.shutdown(); return rc
+
+
+if __name__ == "__main__":
+    sys.exit(main())

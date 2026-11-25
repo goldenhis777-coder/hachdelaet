@@ -1,0 +1,660 @@
+{
+ "out_dir": "samples/tv_scene/markets_01v2",
+ "items": [
+  {
+   "id": "l02_ath",
+   "symbol": "KRAKEN:XBTUSD",
+   "interval": "D",
+   "range": "12M",
+   "view": {
+    "from": "2025-09-20",
+    "to": "last",
+    "left": 0.05,
+    "right": 0.9
+   },
+   "steps": [
+    {
+     "do": "hold",
+     "sec": 0.3
+    },
+    {
+     "do": "point",
+     "at": [
+      "2025-10-06",
+      "high"
+     ],
+     "sec": 0.6
+    },
+    {
+     "do": "measure",
+     "a": [
+      "2025-10-06",
+      "high"
+     ],
+     "b": [
+      "2026-11-21",
+      "low"
+     ],
+     "sec": 1.2,
+     "hold": 0.8
+    },
+    {
+     "do": "away",
+     "x": 0.45,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "id": "l09_peak",
+   "symbol": "KRAKEN:XBTUSD",
+   "interval": "D",
+   "range": "12M",
+   "view": {
+    "from": "2026-04-01",
+    "to": "last",
+    "left": 0.05,
+    "right": 0.9
+   },
+   "steps": [
+    {
+     "do": "hold",
+     "sec": 0.5
+    },
+    {
+     "do": "pan",
+     "to": "2025-10-06",
+     "x": 0.5,
+     "sec": 1.6
+    },
+    {
+     "do": "point",
+     "at": [
+      "2025-10-06",
+      "high"
+     ],
+     "sec": 0.7
+    },
+    {
+     "do": "hline",
+     "at": [
+      "2025-10-06",
+      "high"
+     ]
+    },
+    {
+     "do": "hold",
+     "sec": 0.6
+    },
+    {
+     "do": "away",
+     "x": 0.3,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "id": "l10_nov",
+   "symbol": "KRAKEN:XBTUSD",
+   "interval": "D",
+   "range": "12M",
+   "view": {
+    "from": "2026-09-01",
+    "to": "last",
+    "left": 0.05,
+    "right": 0.88
+   },
+   "steps": [
+    {
+     "do": "hold",
+     "sec": 0.4
+    },
+    {
+     "do": "point",
+     "at": [
+      "2026-11-01",
+      "open"
+     ],
+     "sec": 0.7
+    },
+    {
+     "do": "measure",
+     "a": [
+      "2026-11-01",
+      "open"
+     ],
+     "b": [
+      "2026-11-21",
+      "low"
+     ],
+     "sec": 1.2,
+     "hold": 0.8
+    },
+    {
+     "do": "away",
+     "x": 0.5,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "id": "l14_summer",
+   "symbol": "KRAKEN:XBTUSD",
+   "interval": "D",
+   "range": "12M",
+   "view": {
+    "from": "2026-05-15",
+    "to": "last",
+    "left": 0.05,
+    "right": 0.9
+   },
+   "steps": [
+    {
+     "do": "hold",
+     "sec": 0.4
+    },
+    {
+     "do": "point",
+     "at": [
+      "2026-07-01",
+      "low"
+     ],
+     "sec": 0.8
+    },
+    {
+     "do": "hline",
+     "at": [
+      "2026-07-01",
+      "low"
+     ]
+    },
+    {
+     "do": "trend",
+     "a": [
+      "2026-07-01",
+      "low"
+     ],
+     "b": [
+      "2026-09-21",
+      "high"
+     ],
+     "sec": 1.2
+    },
+    {
+     "do": "point",
+     "at": [
+      "2026-09-21",
+      "high"
+     ],
+     "sec": 0.4
+    },
+    {
+     "do": "trend",
+     "a": [
+      "2026-09-21",
+      "high"
+     ],
+     "b": [
+      "2026-11-21",
+      "low"
+     ],
+     "sec": 1.2
+    },
+    {
+     "do": "point",
+     "at": [
+      "2026-11-21",
+      "low"
+     ],
+     "sec": 0.5
+    },
+    {
+     "do": "away",
+     "x": 0.55,
+     "y": 0.25
+    }
+   ]
+  },
+  {
+   "id": "l15_spike",
+   "symbol": "KRAKEN:XBTUSD",
+   "interval": "D",
+   "range": "12M",
+   "view": {
+    "from": "2026-10-10",
+    "to": "last",
+    "left": 0.05,
+    "right": 0.85
+   },
+   "steps": [
+    {
+     "do": "hold",
+     "sec": 0.4
+    },
+    {
+     "do": "point",
+     "at": [
+      "2026-11-23",
+      "high"
+     ],
+     "sec": 0.8
+    },
+    {
+     "do": "hline",
+     "price": 64500,
+     "x": 0.55
+    },
+    {
+     "do": "hold",
+     "sec": 0.5
+    },
+    {
+     "do": "away",
+     "x": 0.5,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "id": "l21_oct29",
+   "symbol": "KRAKEN:XBTUSD",
+   "interval": "D",
+   "range": "12M",
+   "view": {
+    "from": "2026-10-01",
+    "to": "last",
+    "left": 0.05,
+    "right": 0.88
+   },
+   "steps": [
+    {
+     "do": "hold",
+     "sec": 0.3
+    },
+    {
+     "do": "point",
+     "at": [
+      "2026-10-29",
+      "high"
+     ],
+     "sec": 0.8
+    },
+    {
+     "do": "vline",
+     "at": "2026-10-29"
+    },
+    {
+     "do": "point",
+     "at": [
+      "2026-11-21",
+      "low"
+     ],
+     "sec": 1.0
+    },
+    {
+     "do": "away",
+     "x": 0.6,
+     "y": 0.25
+    }
+   ]
+  },
+  {
+   "id": "l35_drop",
+   "symbol": "KRAKEN:XBTUSD",
+   "interval": "D",
+   "range": "12M",
+   "view": {
+    "from": "2026-10-15",
+    "to": "last",
+    "left": 0.06,
+    "right": 0.85
+   },
+   "steps": [
+    {
+     "do": "hold",
+     "sec": 0.3
+    },
+    {
+     "do": "measure",
+     "a": [
+      "2026-11-01",
+      "open"
+     ],
+     "b": [
+      "2026-11-21",
+      "low"
+     ],
+     "sec": 1.3,
+     "hold": 0.8
+    },
+    {
+     "do": "away",
+     "x": 0.4,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "id": "l38_nasdaq",
+   "symbol": "KRAKEN:XBTUSD",
+   "interval": "D",
+   "range": "6M",
+   "view": {
+    "from": "2026-08-01",
+    "to": "last",
+    "left": 0.05,
+    "right": 0.9
+   },
+   "steps": [
+    {
+     "do": "hold",
+     "sec": 0.4
+    },
+    {
+     "do": "drift",
+     "dx": 50
+    },
+    {
+     "do": "point",
+     "at": [
+      "2026-11-05",
+      "close"
+     ],
+     "sec": 0.9
+    },
+    {
+     "do": "point",
+     "at": [
+      "2026-11-21",
+      "low"
+     ],
+     "sec": 0.9
+    },
+    {
+     "do": "away",
+     "x": 0.5,
+     "y": 0.3
+    }
+   ],
+   "compare": [
+    "NASDAQ:NDX"
+   ]
+  },
+  {
+   "id": "l41_cycles",
+   "symbol": "KRAKEN:XBTUSD",
+   "interval": "M",
+   "range": "ALL",
+   "view": {
+    "from": "2013-11-01",
+    "to": "last",
+    "left": 0.04,
+    "right": 0.92
+   },
+   "steps": [
+    {
+     "do": "hold",
+     "sec": 0.3
+    },
+    {
+     "do": "measure",
+     "a": [
+      "2017-12-01",
+      "high"
+     ],
+     "b": [
+      "2018-12-01",
+      "low"
+     ],
+     "sec": 1.0,
+     "hold": 0.5
+    },
+    {
+     "do": "measure",
+     "a": [
+      "2021-11-01",
+      "high"
+     ],
+     "b": [
+      "2022-11-01",
+      "low"
+     ],
+     "sec": 1.0,
+     "hold": 0.5
+    },
+    {
+     "do": "hline",
+     "price": 42000,
+     "x": 0.85
+    },
+    {
+     "do": "away",
+     "x": 0.5,
+     "y": 0.3
+    }
+   ],
+   "log": true
+  },
+  {
+   "id": "l45_hour",
+   "symbol": "KRAKEN:XBTUSD",
+   "interval": "60",
+   "range": "5D",
+   "view": {
+    "from": "2026-11-19 12:00",
+    "to": "2026-11-21 18:00",
+    "left": 0.05,
+    "right": 0.92
+   },
+   "steps": [
+    {
+     "do": "hold",
+     "sec": 0.3
+    },
+    {
+     "do": "point",
+     "at": [
+      "2026-11-20 15:00",
+      "open"
+     ],
+     "sec": 0.8
+    },
+    {
+     "do": "measure",
+     "a": [
+      "2026-11-20 15:00",
+      "open"
+     ],
+     "b": [
+      "2026-11-20 15:00",
+      "close"
+     ],
+     "sec": 0.9,
+     "hold": 0.8
+    },
+    {
+     "do": "away",
+     "x": 0.4,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "id": "l50_scnA",
+   "symbol": "KRAKEN:XBTUSD",
+   "interval": "D",
+   "range": "12M",
+   "view": {
+    "from": "2026-09-01",
+    "to": "last",
+    "left": 0.04,
+    "right": 0.62,
+    "hi": 77000,
+    "lo": 53500
+   },
+   "steps": [
+    {
+     "do": "hold",
+     "sec": 0.3
+    },
+    {
+     "do": "hline",
+     "price": 55000,
+     "x": 0.5
+    },
+    {
+     "do": "hline",
+     "price": 64500,
+     "x": 0.5
+    },
+    {
+     "do": "hline",
+     "price": 75500,
+     "x": 0.5
+    },
+    {
+     "do": "trend",
+     "a": [
+      "last",
+      "close"
+     ],
+     "b": [
+      "+8",
+      64500
+     ],
+     "sec": 1.0
+    },
+    {
+     "do": "trend",
+     "a": [
+      "+8",
+      64500
+     ],
+     "b": [
+      "+22",
+      75500
+     ],
+     "sec": 1.0
+    },
+    {
+     "do": "away",
+     "x": 0.4,
+     "y": 0.2
+    }
+   ]
+  },
+  {
+   "id": "l51_scnB",
+   "symbol": "KRAKEN:XBTUSD",
+   "interval": "D",
+   "range": "12M",
+   "view": {
+    "from": "2026-09-01",
+    "to": "last",
+    "left": 0.04,
+    "right": 0.62,
+    "hi": 66000,
+    "lo": 49000
+   },
+   "steps": [
+    {
+     "do": "hold",
+     "sec": 0.3
+    },
+    {
+     "do": "hline",
+     "price": 55000,
+     "x": 0.5
+    },
+    {
+     "do": "hline",
+     "price": 53000,
+     "x": 0.5
+    },
+    {
+     "do": "hline",
+     "price": 50000,
+     "x": 0.5
+    },
+    {
+     "do": "trend",
+     "a": [
+      "last",
+      "close"
+     ],
+     "b": [
+      "+6",
+      53000
+     ],
+     "sec": 1.0
+    },
+    {
+     "do": "trend",
+     "a": [
+      "+6",
+      53000
+     ],
+     "b": [
+      "+14",
+      50000
+     ],
+     "sec": 1.0
+    },
+    {
+     "do": "away",
+     "x": 0.4,
+     "y": 0.2
+    }
+   ]
+  },
+  {
+   "id": "l55_bounce",
+   "symbol": "KRAKEN:XBTUSD",
+   "interval": "D",
+   "range": "12M",
+   "view": {
+    "from": "2026-10-15",
+    "to": "last",
+    "left": 0.05,
+    "right": 0.85
+   },
+   "steps": [
+    {
+     "do": "hold",
+     "sec": 0.3
+    },
+    {
+     "do": "hline",
+     "price": 55000,
+     "x": 0.45
+    },
+    {
+     "do": "point",
+     "at": [
+      "2026-11-21",
+      "low"
+     ],
+     "sec": 0.7
+    },
+    {
+     "do": "measure",
+     "a": [
+      "2026-11-21",
+      "low"
+     ],
+     "b": [
+      "2026-11-22",
+      "close"
+     ],
+     "sec": 1.0,
+     "hold": 0.8
+    },
+    {
+     "do": "away",
+     "x": 0.5,
+     "y": 0.3
+    }
+   ]
+  }
+ ]
+}
