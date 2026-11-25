@@ -144,12 +144,19 @@ DISC = L.small("Не является инвестиционной рекоме�
 SRC = L.small("Реальный график · BTC/USD · данные Kraken", 30, 30, size=22)
 
 
+from debreath import debreath
+DEBREATH = "--keep-breaths" not in sys.argv
+
+
 def voice_track(sr):
     """Озвучка всего выпуска по группам с паузами, от t=0."""
     parts = [np.zeros(int(LEAD * sr), np.float32)]
     for si, g in enumerate(G):
         raw = subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(EP, "audio", "groups", g, "voice.mp3"), "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"], capture_output=True, check=True).stdout
-        parts.append(np.frombuffer(raw, np.float32))
+        a = np.frombuffer(raw, np.float32).copy()
+        if DEBREATH:       # вдохи Eleven v3 приглушаем (−20 дБ у границ фраз), длина не меняется
+            a, _ = debreath(a, sr, json.load(open(os.path.join(EP, "audio", "groups", g, "result.json")))["words"])
+        parts.append(a)
         target = int((scene_t[si + 1][0] if si + 1 < len(scene_t) else TOTAL) * sr)
         cur = sum(len(p) for p in parts)
         parts.append(np.zeros(max(0, target - cur), np.float32))
