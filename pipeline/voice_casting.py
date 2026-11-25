@@ -49,7 +49,7 @@ def fetch(url, path):
 
 for jp in sorted(glob.glob("jobs/casting/*.json")):
     j = json.load(open(jp))
-    if j.get("type") == "search": continue          # это задание для pipeline/voice_search.py
+    if j.get("type") in ("search", "try"): continue   # это задания для pipeline/voice_search.py
     od = j["out_dir"]
     if os.path.exists(os.path.join(od, "candidates.json")): continue
     os.makedirs(os.path.join(od, "previews"), exist_ok=True)
