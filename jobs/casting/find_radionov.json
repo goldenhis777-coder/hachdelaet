@@ -1,0 +1,11 @@
+{
+ "type": "find",
+ "queries": [
+  "Радионов",
+  "Radionov",
+  "Maxim Radionov",
+  "Максим Радионов",
+  "maytony"
+ ],
+ "out": "samples/voices/find_radionov.json"
+}

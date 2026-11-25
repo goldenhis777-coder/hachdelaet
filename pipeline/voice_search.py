@@ -104,6 +104,19 @@ if __name__ == "__main__":
     import glob
     for jp in sorted(glob.glob("jobs/casting/*.json")):
         j = json.load(open(jp))
+        if j.get("type") == "find":                     # поиск голосов библиотеки по названию/автору
+            if os.path.exists(j["out"]): continue
+            found = {}
+            for q in j["queries"]:
+                for extra in ({}, {"required_languages": "ru"}):
+                    try: _, v = call("GET", "/voices/elevenlabs/library", query=dict(extra, search=q, page_size=30))
+                    except ApiError as e: print("find", q, str(e)[:200]); continue
+                    for x in (v.get("data") or {}).get("voices") or []:
+                        found[x["voice_id"]] = {k: x.get(k) for k in ("voice_id", "name", "public_owner_id", "language", "accent", "age", "descriptive",
+                                                                      "use_case", "description", "usage_character_count_1y", "cloned_by_count", "preview_url")}
+                        found[x["voice_id"]]["query"] = q
+            json.dump(list(found.values()), open(j["out"], "w"), ensure_ascii=False, indent=1)
+            print("::notice::найдено:", "; ".join(f"{x['name']} [{x['query']}]" for x in found.values())[:2000]); continue
         if j.get("type") == "try":                      # проба голосов, присланных владельцем
             vs = [lookup(v) for v in j["voices"]]
             json.dump(vs, open(j["try"]["out_dir"].rstrip("/") + "_meta.json", "w"), ensure_ascii=False, indent=1) if os.makedirs(j["try"]["out_dir"], exist_ok=True) is None else None
