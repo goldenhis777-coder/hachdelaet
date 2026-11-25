@@ -24,7 +24,7 @@ JS_PREP = r"""
       const r = el.getBoundingClientRect();
       const big = r.width * r.height > 0.25 * innerWidth * innerHeight;
       if (r.top > 120 || big) el.style.setProperty('display', 'none', 'important');
-      else el.style.setProperty('position', 'absolute', 'important');
+      else el.style.setProperty('position', cs.position === 'sticky' ? 'static' : 'absolute', 'important');   // sticky → в поток, чтобы не наезжал на дату/заголовок
     }
   }
   for (const f of document.querySelectorAll('iframe')) f.style.setProperty('visibility', 'hidden', 'important');
