@@ -201,8 +201,18 @@ class HostTrack:
         return self.cur[2].get(fi, self.cur[2].get(self.cur[1]))
 
     def frame(self, t):
-        k = self.chunk(t); M = self.prep(k)
-        v = float(self.vtime(k, t)) * M["fps"]; i0 = min(int(v), M["n"] - 1); a = np.float32(v - i0)
+        k = self.chunk(t)
+        return self.frame_v(k, float(self.vtime(k, t)))
+
+    def inv(self, k, w):
+        """Время Veo от начала его речи (с) → время нашей озвучки от начала куска (с)."""
+        M = self.prep(k); m = M["m"]
+        return float(np.interp(w, m, np.arange(len(m)) * HOP / SR))
+
+    def frame_v(self, k, vt):
+        """Кадр клипа k в момент vt (с) клипа — без перестановки времени."""
+        M = self.prep(k); vt = min(max(vt, 0.0), (M["n"] - 1) / M["fps"])
+        v = vt * M["fps"]; i0 = min(int(v), M["n"] - 1); a = np.float32(v - i0)
         f0 = self.read(k, i0).astype(np.float32)
         if a > 0.05 and i0 + 1 < M["n"]:
             f1 = self.read(k, i0 + 1).astype(np.float32); f0 = f0 * (1 - a) + f1 * a
