@@ -1,0 +1,18 @@
+{
+ "out_dir": "samples/royal/cover_owner",
+ "concurrency": 1,
+ "steps": [
+  {
+   "id": "notext",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/cover_owner/owner_ref.jpg"
+    ],
+    "prompt": "Edit this exact image: remove ONLY the three text labels — the word БИТКОИН with its dark red box in the top-left, the white word РУХНУЛ under it, and the yellow box with ГДЕ ДНО? at the bottom center. Fill those areas naturally: dark red background with blurred red candlesticks and coins in the top-left, the red polo shirt and the hand at the bottom. Keep EVERYTHING else exactly identical and in the same place: the man, his face and expression, the burning bitcoin coin, the Bitcoin price card on the right with its numbers and red chart, the background. Same framing, same colors, no new text."
+   }
+  }
+ ]
+}
