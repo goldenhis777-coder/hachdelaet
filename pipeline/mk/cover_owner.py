@@ -91,37 +91,35 @@ def line_img(text, size, color, squeeze=0.70):
 LINES = [("БИТКОИН РУХНУЛ", RED, WHITE), ("ГДЕ ДНО?", YEL, INK)]   # владелец: две строки, как у конкурента
 
 
-def plates(im, lines=LINES, max_w=0.45, max_bottom=0.46, margin=0.045, gap=0.012, pad_x=0.16, pad_y=0.36, avoid=None):
-    """Плашки как блок: один кегль на все строки, левый край и отступы сверху/слева одинаковые,
-    блок не шире max_w кадра (не заходит на голову) и не ниже max_bottom (не лезет на огонь монеты).
-    pad_y — доля высоты заглавной буквы, текст центрован по заглавным, не по рамке букв.
-    avoid — маска головы (волосы+лицо): ни одна плашка (с тенью и запасом) её не задевает."""
+def plates(im, lines=LINES, max_w=0.45, max_bottom=0.46, margin=0.045, gap=0.012, pad_x=0.16, pad_y=0.36, avoid=None,
+           scale=(1.0, 1.15), center=True):
+    """Плашки слева сверху: первая строка прижата к левому краю, отступ слева = отступ сверху.
+    scale — множитель кегля по строкам (владелец: «где дно чуть больше»), center — нижние строки по центру первой
+    (владелец: «где дно по середине»). Кегль максимальный, при котором блок не шире max_w, не ниже max_bottom
+    и ни одна плашка не задевает avoid — маску головы (волосы+лицо) с запасом.
+    pad_y — доля высоты заглавной буквы, текст центрован по заглавным, не по рамке букв."""
     W, H = im.size; m = int(H * margin); g = int(H * gap)
     k = max(1280 / W, 720 / H); cx = (round(W * k) - 1280) // 2 / k  # обрезка при экспорте 1280×720 — отступ слева = сверху
     x0 = int(m + cx); size = int(H * 0.2)
+    sc = list(scale) + [scale[-1]] * (len(lines) - len(scale))
     while size > 40:
-        rows = [line_img(t, size, fg) for t, _, fg in lines]
-        cap = rows[0][2]; h = int(cap * (1 + 2 * pad_y))
-        wmax = max(r[0].width for r in rows) + 2 * pad_x * size
-        ok = x0 + wmax <= W * max_w and m + len(rows) * h + (len(rows) - 1) * g <= H * max_bottom
+        boxes, rows, y = [], [], m
+        for i, (t, _, fg) in enumerate(lines):
+            s_ = int(size * sc[i]); r = line_img(t, s_, fg); h = int(r[2] * (1 + 2 * pad_y)); w = int(r[0].width + 2 * pad_x * s_)
+            x = x0 if i == 0 or not center else int(boxes[0][0] + (boxes[0][2] - w) / 2)
+            boxes.append((x, y, w, h)); rows.append((r, s_)); y += h + g
+        ok = max(b[0] + b[2] for b in boxes) <= W * max_w and y - g <= H * max_bottom and min(b[0] for b in boxes) >= x0
         if ok and avoid is not None:
-            yy = m
-            for r in rows:
-                w = int(r[0].width + 2 * pad_x * size)
-                if avoid[yy:yy + h + 25, x0:x0 + w + 25].any(): ok = False; break
-                yy += h + g
+            ok = not any(avoid[y_:y_ + h + 25, x:x + w + 25].any() for x, y_, w, h in boxes)
         if ok: break
         size -= 2
-    x, y = x0, m
-    for (t, asc, cap), (_, bg, _) in zip(rows, lines):
-        w = int(t.width + 2 * pad_x * size)
+    for ((t, asc, cap), s_), (x, y, w, h), (_, bg, _) in zip(rows, boxes, lines):
         sh = Image.new("RGBA", im.size, (0, 0, 0, 0)); ImageDraw.Draw(sh).rectangle((x + 10, y + 12, x + w + 10, y + h + 12), fill=(0, 0, 0, 150))
         im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12)))
         ImageDraw.Draw(im).rectangle((x, y, x + w, y + h), fill=bg)
         base = y + (h + cap) / 2                            # заглавные ровно посередине плашки
-        im.alpha_composite(t, (int(x + pad_x * size), int(base - asc)))
-        y += h + g
-    print(f"кегль {size}px, блок {m + wmax:.0f}x{y - g:.0f} из {W}x{H} ({(m + wmax) / W:.2f}W, {(y - g) / H:.2f}H)")
+        im.alpha_composite(t, (int(x + pad_x * s_), int(base - asc)))
+    print(f"кегль {size}px (x{sc[1] if len(sc) > 1 else 1} во 2-й), плашки {boxes}")
     return im
 
 
