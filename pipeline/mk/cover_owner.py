@@ -1,12 +1,12 @@
 """Обложка владельца: стереть старые надписи, (по желанию) заменить цвет футболки, поставить ровные плашки.
 
     python3 pipeline/mk/cover_owner.py <out_dir> [--shirt shirt_black.jpg ...] [--lines "БИТКОИН РУХНУЛ|ГДЕ ДНО?"]
-Плашки: один кегль во всех строках, общая базовая линия, левый край и отступы одинаковые, блок не заходит на голову и огонь монеты.
+Плашки: верх — высокий узкий шрифт на красной, под ней вплотную с того же края «ГДЕ ДНО?» на жёлтой; блок не заходит на голову и огонь монеты.
 Футболка: картинка Nano Banana с другим цветом совмещается с оригиналом (ECC) и вставляется ТОЛЬКО по маске одежды
 (MediaPipe selfie multiclass: класс 4 — одежда, минус кожа и волосы), всё остальное — пиксели оригинала."""
 import argparse, os, sys
 import numpy as np, cv2
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 sys.path.insert(0, os.path.dirname(__file__))
 from cover_text import F, RED, YEL, INK, WHITE
 
@@ -79,47 +79,58 @@ def base_image(shirt=None):
     return Image.fromarray(base.clip(0, 255).astype(np.uint8)).convert("RGBA")
 
 
-def line_img(text, size, color, squeeze=0.70):
-    """Строка на общей базовой линии (а не по рамке букв), чтобы во всех плашках текст сидел одинаково."""
-    f = F(size, 900); asc, desc = f.getmetrics(); w = int(f.getlength(text)) + 8
+COND = "assets/fonts/Roboto-VF.ttf"   # Roboto Condensed Black (вариативный: ширина 75, жирность 900) + сжатие → высокие узкие буквы, OFL
+
+
+def font(kind, size):
+    if kind == "cond":
+        f = ImageFont.truetype(COND, size); f.set_variation_by_axes([900, 75]); return f
+    return F(size, 900)                                    # Montserrat Black
+
+
+def line_img(text, size, color, kind="mont", squeeze=1.0):
+    """Строка на общей базовой линии (а не по рамке букв): возвращает картинку, ascent, высоту заглавной."""
+    f = font(kind, size); asc, desc = f.getmetrics(); w = int(f.getlength(text)) + 8
     im = Image.new("RGBA", (w, asc + desc), (0, 0, 0, 0)); ImageDraw.Draw(im).text((4, asc), text, font=f, fill=color, anchor="ls")
     cap = -ImageDraw.Draw(Image.new("L", (4, 4))).textbbox((0, 0), "Н", font=f, anchor="ls")[1]
     l, _, r, _ = im.getbbox(); im = im.crop((l, 0, r, im.height))
     return im.resize((max(1, int(im.width * squeeze)), im.height), Image.LANCZOS), asc, cap
 
 
-LINES = [("БИТКОИН РУХНУЛ", RED, WHITE), ("ГДЕ ДНО?", YEL, INK)]   # владелец: две строки, как у конкурента
+# владелец 26.11.2026 (по своему эскизу): верх — высокий узкий шрифт на красной плашке во всю ширину блока,
+# под ней ВПЛОТНУЮ, с того же левого края — «ГДЕ ДНО?» широким жирным (Montserrat Black) на жёлтой, заглавные 0.7 от верхней строки
+LINES = [dict(text="БИТКОИН РУХНУЛ", bg=RED, fg=WHITE, kind="cond", cap=1.0, squeeze=0.74, pad_y=0.22),
+         dict(text="ГДЕ ДНО?", bg=YEL, fg=INK, kind="mont", cap=0.70, squeeze=1.0, pad_y=0.22)]
 
 
-def plates(im, lines=LINES, max_w=0.45, max_bottom=0.46, margin=0.045, gap=0.012, pad_x=0.16, pad_y=0.36, avoid=None,
-           scale=(1.0, 1.15), center=True):
-    """Плашки слева сверху: первая строка прижата к левому краю, отступ слева = отступ сверху.
-    scale — множитель кегля по строкам (владелец: «где дно чуть больше»), center — нижние строки по центру первой
-    (владелец: «где дно по середине»). Кегль максимальный, при котором блок не шире max_w, не ниже max_bottom
-    и ни одна плашка не задевает avoid — маску головы (волосы+лицо) с запасом.
-    pad_y — доля высоты заглавной буквы, текст центрован по заглавным, не по рамке букв."""
+def plates(im, lines=LINES, max_w=0.45, max_bottom=0.46, margin=0.045, gap=0, pad_x=0.30, avoid=None):
+    """Плашки слева сверху, левый край общий, отступ слева = отступ сверху, между плашками gap (0 — вплотную).
+    Размер максимальный, при котором блок не шире max_w, не ниже max_bottom и не задевает avoid (маска головы с запасом).
+    Текст стоит по центру плашки по заглавным буквам, а не по рамке букв."""
     W, H = im.size; m = int(H * margin); g = int(H * gap)
     k = max(1280 / W, 720 / H); cx = (round(W * k) - 1280) // 2 / k  # обрезка при экспорте 1280×720 — отступ слева = сверху
-    x0 = int(m + cx); size = int(H * 0.2)
-    sc = list(scale) + [scale[-1]] * (len(lines) - len(scale))
-    while size > 40:
+    x0 = int(m + cx); cap0 = int(H * 0.16)
+    while cap0 > 20:
         boxes, rows, y = [], [], m
-        for i, (t, _, fg) in enumerate(lines):
-            s_ = int(size * sc[i]); r = line_img(t, s_, fg); h = int(r[2] * (1 + 2 * pad_y)); w = int(r[0].width + 2 * pad_x * s_)
-            x = x0 if i == 0 or not center else int(boxes[0][0] + (boxes[0][2] - w) / 2)
-            boxes.append((x, y, w, h)); rows.append((r, s_)); y += h + g
-        ok = max(b[0] + b[2] for b in boxes) <= W * max_w and y - g <= H * max_bottom and min(b[0] for b in boxes) >= x0
+        for L in lines:
+            target = cap0 * L["cap"]; s_ = int(target / 0.72)
+            for _ in range(3):                                # подогнать кегль под нужную высоту заглавной
+                r = line_img(L["text"], s_, L["fg"], L["kind"], L["squeeze"]); s_ = max(8, int(round(s_ * target / r[2])))
+            r = line_img(L["text"], s_, L["fg"], L["kind"], L["squeeze"])
+            h = int(r[2] * (1 + 2 * L["pad_y"])); px = int(pad_x * cap0); w = r[0].width + 2 * px
+            boxes.append((x0, y, w, h)); rows.append((r, px)); y += h + g
+        ok = max(b[0] + b[2] for b in boxes) <= W * max_w and y - g <= H * max_bottom
         if ok and avoid is not None:
             ok = not any(avoid[y_:y_ + h + 25, x:x + w + 25].any() for x, y_, w, h in boxes)
         if ok: break
-        size -= 2
-    for ((t, asc, cap), s_), (x, y, w, h), (_, bg, _) in zip(rows, boxes, lines):
-        sh = Image.new("RGBA", im.size, (0, 0, 0, 0)); ImageDraw.Draw(sh).rectangle((x + 10, y + 12, x + w + 10, y + h + 12), fill=(0, 0, 0, 150))
-        im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12)))
-        ImageDraw.Draw(im).rectangle((x, y, x + w, y + h), fill=bg)
-        base = y + (h + cap) / 2                            # заглавные ровно посередине плашки
-        im.alpha_composite(t, (int(x + pad_x * s_), int(base - asc)))
-    print(f"кегль {size}px (x{sc[1] if len(sc) > 1 else 1} во 2-й), плашки {boxes}")
+        cap0 -= 1
+    sh = Image.new("RGBA", im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(sh)
+    for x, y, w, h in boxes: d.rectangle((x + 10, y + 12, x + w + 10, y + h + 12), fill=(0, 0, 0, 150))
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12)))
+    for ((t, asc, cap), px), (x, y, w, h), L in zip(rows, boxes, lines):
+        ImageDraw.Draw(im).rectangle((x, y, x + w, y + h), fill=L["bg"])
+        im.alpha_composite(t, (x + px, int(y + (h + cap) / 2 - asc)))   # заглавные ровно посередине плашки
+    print(f"заглавная {cap0}px, плашки {boxes}")
     return im
 
 
@@ -135,7 +146,7 @@ if __name__ == "__main__":
     a = ap.parse_args(); os.makedirs(a.out_dir, exist_ok=True)
     for sh in a.shirt:
         name = "red" if sh is None else os.path.basename(sh).split(".")[0].replace("shirt_", "")
-        ls = a.lines.split("|"); lines = [(t, RED, WHITE) for t in ls[:-1]] + [(ls[-1], YEL, INK)]
+        ls = a.lines.split("|"); lines = [dict(LINES[min(i, 1)], text=t) for i, t in enumerate(ls)]
         b = base_image(sh); c = classes(np.asarray(b.convert("RGB")))
         head = cv2.dilate(((c[1] + c[3]) > 0.4).astype(np.uint8), np.ones((41, 41), np.uint8)) > 0   # волосы+лицо с запасом ~20 px
         save(plates(b, lines, avoid=head), os.path.join(a.out_dir, f"oblozhka_{name}.jpg")); print(name)
