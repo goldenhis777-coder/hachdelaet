@@ -3,7 +3,7 @@
  "concurrency": 2,
  "steps": [
   {
-   "id": "host_c1",
+   "id": "host_r1",
    "model": "nano-banana-pro",
    "input": {
     "aspect_ratio": "landscape",
@@ -11,11 +11,11 @@
     "reference_image_files": [
      "samples/royal/avatar/host_ref.jpg"
     ],
-    "prompt": "YouTube thumbnail photo, 16:9, wide framing. The SAME man as in the reference photo (identical face, hair, grey-flecked beard), dark navy knit sweater over a light collared shirt. SHOCKED, alarmed expression straight into the camera: eyebrows raised, eyes wide open, mouth slightly open. COMPOSITION IS STRICT: his head is exactly in the horizontal CENTER of the frame, his body occupies only the middle 40% of the width; head top at about 8% from the top edge. With his right hand he holds a big shiny gold bitcoin coin ON FIRE (bright orange flames and sparks) in the LOWER-LEFT part of the frame, around 15–35% of the width, below the middle height. The RIGHT 30% of the frame is EMPTY dark red-black background with a blurred falling red candlestick chart (no person, no hands there). The TOP-LEFT area is also empty dark background. Dramatic red rim light, warm light on the face. Hyper-realistic, sharp, high contrast. No text, no letters, no numbers, no logos, no watermark."
+    "prompt": "YouTube thumbnail photo, 16:9, wide framing. The SAME man as in the reference photo (identical face, hair, grey-flecked beard), dark navy knit sweater over a light collared shirt. SHOCKED, alarmed expression straight into the camera: eyebrows raised, eyes wide open, mouth slightly open. COMPOSITION IS STRICT: his head is exactly in the horizontal CENTER of the frame, his body occupies only the middle 40% of the width; head top at about 8% from the top edge. With his right hand he holds a big shiny gold bitcoin coin ON FIRE (bright orange flames and sparks) in the LOWER-LEFT part of the frame, around 15–35% of the width, below the middle height. The background is a deep red-black studio wall without furniture; the RIGHT 30% of the frame is EMPTY dark red-black background with a blurred falling red candlestick chart (no person, no hands there). The TOP-LEFT area is also empty dark background. Dramatic red rim light, warm light on the face. Hyper-realistic, sharp, high contrast. No text, no letters, no numbers, no logos, no watermark."
    }
   },
   {
-   "id": "host_c2",
+   "id": "host_r2",
    "model": "nano-banana-pro",
    "input": {
     "aspect_ratio": "landscape",
@@ -23,7 +23,7 @@
     "reference_image_files": [
      "samples/royal/avatar/host_ref.jpg"
     ],
-    "prompt": "YouTube thumbnail photo, 16:9, wide framing. The SAME man as in the reference photo (identical face, hair, grey-flecked beard), dark navy knit sweater over a light collared shirt. SHOCKED, alarmed expression straight into the camera: eyebrows raised, eyes wide open, mouth slightly open. COMPOSITION IS STRICT: his head is exactly in the horizontal CENTER of the frame, his body occupies only the middle 40% of the width; head top at about 8% from the top edge. With his right hand he holds a big shiny gold bitcoin coin ON FIRE (bright orange flames and sparks) in the LOWER-LEFT part of the frame, around 15–35% of the width, below the middle height. The RIGHT 30% of the frame is EMPTY dark red-black background with a blurred falling red candlestick chart (no person, no hands there). The TOP-LEFT area is also empty dark background. Dramatic red rim light, warm light on the face. Hyper-realistic, sharp, high contrast. No text, no letters, no numbers, no logos, no watermark."
+    "prompt": "YouTube thumbnail photo, 16:9, wide framing. The SAME man as in the reference photo (identical face, hair, grey-flecked beard), dark navy knit sweater over a light collared shirt. SHOCKED, alarmed expression straight into the camera: eyebrows raised, eyes wide open, mouth slightly open. COMPOSITION IS STRICT: his head is exactly in the horizontal CENTER of the frame, his body occupies only the middle 40% of the width; head top at about 8% from the top edge. With his right hand he holds a big shiny gold bitcoin coin ON FIRE (bright orange flames and sparks) in the LOWER-LEFT part of the frame, around 15–35% of the width, below the middle height. The background is a deep red-black studio wall without furniture; the RIGHT 30% of the frame is EMPTY dark red-black background with a blurred falling red candlestick chart (no person, no hands there). The TOP-LEFT area is also empty dark background. Dramatic red rim light, warm light on the face. Hyper-realistic, sharp, high contrast. No text, no letters, no numbers, no logos, no watermark."
    }
   }
  ]
