@@ -1,0 +1,30 @@
+{
+ "out_dir": "samples/royal/cover_01v2",
+ "concurrency": 2,
+ "steps": [
+  {
+   "id": "host_1",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/avatar/host_ref.jpg"
+    ],
+    "prompt": "YouTube thumbnail photo, 16:9. The SAME man as in the reference photo (identical face, hair, grey-flecked beard), wearing the same dark navy knit sweater over a light collared shirt. He looks straight into the camera with a SHOCKED, alarmed expression: eyebrows raised, eyes wide open, mouth slightly open. He stands slightly right of center, upper body visible. With his right hand (on the left side of the image) he holds up toward the camera a big shiny gold bitcoin coin that is ON FIRE, with bright orange flames and sparks around the coin, the coin is large in the lower-left part of the frame. Background: dark red-black studio backdrop with a blurred falling red candlestick chart and a few blurred gold coins, dramatic red rim light on his hair and shoulders, warm light on his face. The top-left quarter and the right third of the frame are darker and less busy (space for text). Hyper-realistic, sharp focus on the face and the coin, high contrast, saturated. No text, no letters, no numbers, no logos, no watermark."
+   }
+  },
+  {
+   "id": "host_2",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/avatar/host_ref.jpg"
+    ],
+    "prompt": "YouTube thumbnail photo, 16:9. The SAME man as in the reference photo (identical face, hair, grey-flecked beard), wearing the same dark navy knit sweater over a light collared shirt. He looks straight into the camera with a SHOCKED, alarmed expression: eyebrows raised, eyes wide open, mouth slightly open. He stands slightly right of center, upper body visible. With his right hand (on the left side of the image) he holds up toward the camera a big shiny gold bitcoin coin that is ON FIRE, with bright orange flames and sparks around the coin, the coin is large in the lower-left part of the frame. Background: dark red-black studio backdrop with a blurred falling red candlestick chart and a few blurred gold coins, dramatic red rim light on his hair and shoulders, warm light on his face. The top-left quarter and the right third of the frame are darker and less busy (space for text). Hyper-realistic, sharp focus on the face and the coin, high contrast, saturated. No text, no letters, no numbers, no logos, no watermark. His left hand is raised near his temple in disbelief."
+   }
+  }
+ ]
+}
