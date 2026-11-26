@@ -1,0 +1,30 @@
+{
+ "out_dir": "samples/royal/host_white",
+ "concurrency": 2,
+ "steps": [
+  {
+   "id": "white_neutral",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/avatar/host_ref.jpg"
+    ],
+    "prompt": "Professional studio photo of the SAME man as in the reference photo (identical face, hair, grey-flecked beard), full color, wearing the same dark navy knit sweater over a light collared shirt. Upper body from the waist up, facing the camera, centered, both shoulders fully in frame, small margin above the head. Pure white seamless studio background (#FFFFFF), evenly lit, NO shadows on the background, no props, no microphone, no desk, no hands holding anything. Soft even studio key light, ultra sharp focus, high detail skin and hair, photorealistic, 85mm lens. No text, no logo, no watermark. Calm, confident expression, mouth closed, looking straight into the camera."
+   }
+  },
+  {
+   "id": "white_shock",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/avatar/host_ref.jpg"
+    ],
+    "prompt": "Professional studio photo of the SAME man as in the reference photo (identical face, hair, grey-flecked beard), full color, wearing the same dark navy knit sweater over a light collared shirt. Upper body from the waist up, facing the camera, centered, both shoulders fully in frame, small margin above the head. Pure white seamless studio background (#FFFFFF), evenly lit, NO shadows on the background, no props, no microphone, no desk, no hands holding anything. Soft even studio key light, ultra sharp focus, high detail skin and hair, photorealistic, 85mm lens. No text, no logo, no watermark. SHOCKED expression: eyebrows raised high, eyes wide open, mouth slightly open, looking straight into the camera."
+   }
+  }
+ ]
+}
