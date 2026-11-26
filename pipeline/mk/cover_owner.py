@@ -1,6 +1,6 @@
 """Обложка владельца: стереть старые надписи, (по желанию) заменить цвет футболки, поставить ровные плашки.
 
-    python3 pipeline/mk/cover_owner.py <out_dir> [--shirt shirt_black.jpg ...] [--lines 'БИТКОИН|РУХНУЛ|ГДЕ ДНО?']
+    python3 pipeline/mk/cover_owner.py <out_dir> [--shirt shirt_black.jpg ...] [--lines "БИТКОИН РУХНУЛ|ГДЕ ДНО?"]
 Плашки: один кегль во всех строках, общая базовая линия, левый край и отступы одинаковые, блок не заходит на голову и огонь монеты.
 Футболка: картинка Nano Banana с другим цветом совмещается с оригиналом (ECC) и вставляется ТОЛЬКО по маске одежды
 (MediaPipe selfie multiclass: класс 4 — одежда, минус кожа и волосы), всё остальное — пиксели оригинала."""
@@ -79,7 +79,7 @@ def base_image(shirt=None):
     return Image.fromarray(base.clip(0, 255).astype(np.uint8)).convert("RGBA")
 
 
-def line_img(text, size, color, squeeze=0.76):
+def line_img(text, size, color, squeeze=0.70):
     """Строка на общей базовой линии (а не по рамке букв), чтобы во всех плашках текст сидел одинаково."""
     f = F(size, 900); asc, desc = f.getmetrics(); w = int(f.getlength(text)) + 8
     im = Image.new("RGBA", (w, asc + desc), (0, 0, 0, 0)); ImageDraw.Draw(im).text((4, asc), text, font=f, fill=color, anchor="ls")
@@ -88,23 +88,31 @@ def line_img(text, size, color, squeeze=0.76):
     return im.resize((max(1, int(im.width * squeeze)), im.height), Image.LANCZOS), asc, cap
 
 
-LINES = [("БИТКОИН", RED, WHITE), ("РУХНУЛ", RED, WHITE), ("ГДЕ ДНО?", YEL, INK)]
+LINES = [("БИТКОИН РУХНУЛ", RED, WHITE), ("ГДЕ ДНО?", YEL, INK)]   # владелец: две строки, как у конкурента
 
 
-def plates(im, lines=LINES, max_w=0.32, max_bottom=0.46, margin=0.045, gap=0.012, pad_x=0.16, pad_y=0.36):
+def plates(im, lines=LINES, max_w=0.45, max_bottom=0.46, margin=0.045, gap=0.012, pad_x=0.16, pad_y=0.36, avoid=None):
     """Плашки как блок: один кегль на все строки, левый край и отступы сверху/слева одинаковые,
     блок не шире max_w кадра (не заходит на голову) и не ниже max_bottom (не лезет на огонь монеты).
-    pad_y — доля высоты заглавной буквы, текст центрован по заглавным, не по рамке букв."""
+    pad_y — доля высоты заглавной буквы, текст центрован по заглавным, не по рамке букв.
+    avoid — маска головы (волосы+лицо): ни одна плашка (с тенью и запасом) её не задевает."""
     W, H = im.size; m = int(H * margin); g = int(H * gap)
-    size = int(H * 0.2)
+    k = max(1280 / W, 720 / H); cx = (round(W * k) - 1280) // 2 / k  # обрезка при экспорте 1280×720 — отступ слева = сверху
+    x0 = int(m + cx); size = int(H * 0.2)
     while size > 40:
         rows = [line_img(t, size, fg) for t, _, fg in lines]
         cap = rows[0][2]; h = int(cap * (1 + 2 * pad_y))
         wmax = max(r[0].width for r in rows) + 2 * pad_x * size
-        if m + wmax <= W * max_w and m + len(rows) * h + (len(rows) - 1) * g <= H * max_bottom: break
+        ok = x0 + wmax <= W * max_w and m + len(rows) * h + (len(rows) - 1) * g <= H * max_bottom
+        if ok and avoid is not None:
+            yy = m
+            for r in rows:
+                w = int(r[0].width + 2 * pad_x * size)
+                if avoid[yy:yy + h + 25, x0:x0 + w + 25].any(): ok = False; break
+                yy += h + g
+        if ok: break
         size -= 2
-    k = max(1280 / W, 720 / H); cx = (round(W * k) - 1280) // 2 / k  # обрезка при экспорте 1280×720 — отступ слева = сверху
-    x, y = int(m + cx), m
+    x, y = x0, m
     for (t, asc, cap), (_, bg, _) in zip(rows, lines):
         w = int(t.width + 2 * pad_x * size)
         sh = Image.new("RGBA", im.size, (0, 0, 0, 0)); ImageDraw.Draw(sh).rectangle((x + 10, y + 12, x + w + 10, y + h + 12), fill=(0, 0, 0, 150))
@@ -125,9 +133,11 @@ def save(im, out):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("out_dir"); ap.add_argument("--shirt", action="append", default=[None])
-    ap.add_argument("--lines", default="БИТКОИН|РУХНУЛ|ГДЕ ДНО?", help="строки через |, последняя — жёлтая")
+    ap.add_argument("--lines", default="БИТКОИН РУХНУЛ|ГДЕ ДНО?", help="строки через |, последняя — жёлтая")
     a = ap.parse_args(); os.makedirs(a.out_dir, exist_ok=True)
     for sh in a.shirt:
         name = "red" if sh is None else os.path.basename(sh).split(".")[0].replace("shirt_", "")
         ls = a.lines.split("|"); lines = [(t, RED, WHITE) for t in ls[:-1]] + [(ls[-1], YEL, INK)]
-        save(plates(base_image(sh), lines), os.path.join(a.out_dir, f"oblozhka_{name}.jpg")); print(name)
+        b = base_image(sh); c = classes(np.asarray(b.convert("RGB")))
+        head = cv2.dilate(((c[1] + c[3]) > 0.4).astype(np.uint8), np.ones((41, 41), np.uint8)) > 0   # волосы+лицо с запасом ~20 px
+        save(plates(b, lines, avoid=head), os.path.join(a.out_dir, f"oblozhka_{name}.jpg")); print(name)
