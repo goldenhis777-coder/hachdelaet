@@ -1,7 +1,7 @@
 """Обложка владельца: стереть старые надписи, (по желанию) заменить цвет футболки, поставить ровные плашки.
 
     python3 pipeline/mk/cover_owner.py <out_dir> [--shirt shirt_black.jpg ...] [--lines "БИТКОИН РУХНУЛ|ГДЕ ДНО?"]
-Плашки: верх — высокий узкий шрифт на красной, под ней вплотную с того же края «ГДЕ ДНО?» на жёлтой; блок не заходит на голову и огонь монеты.
+Плашки по эскизу владельца: красная с высоким узким шрифтом, под ней по центру жёлтая «ГДЕ ДНО?»; блок не заходит на голову.
 Футболка: картинка Nano Banana с другим цветом совмещается с оригиналом (ECC) и вставляется ТОЛЬКО по маске одежды
 (MediaPipe selfie multiclass: класс 4 — одежда, минус кожа и волосы), всё остальное — пиксели оригинала."""
 import argparse, os, sys
@@ -88,49 +88,69 @@ def font(kind, size):
     return F(size, 900)                                    # Montserrat Black
 
 
-def line_img(text, size, color, kind="mont", squeeze=1.0):
-    """Строка на общей базовой линии (а не по рамке букв): возвращает картинку, ascent, высоту заглавной."""
-    f = font(kind, size); asc, desc = f.getmetrics(); w = int(f.getlength(text)) + 8
-    im = Image.new("RGBA", (w, asc + desc), (0, 0, 0, 0)); ImageDraw.Draw(im).text((4, asc), text, font=f, fill=color, anchor="ls")
+def line_img(text, size, color, kind="mont", squeeze=1.0, track=0.0):
+    """Строка на общей базовой линии (а не по рамке букв): картинка, ascent, высота заглавной.
+    track — разрядка между буквами в долях высоты заглавной."""
+    f = font(kind, size); asc, desc = f.getmetrics()
     cap = -ImageDraw.Draw(Image.new("L", (4, 4))).textbbox((0, 0), "Н", font=f, anchor="ls")[1]
+    w = int(f.getlength(text) + track * cap * len(text)) + 8
+    im = Image.new("RGBA", (w, asc + desc), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    if track:
+        x = 4
+        for ch in text: d.text((x, asc), ch, font=f, fill=color, anchor="ls"); x += f.getlength(ch) + track * cap
+    else:
+        d.text((4, asc), text, font=f, fill=color, anchor="ls")
     l, _, r, _ = im.getbbox(); im = im.crop((l, 0, r, im.height))
     return im.resize((max(1, int(im.width * squeeze)), im.height), Image.LANCZOS), asc, cap
 
 
-# владелец 26.11.2026 (по своему эскизу): верх — высокий узкий шрифт на красной плашке во всю ширину блока,
-# под ней ВПЛОТНУЮ, с того же левого края — «ГДЕ ДНО?» широким жирным (Montserrat Black) на жёлтой, заглавные 0.7 от верхней строки
-LINES = [dict(text="БИТКОИН РУХНУЛ", bg=RED, fg=WHITE, kind="cond", cap=1.0, squeeze=0.74, pad_y=0.22),
-         dict(text="ГДЕ ДНО?", bg=YEL, fg=INK, kind="mont", cap=0.70, squeeze=1.0, pad_y=0.22)]
+def fit_cap(text, target, color, kind, squeeze=1.0, track=0.0):
+    """Кегль, при котором высота заглавной = target px."""
+    s_ = int(target / 0.72)
+    for _ in range(3):
+        r = line_img(text, s_, color, kind, squeeze, track); s_ = max(8, int(round(s_ * target / r[2])))
+    return line_img(text, s_, color, kind, squeeze, track)
 
 
-def plates(im, lines=LINES, max_w=0.45, max_bottom=0.46, margin=0.045, gap=0, pad_x=0.30, avoid=None):
-    """Плашки слева сверху, левый край общий, отступ слева = отступ сверху, между плашками gap (0 — вплотную).
+# Пропорции по эскизу владельца 26.11.2026 (всё в долях высоты заглавной C верхней строки):
+# красная: высокий узкий шрифт, поля по бокам 0.29C, высота плашки 1.64C; зазор 0.16C;
+# жёлтая: под красной ПО ЦЕНТРУ, ширина 0.92 красной, высота 1.29C, заглавные 0.78C, Montserrat Black чуть шире (×1.08)
+# с лёгкой разрядкой — текст ≈ 0.78 ширины жёлтой, стоит по центру плашки.
+L1 = dict(text="БИТКОИН РУХНУЛ", bg=RED, fg=WHITE, kind="cond", squeeze=0.78, pad_x=0.29, h=1.64)
+L2 = dict(text="ГДЕ ДНО?", bg=YEL, fg=INK, kind="mont", cap=0.78, stretch=1.08, h=1.29, w=0.92, fill=0.78)
+GAP = 0.16
+
+
+def plates(im, l1=L1, l2=L2, max_w=0.45, max_bottom=0.46, margin=0.045, avoid=None):
+    """Красная плашка слева сверху (отступ слева = отступ сверху), жёлтая — под ней по центру.
     Размер максимальный, при котором блок не шире max_w, не ниже max_bottom и не задевает avoid (маска головы с запасом).
     Текст стоит по центру плашки по заглавным буквам, а не по рамке букв."""
-    W, H = im.size; m = int(H * margin); g = int(H * gap)
-    k = max(1280 / W, 720 / H); cx = (round(W * k) - 1280) // 2 / k  # обрезка при экспорте 1280×720 — отступ слева = сверху
-    x0 = int(m + cx); cap0 = int(H * 0.16)
-    while cap0 > 20:
-        boxes, rows, y = [], [], m
-        for L in lines:
-            target = cap0 * L["cap"]; s_ = int(target / 0.72)
-            for _ in range(3):                                # подогнать кегль под нужную высоту заглавной
-                r = line_img(L["text"], s_, L["fg"], L["kind"], L["squeeze"]); s_ = max(8, int(round(s_ * target / r[2])))
-            r = line_img(L["text"], s_, L["fg"], L["kind"], L["squeeze"])
-            h = int(r[2] * (1 + 2 * L["pad_y"])); px = int(pad_x * cap0); w = r[0].width + 2 * px
-            boxes.append((x0, y, w, h)); rows.append((r, px)); y += h + g
-        ok = max(b[0] + b[2] for b in boxes) <= W * max_w and y - g <= H * max_bottom
+    W, H = im.size; m = int(H * margin)
+    k = max(1280 / W, 720 / H); cx = (round(W * k) - 1280) // 2 / k  # обрезка при экспорте 1280×720
+    x0 = int(m + cx); C = int(H * 0.16)
+    while C > 20:
+        t1 = fit_cap(l1["text"], C, l1["fg"], l1["kind"], l1["squeeze"])
+        w1 = t1[0].width + 2 * int(l1["pad_x"] * C); h1 = int(l1["h"] * C)
+        w2 = int(l2["w"] * w1); h2 = int(l2["h"] * C)
+        t2 = fit_cap(l2["text"], l2["cap"] * C, l2["fg"], l2["kind"], l2["stretch"])
+        nat = t2[0].width; n = len(l2["text"]) - 1
+        if nat < l2["fill"] * w2 and n:                    # лёгкая разрядка, чтобы текст занял ~0.78 жёлтой
+            t2 = fit_cap(l2["text"], l2["cap"] * C, l2["fg"], l2["kind"], l2["stretch"], (l2["fill"] * w2 - nat) / n / t2[2] / l2["stretch"])
+        w2 = max(w2, t2[0].width + int(0.4 * C))
+        y2 = m + h1 + int(GAP * C); x2 = int(x0 + (w1 - w2) / 2)
+        boxes = [(x0, m, w1, h1), (x2, y2, w2, h2)]
+        ok = x0 + w1 <= W * max_w and y2 + h2 <= H * max_bottom
         if ok and avoid is not None:
-            ok = not any(avoid[y_:y_ + h + 25, x:x + w + 25].any() for x, y_, w, h in boxes)
+            ok = not any(avoid[y:y + h + 25, x:x + w + 25].any() for x, y, w, h in boxes)
         if ok: break
-        cap0 -= 1
+        C -= 1
     sh = Image.new("RGBA", im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(sh)
     for x, y, w, h in boxes: d.rectangle((x + 10, y + 12, x + w + 10, y + h + 12), fill=(0, 0, 0, 150))
     im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12)))
-    for ((t, asc, cap), px), (x, y, w, h), L in zip(rows, boxes, lines):
+    for (t, asc, cap), (x, y, w, h), L in zip((t1, t2), boxes, (l1, l2)):
         ImageDraw.Draw(im).rectangle((x, y, x + w, y + h), fill=L["bg"])
-        im.alpha_composite(t, (x + px, int(y + (h + cap) / 2 - asc)))   # заглавные ровно посередине плашки
-    print(f"заглавная {cap0}px, плашки {boxes}")
+        im.alpha_composite(t, (int(x + (w - t.width) / 2), int(y + (h + cap) / 2 - asc)))   # по центру, по заглавным
+    print(f"заглавная {C}px, плашки {boxes}")
     return im
 
 
@@ -142,11 +162,11 @@ def save(im, out):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("out_dir"); ap.add_argument("--shirt", action="append", default=[None])
-    ap.add_argument("--lines", default="БИТКОИН РУХНУЛ|ГДЕ ДНО?", help="строки через |, последняя — жёлтая")
+    ap.add_argument("--lines", default="БИТКОИН РУХНУЛ|ГДЕ ДНО?", help="красная|жёлтая")
     a = ap.parse_args(); os.makedirs(a.out_dir, exist_ok=True)
     for sh in a.shirt:
         name = "red" if sh is None else os.path.basename(sh).split(".")[0].replace("shirt_", "")
-        ls = a.lines.split("|"); lines = [dict(LINES[min(i, 1)], text=t) for i, t in enumerate(ls)]
+        t1, t2 = a.lines.split("|")
         b = base_image(sh); c = classes(np.asarray(b.convert("RGB")))
         head = cv2.dilate(((c[1] + c[3]) > 0.4).astype(np.uint8), np.ones((41, 41), np.uint8)) > 0   # волосы+лицо с запасом ~20 px
-        save(plates(b, lines, avoid=head), os.path.join(a.out_dir, f"oblozhka_{name}.jpg")); print(name)
+        save(plates(b, dict(L1, text=t1), dict(L2, text=t2), avoid=head), os.path.join(a.out_dir, f"oblozhka_{name}.jpg")); print(name)
