@@ -1,78 +1,84 @@
 {
- "out_dir": "samples/royal/cover_owner",
- "concurrency": 3,
- "steps": [
-  {
-   "id": "shirt_black",
-   "model": "nano-banana-pro",
-   "input": {
-    "aspect_ratio": "landscape",
-    "resolution": "2k",
-    "reference_image_files": [
-     "samples/royal/cover_owner/notext_ref.jpg"
-    ],
-    "prompt": "Edit this exact image: change ONLY the color of the man's polo shirt from red to solid black, with realistic fabric texture, folds and shading, same collar and buttons. Keep EVERYTHING else exactly identical and in the same place: the man's face, hair, skin, the burning bitcoin coin and the hand, the Bitcoin price card, the red background. Same framing, no text added."
-   }
-  },
-  {
-   "id": "shirt_white",
-   "model": "nano-banana-pro",
-   "input": {
-    "aspect_ratio": "landscape",
-    "resolution": "2k",
-    "reference_image_files": [
-     "samples/royal/cover_owner/notext_ref.jpg"
-    ],
-    "prompt": "Edit this exact image: change ONLY the color of the man's polo shirt from red to clean bright white, with realistic fabric texture, folds and shading, same collar and buttons. Keep EVERYTHING else exactly identical and in the same place: the man's face, hair, skin, the burning bitcoin coin and the hand, the Bitcoin price card, the red background. Same framing, no text added."
-   }
-  },
-  {
-   "id": "shirt_navy",
-   "model": "nano-banana-pro",
-   "input": {
-    "aspect_ratio": "landscape",
-    "resolution": "2k",
-    "reference_image_files": [
-     "samples/royal/cover_owner/notext_ref.jpg"
-    ],
-    "prompt": "Edit this exact image: change ONLY the color of the man's polo shirt from red to dark navy blue, with realistic fabric texture, folds and shading, same collar and buttons. Keep EVERYTHING else exactly identical and in the same place: the man's face, hair, skin, the burning bitcoin coin and the hand, the Bitcoin price card, the red background. Same framing, no text added."
-   }
-  },
-  {
-   "id": "shirt_grey",
-   "model": "nano-banana-pro",
-   "input": {
-    "aspect_ratio": "landscape",
-    "resolution": "2k",
-    "reference_image_files": [
-     "samples/royal/cover_owner/notext_ref.jpg"
-    ],
-    "prompt": "Edit this exact image: change ONLY the color of the man's polo shirt from red to dark charcoal grey, with realistic fabric texture, folds and shading, same collar and buttons. Keep EVERYTHING else exactly identical and in the same place: the man's face, hair, skin, the burning bitcoin coin and the hand, the Bitcoin price card, the red background. Same framing, no text added."
-   }
-  },
-  {
-   "id": "shirt_green",
-   "model": "nano-banana-pro",
-   "input": {
-    "aspect_ratio": "landscape",
-    "resolution": "2k",
-    "reference_image_files": [
-     "samples/royal/cover_owner/notext_ref.jpg"
-    ],
-    "prompt": "Edit this exact image: change ONLY the color of the man's polo shirt from red to deep emerald green, with realistic fabric texture, folds and shading, same collar and buttons. Keep EVERYTHING else exactly identical and in the same place: the man's face, hair, skin, the burning bitcoin coin and the hand, the Bitcoin price card, the red background. Same framing, no text added."
-   }
-  },
-  {
-   "id": "shirt_blue",
-   "model": "nano-banana-pro",
-   "input": {
-    "aspect_ratio": "landscape",
-    "resolution": "2k",
-    "reference_image_files": [
-     "samples/royal/cover_owner/notext_ref.jpg"
-    ],
-    "prompt": "Edit this exact image: change ONLY the color of the man's polo shirt from red to bright royal blue, with realistic fabric texture, folds and shading, same collar and buttons. Keep EVERYTHING else exactly identical and in the same place: the man's face, hair, skin, the burning bitcoin coin and the hand, the Bitcoin price card, the red background. Same framing, no text added."
-   }
-  }
- ]
+  "out_dir": "samples/royal/cover_owner",
+  "concurrency": 3,
+  "steps": [
+    {
+      "id": "shirt_black",
+      "model": "nano-banana-pro",
+      "input": {
+        "aspect_ratio": "landscape",
+        "resolution": "2k",
+        "reference_image_files": [
+          "samples/royal/cover_owner/notext_ref.jpg"
+        ],
+        "prompt": "Edit this exact image: change ONLY the color of the man's polo shirt from red to solid black, with realistic fabric texture, folds and shading, same collar and buttons. Keep EVERYTHING else exactly identical and in the same place: the man's face, hair, skin, the burning bitcoin coin and the hand, the Bitcoin price card, the red background. Same framing, no text added."
+      },
+      "done": true
+    },
+    {
+      "id": "shirt_white",
+      "model": "nano-banana-pro",
+      "input": {
+        "aspect_ratio": "landscape",
+        "resolution": "2k",
+        "reference_image_files": [
+          "samples/royal/cover_owner/notext_ref.jpg"
+        ],
+        "prompt": "Edit this exact image: change ONLY the color of the man's polo shirt from red to clean bright white, with realistic fabric texture, folds and shading, same collar and buttons. Keep EVERYTHING else exactly identical and in the same place: the man's face, hair, skin, the burning bitcoin coin and the hand, the Bitcoin price card, the red background. Same framing, no text added."
+      },
+      "done": true
+    },
+    {
+      "id": "shirt_navy",
+      "model": "nano-banana-pro",
+      "input": {
+        "aspect_ratio": "landscape",
+        "resolution": "2k",
+        "reference_image_files": [
+          "samples/royal/cover_owner/notext_ref.jpg"
+        ],
+        "prompt": "Edit this exact image: change ONLY the color of the man's polo shirt from red to dark navy blue, with realistic fabric texture, folds and shading, same collar and buttons. Keep EVERYTHING else exactly identical and in the same place: the man's face, hair, skin, the burning bitcoin coin and the hand, the Bitcoin price card, the red background. Same framing, no text added."
+      },
+      "done": true
+    },
+    {
+      "id": "shirt_grey",
+      "model": "nano-banana-pro",
+      "input": {
+        "aspect_ratio": "landscape",
+        "resolution": "2k",
+        "reference_image_files": [
+          "samples/royal/cover_owner/notext_ref.jpg"
+        ],
+        "prompt": "Edit this exact image: change ONLY the color of the man's polo shirt from red to dark charcoal grey, with realistic fabric texture, folds and shading, same collar and buttons. Keep EVERYTHING else exactly identical and in the same place: the man's face, hair, skin, the burning bitcoin coin and the hand, the Bitcoin price card, the red background. Same framing, no text added."
+      },
+      "done": true
+    },
+    {
+      "id": "shirt_green",
+      "model": "nano-banana-pro",
+      "input": {
+        "aspect_ratio": "landscape",
+        "resolution": "2k",
+        "reference_image_files": [
+          "samples/royal/cover_owner/notext_ref.jpg"
+        ],
+        "prompt": "Edit this exact image: change ONLY the color of the man's polo shirt from red to deep emerald green, with realistic fabric texture, folds and shading, same collar and buttons. Keep EVERYTHING else exactly identical and in the same place: the man's face, hair, skin, the burning bitcoin coin and the hand, the Bitcoin price card, the red background. Same framing, no text added."
+      },
+      "done": true
+    },
+    {
+      "id": "shirt_blue",
+      "model": "nano-banana-pro",
+      "input": {
+        "aspect_ratio": "landscape",
+        "resolution": "2k",
+        "reference_image_files": [
+          "samples/royal/cover_owner/notext_ref.jpg"
+        ],
+        "prompt": "Edit this exact image: change ONLY the color of the man's polo shirt from red to bright royal blue, with realistic fabric texture, folds and shading, same collar and buttons. Keep EVERYTHING else exactly identical and in the same place: the man's face, hair, skin, the burning bitcoin coin and the hand, the Bitcoin price card, the red background. Same framing, no text added."
+      },
+      "done": true
+    }
+  ]
 }
