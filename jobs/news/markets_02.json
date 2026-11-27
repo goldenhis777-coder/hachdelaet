@@ -1,0 +1,9 @@
+{"out_dir": "samples/news/markets_02", "items": [
+ {"id": "npr_bubble", "url": "https://www.npr.org/2026/11/21/nx-s1-6048729/ai-stock-markets-anthropic-nvidia", "highlight": ["The AI boom had a really bad week"]},
+ {"id": "schwab_nightmare", "url": "https://www.schwab.com/learn/story/market-volatility", "highlight": ["November Nightmare on Wall Street"]},
+ {"id": "hngn_worst", "url": "https://www.hngn.com/articles/273903/20261120/wall-street-plunges-correction-ai-selloff-erases-nasdaqs-2026-gains.htm", "highlight": ["AI Selloff Erases Nasdaq"]},
+ {"id": "reuters_nov25", "url": "https://ca.investing.com/news/economy-news/nasdaq-slides-4-as-ai-selloff-tariff-proposals-rattle-wall-st-4981250", "highlight": ["Nasdaq slides 4%", "worst November since 2008"]},
+ {"id": "techrep_openai", "url": "https://www.techrepublic.com/article/news-openai-2026-ipo-delay-anthropic-impact/", "highlight": ["Won’t Go Public in 2026"]},
+ {"id": "cnbc_ant83", "url": "https://www.cnbc.com/2026/11/24/anthropic-stock-ipo-price.html", "highlight": ["below the artificial intelligence company's $83 IPO price"]},
+ {"id": "coindesk_miners", "url": "https://www.coindesk.com/markets/2026/03/27/bitcoin-miners-are-becoming-ai-companies-and-selling-their-btc-to-fund-the-transition", "highlight": ["selling their BTC"]}
+]}

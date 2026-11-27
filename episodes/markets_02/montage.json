@@ -106,8 +106,8 @@
  },
  {
   "i": 21,
-  "kind": "card",
-  "note": "OpenAI: IPO не в 2026"
+  "kind": "news",
+  "note": "TechRepublic: OpenAI не выйдет на биржу в 2026"
  },
  {
   "i": 22,
@@ -136,8 +136,8 @@
  },
  {
   "i": 27,
-  "kind": "card",
-  "note": "ниже $83 на 4-й день · −26% у купивших на открытии"
+  "kind": "news",
+  "note": "CNBC: Anthropic ниже цены IPO $83"
  },
  {
   "i": 28,
@@ -256,8 +256,8 @@
  },
  {
   "i": 51,
-  "kind": "card",
-  "note": "MARA продала BTC ≈ $1 млрд — под ИИ"
+  "kind": "news",
+  "note": "CoinDesk: майнеры продают BTC ради ИИ"
  },
  {
   "i": 52,
