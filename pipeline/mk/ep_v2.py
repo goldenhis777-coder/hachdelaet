@@ -399,8 +399,16 @@ def load(ep):
     return L, mont, plan, fb, app
 
 
+def set_dirs(ep):
+    """Записи TradingView и новости — по имени выпуска (samples/tv_scene/<ep>, samples/news/<ep>)."""
+    global TVDIR, NEWSDIR
+    name = os.path.basename(ep.rstrip("/"))
+    TVDIR, NEWSDIR = f"samples/tv_scene/{name}", f"samples/news/{name}"
+
+
 def render_seg(args):
     ep, out_dir, i = args
+    set_dirs(ep)
     L, mont, plan, fb, app = load(ep)
     n = fb[i + 1] - fb[i]; T = n / FPS; t0 = fb[i] / FPS; kind = mont[i]["kind"]; spec = plan.get(i, {})
     ctx = {"bg": B.background(NAME), "host": Host(ep), "seg": Seg() if kind == "host" else None}
@@ -438,7 +446,7 @@ def final(ep, out_dir):
 
 
 if __name__ == "__main__":
-    ep, out_dir = sys.argv[1].rstrip("/"), sys.argv[2]; os.makedirs(out_dir, exist_ok=True)
+    ep, out_dir = sys.argv[1].rstrip("/"), sys.argv[2]; os.makedirs(out_dir, exist_ok=True); set_dirs(ep)
     if "--final" in sys.argv: final(ep, out_dir); sys.exit()
     L = load(ep)[0]; idx = list(range(len(L)))
     if "--only" in sys.argv: idx = [int(x) for x in sys.argv[sys.argv.index("--only") + 1].split(",")]
