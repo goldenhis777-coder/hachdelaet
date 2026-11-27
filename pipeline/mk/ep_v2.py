@@ -166,7 +166,7 @@ def tg_card():
 
 
 def r_host(seg, ctx, line, t0, T, spec, appearance):
-    n = int(round(T * FPS)); zoom = (1.0, 1.1)[appearance % 2]
+    n = int(round(T * FPS)); zoom = (1.0, 1.1)[spec.get("app", appearance) % 2]      # app — зум как у исходного выхода (respeak)
     frs = ctx["host"].frames(line, t0, n, zoom); sg = ctx["seg"]; sg.prev = None
     need_mask = bool(spec.get("behind") or spec.get("tg") or spec.get("side"))
     tgc = tg_card() if spec.get("tg") else None
@@ -343,6 +343,19 @@ def r_card(seg, ctx, line, t0, T, spec):
                 ic = icon_img(it["icon"], 230); B.put(im, ic, x + cw / 2, 470 + yo, scale=0.6 + 0.4 * ease_back(u))
                 d.text((x + cw / 2, 680 + yo), it["text"], font=F(fit_size(it["text"], cw - 50, 56), 900), fill=INK, anchor="mm")
                 if it.get("sub"): d.text((x + cw / 2, 740 + yo), it["sub"], font=F(34, 700), fill=GREY, anchor="mm")
+        elif typ == "say":                                    # фраза крупно: 1–3 строки; плашки как на обложке (red/yel)
+            card_box(im, (280, 200, 1640, 880)); d = ImageDraw.Draw(im)
+            rows = spec["lines"]; top = 200
+            if spec.get("title"): d.text((W / 2, 300), spec["title"], font=F(54, 800), fill=GREY, anchor="mm"); top = 340
+            lays = [say_layer(r) for r in rows]; gap = 46
+            y = (top + 880) / 2 - (sum(l.height for l in lays) + gap * (len(lays) - 1)) / 2
+            for j, (r, l) in enumerate(zip(rows, lays)):
+                ts = 0.15 + 0.35 * j; u = (t - ts) / 0.35; cy = y + l.height / 2; y += l.height + gap
+                if u <= 0: continue
+                B.put(im, l, W / 2, cy, scale=0.75 + 0.25 * ease_back(min(1, u)))
+                if spec.get("strike") == j and t > ts + 0.8:
+                    us = min(1, (t - ts - 0.8) / 0.3); hw = l.width / 2 + 14; d = ImageDraw.Draw(im)
+                    d.line((W / 2 - hw, cy + 4, W / 2 - hw + 2 * hw * ease_out(us), cy + 4), fill=RED, width=14)
         elif typ == "leverage":                               # плечо: ×5 / ×50 / ×100 → падение до ликвидации
             rows = spec["rows"]; card_box(im, (300, 170, 1620, 910)); d = ImageDraw.Draw(im)
             d.text((W / 2, 250), spec.get("title", "100 000 ₽ НА ДЕПОЗИТЕ"), font=F(56, 900), fill=INK, anchor="mm")
@@ -366,6 +379,21 @@ def r_card(seg, ctx, line, t0, T, spec):
             if spec.get("below") and t > 2.4:
                 us = ease_out((t - 2.4) / 0.4); B.put(im, tl("цена ниже с 8 ноября", 56, (225, 29, 46)), W / 2, 800, alpha=us, dy=30 * (1 - us))
         yield im
+
+
+_say = {}
+def say_layer(r):
+    """Строка карточки say: {"t": текст, "c": ink|redt|red|yel, "s": кегль}; red/yel — плашка, как на обложке."""
+    k = json.dumps(r, sort_keys=True, ensure_ascii=False)
+    if k in _say: return _say[k]
+    c = r.get("c", "ink"); text = r["t"]; plate = c in ("red", "yel")
+    size = fit_size(text, 1000 if plate else 1160, r.get("s", 150))          # кегль не больше заданного и влезает в карточку
+    f = F(size, 900); bb = ImageDraw.Draw(Image.new("RGBA", (4, 4))).textbbox((0, 0), text, font=f)
+    px, py = (int(size * 0.3), int(size * 0.2)) if plate else (0, 0)
+    lay = Image.new("RGBA", (bb[2] - bb[0] + 2 * px, bb[3] - bb[1] + 2 * py), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    if plate: d.rounded_rectangle((0, 0, lay.width - 1, lay.height - 1), max(6, int(size * 0.08)), fill=(RED if c == "red" else YEL) + (255,))
+    d.text((px - bb[0], py - bb[1]), text, font=f, fill=(WHITE if c == "red" else RED if c == "redt" else INK) + (255,))
+    _say[k] = lay; return lay
 
 
 _icons = {}
