@@ -1,0 +1,54 @@
+{
+ "out_dir": "samples/royal/m02_cover2",
+ "concurrency": 2,
+ "steps": [
+  {
+   "id": "c2_chip_leak",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/m02_cover/cover_a.jpg"
+    ],
+    "prompt": "Edit this image. Keep EVERYTHING else exactly the same: the same man, his face, eyes, surprised expression, hair, beard, navy polo shirt, his hand and fingers in the same position, the same dark red background with falling red candles and blurred bitcoin coins, the dark card on the right with the orange bitcoin logo, the word Bitcoin, -14% and the red falling chart, the same lighting, framing and composition. The upper-left corner stays empty dark background. Change only one thing: replace the bursting soap bubble with the AI chip in his hand with a thick glossy black AI processor chip like a premium 3D icon, big bold silver letters AI on top, glowing red circuit lines along its edges, held between his thumb and fingers; a bright glowing crack runs across the chip and a stream of shiny golden bitcoin coins pours out of the crack and falls down, a few coins tumbling in the air. Photorealistic, high detail, dramatic lighting like a top YouTube thumbnail. No other text anywhere. No watermark."
+   }
+  },
+  {
+   "id": "c2_vortex",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/m02_cover/cover_a.jpg"
+    ],
+    "prompt": "Edit this image. Keep EVERYTHING else exactly the same: the same man, his face, eyes, surprised expression, hair, beard, navy polo shirt, his hand and fingers in the same position, the same dark red background with falling red candles and blurred bitcoin coins, the dark card on the right with the orange bitcoin logo, the word Bitcoin, -14% and the red falling chart, the same lighting, framing and composition. The upper-left corner stays empty dark background. Change only one thing: replace the bursting soap bubble with the AI chip in his hand with a glowing blue holographic AI microchip with the letters AI hovering just above his open palm, and a swirling whirlpool of shiny golden bitcoin coins spiraling down into the center of the chip like water going down a drain, motion blur on the coins, blue and orange light on his fingers. Photorealistic, high detail, dramatic lighting like a top YouTube thumbnail. No other text anywhere. No watermark."
+   }
+  },
+  {
+   "id": "c2_brain",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/m02_cover/cover_a.jpg"
+    ],
+    "prompt": "Edit this image. Keep EVERYTHING else exactly the same: the same man, his face, eyes, surprised expression, hair, beard, navy polo shirt, his hand and fingers in the same position, the same dark red background with falling red candles and blurred bitcoin coins, the dark card on the right with the orange bitcoin logo, the word Bitcoin, -14% and the red falling chart, the same lighting, framing and composition. The upper-left corner stays empty dark background. Change only one thing: replace the bursting soap bubble with the AI chip in his hand with a translucent glowing blue glass brain made of neural-network circuitry with the letters AI glowing inside it, held in his hand; the bottom of the brain is cracked and shiny golden bitcoin coins leak out of the crack and fall between his fingers, a red warning glow inside the brain. Photorealistic, high detail, dramatic lighting like a top YouTube thumbnail. No other text anywhere. No watermark."
+   }
+  },
+  {
+   "id": "c2_robot",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/m02_cover/cover_a.jpg"
+    ],
+    "prompt": "Edit this image. Keep EVERYTHING else exactly the same: the same man, his face, eyes, surprised expression, hair, beard, navy polo shirt, his hand and fingers in the same position, the same dark red background with falling red candles and blurred bitcoin coins, the dark card on the right with the orange bitcoin logo, the word Bitcoin, -14% and the red falling chart, the same lighting, framing and composition. The upper-left corner stays empty dark background. Change only one thing: replace the bursting soap bubble with the AI chip in his hand with a small sleek chrome humanoid AI robot, about the size of his palm, standing on his palm, glowing red eyes and a glowing AI emblem on its chest, it is tipping a small sack of shiny golden bitcoin coins over the edge of his palm, coins falling down. Photorealistic, high detail, dramatic lighting like a top YouTube thumbnail. No other text anywhere. No watermark."
+   }
+  }
+ ]
+}

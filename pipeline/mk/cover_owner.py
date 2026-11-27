@@ -165,7 +165,16 @@ def save(im, out):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("out_dir"); ap.add_argument("--shirt", action="append", default=[None])
     ap.add_argument("--lines", default="БИТКОИН РУХНУЛ|ГДЕ ДНО?", help="красная|жёлтая")
+    ap.add_argument("--base", action="append", help="готовая картинка без текста (напр. правка Nano Banana) — только плашки")
     a = ap.parse_args(); os.makedirs(a.out_dir, exist_ok=True)
+    if a.base:                                     # обложка выпуска на готовой базе: плашки по тому же правилу, мимо головы
+        t1, t2 = a.lines.split("|")
+        for bp in a.base:
+            b = Image.open(bp).convert("RGBA"); c = classes(np.asarray(b.convert("RGB")))
+            head = cv2.dilate(((c[1] + c[3]) > 0.4).astype(np.uint8), np.ones((41, 41), np.uint8)) > 0
+            out = os.path.join(a.out_dir, "oblozhka_" + os.path.splitext(os.path.basename(bp))[0] + ".jpg")
+            save(plates(b, dict(L1, text=t1), dict(L2, text=t2), avoid=head), out); print(out)
+        sys.exit()
     for sh in a.shirt:
         name = "red" if sh is None else os.path.basename(sh).split(".")[0].replace("shirt_", "")
         t1, t2 = a.lines.split("|")
