@@ -1,0 +1,73 @@
+{
+ "url": "https://www.hngn.com/articles/273903/20261120/wall-street-plunges-correction-ai-selloff-erases-nasdaqs-2026-gains.htm",
+ "title": "Wall Street Plunges Into Correction as AI Selloff Erases Nasdaq’s 2026 Gains",
+ "h1": {
+  "x": 180,
+  "y": 1054,
+  "w": 1660,
+  "h": 180
+ },
+ "lede": {
+  "x": 180,
+  "y": 2952.875,
+  "w": 1660,
+  "h": 180
+ },
+ "logo": {
+  "x": 1203.5625,
+  "y": 27.0,
+  "w": 472.875,
+  "h": 138
+ },
+ "date": {
+  "x": 180,
+  "y": 1572,
+  "w": 1100,
+  "h": 50
+ },
+ "date_text": "Published: Nov 20 2026, 10:51 PM EST",
+ "paras": [
+  {
+   "x": 180,
+   "y": 2952.875,
+   "w": 1660,
+   "h": 180
+  },
+  {
+   "x": 180,
+   "y": 3192.875,
+   "w": 1660,
+   "h": 300
+  },
+  {
+   "x": 180,
+   "y": 3552.875,
+   "w": 1660,
+   "h": 180
+  },
+  {
+   "x": 180,
+   "y": 3792.875,
+   "w": 1660,
+   "h": 360
+  }
+ ],
+ "marks": [
+  {
+   "phrase": "AI Selloff Erases Nasdaq",
+   "x": 1510.3125,
+   "y": 1054,
+   "w": 326.65625,
+   "h": 90
+  },
+  {
+   "phrase": "AI Selloff Erases Nasdaq",
+   "x": 180,
+   "y": 1144,
+   "w": 504.53125,
+   "h": 90
+  }
+ ],
+ "scale": 2,
+ "height_css": 2236
+}

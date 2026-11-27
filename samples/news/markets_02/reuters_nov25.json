@@ -1,0 +1,30 @@
+{
+ "url": "https://ca.investing.com/news/economy-news/nasdaq-slides-4-as-ai-selloff-tariff-proposals-rattle-wall-st-4981250",
+ "title": "ca.investing.com",
+ "h1": {
+  "x": 544,
+  "y": 256,
+  "w": 676.09375,
+  "h": 100
+ },
+ "lede": {
+  "x": 544,
+  "y": 448,
+  "w": 1792,
+  "h": 96
+ },
+ "logo": null,
+ "date": null,
+ "date_text": null,
+ "paras": [
+  {
+   "x": 544,
+   "y": 448,
+   "w": 1792,
+   "h": 96
+  }
+ ],
+ "marks": [],
+ "scale": 2,
+ "height_css": 432
+}

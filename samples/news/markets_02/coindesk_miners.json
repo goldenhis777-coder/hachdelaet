@@ -1,0 +1,61 @@
+{
+ "url": "https://www.coindesk.com/markets/2026/03/27/bitcoin-miners-are-becoming-ai-companies-and-selling-their-btc-to-fund-the-transition",
+ "title": "Bitcoin miners are becoming AI companies and selling their BTC to fund the transition",
+ "h1": {
+  "x": 756,
+  "y": 906,
+  "w": 1360,
+  "h": 176
+ },
+ "lede": {
+  "x": 756,
+  "y": 1098,
+  "w": 1360,
+  "h": 144
+ },
+ "logo": null,
+ "date": {
+  "x": 756,
+  "y": 1306,
+  "w": 378,
+  "h": 34
+ },
+ "date_text": "Mar 27, 2026, 10:30 p.m. EDT",
+ "paras": [
+  {
+   "x": 756,
+   "y": 1098,
+   "w": 1360,
+   "h": 144
+  },
+  {
+   "x": 800,
+   "y": 2459.0,
+   "w": 1272,
+   "h": 48
+  },
+  {
+   "x": 756,
+   "y": 2631.0,
+   "w": 1360,
+   "h": 180
+  },
+  {
+   "x": 756,
+   "y": 2875.0,
+   "w": 1360,
+   "h": 180
+  }
+ ],
+ "marks": [
+  {
+   "phrase": "selling their BTC",
+   "x": 880,
+   "y": 994,
+   "w": 492,
+   "h": 86
+  }
+ ],
+ "scale": 2,
+ "height_css": 1687
+}

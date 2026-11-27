@@ -1,0 +1,61 @@
+{
+ "url": "https://www.techrepublic.com/article/news-openai-2026-ipo-delay-anthropic-impact/",
+ "title": "OpenAI Won’t Go Public in 2026: What It Means for Anthropic",
+ "h1": {
+  "x": 304,
+  "y": 806,
+  "w": 2272,
+  "h": 80
+ },
+ "lede": {
+  "x": 304,
+  "y": 926,
+  "w": 2272,
+  "h": 112
+ },
+ "logo": {
+  "x": 272,
+  "y": 210,
+  "w": 336.125,
+  "h": 80
+ },
+ "date": null,
+ "date_text": null,
+ "paras": [
+  {
+   "x": 304,
+   "y": 926,
+   "w": 2272,
+   "h": 112
+  },
+  {
+   "x": 304,
+   "y": 2168.75,
+   "w": 1612,
+   "h": 71.9375
+  },
+  {
+   "x": 304,
+   "y": 2406.6875,
+   "w": 1612,
+   "h": 112
+  },
+  {
+   "x": 304,
+   "y": 2566.6875,
+   "w": 1612,
+   "h": 224
+  }
+ ],
+ "marks": [
+  {
+   "phrase": "Won’t Go Public in 2026",
+   "x": 576,
+   "y": 798,
+   "w": 802,
+   "h": 94
+  }
+ ],
+ "scale": 2,
+ "height_css": 1555
+}
