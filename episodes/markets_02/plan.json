@@ -159,12 +159,12 @@
  "17": {
   "clip": "samples/royal/m02_veo/cafe_a.mp4",
   "start": 0.2,
-  "end": 8.0
+  "end": 7.8
  },
  "18": {
   "clip": "samples/royal/m02_veo/cafe_b.mp4",
   "start": 0.2,
-  "end": 8.0
+  "end": 7.8
  },
  "19": {
   "type": "list",
@@ -474,7 +474,7 @@
  "50": {
   "clip": "samples/royal/m02_veo/farm.mp4",
   "start": 0.2,
-  "end": 8.0
+  "end": 7.8
  },
  "51": {
   "id": "coindesk_miners",
