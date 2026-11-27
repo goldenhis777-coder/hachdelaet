@@ -382,7 +382,9 @@ def main():
             for it in job["items"]:
                 if os.path.exists(os.path.join(od, it["id"] + ".json")): continue
                 iv = it.get("interval", "D")
-                if iv not in cache: cache[iv] = kraken(iv)
+                ck = iv if iv in KR else "60"          # без сопоставления (nomap) можно любой интервал TradingView (15, 30…): данные не нужны
+                if ck not in cache: cache[ck] = kraken(ck)
+                if iv not in cache: cache[iv] = cache[ck]
                 ctx = br.new_context(viewport=VIEW, device_scale_factor=S, locale="ru-RU", timezone_id="UTC", color_scheme="dark",
                                      user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36")
                 page = ctx.new_page()
