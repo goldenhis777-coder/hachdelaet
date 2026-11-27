@@ -150,7 +150,7 @@
   {
    "id": "t_ant",
    "symbol": "NASDAQ:ANT",
-   "interval": "60",
+   "interval": "15",
    "nomap": true,
    "steps": [
     {
@@ -170,7 +170,8 @@
      "x": 0.6,
      "y": 0.35
     }
-   ]
+   ],
+   "rev": 2
   },
   {
    "id": "t_nvda",
