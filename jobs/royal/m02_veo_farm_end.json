@@ -1,0 +1,19 @@
+{
+ "out_dir": "samples/royal/m02_veo",
+ "concurrency": 1,
+ "steps": [
+  {
+   "id": "farm_end",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/m02_veo/farm_start_ref.jpg"
+    ],
+    "prompt": "The SAME warehouse, the SAME camera position, the same symmetrical one-point perspective down the central aisle and the same two workers in hi-vis vests as in the reference image, a few weeks later: all the shelves of boxy crypto mining machines are gone and have been replaced by rows of sleek tall black AI server racks with glass doors, neat cable management and cool blue and white status lights; the warm orange light is replaced by cool clean blue-white lighting; on the floor in the aisle stand a few stacked pallets with the old boxy mining machines wrapped in plastic, ready to be taken away. Cinematic photorealistic film still, anonymous generic people. No text, no letters, no numbers, no real logos, no watermark."
+   }
+  }
+ ],
+ "done": false
+}
