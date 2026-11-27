@@ -166,18 +166,18 @@ def object_mask(rgb, min_area=6000):
     return cv2.dilate(keep.astype(np.uint8), np.ones((31, 31), np.uint8)) > 0
 
 
-def plates_red(im, lines, max_w=0.56, max_bottom=0.5, margin=0.06, avoid=None):
+def plates_red(im, lines, max_w=0.56, max_bottom=0.5, margin=0.06, avoid=None, cap=None):
     """Стиль «КОНЕЦ ИИ?» (конкурент, владелец 27.11.2026): каждая строка — своя красная плашка, белый Montserrat Black,
     плашки по левому краю друг под другом, без теней. Кегль максимальный: блок не шире max_w, не ниже max_bottom, мимо головы."""
     W, H = im.size; m = int(H * margin)
     k = max(1280 / W, 720 / H); cx = (round(W * k) - 1280) // 2 / k
-    x0 = int(m + cx); C = int(H * 0.13)
+    x0 = int(m + cx); C = cap or int(H * 0.13)
     while C > 20:
         ts = [fit_cap(t, C, WHITE, "mont") for t in lines]; px, ph, gap = int(0.34 * C), int(1.62 * C), int(0.16 * C)
         boxes = [(x0, m + j * (ph + gap), t[0].width + 2 * px, ph) for j, t in enumerate(ts)]
         ok = all(x + w <= W * max_w and y + h <= H * max_bottom for x, y, w, h in boxes)
         if ok and avoid is not None: ok = not any(avoid[y:y + h + 25, x:x + w + 25].any() for x, y, w, h in boxes)
-        if ok: break
+        if ok or cap: break                                  # cap — кегль зафиксирован (утверждённый текст не трогаем)
         C -= 1
     for (t, asc, cap), (x, y, w, h) in zip(ts, boxes):
         ImageDraw.Draw(im).rectangle((x, y, x + w, y + h), fill=RED)
@@ -197,6 +197,7 @@ if __name__ == "__main__":
     ap.add_argument("--lines", default="БИТКОИН РУХНУЛ|ГДЕ ДНО?", help="красная|жёлтая")
     ap.add_argument("--base", action="append", help="готовая картинка без текста (напр. правка Nano Banana) — только плашки")
     ap.add_argument("--max-bottom", type=float, default=0.5, help="низ блока плашек, доля высоты (не залезать на предмет в руке)")
+    ap.add_argument("--cap", type=int, help="зафиксировать высоту заглавной, px (как в утверждённой обложке)")
     ap.add_argument("--avoid-object", action="store_true", help="не наезжать на светлый предмет в руке (эвристика; надёжнее --max-bottom)")
     ap.add_argument("--style", default="duo", help="duo — красная+жёлтая (эскиз владельца); red — строки на красных плашках (стиль «КОНЕЦ ИИ?»)")
     a = ap.parse_args(); os.makedirs(a.out_dir, exist_ok=True)
@@ -207,7 +208,7 @@ if __name__ == "__main__":
             head = cv2.dilate(((c[1] + c[3]) > 0.4).astype(np.uint8), np.ones((41, 41), np.uint8)) > 0
             if a.avoid_object: head |= object_mask(np.asarray(b.convert("RGB")))       # грубо: светлый предмет на тёмном фоне
             out = os.path.join(a.out_dir, "oblozhka_" + os.path.splitext(os.path.basename(bp))[0] + ".jpg")
-            if a.style == "red": im = plates_red(b, a.lines.split("|"), max_bottom=a.max_bottom, avoid=head)
+            if a.style == "red": im = plates_red(b, a.lines.split("|"), max_bottom=a.max_bottom, avoid=head, cap=a.cap)
             else: im = plates(b, dict(L1, text=t1), dict(L2, text=t2), avoid=head)
             save(im, out); print(out)
         sys.exit()

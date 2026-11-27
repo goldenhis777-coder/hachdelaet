@@ -1,0 +1,45 @@
+{
+ "out_dir": "samples/royal/m02_cover6",
+ "concurrency": 2,
+ "steps": [
+  {
+   "id": "c6_a",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/m02_cover4/ref_man.jpg",
+     "samples/royal/m02_cover5/c5_neon.jpg"
+    ],
+    "prompt": "Create a YouTube thumbnail photo. Reference 1 is the man: keep the SAME man (same face, grey-streaked dark hair, beard, navy polo shirt). Reference 2 shows the object: the SAME glowing holographic sphere of thin neon-blue network lines and nodes with big glowing letters AI in its center, one side glitching into floating pixels. Composition — tight close-up, clean and minimal like a top finance YouTube thumbnail: the man's head is very large, filling about two thirds of the frame height, from just below the top edge down to his shoulders at the bottom edge; his head is entirely in the right part of the frame, the left edge of his head at about 60% of the frame width; his body turned slightly to the left, shoulders visible at the bottom. With his right hand he holds the sphere far out in front of him towards the camera, between his thumb and fingertips, on the left side of the frame next to his face: the sphere's center is at about 38% of the frame width and 62% of the frame height, the sphere about one quarter of the frame width, its top below one third of the frame height. His hand and forearm come up from the bottom-left corner. The whole upper-left area above the sphere stays empty dark background for a title. Background: dark, almost black, deep red glow, a faint blurred red falling stock market line chart and a few dark candles, nothing else. No coins, no cards, no flames, no glasses, no text or logos anywhere except the letters AI on the sphere. Photorealistic, studio lighting, crisp detail. No watermark. Expression: stern, skeptical, judging look straight into the camera, head slightly lowered, eyes looking from under the brows, one eyebrow slightly raised, lips pressed together, no smile."
+   }
+  },
+  {
+   "id": "c6_b",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/m02_cover4/ref_man.jpg",
+     "samples/royal/m02_cover5/c5_neon.jpg"
+    ],
+    "prompt": "Create a YouTube thumbnail photo. Reference 1 is the man: keep the SAME man (same face, grey-streaked dark hair, beard, navy polo shirt). Reference 2 shows the object: the SAME glowing holographic sphere of thin neon-blue network lines and nodes with big glowing letters AI in its center, one side glitching into floating pixels. Composition — tight close-up, clean and minimal like a top finance YouTube thumbnail: the man's head is very large, filling about two thirds of the frame height, from just below the top edge down to his shoulders at the bottom edge; his head is entirely in the right part of the frame, the left edge of his head at about 60% of the frame width; his body turned slightly to the left, shoulders visible at the bottom. With his right hand he holds the sphere far out in front of him towards the camera, between his thumb and fingertips, on the left side of the frame next to his face: the sphere's center is at about 38% of the frame width and 62% of the frame height, the sphere about one quarter of the frame width, its top below one third of the frame height. His hand and forearm come up from the bottom-left corner. The whole upper-left area above the sphere stays empty dark background for a title. Background: dark, almost black, deep red glow, a faint blurred red falling stock market line chart and a few dark candles, nothing else. No coins, no cards, no flames, no glasses, no text or logos anywhere except the letters AI on the sphere. Photorealistic, studio lighting, crisp detail. No watermark. Expression: serious and cold, slightly narrowed eyes, a small frown, lips pressed together, no smile, looking straight into the camera as if saying 'are you sure about this?'."
+   }
+  },
+  {
+   "id": "c6_c",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/m02_cover4/ref_man.jpg",
+     "samples/royal/m02_cover5/c5_neon.jpg"
+    ],
+    "prompt": "Create a YouTube thumbnail photo. Reference 1 is the man: keep the SAME man (same face, grey-streaked dark hair, beard, navy polo shirt). Reference 2 shows the object: the SAME glowing holographic sphere of thin neon-blue network lines and nodes with big glowing letters AI in its center, one side glitching into floating pixels. Composition — tight close-up, clean and minimal like a top finance YouTube thumbnail: the man's head is very large, filling about two thirds of the frame height, from just below the top edge down to his shoulders at the bottom edge; his head is entirely in the right part of the frame, the left edge of his head at about 60% of the frame width; his body turned slightly to the left, shoulders visible at the bottom. With his right hand he holds the sphere far out in front of him towards the camera, between his thumb and fingertips, on the left side of the frame next to his face: the sphere's center is at about 38% of the frame width and 62% of the frame height, the sphere about one quarter of the frame width, its top below one third of the frame height. His hand and forearm come up from the bottom-left corner. The whole upper-left area above the sphere stays empty dark background for a title. Background: dark, almost black, deep red glow, a faint blurred red falling stock market line chart and a few dark candles, nothing else. No coins, no cards, no flames, no glasses, no text or logos anywhere except the letters AI on the sphere. Photorealistic, studio lighting, crisp detail. No watermark. Expression: calm, serious, piercing stare straight into the camera, head turned slightly, chin a little down, lips closed, no smile, a hint of doubt."
+   }
+  }
+ ]
+}
