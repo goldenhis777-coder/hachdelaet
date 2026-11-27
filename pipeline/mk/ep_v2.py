@@ -315,8 +315,11 @@ def r_card(seg, ctx, line, t0, T, spec):
             card_box(im, (250, y_top - 60, 1670, y_top + len(items) * 160 + 20)); d = ImageDraw.Draw(im)
             if spec.get("title"): d.text((W / 2, y_top - 130), spec["title"], font=F(70, 900), fill=INK, anchor="mm")
             texts = [it["text"] if isinstance(it, dict) else it for it in items]   # один кегль на все пункты, длинные не вылезают за карточку
+            ics = [icon_img(it["icon"], 130) for it in items if isinstance(it, dict) and it.get("icon")]
+            tx = x0 + max([140] + [int(50 + ic.width * 0.5 * 1.0 + 24) for ic in ics])   # текст правее самой широкой иконки
+            avail = 1670 - 40 - tx
             fs = 72; longest = max(d.textlength(x, font=F(72, 900)) for x in texts)
-            if longest > 1150: fs = max(44, int(72 * 1150 / longest))
+            if longest > avail: fs = max(44, int(72 * avail / longest))
             for i, it in enumerate(items):
                 done = spec.get("done", 0)                       # пункты из прошлых реплик — сразу, печатается только новый
                 ts = -10 if i < done else 0.2 + (i - done) * gap; y = y_top + 30 + i * 160
@@ -326,10 +329,10 @@ def r_card(seg, ctx, line, t0, T, spec):
                 if icon:
                     ic = icon_img(icon, 130); B.put(im, ic, x0 + 50, y + 40, scale=0.5 + 0.5 * ease_back((t - ts) / 0.4))
                 else: B.num(d, x0 + 40, y + 40, i + 1, r=38)
-                d.text((x0 + 140, y + 40), txt[:nch], font=F(fs, 900), fill=INK, anchor="lm")
+                d.text((tx, y + 40), txt[:nch], font=F(fs, 900), fill=INK, anchor="lm")
                 if spec.get("strike") and t > ts + len(txt) * 0.035 + 0.25:
                     us = min(1, (t - ts - len(txt) * 0.035 - 0.25) / 0.3); tw = d.textlength(txt, font=F(fs, 900))
-                    d.line((x0 + 130, y + 44, x0 + 130 + (tw + 20) * us, y + 44), fill=RED, width=12)
+                    d.line((tx - 10, y + 44, tx - 10 + (tw + 20) * us, y + 44), fill=RED, width=12)
         elif typ == "grid":                                   # 2–4 карточки-причины с 3D-объектами
             items = spec["items"]; nn = len(items); cw = 400; gx = (W - nn * cw - (nn - 1) * 40) / 2
             for i, it in enumerate(items):
