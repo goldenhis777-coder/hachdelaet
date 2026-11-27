@@ -200,12 +200,12 @@
   {
    "id": "t_btc_nov5",
    "symbol": "KRAKEN:XBTUSD",
-   "interval": "240",
+   "interval": "D",
    "view": {
-    "from": "2026-11-01",
-    "to": "2026-11-09",
+    "from": "2026-10-10",
+    "to": "last",
     "left": 0.05,
-    "right": 0.9
+    "right": 0.88
    },
    "steps": [
     {
@@ -238,7 +238,9 @@
      "x": 0.5,
      "y": 0.3
     }
-   ]
+   ],
+   "range": "12M",
+   "rev": 2
   },
   {
    "id": "t_scen",
@@ -263,7 +265,7 @@
     },
     {
      "do": "hold",
-     "sec": 0.4
+     "sec": 0.5
     },
     {
      "do": "hline",
@@ -272,23 +274,15 @@
     },
     {
      "do": "hold",
-     "sec": 0.4
-    },
-    {
-     "do": "hline",
-     "price": 50000,
-     "x": 0.6
-    },
-    {
-     "do": "hold",
-     "sec": 0.6
+     "sec": 0.8
     },
     {
      "do": "away",
      "x": 0.5,
      "y": 0.3
     }
-   ]
+   ],
+   "rev": 2
   }
  ]
 }
