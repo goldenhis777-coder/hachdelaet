@@ -156,6 +156,16 @@ def plates(im, l1=L1, l2=L2, max_w=0.45, max_bottom=0.46, margin=0.045, avoid=No
     return im
 
 
+def object_mask(rgb, min_area=6000):
+    """Светлые не-красные крупные пятна (предмет в руке, кисть) — на тёмно-красном фоне с графиком."""
+    f = rgb.astype(np.float32); R, G, B = f[..., 0], f[..., 1], f[..., 2]
+    m = ((0.3 * R + 0.59 * G + 0.11 * B) > 115) & ~((R > 1.5 * G) & (R > 1.5 * B))
+    m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, np.ones((9, 9), np.uint8))
+    n, lab, st, _ = cv2.connectedComponentsWithStats(m)
+    keep = np.isin(lab, [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] >= min_area])
+    return cv2.dilate(keep.astype(np.uint8), np.ones((31, 31), np.uint8)) > 0
+
+
 def plates_red(im, lines, max_w=0.56, max_bottom=0.5, margin=0.06, avoid=None):
     """Стиль «КОНЕЦ ИИ?» (конкурент, владелец 27.11.2026): каждая строка — своя красная плашка, белый Montserrat Black,
     плашки по левому краю друг под другом, без теней. Кегль максимальный: блок не шире max_w, не ниже max_bottom, мимо головы."""
@@ -187,6 +197,7 @@ if __name__ == "__main__":
     ap.add_argument("--lines", default="БИТКОИН РУХНУЛ|ГДЕ ДНО?", help="красная|жёлтая")
     ap.add_argument("--base", action="append", help="готовая картинка без текста (напр. правка Nano Banana) — только плашки")
     ap.add_argument("--max-bottom", type=float, default=0.5, help="низ блока плашек, доля высоты (не залезать на предмет в руке)")
+    ap.add_argument("--avoid-object", action="store_true", help="не наезжать на светлый предмет в руке (эвристика; надёжнее --max-bottom)")
     ap.add_argument("--style", default="duo", help="duo — красная+жёлтая (эскиз владельца); red — строки на красных плашках (стиль «КОНЕЦ ИИ?»)")
     a = ap.parse_args(); os.makedirs(a.out_dir, exist_ok=True)
     if a.base:                                     # обложка выпуска на готовой базе: плашки по тому же правилу, мимо головы
@@ -194,6 +205,7 @@ if __name__ == "__main__":
         for bp in a.base:
             b = Image.open(bp).convert("RGBA"); c = classes(np.asarray(b.convert("RGB")))
             head = cv2.dilate(((c[1] + c[3]) > 0.4).astype(np.uint8), np.ones((41, 41), np.uint8)) > 0
+            if a.avoid_object: head |= object_mask(np.asarray(b.convert("RGB")))       # грубо: светлый предмет на тёмном фоне
             out = os.path.join(a.out_dir, "oblozhka_" + os.path.splitext(os.path.basename(bp))[0] + ".jpg")
             if a.style == "red": im = plates_red(b, a.lines.split("|"), max_bottom=a.max_bottom, avoid=head)
             else: im = plates(b, dict(L1, text=t1), dict(L2, text=t2), avoid=head)
