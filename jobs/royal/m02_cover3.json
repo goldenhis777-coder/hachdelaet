@@ -1,0 +1,42 @@
+{
+ "out_dir": "samples/royal/m02_cover3",
+ "concurrency": 2,
+ "steps": [
+  {
+   "id": "c3_serious",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/m02_cover/cover_a.jpg"
+    ],
+    "prompt": "Create a new YouTube thumbnail photo using the reference image. Use the SAME man (same face, eyes, hair, grey-streaked beard, navy polo shirt) and the SAME object: the transparent iridescent soap bubble with a glowing blue microchip with the letters AI inside. Composition: clean and minimal, like a top finance YouTube thumbnail. The man is on the RIGHT half of the frame, big close-up from mid-chest up, his head large and near the top edge, body slightly turned, looking straight into the camera. With his raised hand on the left side, near his face, at face height, he holds the bubble up to the camera between his thumb and fingers, the bubble about the size of his head, sharp and in focus. Background: dark, almost black with a deep red glow, a faint blurred red falling stock market line chart and a few dark candles, nothing else. The whole upper-left area is empty dark background (space for a title). No coins, no cards, no flames, no text, no logos anywhere. Photorealistic, studio lighting, crisp detail. No watermark. Expression: calm, serious, slightly skeptical look, one eyebrow a little raised, mouth closed, confident. A thin crack runs across the bubble, it is about to burst."
+   }
+  },
+  {
+   "id": "c3_burst",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/m02_cover/cover_a.jpg"
+    ],
+    "prompt": "Create a new YouTube thumbnail photo using the reference image. Use the SAME man (same face, eyes, hair, grey-streaked beard, navy polo shirt) and the SAME object: the transparent iridescent soap bubble with a glowing blue microchip with the letters AI inside. Composition: clean and minimal, like a top finance YouTube thumbnail. The man is on the RIGHT half of the frame, big close-up from mid-chest up, his head large and near the top edge, body slightly turned, looking straight into the camera. With his raised hand on the left side, near his face, at face height, he holds the bubble up to the camera between his thumb and fingers, the bubble about the size of his head, sharp and in focus. Background: dark, almost black with a deep red glow, a faint blurred red falling stock market line chart and a few dark candles, nothing else. The whole upper-left area is empty dark background (space for a title). No coins, no cards, no flames, no text, no logos anywhere. Photorealistic, studio lighting, crisp detail. No watermark. Expression: calm, serious, slightly skeptical look, mouth closed, confident. The bubble is bursting right now: a sharp crack across it, small glass-like shards and droplets flying off around the chip."
+   }
+  },
+  {
+   "id": "c3_smirk",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/m02_cover/cover_a.jpg"
+    ],
+    "prompt": "Create a new YouTube thumbnail photo using the reference image. Use the SAME man (same face, eyes, hair, grey-streaked beard, navy polo shirt) and the SAME object: the transparent iridescent soap bubble with a glowing blue microchip with the letters AI inside. Composition: clean and minimal, like a top finance YouTube thumbnail. The man is on the RIGHT half of the frame, big close-up from mid-chest up, his head large and near the top edge, body slightly turned, looking straight into the camera. With his raised hand on the left side, near his face, at face height, he holds the bubble up to the camera between his thumb and fingers, the bubble about the size of his head, sharp and in focus. Background: dark, almost black with a deep red glow, a faint blurred red falling stock market line chart and a few dark candles, nothing else. The whole upper-left area is empty dark background (space for a title). No coins, no cards, no flames, no text, no logos anywhere. Photorealistic, studio lighting, crisp detail. No watermark. Expression: knowing half-smile, slightly squinting eyes, as if he knows a secret, mouth closed. A thin crack runs across the bubble, a few tiny shards flying off."
+   }
+  }
+ ]
+}
