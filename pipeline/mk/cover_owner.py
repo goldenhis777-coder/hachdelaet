@@ -156,6 +156,26 @@ def plates(im, l1=L1, l2=L2, max_w=0.45, max_bottom=0.46, margin=0.045, avoid=No
     return im
 
 
+def plates_red(im, lines, max_w=0.56, max_bottom=0.5, margin=0.06, avoid=None):
+    """Стиль «КОНЕЦ ИИ?» (конкурент, владелец 27.11.2026): каждая строка — своя красная плашка, белый Montserrat Black,
+    плашки по левому краю друг под другом, без теней. Кегль максимальный: блок не шире max_w, не ниже max_bottom, мимо головы."""
+    W, H = im.size; m = int(H * margin)
+    k = max(1280 / W, 720 / H); cx = (round(W * k) - 1280) // 2 / k
+    x0 = int(m + cx); C = int(H * 0.13)
+    while C > 20:
+        ts = [fit_cap(t, C, WHITE, "mont") for t in lines]; px, ph, gap = int(0.34 * C), int(1.62 * C), int(0.16 * C)
+        boxes = [(x0, m + j * (ph + gap), t[0].width + 2 * px, ph) for j, t in enumerate(ts)]
+        ok = all(x + w <= W * max_w and y + h <= H * max_bottom for x, y, w, h in boxes)
+        if ok and avoid is not None: ok = not any(avoid[y:y + h + 25, x:x + w + 25].any() for x, y, w, h in boxes)
+        if ok: break
+        C -= 1
+    for (t, asc, cap), (x, y, w, h) in zip(ts, boxes):
+        ImageDraw.Draw(im).rectangle((x, y, x + w, y + h), fill=RED)
+        im.alpha_composite(t, (int(x + (w - t.width) / 2), int(y + (h + cap) / 2 - asc)))
+    print(f"заглавная {C}px, плашки {boxes}")
+    return im
+
+
 def save(im, out):
     im = im.convert("RGB"); im.save(out.replace(".jpg", "_full.png")); W, H = im.size
     k = max(1280 / W, 720 / H); r = im.resize((round(W * k), round(H * k)), Image.LANCZOS)
@@ -166,14 +186,18 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("out_dir"); ap.add_argument("--shirt", action="append", default=[None])
     ap.add_argument("--lines", default="БИТКОИН РУХНУЛ|ГДЕ ДНО?", help="красная|жёлтая")
     ap.add_argument("--base", action="append", help="готовая картинка без текста (напр. правка Nano Banana) — только плашки")
+    ap.add_argument("--max-bottom", type=float, default=0.5, help="низ блока плашек, доля высоты (не залезать на предмет в руке)")
+    ap.add_argument("--style", default="duo", help="duo — красная+жёлтая (эскиз владельца); red — строки на красных плашках (стиль «КОНЕЦ ИИ?»)")
     a = ap.parse_args(); os.makedirs(a.out_dir, exist_ok=True)
     if a.base:                                     # обложка выпуска на готовой базе: плашки по тому же правилу, мимо головы
-        t1, t2 = a.lines.split("|")
+        t1, t2 = (a.lines.split("|") + [""])[:2]
         for bp in a.base:
             b = Image.open(bp).convert("RGBA"); c = classes(np.asarray(b.convert("RGB")))
             head = cv2.dilate(((c[1] + c[3]) > 0.4).astype(np.uint8), np.ones((41, 41), np.uint8)) > 0
             out = os.path.join(a.out_dir, "oblozhka_" + os.path.splitext(os.path.basename(bp))[0] + ".jpg")
-            save(plates(b, dict(L1, text=t1), dict(L2, text=t2), avoid=head), out); print(out)
+            if a.style == "red": im = plates_red(b, a.lines.split("|"), max_bottom=a.max_bottom, avoid=head)
+            else: im = plates(b, dict(L1, text=t1), dict(L2, text=t2), avoid=head)
+            save(im, out); print(out)
         sys.exit()
     for sh in a.shirt:
         name = "red" if sh is None else os.path.basename(sh).split(".")[0].replace("shirt_", "")
