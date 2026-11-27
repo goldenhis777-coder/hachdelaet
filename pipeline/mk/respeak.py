@@ -44,6 +44,7 @@ def align(words, toks):
     exp = [k for k, t in enumerate(toks) if norm(t)]; j = 0; res = []
     for w in words:
         n = norm(w["word"]); k = j
+        if not n: res.append(res[-1] if res else exp[0]); continue        # «—» и т. п. — к предыдущему слову, счёт не сдвигаем
         while k < len(exp) and norm(toks[exp[k]]) != n and k < j + 3: k += 1
         if k < len(exp) and norm(toks[exp[k]]) == n: j = k
         res.append(exp[min(j, len(exp) - 1)]); j += 1
