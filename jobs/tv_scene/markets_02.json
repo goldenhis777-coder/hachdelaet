@@ -1,0 +1,294 @@
+{
+ "out_dir": "samples/tv_scene/markets_02",
+ "items": [
+  {
+   "id": "t_line55",
+   "symbol": "KRAKEN:XBTUSD",
+   "interval": "D",
+   "range": "12M",
+   "view": {
+    "from": "2026-10-15",
+    "to": "last",
+    "left": 0.05,
+    "right": 0.85
+   },
+   "steps": [
+    {
+     "do": "hold",
+     "sec": 0.3
+    },
+    {
+     "do": "hline",
+     "price": 55000,
+     "x": 0.45
+    },
+    {
+     "do": "point",
+     "at": [
+      "2026-11-21",
+      "low"
+     ],
+     "sec": 0.7
+    },
+    {
+     "do": "measure",
+     "a": [
+      "2026-11-21",
+      "low"
+     ],
+     "b": [
+      "2026-11-23",
+      "high"
+     ],
+     "sec": 1.0,
+     "hold": 0.8
+    },
+    {
+     "do": "away",
+     "x": 0.5,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "id": "t_btc_week",
+   "symbol": "KRAKEN:XBTUSD",
+   "interval": "D",
+   "range": "12M",
+   "view": {
+    "from": "2026-09-15",
+    "to": "last",
+    "left": 0.05,
+    "right": 0.88
+   },
+   "steps": [
+    {
+     "do": "hold",
+     "sec": 0.3
+    },
+    {
+     "do": "point",
+     "at": [
+      "2026-11-13",
+      "close"
+     ],
+     "sec": 0.6
+    },
+    {
+     "do": "measure",
+     "a": [
+      "2026-11-13",
+      "close"
+     ],
+     "b": [
+      "2026-11-20",
+      "close"
+     ],
+     "sec": 1.1,
+     "hold": 0.8
+    },
+    {
+     "do": "away",
+     "x": 0.5,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "id": "t_ndx",
+   "symbol": "FOREXCOM:NSXUSD",
+   "interval": "D",
+   "nomap": true,
+   "steps": [
+    {
+     "do": "hold",
+     "sec": 0.6
+    },
+    {
+     "do": "drift",
+     "dx": 60
+    },
+    {
+     "do": "hold",
+     "sec": 0.8
+    },
+    {
+     "do": "away",
+     "x": 0.6,
+     "y": 0.35
+    }
+   ]
+  },
+  {
+   "id": "t_btc_vs_ndx",
+   "symbol": "KRAKEN:XBTUSD",
+   "interval": "D",
+   "compare": [
+    "FOREXCOM:NSXUSD"
+   ],
+   "nomap": true,
+   "steps": [
+    {
+     "do": "hold",
+     "sec": 0.6
+    },
+    {
+     "do": "drift",
+     "dx": 70
+    },
+    {
+     "do": "hold",
+     "sec": 0.8
+    },
+    {
+     "do": "away",
+     "x": 0.6,
+     "y": 0.35
+    }
+   ]
+  },
+  {
+   "id": "t_ant",
+   "symbol": "NASDAQ:ANT",
+   "interval": "60",
+   "nomap": true,
+   "steps": [
+    {
+     "do": "hold",
+     "sec": 0.6
+    },
+    {
+     "do": "drift",
+     "dx": 50
+    },
+    {
+     "do": "hold",
+     "sec": 0.8
+    },
+    {
+     "do": "away",
+     "x": 0.6,
+     "y": 0.35
+    }
+   ]
+  },
+  {
+   "id": "t_nvda",
+   "symbol": "NASDAQ:NVDA",
+   "interval": "D",
+   "nomap": true,
+   "steps": [
+    {
+     "do": "hold",
+     "sec": 0.6
+    },
+    {
+     "do": "drift",
+     "dx": 60
+    },
+    {
+     "do": "hold",
+     "sec": 0.8
+    },
+    {
+     "do": "away",
+     "x": 0.6,
+     "y": 0.35
+    }
+   ]
+  },
+  {
+   "id": "t_btc_nov5",
+   "symbol": "KRAKEN:XBTUSD",
+   "interval": "240",
+   "view": {
+    "from": "2026-11-01",
+    "to": "2026-11-09",
+    "left": 0.05,
+    "right": 0.9
+   },
+   "steps": [
+    {
+     "do": "hold",
+     "sec": 0.3
+    },
+    {
+     "do": "point",
+     "at": [
+      "2026-11-04",
+      "high"
+     ],
+     "sec": 0.6
+    },
+    {
+     "do": "measure",
+     "a": [
+      "2026-11-04",
+      "high"
+     ],
+     "b": [
+      "2026-11-05",
+      "low"
+     ],
+     "sec": 1.0,
+     "hold": 0.8
+    },
+    {
+     "do": "away",
+     "x": 0.5,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "id": "t_scen",
+   "symbol": "KRAKEN:XBTUSD",
+   "interval": "D",
+   "range": "12M",
+   "view": {
+    "from": "2026-10-01",
+    "to": "last",
+    "left": 0.05,
+    "right": 0.8
+   },
+   "steps": [
+    {
+     "do": "hold",
+     "sec": 0.3
+    },
+    {
+     "do": "hline",
+     "price": 64500,
+     "x": 0.5
+    },
+    {
+     "do": "hold",
+     "sec": 0.4
+    },
+    {
+     "do": "hline",
+     "price": 55000,
+     "x": 0.55
+    },
+    {
+     "do": "hold",
+     "sec": 0.4
+    },
+    {
+     "do": "hline",
+     "price": 50000,
+     "x": 0.6
+    },
+    {
+     "do": "hold",
+     "sec": 0.6
+    },
+    {
+     "do": "away",
+     "x": 0.5,
+     "y": 0.3
+    }
+   ]
+  }
+ ]
+}

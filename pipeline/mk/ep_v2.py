@@ -385,6 +385,10 @@ def load(ep):
     res = json.load(open(os.path.join(ep, "audio", "result_final.json"))); mont = json.load(open(os.path.join(ep, "montage.json")))
     plan = {int(k): v for k, v in json.load(open(os.path.join(ep, "plan.json"), encoding="utf-8")).items()}
     L = res["lines"]; total = res["duration_seconds"]
+    # Правило владельца (27.11.2026): ролик ВСЕГДА начинается с нашего ведущего в кадре — никаких Veo/графиков первым кадром.
+    if mont and mont[0]["kind"] != "host":
+        print(f"!! реплика 0 была «{mont[0]['kind']}» — ставлю ведущего (ролик начинается с персонажа)", flush=True)
+        mont[0] = dict(mont[0], kind="host"); plan.setdefault(0, {}).pop("as", None); plan[0].pop("clip", None)
     bounds = [0.0] + [round(L[i]["start"] - 0.06, 3) for i in range(1, len(L))] + [round(total + 0.4, 3)]
     # кадры считаем от общей сетки, чтобы склейка не «плыла»
     fb = [int(round(b * FPS)) for b in bounds]
