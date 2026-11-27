@@ -135,17 +135,20 @@
  "14": {
   "stack": [
    "npr_bubble",
-   "schwab_nightmare",
    "hngn_worst"
   ],
   "logo": true,
   "top": 28
  },
  "15": {
-  "id": "reuters_nov25",
-  "logo": false,
-  "top": 28,
-  "side": 12
+  "type": "big",
+  "title": "Nasdaq · среда, 25 ноября",
+  "from": 0,
+  "to": 4,
+  "prefix": "−",
+  "fmt": "{:.0f}",
+  "suffix": "% за день",
+  "sub": "худший ноябрь с 2008 года"
  },
  "16": {
   "behind": [

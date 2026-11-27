@@ -1,0 +1,41 @@
+{
+ "out_dir": "samples/royal/m02_veo",
+ "concurrency": 3,
+ "steps": [
+  {
+   "id": "cafe_a",
+   "model": "veo-3.1",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/m02_veo/cafe_ref.jpg",
+    "prompt": "Cinematic photorealistic shot. Slow smooth camera pull-back and rise, revealing more and more endless empty dining halls with hundreds of perfectly set empty tables under warm chandeliers, while in the far background construction workers keep building even more halls with scaffolding and welding sparks. In the foreground the two customers quietly sip coffee and the owner in the apron looks around at the empty halls with growing worry. Same place, people and lighting as in the image. Audio: echoing near-silence of a huge empty room, a single cup clinking on a saucer, distant construction hammering and welding hiss; no speech, no music. No text, no captions, no subtitles, no logos."
+   }
+  },
+  {
+   "id": "cafe_b",
+   "model": "veo-3.1",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/m02_veo/cafe_ref.jpg",
+    "prompt": "Cinematic photorealistic shot. Slow push-in towards the worried restaurant owner in the apron. He turns his head and looks over the endless rows of empty tables, checks his watch, glances at the entrance, then wipes his forehead nervously; behind him the welding sparks of the construction keep flying. The two customers finish their coffee and stand up to leave, leaving the hall completely empty. Same place, people and lighting as in the image. Audio: a quiet clock ticking, chairs scraping, distant construction noise echoing in the empty hall; no speech, no music. No text, no captions, no subtitles, no logos."
+   }
+  },
+  {
+   "id": "farm",
+   "model": "veo-3.1",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/m02_veo/farm_start_ref.jpg",
+    "end_image_file": "samples/royal/m02_veo/farm_end_ref.jpg",
+    "prompt": "Cinematic photorealistic time-lapse in a huge warehouse, fixed one-point perspective down the central aisle, very slow camera push forward. Workers in hi-vis vests roll the shelves of boxy crypto mining machines away on trolleys and wheel in tall black AI server racks, the transformation sweeps from the far end of the hall towards the camera; the warm orange light gradually turns into cool blue-white light, blue status LEDs light up row by row. Same warehouse, workers and camera as in the images. Audio: loud roaring mining fans slowly fade out and are replaced by a calm steady hum of servers, trolley wheels rattling; no speech, no music. No text, no captions, no subtitles, no logos."
+   }
+  }
+ ],
+ "done": false
+}
