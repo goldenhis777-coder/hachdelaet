@@ -132,10 +132,12 @@ def plates(im, l1=L1, l2=L2, max_w=0.45, max_bottom=0.46, margin=0.045, avoid=No
         t1 = fit_cap(l1["text"], C, l1["fg"], l1["kind"], l1["squeeze"])
         w1 = t1[0].width + 2 * int(l1["pad_x"] * C); h1 = int(l1["h"] * C)
         w2 = int(l2["w"] * w1); h2 = int(l2["h"] * C)
-        t2 = fit_cap(l2["text"], l2["cap"] * C, l2["fg"], l2["kind"], l2["stretch"])
+        c2 = l2["cap"] * C; t2 = fit_cap(l2["text"], c2, l2["fg"], l2["kind"], l2["stretch"])
+        while t2[0].width + 0.4 * C > w2 and c2 > 0.5 * C:      # короткая верхняя строка: жёлтая не шире 0.92 красной — уменьшаем её текст
+            c2 *= 0.95; t2 = fit_cap(l2["text"], c2, l2["fg"], l2["kind"], l2["stretch"])
         nat = t2[0].width; n = len(l2["text"]) - 1
         if nat < l2["fill"] * w2 and n:                    # лёгкая разрядка, чтобы текст занял ~0.78 жёлтой
-            t2 = fit_cap(l2["text"], l2["cap"] * C, l2["fg"], l2["kind"], l2["stretch"], (l2["fill"] * w2 - nat) / n / t2[2] / l2["stretch"])
+            t2 = fit_cap(l2["text"], c2, l2["fg"], l2["kind"], l2["stretch"], (l2["fill"] * w2 - nat) / n / t2[2] / l2["stretch"])
         w2 = max(w2, t2[0].width + int(0.4 * C))
         y2 = m + h1 + int(GAP * C); x2 = int(x0 + (w1 - w2) / 2)
         boxes = [(x0, m, w1, h1), (x2, y2, w2, h2)]

@@ -1,4 +1,31 @@
-{"out_dir": "samples/royal/m02_cover", "concurrency": 2, "steps": [
- {"id": "cover_a", "model": "nano-banana-pro", "input": {"aspect_ratio": "landscape", "resolution": "2k", "reference_image_files": ["samples/royal/cover_owner/navy_notext_ref.jpg"], "prompt": "Edit this image. Keep EVERYTHING exactly the same: the same man, his face, eyes, shocked expression, hair, beard, navy polo shirt, his hand and fingers in exactly the same position, the same dark red background with falling red candles and blurred coins, the same lighting, framing and composition. Change only two things. (1) Replace the burning golden bitcoin coin in his hand with a big glossy transparent soap bubble of the same size, iridescent rainbow reflections on its surface, holding inside it a glowing blue computer microchip with the two letters AI printed on the chip; the bubble is bursting right now: a sharp crack runs across it, droplets and glass-like shards fly off, a few small flames lick its edge. (2) In the dark card on the right keep the orange bitcoin logo and the word Bitcoin, but replace the big number with -14% in large bold white characters, keep the red falling line chart under it. No other text anywhere. No watermark."}},
- {"id": "cover_b", "model": "nano-banana-pro", "input": {"aspect_ratio": "landscape", "resolution": "2k", "reference_image_files": ["samples/royal/cover_owner/navy_notext_ref.jpg"], "prompt": "Edit this image. Keep EVERYTHING exactly the same: the same man, his face, eyes, shocked expression, hair, beard, navy polo shirt, his hand and fingers in exactly the same position, the same dark red background with falling red candles and blurred coins, the same lighting, framing and composition. Change only two things. (1) Replace the burning golden bitcoin coin in his hand with a large glowing blue glass sphere shaped like a bubble with a bright AI microchip inside, the sphere is shattering: big cracks, shards and sparks exploding outwards, a red glow from inside. (2) In the dark card on the right keep the orange bitcoin logo and the word Bitcoin, but replace the big number with -14% in large bold white characters, keep the red falling line chart under it. No other text anywhere. No watermark."}}
-], "done": false}
+{
+ "out_dir": "samples/royal/m02_cover",
+ "concurrency": 2,
+ "steps": [
+  {
+   "id": "cover_a",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/cover_owner/navy_notext_ref.jpg"
+    ],
+    "prompt": "Edit this image. Keep EVERYTHING exactly the same: the same man, his face, eyes, shocked expression, hair, beard, navy polo shirt, his hand and fingers in exactly the same position, the same dark red background with falling red candles and blurred coins, the same lighting, framing and composition. Change only two things. (1) Replace the burning golden bitcoin coin in his hand with a big glossy transparent soap bubble of the same size, iridescent rainbow reflections on its surface, holding inside it a glowing blue computer microchip with the two letters AI printed on the chip; the bubble is bursting right now: a sharp crack runs across it, droplets and glass-like shards fly off, a few small flames lick its edge. (2) In the dark card on the right keep the orange bitcoin logo and the word Bitcoin, but replace the big number with -14% in large bold white characters, keep the red falling line chart under it. No other text anywhere. No watermark."
+   }
+  },
+  {
+   "id": "cover_b",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/cover_owner/navy_notext_ref.jpg"
+    ],
+    "prompt": "Edit this image. Keep EVERYTHING exactly the same: the same man, his face, eyes, shocked expression, hair, beard, navy polo shirt, his hand and fingers in exactly the same position, the same dark red background with falling red candles and blurred coins, the same lighting, framing and composition. Change only two things. (1) Replace the burning golden bitcoin coin in his hand with a large glowing blue glass sphere shaped like a bubble with a bright AI microchip inside, the sphere is shattering: big cracks, shards and sparks exploding outwards, a red glow from inside. (2) In the dark card on the right keep the orange bitcoin logo and the word Bitcoin, but replace the big number with -14% in large bold white characters, keep the red falling line chart under it. No other text anywhere. No watermark."
+   }
+  }
+ ],
+ "done": true
+}
