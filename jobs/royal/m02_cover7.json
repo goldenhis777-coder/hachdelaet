@@ -1,0 +1,42 @@
+{
+ "out_dir": "samples/royal/m02_cover7",
+ "concurrency": 2,
+ "steps": [
+  {
+   "id": "c7_blazer",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/m02_cover6/c6_b.jpg"
+    ],
+    "prompt": "Edit this image. Keep EVERYTHING else exactly the same: the same man and his identity, the composition, his head position and size, his serious slightly frowning look into the camera, his hand holding the glowing neon-blue AI network sphere in the same place, the dark background with the red chart, the empty dark upper-left area, the lighting direction. Change only two things. (1) Make his face look more natural and realistic, like a real high-end photo: natural skin texture without over-sharpening or HDR, natural skin tone, softer natural light on the face, relaxed natural facial muscles and realistic eyes, keep the same serious expression; no plastic or AI look. (2) Change his clothes to: a well-fitted dark charcoal blazer over a crisp white shirt with an open collar, no tie. No text anywhere. No watermark."
+   }
+  },
+  {
+   "id": "c7_turtleneck",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/m02_cover6/c6_b.jpg"
+    ],
+    "prompt": "Edit this image. Keep EVERYTHING else exactly the same: the same man and his identity, the composition, his head position and size, his serious slightly frowning look into the camera, his hand holding the glowing neon-blue AI network sphere in the same place, the dark background with the red chart, the empty dark upper-left area, the lighting direction. Change only two things. (1) Make his face look more natural and realistic, like a real high-end photo: natural skin texture without over-sharpening or HDR, natural skin tone, softer natural light on the face, relaxed natural facial muscles and realistic eyes, keep the same serious expression; no plastic or AI look. (2) Change his clothes to: a fitted black fine-knit turtleneck sweater. No text anywhere. No watermark."
+   }
+  },
+  {
+   "id": "c7_overshirt",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/m02_cover6/c6_b.jpg"
+    ],
+    "prompt": "Edit this image. Keep EVERYTHING else exactly the same: the same man and his identity, the composition, his head position and size, his serious slightly frowning look into the camera, his hand holding the glowing neon-blue AI network sphere in the same place, the dark background with the red chart, the empty dark upper-left area, the lighting direction. Change only two things. (1) Make his face look more natural and realistic, like a real high-end photo: natural skin texture without over-sharpening or HDR, natural skin tone, softer natural light on the face, relaxed natural facial muscles and realistic eyes, keep the same serious expression; no plastic or AI look. (2) Change his clothes to: a dark olive-green casual overshirt (shirt-jacket) over a black t-shirt. No text anywhere. No watermark."
+   }
+  }
+ ]
+}
