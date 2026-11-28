@@ -28,6 +28,17 @@ def wav_out(x, path):
                    check=True); os.remove(tmp)
 
 
+def plain_norm(src, dst, I=-14.0, TP=-1.5):
+    """Без компрессора и эквалайзера (компрессор вытягивает вдохи): двухпроходный loudnorm в линейном режиме —
+    одно усиление на весь файл, соотношение речь/вдохи не меняется."""
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", src, "-af", f"loudnorm=I={I}:TP={TP}:LRA=20:print_format=json", "-f", "null", "-"],
+                       capture_output=True, text=True).stderr
+    m = json.loads(r[r.rindex("{"):r.rindex("}") + 1])
+    af = (f"loudnorm=I={I}:TP={TP}:LRA=20:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
+          f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", src, "-af", af, "-ar", str(SR), "-ac", "1", dst], check=True)
+
+
 def mmss(t):
     return f"{int(t // 60)}:{t % 60:04.1f}"
 
@@ -39,8 +50,15 @@ def main(ep):
     x = load_wav(os.path.join(au, "voice_final.wav"), SR).astype(np.float32)
     y, n = debreath(x, SR, res["words"]); print("вдохов приглушено:", n)
     wav_out(y, os.path.join(au, "_clean.wav"))
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", os.path.join(au, "_clean.wav"), "-af", CHAIN, "-ar", str(SR), "-ac", "1",
-                    os.path.join(au, "voice_chain.wav")], check=True); os.remove(os.path.join(au, "_clean.wav"))
+    vj = os.path.join(ep, "voice.json")
+    use_chain = json.load(open(vj, encoding="utf-8")).get("chain", True) if os.path.exists(vj) else True
+    if use_chain:                                        # цепочка №2 (голос Седого/Daniel)
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", os.path.join(au, "_clean.wav"), "-af", CHAIN, "-ar", str(SR), "-ac", "1",
+                        os.path.join(au, "voice_chain.wav")], check=True)
+    else:                                                # voice.json "chain": false — голос как есть, только громкость
+        plain_norm(os.path.join(au, "_clean.wav"), os.path.join(au, "voice_chain.wav"))
+    print("обработка голоса:", "цепочка №2" if use_chain else "без цепочки (только громкость)")
+    os.remove(os.path.join(au, "_clean.wav"))
     v = load_wav(os.path.join(au, "voice_chain.wav"), SR).astype(np.float32)
     lines = res["lines"]; assert len(lines) == len(mont), (len(lines), len(mont))
 
