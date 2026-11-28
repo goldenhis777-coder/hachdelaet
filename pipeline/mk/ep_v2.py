@@ -440,12 +440,18 @@ def set_dirs(ep):
     TVDIR, NEWSDIR = f"samples/tv_scene/{name}", f"samples/news/{name}"
 
 
+def brand(ep):
+    """Надпись-паттерн на белом фоне карточек: episodes/<ep>/brand.txt (канал «Мэд Инвестор» — «МЭД»), иначе CHANNEL_NAME / «РЫНКИ»."""
+    f = os.path.join(ep, "brand.txt")
+    return open(f, encoding="utf-8").read().strip() if os.path.exists(f) else NAME
+
+
 def render_seg(args):
     ep, out_dir, i = args
     set_dirs(ep)
     L, mont, plan, fb, app = load(ep)
     n = fb[i + 1] - fb[i]; T = n / FPS; t0 = fb[i] / FPS; kind = mont[i]["kind"]; spec = plan.get(i, {})
-    ctx = {"bg": B.background(NAME), "host": Host(ep), "seg": Seg() if kind == "host" else None}
+    ctx = {"bg": B.background(brand(ep)), "host": Host(ep), "seg": Seg() if kind == "host" else None}
     gen = {"host": lambda: r_host(None, ctx, i, t0, T, spec, app[i]), "tv": lambda: r_tv(None, ctx, i, t0, T, spec),
            "news": lambda: r_news(None, ctx, i, t0, T, spec), "veo": lambda: r_veo(None, ctx, i, t0, T, spec),
            "card": lambda: r_card(None, ctx, i, t0, T, spec)}[spec.get("as", kind)]()

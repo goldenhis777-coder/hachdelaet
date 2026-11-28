@@ -6,9 +6,9 @@ First-time setup: `docs/SETUP.md`.
 
 ## Several channels — one passport each (don't mix them)
 - Each channel has its own passport: `docs/channels/<channel>.md`. Ask (or infer from the chat name) which channel you are working on, read ONLY that passport, and don't carry rules between channels.
-- «Мэд Инвестор» (long 16:9 YouTube, painted animation) → `docs/channels/mad.md`.
+- «Мэд Инвестор» (long 16:9 YouTube; с 28.11.2026 — крипто-формат «как у Седого»: Мэд в HeyGen + графики/новости по движку «Рынков»; раньше — painted animation) → `docs/channels/mad.md`.
 - «Бобр с Уолл-стрит» (long 16:9 YouTube, бобр + лесные звери) → `docs/channels/bobr.md`; риг и персонажи — `bobr/`.
-- Канал о рынках (рабочее название; long 16:9, без лица, формат Deepak Wadhwa, графики TradingView) → `docs/channels/markets.md`.
+- Канал о рынках «Рынки» (long 16:9, ведущий Седой в HeyGen, графики TradingView; на паузе с 28.11.2026 — формат переехал на Мэда) → `docs/channels/markets.md`.
 - `docs/channel.md` is the older Shorts channel's file; a new channel gets a new `docs/channels/<name>.md`.
 
 ## Keep the repo in sync with the chat (owner's standing rule)
