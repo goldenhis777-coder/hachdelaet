@@ -1,0 +1,13 @@
+{"out_dir": "samples/news/mad_c01_konec", "items": [
+ {"id": "kod_bitget", "url": "https://kod.ru/bitget-zapret-rossiya-belarus", "highlight": ["запретила доступ россиянам"]},
+ {"id": "kod_mexc", "url": "https://kod.ru/mexc-rossiya-belarus-uhod", "highlight": ["перестанет обслуживать россиян"]},
+ {"id": "kod_kucoin", "url": "https://kod.ru/kucoin-rossiya-belarus-uhod", "highlight": ["перестала обслуживать россиян"]},
+ {"id": "cbr_registry", "url": "https://cbr.ru/press/event/?id=32894", "highlight": ["допустил первые цифровые депозитарии и криптообменники", "внесены 5 первых организаций"]},
+ {"id": "mentoday_bitget", "url": "https://www.mentoday.ru/life/news/17-10-2026/kriptobirja-bitget-vnesla-rossiyu-v-chernyi-spisok-scheta-rossiyan-budut-zablokirovany/", "highlight": ["внесла Россию в черный список", "16 октября 2026 года"]},
+ {"id": "3dnews_mexc", "url": "https://3dnews.ru/1150183/kriptobirga-mexc-prekratila-obslugivat-polzovateley-iz-rossii-i-belarusi", "highlight": ["прекратила обслуживать пользователей из России"]},
+ {"id": "bic_kucoin", "url": "https://ru.beincrypto.com/kucoin-russia-leave/", "highlight": ["четвертая биржа за месяц"]},
+ {"id": "if_bitget_deadline", "url": "https://investfuture.ru/articles/bitget-soobshchila-o-zaprete-uslug-dlya-rossii-kazahstana-i-belorussii-9126973c92441f4f", "highlight": ["до 21 октября 2026 года, 10:00 по московскому времени"]},
+ {"id": "bic_sber", "url": "https://ru.beincrypto.com/sber-testiruet-operacii-s-kriptovalyutoj/", "highlight": ["открыть сервис всем клиентам с 1 декабря"]},
+ {"id": "ppt_fsb", "url": "https://ppt.ru/news/kriptovalyuta/kriptoploshchadki-budut-khranit-dannye-klientov-i-peredavat-ikh-fsb", "highlight": ["передавать их ФСБ", "ФСБ"]},
+ {"id": "expert_p2p", "url": "https://expert.ru/news/v-rossii-zapretyat-p2p-sdelki-s-kriptovalyutami-s-1-iyulya-2027-goda", "highlight": ["но только до 01.07.2027", "с 1 июля 2027 года"]}
+]}
