@@ -13,7 +13,7 @@ import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.dirname(__file__))
 from noir import load_wav
-from debreath import debreath
+from debreath import debreath, debreath_deep
 from voice_chain import CHAIN
 
 SR = 44100
@@ -48,10 +48,14 @@ def main(ep):
     res = json.load(open(os.path.join(au, "result_final.json")))
     mont = json.load(open(os.path.join(ep, "montage.json")))
     x = load_wav(os.path.join(au, "voice_final.wav"), SR).astype(np.float32)
-    y, n = debreath(x, SR, res["words"]); print("вдохов приглушено:", n)
-    wav_out(y, os.path.join(au, "_clean.wav"))
     vj = os.path.join(ep, "voice.json")
-    use_chain = json.load(open(vj, encoding="utf-8")).get("chain", True) if os.path.exists(vj) else True
+    ov = json.load(open(vj, encoding="utf-8")) if os.path.exists(vj) else {}
+    if ov.get("debreath") == "deep":                     # Мэд: вдохи убираются по всему файлу (−32 дБ)
+        y, n = debreath_deep(x, SR); print("вдохов убрано (deep):", n, debreath_deep.stats)
+    else:
+        y, n = debreath(x, SR, res["words"]); print("вдохов приглушено:", n)
+    wav_out(y, os.path.join(au, "_clean.wav"))
+    use_chain = ov.get("chain", True)
     if use_chain:                                        # цепочка №2 (голос Седого/Daniel)
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", os.path.join(au, "_clean.wav"), "-af", CHAIN, "-ar", str(SR), "-ac", "1",
                         os.path.join(au, "voice_chain.wav")], check=True)

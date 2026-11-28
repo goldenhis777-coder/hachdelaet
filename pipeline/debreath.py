@@ -56,3 +56,39 @@ if __name__ == "__main__":
     y, n = debreath(x, sr, json.load(open(rj))["words"])
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-", out], input=y.tobytes(), check=True)
     print("вдохов приглушено:", n)
+
+
+def debreath_deep(x, sr, depth_db=-32.0, below_db=8.0, min_run=0.14, keep_l=0.06, keep_r=0.09, ramp=0.025):
+    """Сильнее, чем debreath(): вдохи ищутся по всему файлу, а не только у границ фраз (Eleven v3 «дышит» и посреди
+    фраз — владелец Мэда 29.11.2026: «дышит, задыхается»). Вдох = ≥ 140 мс без тона, шум 0,9–5 кГц, ниже речи на 8+ дБ,
+    и хотя бы с одной стороны тишина или длина ≥ 0,3 с (так не трогаем согласные внутри слов). У краёв, где вплотную
+    речь, оставляем 60/90 мс — там может быть «с/ш/х» соседнего слова. Длину не меняет."""
+    hop, n = int(0.010 * sr), 1024
+    F = frames(x, sr, hop, n)
+    rms = 20 * np.log10(np.sqrt((F ** 2).mean(1)) + 1e-9)
+    sp = np.abs(np.fft.rfft(F * np.hanning(n), axis=1)) + 1e-9
+    f = np.fft.rfftfreq(n, 1 / sr); cen = (sp * f).sum(1) / sp.sum(1)
+    ac = np.fft.irfft(np.abs(np.fft.rfft(F, 2 * n, axis=1)) ** 2, axis=1)[:, :n]
+    ac = ac / (ac[:, :1] + 1e-9); voic = ac[:, sr // 400:sr // 70].max(1)
+    speech = np.percentile(rms[rms > rms.max() - 40], 70)
+    voiced = (voic >= 0.45) & (rms > speech - 30)
+    quiet = rms < speech - 38
+    cand = (voic < 0.30) & (rms < speech - below_db) & (rms > speech - 55) & (cen > 900) & (cen < 5000)
+    d = np.diff(np.r_[0, cand.astype(int), 0]); st, en = np.where(d == 1)[0], np.where(d == -1)[0]
+    gain = np.ones(len(rms), np.float32); found = 0; cut = 0.0
+    L, R, K = int(0.03 * sr / hop), int(0.03 * sr / hop), len(rms)
+    for a, b in zip(st, en):
+        dur = (b - a) * hop / sr
+        if dur < min_run: continue
+        vl = voiced[max(0, a - L):a].any(); vr = voiced[b:min(K, b + R)].any()
+        ql = quiet[max(0, a - L):a].any(); qr = quiet[b:min(K, b + R)].any()
+        if vl and vr and dur < 0.3 and not (ql or qr): continue          # зажато речью — согласные в слове
+        a2 = a + (int(keep_l * sr / hop) if vl else 0); b2 = b - (int(keep_r * sr / hop) if vr else 0)
+        if (b2 - a2) * hop / sr < 0.08: continue
+        gain[a2:b2] = 10 ** (depth_db / 20); found += 1; cut += (b2 - a2) * hop / sr
+    r = max(1, int(ramp * sr / hop))
+    g = np.convolve(np.pad(gain, r, mode="edge"), np.ones(2 * r + 1) / (2 * r + 1), "valid")
+    g = np.minimum(g, 1.0)
+    env = np.interp((np.arange(len(x)) - n / 2) / hop, np.arange(len(g)), g).astype(np.float32)
+    debreath_deep.stats = dict(found=found, seconds=round(cut, 1))
+    return (x * env).astype(np.float32), found
