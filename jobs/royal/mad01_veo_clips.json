@@ -1,0 +1,28 @@
+{
+ "out_dir": "samples/royal/mad01_veo",
+ "concurrency": 2,
+ "steps": [
+  {
+   "id": "p2p_a",
+   "model": "veo-3.1",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/mad01_veo/p2p_start.jpg",
+    "prompt": "Cinematic photorealistic shot, slow smooth push-in towards the man at the kitchen table. He looks at the plain bank card in his hand, types the card number into his phone with his thumb, hesitates for a second, then presses to send the transfer and exhales; the phone screen glows a little brighter on his face. Steam rises from the kettle behind him, city lights blink in the dark window. Same place, person and lighting as in the image. Audio: quiet kitchen ambience, soft phone tapping, a kettle gently hissing, distant city traffic; no speech, no music. No text, no readable screen content, no captions, no subtitles, no logos."
+   }
+  },
+  {
+   "id": "p2p_b",
+   "model": "veo-3.1",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/mad01_veo/p2p_start.jpg",
+    "prompt": "Cinematic photorealistic shot, static camera, slightly closer framing. The phone in the man's hand vibrates with a notification, the screen briefly glows reddish; he stops, frowns, slowly lowers the phone and the card onto the table and leans back, rubbing his face with his hand, worried and thoughtful. The pendant lamp flickers once. Same place, person and lighting as in the image. Audio: a short phone vibration buzz, a clock ticking, a quiet sigh, kettle clicking off; no speech, no music. No text, no readable screen content, no captions, no subtitles, no logos."
+   }
+  }
+ ]
+}
