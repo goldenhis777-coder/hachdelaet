@@ -251,7 +251,8 @@ def r_news(seg, ctx, line, t0, T, spec):
             for i, nw in enumerate(items):
                 ts = 0.1 + i * step; u = (t - ts) / 0.5
                 if u <= 0: continue
-                win, _, _, _ = N.window(nw, [ease_out((t - ts - 0.55) / 0.7), 0], 1180, 640, 0)
+                scr = spec.get("scroll", 0.45) * smooth((t - ts - 1.0) / max(0.8, T - ts - 1.2))   # страница листается вниз
+                win, _, _, _ = N.window(nw, [ease_out((t - ts - 0.55) / 0.7), 0], 1180, 640, scr)
                 fx, fy = dirs[i]; e = ease_back(u)
                 cx = W / 2 + [-260, 230, 0][i] + fx * (1 - e); cy = H / 2 + [-150, -20, 140][i] + fy * (1 - e)
                 rot = [-5, 4, -1.5][i] + 10 * (1 - ease_out(u)) * (1 if i % 2 else -1)
@@ -259,13 +260,14 @@ def r_news(seg, ctx, line, t0, T, spec):
             yield im
         return
     nw = N.News(NEWSDIR, spec["id"], logo=spec.get("logo", True), top=spec.get("top", 50), side=spec.get("side", 50)); width, view_h = spec.get("width", 1400), spec.get("view_h", 800)
-    sc_to = N.scroll_to(nw, 1, width, view_h) if nw.groups > 1 else 0.0
-    # маркер по заголовку сразу, прокрутка и маркер по тексту — к середине реплики
+    # маркер по заголовку сразу, прокрутка и маркер по тексту — к середине реплики. Владелец: новость ВСЕГДА листается вниз —
+    # есть вторая фраза → докручиваем до неё; нет → плавно листаем статью после маркера заголовка (spec "scroll" — доля, 0 — стоп)
+    two = nw.groups > 1; sc_to = N.scroll_to(nw, 1, width, view_h) if two else spec.get("scroll", 0.6)
     tm = spec.get("t_body", max(1.6, T * 0.45))
     for k in range(int(round(T * FPS))):
         t = k / FPS; im = bg.copy()
         p = [ease_out((t - 0.55) / 0.7), ease_out((t - tm - 0.3) / 0.8)]
-        sc = sc_to * smooth((t - (tm - 1.2)) / 1.3)
+        sc = sc_to * (smooth((t - (tm - 1.2)) / 1.3) if two else smooth((t - 1.4) / max(1.0, T - 1.8)))
         win, _, _, _ = N.window(nw, p, width, view_h, sc)
         u = t / 0.5; dy = 700 * (1 - ease_back(u)); rot = -4 * (1 - ease_out(u)) + 0.6
         N.put_win(im, win, W / 2, H / 2 + 10 + dy, rot=rot, scale=1 + 0.035 * ease_out(max(0, t - 0.5) / max(0.5, T - 0.5)))
