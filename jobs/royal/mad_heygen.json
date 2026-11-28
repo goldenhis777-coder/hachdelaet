@@ -1,0 +1,45 @@
+{
+ "out_dir": "samples/royal/mad_heygen",
+ "concurrency": 2,
+ "steps": [
+  {
+   "id": "mad_studio",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "assets/mad_full.jpg",
+     "samples/images/fin_host01/center.png"
+    ],
+    "prompt": "Reference 1 is the character Mad: keep EXACTLY the same cartoon character — same face, eyes, eyebrows, nose, brown hair, blue button-up shirt, same flat 2D cartoon illustration style with clean dark outlines and soft cel shading, same proportions; do not make him realistic, do not redesign him. Reference 2 shows only the layout to copy: a host at a podcast desk. Create a 16:9 image in the SAME flat cartoon style as the character: Mad sits exactly in the horizontal center of the frame at a desk, medium close-up, head and shoulders and upper chest, eyes at the upper third, looking straight into the camera, calm friendly neutral expression with closed mouth, both hands resting on the desk out of frame or low. A black podcast microphone on a boom arm in front of him on the right side, not covering his face. Background (also drawn in the same cartoon style, slightly softer and less detailed than the character so he stands out): a cozy cartoon podcast studio like in reference 2 — vertical wooden slat wall, warm table lamp, potted plants, a monitor behind him showing a red and green candlestick chart; warm evening light. No text, no letters, no logos, no watermark anywhere."
+   }
+  },
+  {
+   "id": "mad_city",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "assets/mad_full.jpg",
+     "samples/images/fin_host01/center.png"
+    ],
+    "prompt": "Reference 1 is the character Mad: keep EXACTLY the same cartoon character — same face, eyes, eyebrows, nose, brown hair, blue button-up shirt, same flat 2D cartoon illustration style with clean dark outlines and soft cel shading, same proportions; do not make him realistic, do not redesign him. Reference 2 shows only the layout to copy: a host at a podcast desk. Create a 16:9 image in the SAME flat cartoon style as the character: Mad sits exactly in the horizontal center of the frame at a desk, medium close-up, head and shoulders and upper chest, eyes at the upper third, looking straight into the camera, calm friendly neutral expression with closed mouth, both hands resting on the desk out of frame or low. A black podcast microphone on a boom arm in front of him on the right side, not covering his face. Background (also drawn in the same cartoon style, slightly softer and less detailed than the character so he stands out): a cartoon studio with a big window behind him showing a night city skyline with glowing yellow windows and a crescent moon, deep blue-violet night colors, a small monitor with a candlestick chart on the desk side, a warm desk lamp. No text, no letters, no logos, no watermark anywhere."
+   }
+  },
+  {
+   "id": "mad_trading",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "assets/mad_full.jpg",
+     "samples/images/fin_host01/center.png"
+    ],
+    "prompt": "Reference 1 is the character Mad: keep EXACTLY the same cartoon character — same face, eyes, eyebrows, nose, brown hair, blue button-up shirt, same flat 2D cartoon illustration style with clean dark outlines and soft cel shading, same proportions; do not make him realistic, do not redesign him. Reference 2 shows only the layout to copy: a host at a podcast desk. Create a 16:9 image in the SAME flat cartoon style as the character: Mad sits exactly in the horizontal center of the frame at a desk, medium close-up, head and shoulders and upper chest, eyes at the upper third, looking straight into the camera, calm friendly neutral expression with closed mouth, both hands resting on the desk out of frame or low. A black podcast microphone on a boom arm in front of him on the right side, not covering his face. Background (also drawn in the same cartoon style, slightly softer and less detailed than the character so he stands out): a cartoon trading room: two monitors behind him with red and green candlestick charts and a falling red line, dark navy walls, soft blue screen glow and a warm desk lamp, a small plant. No text, no letters, no logos, no watermark anywhere."
+   }
+  }
+ ]
+}
