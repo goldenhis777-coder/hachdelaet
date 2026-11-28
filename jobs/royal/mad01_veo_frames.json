@@ -1,0 +1,15 @@
+{
+ "out_dir": "samples/royal/mad01_veo",
+ "concurrency": 2,
+ "steps": [
+  {
+   "id": "p2p_start",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "Late evening in a small ordinary Russian apartment kitchen: a man of about 30 in a grey hoodie sits at the kitchen table under a single warm pendant lamp, holding a smartphone in one hand and a plain dark bank card in the other, concentrating, about to send a money transfer. On the table: a mug of tea, a laptop half closed, a plate with cookies. Behind him a dark window with blurred city lights and a little steam from a kettle. Medium shot from the side at eye level, shallow depth of field, cinematic photorealistic film still, 35mm, moody warm and blue tones, anonymous generic person, no celebrity. The phone screen just glows softly, its content is not readable. No text, no letters, no numbers, no real logos, no bank logos, no watermark."
+   }
+  }
+ ]
+}
