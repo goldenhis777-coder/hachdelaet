@@ -1,0 +1,21 @@
+{
+  "template_name": "тест Мэд: ElevenLabs напрямую Multilingual v2",
+  "provider": "elevenlabs",
+  "tts_settings": {
+    "mode": "mode_v1",
+    "model_id": "eleven_multilingual_v2",
+    "language_code": "ru",
+    "advanced_voice_settings": true,
+    "apply_text_normalization": "auto",
+    "voice_id": "txnCCHHGKmYIwrn7HfHQ",
+    "voice_settings": {
+      "stability": 0.5,
+      "similarity_boost": 0.75,
+      "style": 0,
+      "use_speaker_boost": true,
+      "speed": 1
+    }
+  },
+  "chain": false,
+  "debreath": "deep"
+}
