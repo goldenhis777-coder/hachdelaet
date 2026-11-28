@@ -43,28 +43,36 @@ def mmss(t):
     return f"{int(t // 60)}:{t % 60:04.1f}"
 
 
-def main(ep):
-    au = os.path.join(ep, "audio")
-    res = json.load(open(os.path.join(au, "result_final.json")))
-    mont = json.load(open(os.path.join(ep, "montage.json")))
-    x = load_wav(os.path.join(au, "voice_final.wav"), SR).astype(np.float32)
-    vj = os.path.join(ep, "voice.json")
+def voice_track(ep, x, words):
+    """Полная дорожка для ролика → audio/voice_chain.wav по настройкам episodes/<ep>/voice.json:
+    "debreath": off | deep | (по умолчанию — у границ фраз), "chain": false — без цепочки №2, только громкость.
+    Общая для heygen_audio и respeak (чтобы правки фраз не возвращали обработку Седого)."""
+    au = os.path.join(ep, "audio"); vj = os.path.join(ep, "voice.json")
     ov = json.load(open(vj, encoding="utf-8")) if os.path.exists(vj) else {}
     if ov.get("debreath") == "off":                      # голос как есть (Мэд, владелец 29.11: «как в пробе — всё норм»)
         y = x.copy(); print("вдохи не трогаем")
-    elif ov.get("debreath") == "deep":                     # Мэд: вдохи убираются по всему файлу (−32 дБ)
+    elif ov.get("debreath") == "deep":                   # вдохи убираются по всему файлу (−32 дБ)
         y, n = debreath_deep(x, SR); print("вдохов убрано (deep):", n, debreath_deep.stats)
     else:
-        y, n = debreath(x, SR, res["words"]); print("вдохов приглушено:", n)
+        y, n = debreath(x, SR, words); print("вдохов приглушено:", n)
     wav_out(y, os.path.join(au, "_clean.wav"))
     use_chain = ov.get("chain", True)
     if use_chain:                                        # цепочка №2 (голос Седого/Daniel)
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", os.path.join(au, "_clean.wav"), "-af", CHAIN, "-ar", str(SR), "-ac", "1",
                         os.path.join(au, "voice_chain.wav")], check=True)
-    else:                                                # voice.json "chain": false — голос как есть, только громкость
+    else:                                                # голос как есть, только громкость
         plain_norm(os.path.join(au, "_clean.wav"), os.path.join(au, "voice_chain.wav"))
     print("обработка голоса:", "цепочка №2" if use_chain else "без цепочки (только громкость)")
     os.remove(os.path.join(au, "_clean.wav"))
+    return ov
+
+
+def main(ep):
+    au = os.path.join(ep, "audio")
+    res = json.load(open(os.path.join(au, "result_final.json")))
+    mont = json.load(open(os.path.join(ep, "montage.json")))
+    x = load_wav(os.path.join(au, "voice_final.wav"), SR).astype(np.float32)
+    ov = voice_track(ep, x, res["words"])
     v = load_wav(os.path.join(au, "voice_chain.wav"), SR).astype(np.float32)
     lines = res["lines"]; assert len(lines) == len(mont), (len(lines), len(mont))
 

@@ -258,11 +258,8 @@ def cmd_apply(ep, fix_path, old_seg, new_seg):
     json.dump(nm, open(os.path.join(ep, "montage.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     json.dump(nplan, open(os.path.join(ep, "plan.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     json.dump(ncuts, open(os.path.join(ep, "heygen_cuts.json"), "w"), ensure_ascii=False, indent=1)
-    from debreath import debreath
-    from voice_chain import CHAIN
-    yy, nb = debreath(y, SR, nwords); wav_out(yy, os.path.join(au, "_clean.wav"))
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", os.path.join(au, "_clean.wav"), "-af", CHAIN, "-ar", str(SR), "-ac", "1",
-                    os.path.join(au, "voice_chain.wav")], check=True); os.remove(os.path.join(au, "_clean.wav"))
+    from heygen_audio import voice_track
+    voice_track(ep, y.astype(np.float32), nwords)          # обработка — по voice.json эпизода (у Мэда — без цепочки)
     lk = os.path.join(au, "LOCKED")
     if not os.path.exists(lk): open(lk, "w").write("озвучка утверждена; правки фраз — pipeline/mk/respeak.py\n")
 

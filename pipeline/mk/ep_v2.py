@@ -104,7 +104,9 @@ class Host:
         self.mp4 = os.path.join(ep, "heygen.mp4"); self.cuts = json.load(open(os.path.join(ep, "heygen_cuts.json")))
         self.photo = None
         if not os.path.exists(self.mp4):
-            im = Image.open("samples/images/fin_host01/center.png").convert("RGB")
+            hp = os.path.join(ep, "host_photo.txt")          # фото ведущего канала (Мэд — samples/images/mad_host/center.jpg)
+            src = open(hp).read().strip() if os.path.exists(hp) else "samples/images/fin_host01/center.png"
+            im = Image.open(src).convert("RGB")
             self.photo = np.asarray(im.resize((W, H), Image.LANCZOS))
 
     def frames(self, line, t0, n, zoom=1.0):
