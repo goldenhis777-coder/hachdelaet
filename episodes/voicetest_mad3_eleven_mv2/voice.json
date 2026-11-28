@@ -1,6 +1,6 @@
 {
-  "template_name": "тест Мэд: ElevenLabs напрямую Multilingual v2",
-  "provider": "elevenlabs",
+  "template_name": "тест Мэд: Lumean Multilingual v2",
+  "provider": "lumean",
   "tts_settings": {
     "mode": "mode_v1",
     "model_id": "eleven_multilingual_v2",
@@ -17,5 +17,11 @@
     }
   },
   "chain": false,
-  "debreath": "deep"
+  "debreath": "deep",
+  "groups": [
+    [
+      0,
+      5
+    ]
+  ]
 }
