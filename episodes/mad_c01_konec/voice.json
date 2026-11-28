@@ -72,5 +72,6 @@
     ]
   ],
   "chain": false,
-  "debreath": "deep"
+  "debreath": "off",
+  "heygen_pause": 1.0
 }

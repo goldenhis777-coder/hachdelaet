@@ -50,7 +50,9 @@ def main(ep):
     x = load_wav(os.path.join(au, "voice_final.wav"), SR).astype(np.float32)
     vj = os.path.join(ep, "voice.json")
     ov = json.load(open(vj, encoding="utf-8")) if os.path.exists(vj) else {}
-    if ov.get("debreath") == "deep":                     # Мэд: вдохи убираются по всему файлу (−32 дБ)
+    if ov.get("debreath") == "off":                      # голос как есть (Мэд, владелец 29.11: «как в пробе — всё норм»)
+        y = x.copy(); print("вдохи не трогаем")
+    elif ov.get("debreath") == "deep":                     # Мэд: вдохи убираются по всему файлу (−32 дБ)
         y, n = debreath_deep(x, SR); print("вдохов убрано (deep):", n, debreath_deep.stats)
     else:
         y, n = debreath(x, SR, res["words"]); print("вдохов приглушено:", n)
@@ -82,6 +84,7 @@ def main(ep):
         b = min([T] + [w["end"] + .08 for w in ws if w["end"] >= b0 + HANDLE_POST])          # до конца слова
         if chunks and a - chunks[-1]["b"] < MERGE: chunks[-1]["b"] = b; chunks[-1]["runs"].append(r)
         else: chunks.append(dict(a=a, b=b, runs=[r]))
+    pause = float(ov.get("heygen_pause", PAUSE))           # тишина между кусками в файле HeyGen
     parts, cuts, t = [np.zeros(int(LEAD * SR), np.float32)], [], LEAD
     for ci_, c in enumerate(chunks):
         seg = v[int(c["a"] * SR):int(c["b"] * SR)].copy(); f = int(.02 * SR); seg[:f] *= np.linspace(0, 1, f); seg[-f:] *= np.linspace(1, 0, f)
@@ -91,7 +94,7 @@ def main(ep):
             cuts.append(dict(seg=len(cuts) + 1, chunk=ci_ + 1, lines=r, ep_t0=round(e0, 3), ep_t1=round(e1, 3),
                              file_t0=round(t + e0 - c["a"], 3), file_t1=round(t + e1 - c["a"], 3),
                              text=" ".join(lines[i]["text"] for i in r)))
-        parts += [seg, np.zeros(int(PAUSE * SR), np.float32)]; t += len(seg) / SR + PAUSE
+        parts += [seg, np.zeros(int(pause * SR), np.float32)]; t += len(seg) / SR + pause
     host = np.concatenate(parts)
     print("кусков для HeyGen:", len(chunks), "; выходов ведущего:", len(cuts),
           "; самый короткий кусок %.1f с" % min(c["b"] - c["a"] for c in chunks))
@@ -104,7 +107,7 @@ def main(ep):
     md = [f"# Карта монтажа — {os.path.basename(ep)}", "",
           f"Ролик ≈ {mmss(total)}, ведущий в кадре ≈ {mmss(hsum)} ({len(cuts)} выходов). Файл для HeyGen — {mmss(len(host) / SR)}: "
           f"{len(chunks)} кусков непрерывной речи, у каждого запас {HANDLE_PRE:g} с до и {HANDLE_POST:g} с после выхода ведущего "
-          f"(запас в ролик не идёт), между кусками {PAUSE:g} с тишины.", "",
+          f"(запас в ролик не идёт), между кусками {float(ov.get('heygen_pause', PAUSE)):g} с тишины.", "",
           "| Время в ролике | Что в кадре | Файл HeyGen | Текст |", "|---|---|---|---|"]
     ci = {i: c for c in cuts for i in c["lines"]}
     for i, m in enumerate(mont):
