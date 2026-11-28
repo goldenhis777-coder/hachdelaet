@@ -273,7 +273,7 @@ def cmd_apply(ep, fix_path, old_seg, new_seg):
         if src and os.path.exists(src) and fo[keep + 1] - fo[keep] == fn[j + 1] - fn[j]: os.link(src, dst)
         else: todo.append(j)
     json.dump({"map": origin, "shift_end": S / SR}, open(os.path.join(ep, "respeak_map.json"), "w"), ensure_ascii=False)
-    print(f"реплик было {len(L)} → стало {len(nl)}; длительность {res['duration_seconds']:.2f} → {total:.2f} с; вдохов приглушено {nb}")
+    print(f"реплик было {len(L)} → стало {len(nl)}; длительность {res['duration_seconds']:.2f} → {total:.2f} с")
     print("РЕНДЕР:", ",".join(map(str, todo)))
 
 
