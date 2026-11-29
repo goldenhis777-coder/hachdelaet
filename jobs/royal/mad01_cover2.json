@@ -62,5 +62,6 @@
     "prompt": "Edit this image. KEEP EXACTLY: the cartoon man in the center (same face, hair, frown, blue shirt, same position and size), his hand holding the smartphone in the same place, the same size and position of every object, the stack of law papers on the right with the heading «Федеральный закон № 282-ФЗ» and «О цифровых валютах и цифровых правах», the building behind the papers, the gold coins at the bottom, the overall composition and the blue tech mood. REMOVE completely the big headline letters at the bottom right (the white and red words) and fill that area naturally with the building, background and coins — no letters there at all. Replace the coat of arms on the law papers with a plain round blue seal. No real company logos anywhere (no exchange logos, no bank logos), no watermark. CHANGES: (1) The two glossy tiles on the upper left now show: the top tile — a 3D magnifying glass over a bitcoin, the bottom tile — a 3D eye icon (control, surveillance). (2) The phone screen: a generic bank app, title «Покупка крипты», a white card «Пройдите тест» with a progress bar, below the list BTC, ETH, USDT. (3) Background: deep blue with glowing network lines and a faint grid of numbers."
    }
   }
- ]
+ ],
+ "done": true
 }

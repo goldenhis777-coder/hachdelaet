@@ -1,0 +1,18 @@
+{
+ "out_dir": "samples/royal/mad01_cover2",
+ "concurrency": 1,
+ "steps": [
+  {
+   "id": "e5b",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/mad01_cover2/e5.jpg"
+    ],
+    "prompt": "Edit this image. Keep EVERYTHING exactly the same — the cartoon man, his face and position, the phone, all objects, sizes, background and colors. Change only the top bar of the phone screen: remove the bank name and the bank logo and put the plain word «Банк» with a simple neutral round icon instead. No real company logos anywhere, no watermark, no extra text."
+   }
+  }
+ ]
+}

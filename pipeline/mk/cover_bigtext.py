@@ -28,16 +28,18 @@ def line_img(text, size, color):
     return out
 
 
-def juicy_line(text, size, kind):
+def juicy_line(text, size, kind, sq=0.86):
     """«Сочная» строка как у топовых обложек: Montserrat Black, сжатый по ширине, градиентная заливка,
     объём (тёмный «бортик» вниз-вправо), тонкая тёмная обводка и мягкая густая тень."""
     f = ImageFont.truetype("assets/fonts/Montserrat-Black.ttf", size)
     bb = ImageDraw.Draw(Image.new("L", (4, 4))).textbbox((0, 0), text, font=f)
     w, h = bb[2] - bb[0], bb[3] - bb[1]; pad = int(size * 0.25)
     m = Image.new("L", (w + 2 * pad, h + 2 * pad), 0); ImageDraw.Draw(m).text((pad - bb[0], pad - bb[1]), text, font=f, fill=255)
-    m = m.resize((int(m.width * 0.86), m.height), Image.LANCZOS)          # уже по ширине — как у конкурентов
+    m = m.resize((int(m.width * sq), m.height), Image.LANCZOS)            # уже по ширине — как у конкурентов
+    if sq < 0.84:                                                         # после сжатия штрихи тоньше — чуть утолщаем
+        k = max(3, int(size * 0.018) | 1); m = m.filter(ImageFilter.MaxFilter(k))
     W_, H_ = m.size
-    top, bot, edge = ((255, 255, 255), (214, 220, 232), (70, 78, 96)) if kind == "white" else ((255, 58, 52), (196, 8, 22), (98, 0, 10))
+    top, bot, edge = ((255, 255, 255), (220, 225, 235), (110, 118, 138)) if kind == "white" else ((255, 58, 52), (200, 10, 24), (110, 0, 12))
     grad = Image.new("RGB", (1, H_)); y0, y1 = pad, H_ - pad
     for y in range(H_):
         u = min(1, max(0, (y - y0) / max(1, y1 - y0))); grad.putpixel((0, y), tuple(int(t + (b_ - t) * u) for t, b_ in zip(top, bot)))
@@ -45,7 +47,7 @@ def juicy_line(text, size, kind):
     out = Image.new("RGBA", (W_ + int(size * 0.2), H_ + int(size * 0.2)), (0, 0, 0, 0))
     sh = Image.new("RGBA", out.size, (0, 0, 0, 0)); a_ = Image.new("L", out.size, 0); a_.paste(m, (int(size * 0.07), int(size * 0.1)))
     sh.putalpha(a_.filter(ImageFilter.GaussianBlur(size * 0.07)).point(lambda v: int(v * 0.95))); out.alpha_composite(sh)
-    depth = max(3, int(size * 0.045))                                     # объём
+    depth = max(3, int(size * 0.03))                                      # объём
     for k in range(depth, 0, -1):
         L = Image.new("RGBA", m.size, edge + (255,)); L.putalpha(m); out.alpha_composite(L, (k // 2, k))
     ol = m.filter(ImageFilter.MaxFilter(3 if size < 200 else 5))           # тонкая тёмная обводка
@@ -73,7 +75,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("base"); ap.add_argument("out"); ap.add_argument("top"); ap.add_argument("bottom")
     ap.add_argument("--cx", type=float, default=0.70); ap.add_argument("--w", type=float, default=0.56); ap.add_argument("--bottom_y", type=float, default=0.975)
     ap.add_argument("--size", type=int, default=2560); ap.add_argument("--cap", type=float, default=0.23); ap.add_argument("--dark", type=float, default=0.0); ap.add_argument("--rot", type=float, default=4.0)
-    for k in ("ts", "bs", "top_cy", "bot_cy", "top_cx", "bot_cx"): ap.add_argument("--" + k, type=float, default=0.0)
+    for k in ("ts", "bs", "top_cy", "bot_cy", "top_cx", "bot_cx", "capx", "bot_w"): ap.add_argument("--" + k, type=float, default=0.0)
     a = ap.parse_args()
     im = Image.open(a.base).convert("RGB"); W = a.size; H = W * 9 // 16
     sc = max(W / im.width, H / im.height); im = im.resize((int(im.width * sc + 0.5), int(im.height * sc + 0.5)), Image.LANCZOS)
@@ -82,6 +84,18 @@ def main():
     if a.dark > 0:
         darken(im, W, H, a.dark)
     maxw = int(W * a.w)
+    if a.capx:                                             # по образцу: высота заглавных, ширина нижней строки, центры строк
+        def inkbox(text, size):
+            f = ImageFont.truetype("assets/fonts/Montserrat-Black.ttf", size)
+            return ImageDraw.Draw(Image.new("L", (4, 4))).textbbox((0, 0), text, font=f)
+        b100 = inkbox("КОНЕ", 400); size = int(400 * a.capx * H / (b100[3] - b100[1]))
+        bw = inkbox(a.bottom, size); sq = (a.bot_w * W) / (bw[2] - bw[0])
+        for text, kind, cy, cxx in ((a.top, "white", a.top_cy, a.top_cx or a.cx), (a.bottom, "red", a.bot_cy, a.bot_cx or a.cx)):
+            L = juicy_line(text, size, kind, sq); bb = inkbox(text, size); pad = int(size * 0.25)
+            capb = inkbox("КОНЕ", size); top_ink = pad + (capb[1] - bb[1])          # верх заглавных в картинке строки
+            ink_cx = (pad + (bb[2] - bb[0]) / 2) * sq
+            im.alpha_composite(L, (int(W * cxx - ink_cx), int(H * cy - a.capx * H / 2 - top_ink)))
+        return save(im, a.out)
     if a.ts:                                               # точная раскладка: кегль и центр каждой строки (доли кадра)
         for text, kind, fs, cy, cxx in ((a.top, "white", a.ts, a.top_cy, a.top_cx or a.cx), (a.bottom, "red", a.bs, a.bot_cy, a.bot_cx or a.cx)):
             size = int(H * fs); L = juicy_line(text, size, kind)
