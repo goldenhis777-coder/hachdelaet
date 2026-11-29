@@ -28,37 +28,68 @@ def line_img(text, size, color):
     return out
 
 
+def juicy_line(text, size, kind):
+    """«Сочная» строка как у топовых обложек: Montserrat Black, сжатый по ширине, градиентная заливка,
+    объём (тёмный «бортик» вниз-вправо), тонкая тёмная обводка и мягкая густая тень."""
+    f = ImageFont.truetype("assets/fonts/Montserrat-Black.ttf", size)
+    bb = ImageDraw.Draw(Image.new("L", (4, 4))).textbbox((0, 0), text, font=f)
+    w, h = bb[2] - bb[0], bb[3] - bb[1]; pad = int(size * 0.25)
+    m = Image.new("L", (w + 2 * pad, h + 2 * pad), 0); ImageDraw.Draw(m).text((pad - bb[0], pad - bb[1]), text, font=f, fill=255)
+    m = m.resize((int(m.width * 0.86), m.height), Image.LANCZOS)          # уже по ширине — как у конкурентов
+    W_, H_ = m.size
+    top, bot, edge = ((255, 255, 255), (214, 220, 232), (70, 78, 96)) if kind == "white" else ((255, 58, 52), (196, 8, 22), (98, 0, 10))
+    grad = Image.new("RGB", (1, H_)); y0, y1 = pad, H_ - pad
+    for y in range(H_):
+        u = min(1, max(0, (y - y0) / max(1, y1 - y0))); grad.putpixel((0, y), tuple(int(t + (b_ - t) * u) for t, b_ in zip(top, bot)))
+    grad = grad.resize((W_, H_))
+    out = Image.new("RGBA", (W_ + int(size * 0.2), H_ + int(size * 0.2)), (0, 0, 0, 0))
+    sh = Image.new("RGBA", out.size, (0, 0, 0, 0)); a_ = Image.new("L", out.size, 0); a_.paste(m, (int(size * 0.07), int(size * 0.1)))
+    sh.putalpha(a_.filter(ImageFilter.GaussianBlur(size * 0.07)).point(lambda v: int(v * 0.95))); out.alpha_composite(sh)
+    depth = max(3, int(size * 0.045))                                     # объём
+    for k in range(depth, 0, -1):
+        L = Image.new("RGBA", m.size, edge + (255,)); L.putalpha(m); out.alpha_composite(L, (k // 2, k))
+    ol = m.filter(ImageFilter.MaxFilter(3 if size < 200 else 5))           # тонкая тёмная обводка
+    L = Image.new("RGBA", m.size, (12, 12, 20, 255)); L.putalpha(ol); out.alpha_composite(L, (0, 0))
+    F_ = grad.convert("RGBA"); F_.putalpha(m); out.alpha_composite(F_, (0, 0))
+    hl = Image.new("RGBA", m.size, (255, 255, 255, 0)); ha = m.point(lambda v: int(v * 0.0))   # (блик — выключен)
+    return out
+
+
 def fit(text, max_w, start):
     s = start
-    while s > 20 and line_img(text, s, WHITE).width > max_w: s = int(s * 0.96)
+    while s > 20 and juicy_line(text, s, "white").width > max_w: s = int(s * 0.96)
     return s
 
 
-def darken(im, W, H):
+def darken(im, W, H, k_=0.75):
     g = Image.new("L", (W, H), 0); d = ImageDraw.Draw(g)
     for k in range(60):
         d.ellipse((W * 0.30 - k * 6, H * 0.50 - k * 4, W * 1.25 + k * 6, H * 1.35 + k * 4), fill=int(2.2 * k))
-    g = g.filter(ImageFilter.GaussianBlur(60)); dark = Image.new("RGBA", (W, H), (4, 8, 24, 255)); dark.putalpha(g.point(lambda v: int(v * 0.75)))
+    g = g.filter(ImageFilter.GaussianBlur(60)); dark = Image.new("RGBA", (W, H), (8, 16, 44, 255)); dark.putalpha(g.point(lambda v: int(v * k_)))
     im.alpha_composite(dark)
 
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("base"); ap.add_argument("out"); ap.add_argument("top"); ap.add_argument("bottom")
     ap.add_argument("--cx", type=float, default=0.70); ap.add_argument("--w", type=float, default=0.56); ap.add_argument("--bottom_y", type=float, default=0.975)
-    ap.add_argument("--size", type=int, default=2560); ap.add_argument("--cap", type=float, default=0.23); ap.add_argument("--dark", action="store_true")
+    ap.add_argument("--size", type=int, default=2560); ap.add_argument("--cap", type=float, default=0.23); ap.add_argument("--dark", type=float, default=0.0); ap.add_argument("--rot", type=float, default=4.0)
     a = ap.parse_args()
     im = Image.open(a.base).convert("RGB"); W = a.size; H = W * 9 // 16
     sc = max(W / im.width, H / im.height); im = im.resize((int(im.width * sc + 0.5), int(im.height * sc + 0.5)), Image.LANCZOS)
     x0, y0 = (im.width - W) // 2, (im.height - H) // 2; im = im.crop((x0, y0, x0 + W, y0 + H)).convert("RGBA")
     # затемнение снизу справа (--dark) — по умолчанию ВЫКЛ: владелец 29.11 — «чёрная замазка делает фотку хуже»
-    if a.dark:
-        darken(im, W, H)
+    if a.dark > 0:
+        darken(im, W, H, a.dark)
     maxw = int(W * a.w)
     cap = int(H * a.cap)                                   # не выше ~0,23 кадра: блок текста не налезает на лицо
     sb = fit(a.bottom, maxw, cap); st = min(sb, fit(a.top, maxw, cap))
-    Lb = line_img(a.bottom, sb, RED); Lt = line_img(a.top, st, WHITE)
-    cx = int(W * a.cx); yb = int(H * a.bottom_y) - Lb.height
-    im.alpha_composite(Lb, (cx - Lb.width // 2, yb)); im.alpha_composite(Lt, (cx - Lt.width // 2, yb - Lt.height + int(sb * 0.16)))
+    Lb = juicy_line(a.bottom, sb, "red"); Lt = juicy_line(a.top, st, "white")
+    blk = Image.new("RGBA", (max(Lb.width, Lt.width), Lt.height + Lb.height), (0, 0, 0, 0))
+    ov = int(sb * 0.42)                                                   # строки плотно, как у конкурента
+    blk.alpha_composite(Lt, ((blk.width - Lt.width) // 2, 0)); blk.alpha_composite(Lb, ((blk.width - Lb.width) // 2, Lt.height - ov))
+    blk = blk.crop((0, 0, blk.width, Lt.height - ov + Lb.height)).rotate(a.rot, expand=True, resample=Image.BICUBIC)
+    cx = int(W * a.cx); yb = int(H * a.bottom_y) - blk.height
+    im.alpha_composite(blk, (cx - blk.width // 2, yb))
     im = im.convert("RGB"); q = 92
     im.save(a.out, quality=q, optimize=True)
     import os
