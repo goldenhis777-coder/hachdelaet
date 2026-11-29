@@ -7,7 +7,7 @@
 montage.json (что в кадре у каждой реплики), plan.json (параметры кадра у реплики), heygen_cuts.json (+ heygen.mp4, когда
 владелец пришлёт ролик HeyGen; до этого ведущий — фото по центру с медленным наездом, без губ).
 Сегмент = реплика: от её начала до начала следующей. Склейки — жёсткие, анимации внутри сегмента."""
-import json, math, os, subprocess, sys
+import json, re, math, os, subprocess, sys
 from multiprocessing import Pool
 import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFilter
@@ -322,6 +322,19 @@ def r_card(seg, ctx, line, t0, T, spec):
                     c = tuple(int(a + (b - a) * i / 99) for a, b in zip((225, 29, 46), (22, 163, 74)))
                     d.rectangle((x0 + (x1 - x0) * i / 100, y0, x0 + (x1 - x0) * (i + 1) / 100 + 1, y0 + 26), fill=c)
                 px = x0 + (x1 - x0) * v / 100; d.polygon([(px, y0 - 6), (px - 18, y0 - 34), (px + 18, y0 - 34)], fill=INK)
+        elif typ == "quiz":                                   # «угадай цифру»: вопрос и «?» → ответ ровно на слове озвучки
+            rev = spec.get("_rev", T * 0.5)
+            card_box(im, (360, 250, 1560, 830)); d = ImageDraw.Draw(im)
+            q = spec["q"]; d.text((W / 2, 340), q, font=F(fit_size(q, 1080, 54), 800), fill=GREY, anchor="mm")
+            if t < rev:
+                u = min(1, t / 0.35); pulse = 1 + 0.07 * math.sin(2 * math.pi * 1.6 * t)
+                B.put(im, tl("?", 300, YEL), W / 2, 560, scale=(0.6 + 0.4 * ease_back(u)) * pulse)
+            else:
+                u = (t - rev) / 0.3
+                B.put(im, tl(spec["a"], fit_size(spec["a"], 1080, 190), (14, 14, 16)), W / 2, 540, scale=0.55 + 0.45 * ease_back(min(1, u)))
+                us = (t - rev - 0.35) / 0.4
+                if us > 0 and spec.get("sub"):
+                    B.put(im, tl(spec["sub"], 58, (225, 29, 46)), W / 2, 730, alpha=min(1, us * 2.5), dy=40 * (1 - ease_out(us)))
         elif typ == "list":                                   # нумерованные пункты появляются по очереди (машинка)
             items = spec["items"]; gap = min(1.1, (T - 1.0) / max(1, len(items) - spec.get("done", 0)))
             x0, y_top = 330, H / 2 - len(items) * 80 + 40
@@ -459,23 +472,113 @@ def brand(ep):
     return open(f, encoding="utf-8").read().strip() if os.path.exists(f) else NAME
 
 
+_stamps = {}
+def stamp_layer(text, col):
+    """Штамп-печать: рамка + текст, цвет — red/green/ink."""
+    k = (text, col)
+    if k in _stamps: return _stamps[k]
+    c = {"red": (225, 29, 46), "green": (22, 150, 70), "ink": (14, 14, 16)}.get(col, (225, 29, 46))
+    f = F(fit_size(text, 900, 104), 900); tw = ImageDraw.Draw(Image.new("RGB", (4, 4))).textbbox((0, 0), text, font=f)
+    w, h = tw[2] - tw[0] + 90, tw[3] - tw[1] + 70
+    L = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
+    d.rounded_rectangle((7, 7, w - 7, h - 7), 18, outline=c + (255,), width=11)
+    d.text((w / 2, h / 2), text, font=f, fill=c + (255,), anchor="mm")
+    _stamps[k] = L; return L
+
+
+def apply_stamp(im, t, st):
+    """Штамп падает сверху на карточку (2,2× → 1×) и кадр слегка трясёт. st: {t, _at, x, y, rot, c}."""
+    u = (t - st["_at"]) / 0.18
+    if u < 0: return im
+    L = stamp_layer(st["t"], st.get("c", "red")); sc = 2.2 - 1.2 * ease_out(u)
+    Lr = L.resize((max(1, int(L.width * sc)), max(1, int(L.height * sc))), Image.LANCZOS).rotate(st.get("rot", -10), expand=True, resample=Image.BICUBIC)
+    if u < 1: a = np.asarray(Lr).copy(); a[..., 3] = (a[..., 3] * min(1, u * 1.6)).astype(np.uint8); Lr = Image.fromarray(a)
+    im = im.convert("RGBA"); im.alpha_composite(Lr, (int(st.get("x", 1330) - Lr.width / 2), int(st.get("y", 800) - Lr.height / 2)))
+    v = t - st["_at"] - 0.18
+    if 0 <= v < 0.35:                                       # тряска после удара
+        dx, dy = 12 * math.sin(v * 70) * (1 - v / 0.35), 8 * math.cos(v * 55) * (1 - v / 0.35)
+        a = cv2.warpAffine(np.asarray(im.convert("RGB")), np.float32([[1, 0, dx], [0, 1, dy]]), (W, H), borderMode=cv2.BORDER_REPLICATE)
+        im = Image.fromarray(a).convert("RGBA")
+    return im
+
+
+_KIND_KEYS = (("front", "host"), ("behind", "host"), ("tg", "host"), ("host", "host"), ("type", "card"), ("id", "news"),
+              ("stack", "news"), ("clip", "veo"), ("rec", "tv"))
+def piece_kind(p, default):
+    if p.get("as"): return p["as"]
+    for k, v in _KIND_KEYS:
+        if k in p: return v
+    return default
+
+
+def _nw(x): return re.sub(r"[^0-9a-zа-я]", "", x.lower().replace("ё", "е"))
+
+
+def word_time(ep, line, q):
+    """Время (сек, от начала ролика) слова q в реплике line; "слово#2" — второе вхождение; число — сек от начала реплики."""
+    res = json.load(open(os.path.join(ep, "audio", "result_final.json")))
+    L = res["lines"][line]
+    if isinstance(q, (int, float)): return None
+    q, nth = (q.split("#") + ["1"])[:2]; nth = int(nth); qn = _nw(q); c = 0
+    for w in res["words"]:
+        if w["start"] < L["start"] - 0.05 or w["start"] > L["end"]: continue
+        if qn and _nw(w["word"]).startswith(qn):
+            c += 1
+            if c == nth: return w["start"]
+    raise SystemExit(f"реплика {line}: слово «{q}» не найдено")
+
+
+def pieces_of(ep, i, t0, n, spec, kind):
+    """seq: длинная реплика → несколько картинок. [{"at": "слово" | сек от начала реплики, ...спецификация}, ...].
+    Возвращает [(kind, t0, кадры, spec)] — кадры в сумме = n."""
+    seq = spec.get("seq") or [spec]
+    starts = []
+    for j, p in enumerate(seq):
+        at = p.get("at", 0) if j else 0
+        ta = word_time(ep, i, at) if isinstance(at, str) else None
+        rel = (ta - 0.12 - t0) if ta is not None else float(at)
+        starts.append(max(0, min(n, int(round(rel * FPS))) if j else 0))
+    out = []
+    for j, p in enumerate(seq):
+        a, b = starts[j], (starts[j + 1] if j + 1 < len(seq) else n)
+        if b - a < 1: continue
+        q = dict(p); tp = t0 + a / FPS
+        for key in ("stamp",):                                # время штампа — от начала куска
+            if q.get(key):
+                st = dict(q[key]); at = st.get("at", 0.6)
+                st["_at"] = (word_time(ep, i, at) - tp) if isinstance(at, str) else float(at); q[key] = st
+        if q.get("type") == "quiz":
+            rv = q.get("reveal")
+            q["_rev"] = (word_time(ep, i, rv) - tp) if isinstance(rv, str) else float(rv if rv is not None else 99)
+        out.append((piece_kind(p, kind), tp, b - a, q))
+    return out
+
+
 def render_seg(args):
     ep, out_dir, i = args
     set_dirs(ep)
     L, mont, plan, fb, app = load(ep)
     n = fb[i + 1] - fb[i]; T = n / FPS; t0 = fb[i] / FPS; kind = mont[i]["kind"]; spec = plan.get(i, {})
-    ctx = {"bg": B.background(brand(ep)), "host": Host(ep), "seg": Seg() if kind == "host" else None, "hmask": host_mask(ep)}
-    gen = {"host": lambda: r_host(None, ctx, i, t0, T, spec, app[i]), "tv": lambda: r_tv(None, ctx, i, t0, T, spec),
-           "news": lambda: r_news(None, ctx, i, t0, T, spec), "veo": lambda: r_veo(None, ctx, i, t0, T, spec),
-           "card": lambda: r_card(None, ctx, i, t0, T, spec)}[spec.get("as", kind)]()
+    pcs = pieces_of(ep, i, t0, n, spec, kind)
+    hmask = host_mask(ep)
+    ctx = {"bg": B.background(brand(ep)), "host": Host(ep), "seg": Seg() if any(k == "host" for k, *_ in pcs) and hmask is None else None,
+           "hmask": hmask}
     out = os.path.join(out_dir, f"seg_{i:03d}.mp4")
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                             "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
-    k = 0; last = None
-    for im in gen:
-        if k >= n: break
-        last = im.convert("RGB").tobytes(); enc.stdin.write(last); k += 1
-    while k < n: enc.stdin.write(last); k += 1                # недостающие кадры — последний кадр
+    last = None
+    for pk, tp, np_, ps in pcs:
+        Tp = np_ / FPS
+        if pk == "host" and kind != "host": raise SystemExit(f"реплика {i}: кусок «ведущий» в не-ведущей реплике — HeyGen тут нет")
+        gen = {"host": lambda: r_host(None, ctx, i, tp, Tp, ps, app[i]), "tv": lambda: r_tv(None, ctx, i, tp, Tp, ps),
+               "news": lambda: r_news(None, ctx, i, tp, Tp, ps), "veo": lambda: r_veo(None, ctx, i, tp, Tp, ps),
+               "card": lambda: r_card(None, ctx, i, tp, Tp, ps)}[pk]()
+        k = 0
+        for im in gen:
+            if k >= np_: break
+            if ps.get("stamp"): im = apply_stamp(im, k / FPS, ps["stamp"])
+            last = im.convert("RGB").tobytes(); enc.stdin.write(last); k += 1
+        while k < np_: enc.stdin.write(last); k += 1          # недостающие кадры — последний кадр
     enc.stdin.close(); enc.wait(); return i, n
 
 
@@ -486,10 +589,13 @@ def final(ep, out_dir):
     out = os.path.join(out_dir, "final.mp4")
     # звук: озвучка + тихий собственный звук Veo-сценок (толпа, уведомления) под голосом
     ins = ["-f", "concat", "-safe", "0", "-i", lst, "-i", os.path.join(ep, "audio", "voice_chain.wav")]; fl = []; mix = ["[1:a]"]; nin = 2
+    vclips = []
     for i, m in enumerate(mont):
-        spec = plan.get(i, {})
-        if m["kind"] != "veo" or not spec.get("clip"): continue
-        k = nin; nin += 1; T = (fb[i + 1] - fb[i]) / FPS; ms = int(fb[i] / FPS * 1000)
+        spec = plan.get(i, {}); n = fb[i + 1] - fb[i]
+        for pk, tp, np_, ps in pieces_of(ep, i, fb[i] / FPS, n, spec, m["kind"]):
+            if pk == "veo" and ps.get("clip"): vclips.append((tp, np_ / FPS, ps))
+    for tp, T, spec in vclips:
+        k = nin; nin += 1; ms = int(tp * 1000)
         ins += ["-ss", f"{spec.get('start', 0):.2f}", "-i", spec["clip"]]
         fl.append(f"[{k}:a]atrim=0:{T:.2f},afade=t=in:d=0.3,afade=t=out:st={max(0, T - 0.6):.2f}:d=0.6,volume=0.16,adelay={ms}|{ms}[s{k}]"); mix.append(f"[s{k}]")
     fc = ";".join(fl + [f"{''.join(mix)}amix=inputs={len(mix)}:normalize=0:duration=first,alimiter=limit=0.95[a]"])
