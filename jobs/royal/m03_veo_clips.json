@@ -1,0 +1,61 @@
+{
+ "out_dir": "samples/royal/m03_veo",
+ "concurrency": 3,
+ "steps": [
+  {
+   "id": "suits",
+   "model": "veo-3.1",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/m03_veo/suits_ref.jpg",
+    "prompt": "Slow smooth tracking shot following the group of people in dark suits as they walk down the marble hallway towards the big wooden doors; the doors slowly open in front of them. Same place, people and lighting as in the image. Cinematic photorealistic shot. Audio: footsteps echoing on marble, quiet rustle of folders, distant door creak; no speech, no music. No text, no captions, no subtitles, no logos."
+   }
+  },
+  {
+   "id": "bored",
+   "model": "veo-3.1",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/m03_veo/bored_ref.jpg",
+    "prompt": "Very slow push-in. The young trader stares at the flat chart, slowly scrolls the mouse wheel, nothing changes, he yawns, sighs and rubs his eyes, then rests his chin on his hand again. Same place, people and lighting as in the image. Cinematic photorealistic shot. Audio: quiet room hum, a clock ticking, a soft sigh; no speech, no music. No text, no captions, no subtitles, no logos."
+   }
+  },
+  {
+   "id": "laptop",
+   "model": "veo-3.1",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/m03_veo/laptop_ref.jpg",
+    "prompt": "The tired man looks at the laptop screen for a moment, exhales, shakes his head slightly and slowly closes the laptop lid, then pushes the laptop away and leans back in the chair. Same place, people and lighting as in the image. Cinematic photorealistic shot. Audio: laptop lid click, a quiet sigh, a chair creak, kitchen ambience; no speech, no music. No text, no captions, no subtitles, no logos."
+   }
+  },
+  {
+   "id": "station",
+   "model": "veo-3.1",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/m03_veo/station_ref.jpg",
+    "prompt": "People on the platform keep waiting and looking down the tracks, someone checks a wristwatch; far away the headlight of the train slowly grows brighter but the train still does not reach the platform. Same place, people and lighting as in the image. Cinematic photorealistic shot. Audio: station ambience, wind, a distant train horn, a soft electronic chime; no speech, no announcement voice, no music. No text, no captions, no subtitles, no logos."
+   }
+  },
+  {
+   "id": "champagne",
+   "model": "veo-3.1",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/m03_veo/champagne_ref.jpg",
+    "prompt": "The man looks at his phone, his face falls, he sighs, then slowly puts the unopened bottle back on the refrigerator shelf and closes the refrigerator door; the kitchen gets darker. Same place, people and lighting as in the image. Cinematic photorealistic shot. Audio: refrigerator hum, glass clinking on the shelf, the fridge door closing with a soft thud; no speech, no music. No text, no captions, no subtitles, no logos."
+   }
+  }
+ ]
+}
