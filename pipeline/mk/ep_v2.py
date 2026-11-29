@@ -135,6 +135,15 @@ def with_fg(im, host, m):
     fg = Image.fromarray(host).convert("RGBA"); fg.putalpha(Image.fromarray((m * 255).astype(np.uint8))); im.alpha_composite(fg)
 
 
+def host_mask(ep):
+    """episodes/<ep>/host_mask.png — статичный силуэт ведущего (Мэд нарисован, MediaPipe его не находит: слова «за головой»
+    вылезали поверх лица и прыгали в размере — владелец 29.11.2026). Белое = ведущий. Нет файла — маска MediaPipe по кадрам."""
+    p = os.path.join(ep, "host_mask.png")
+    if not os.path.exists(p): return None
+    m = np.asarray(Image.open(p).convert("L").resize((W, H)), np.float32) / 255
+    return cv2.GaussianBlur(m, (0, 0), 2)
+
+
 def behind_words(im, m, t, words, T, y=None):
     """Слова за головой: левое выезжает справа налево из-за головы, правое — наоборот. Видно только снаружи силуэта."""
     left, right = (words + ["", ""])[:2]
@@ -175,7 +184,7 @@ def r_host(seg, ctx, line, t0, T, spec, appearance):
     for k, fr in enumerate(frs):
         t = k / FPS; im = Image.fromarray(fr).convert("RGBA")
         if need_mask:
-            m = sg(fr)
+            m = ctx["hmask"] if ctx.get("hmask") is not None else sg(fr)   # Мэд (мульт): MediaPipe его не видит → статичная маска
             if spec.get("behind"): behind_words(im, m, t, spec["behind"], T)
             if tgc is not None:
                 u = (t - spec.get("tg_at", 0.4)) / 0.5
@@ -455,7 +464,7 @@ def render_seg(args):
     set_dirs(ep)
     L, mont, plan, fb, app = load(ep)
     n = fb[i + 1] - fb[i]; T = n / FPS; t0 = fb[i] / FPS; kind = mont[i]["kind"]; spec = plan.get(i, {})
-    ctx = {"bg": B.background(brand(ep)), "host": Host(ep), "seg": Seg() if kind == "host" else None}
+    ctx = {"bg": B.background(brand(ep)), "host": Host(ep), "seg": Seg() if kind == "host" else None, "hmask": host_mask(ep)}
     gen = {"host": lambda: r_host(None, ctx, i, t0, T, spec, app[i]), "tv": lambda: r_tv(None, ctx, i, t0, T, spec),
            "news": lambda: r_news(None, ctx, i, t0, T, spec), "veo": lambda: r_veo(None, ctx, i, t0, T, spec),
            "card": lambda: r_card(None, ctx, i, t0, T, spec)}[spec.get("as", kind)]()
