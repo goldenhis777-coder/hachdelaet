@@ -1,0 +1,106 @@
+{
+ "url": "https://www.theblock.co/news/business/2022-11-11-ftx-files-for-chapter-11-bankruptcy-185083",
+ "title": "FTX files for Chapter 11 bankruptcy",
+ "h1": {
+  "x": 240,
+  "y": 561.96875,
+  "w": 1164,
+  "h": 200
+ },
+ "lede": {
+  "x": 240,
+  "y": 761.96875,
+  "w": 1164,
+  "h": 74.40625
+ },
+ "logo": {
+  "x": 1124,
+  "y": 122.5,
+  "w": 632,
+  "h": 96
+ },
+ "date": null,
+ "date_text": null,
+ "paras": [
+  {
+   "x": 240,
+   "y": 761.96875,
+   "w": 1164,
+   "h": 74.40625
+  },
+  {
+   "x": 240,
+   "y": 836.375,
+   "w": 1164,
+   "h": 93.5625
+  },
+  {
+   "x": 240,
+   "y": 2265.3125,
+   "w": 1164,
+   "h": 117.0
+  },
+  {
+   "x": 240,
+   "y": 2414.3125,
+   "w": 1164,
+   "h": 117.0
+  },
+  {
+   "x": 240,
+   "y": 2563.3125,
+   "w": 1164,
+   "h": 175.5
+  },
+  {
+   "x": 240,
+   "y": 3503.28125,
+   "w": 1164,
+   "h": 234
+  },
+  {
+   "x": 240,
+   "y": 3769.28125,
+   "w": 1164,
+   "h": 234
+  },
+  {
+   "x": 240,
+   "y": 4035.28125,
+   "w": 1164,
+   "h": 643.5
+  }
+ ],
+ "marks": [
+  {
+   "phrase": "FTX files for Chapter 11 bankruptcy",
+   "x": 240,
+   "y": 559.96875,
+   "w": 842.75,
+   "h": 102
+  },
+  {
+   "phrase": "FTX files for Chapter 11 bankruptcy",
+   "x": 240,
+   "y": 659.96875,
+   "w": 424.65625,
+   "h": 102
+  },
+  {
+   "phrase": "has filed for Chapter 11 bankruptcy protection",
+   "x": 666,
+   "y": 1873.0625,
+   "w": 568,
+   "h": 48
+  },
+  {
+   "phrase": "has filed for Chapter 11 bankruptcy protection",
+   "x": 296,
+   "y": 1923.4375,
+   "w": 170,
+   "h": 48
+  }
+ ],
+ "scale": 2,
+ "height_css": 2499
+}

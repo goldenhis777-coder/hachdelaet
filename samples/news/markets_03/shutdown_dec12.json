@@ -1,0 +1,55 @@
+{
+ "url": "https://allaboutlawyer.com/government-shutdown-december-12-2026/",
+ "title": "Will the US Government Shut Down on December 12, 2026? What Happens to Federal Pay, Social Security, TSA, Veterans and Courts If Congress and President Trump Cannot Agree",
+ "h1": {
+  "x": 98,
+  "y": 367.96875,
+  "w": 1832.125,
+  "h": 384
+ },
+ "lede": {
+  "x": 98,
+  "y": 886.65625,
+  "w": 1832.125,
+  "h": 108.75
+ },
+ "logo": {
+  "x": 0,
+  "y": 0,
+  "w": 2880,
+  "h": 43541.625
+ },
+ "date": {
+  "x": 400.375,
+  "y": 779.15625,
+  "w": 248,
+  "h": 43.5
+ },
+ "date_text": "November 3, 2026",
+ "paras": [
+  {
+   "x": 98,
+   "y": 886.65625,
+   "w": 1832.125,
+   "h": 108.75
+  }
+ ],
+ "marks": [
+  {
+   "phrase": "December 12, 2026",
+   "x": 1302,
+   "y": 369.96875,
+   "w": 582,
+   "h": 90
+  },
+  {
+   "phrase": "A shutdown is possible",
+   "x": 98,
+   "y": 888.65625,
+   "w": 390,
+   "h": 48
+  }
+ ],
+ "scale": 2,
+ "height_css": 657
+}
