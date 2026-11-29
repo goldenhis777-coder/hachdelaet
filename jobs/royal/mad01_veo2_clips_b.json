@@ -1,0 +1,61 @@
+{
+ "out_dir": "samples/royal/mad01_veo2",
+ "concurrency": 3,
+ "steps": [
+  {
+   "id": "v_mail",
+   "model": "veo-3.1",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 6,
+    "start_image_file": "samples/royal/mad01_veo2/s_mail.jpg",
+    "prompt": "The phone vibrates in the hand, a notification slides in, the red warning icon on the screen pulses, the fingers tighten on the phone; slight handheld camera. Audio: short phone vibration buzz, quiet room tone. Same place, people and lighting as in the image. Photorealistic cinematic. No speech, no music. No text, no captions, no subtitles, no logos, no readable screen content."
+   }
+  },
+  {
+   "id": "v_gavel",
+   "model": "veo-3.1",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 6,
+    "start_image_file": "samples/royal/mad01_veo2/s_gavel.jpg",
+    "prompt": "A hand brings the wooden gavel down firmly onto the sound block once, papers on the desk shiver slightly; dramatic close-up. Audio: one loud gavel knock with a short room echo. Same place, people and lighting as in the image. Photorealistic cinematic. No speech, no music. No text, no captions, no subtitles, no logos, no readable screen content."
+   }
+  },
+  {
+   "id": "v_tax",
+   "model": "veo-3.1",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 6,
+    "start_image_file": "samples/royal/mad01_veo2/s_tax.jpg",
+    "prompt": "Fingers press calculator buttons quickly, then the pen taps a line on the tax form; slow top-down camera drift. Audio: calculator button clicks, pen tap, paper rustle. Same place, people and lighting as in the image. Photorealistic cinematic. No speech, no music. No text, no captions, no subtitles, no logos, no readable screen content."
+   }
+  },
+  {
+   "id": "v_fork",
+   "model": "veo-3.1",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 6,
+    "start_image_file": "samples/royal/mad01_veo2/s_fork.jpg",
+    "prompt": "Slow aerial drone flight forward towards the fork in the road, morning mist drifts between the trees, the small group of walkers stops at the fork. Audio: soft wind, distant birds. Same place, people and lighting as in the image. Photorealistic cinematic. No speech, no music. No text, no captions, no subtitles, no logos, no readable screen content."
+   }
+  },
+  {
+   "id": "v_withdraw",
+   "model": "veo-3.1",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 6,
+    "start_image_file": "samples/royal/mad01_veo2/s_withdraw.jpg",
+    "prompt": "The man rubs his forehead, then quickly clicks the touchpad and stares at the laptop; the second hand of the wall clock moves towards midnight. Audio: clock ticking, laptop clicks, a tired exhale. Same place, people and lighting as in the image. Photorealistic cinematic. No speech, no music. No text, no captions, no subtitles, no logos, no readable screen content."
+   }
+  }
+ ]
+}

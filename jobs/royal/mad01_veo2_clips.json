@@ -9,7 +9,7 @@
     "aspect_ratio": "landscape",
     "resolution": "1080p",
     "duration_sec": 6,
-    "start_image_file": "samples/royal/mad01_veo2/s_mail.png",
+    "start_image_file": "samples/royal/mad01_veo2/s_mail.jpg",
     "prompt": "The phone vibrates in the hand, a notification slides in, the red warning icon on the screen pulses, the fingers tighten on the phone; slight handheld camera. Audio: short phone vibration buzz, quiet room tone. Same place, people and lighting as in the image. Photorealistic cinematic. No speech, no music. No text, no captions, no subtitles, no logos, no readable screen content."
    }
   },
@@ -64,7 +64,7 @@
     "aspect_ratio": "landscape",
     "resolution": "1080p",
     "duration_sec": 6,
-    "start_image_file": "samples/royal/mad01_veo2/s_tax.png",
+    "start_image_file": "samples/royal/mad01_veo2/s_tax.jpg",
     "prompt": "Fingers press calculator buttons quickly, then the pen taps a line on the tax form; slow top-down camera drift. Audio: calculator button clicks, pen tap, paper rustle. Same place, people and lighting as in the image. Photorealistic cinematic. No speech, no music. No text, no captions, no subtitles, no logos, no readable screen content."
    }
   },
@@ -90,5 +90,6 @@
     "prompt": "The man rubs his forehead, then quickly clicks the touchpad and stares at the laptop; the second hand of the wall clock moves towards midnight. Audio: clock ticking, laptop clicks, a tired exhale. Same place, people and lighting as in the image. Photorealistic cinematic. No speech, no music. No text, no captions, no subtitles, no logos, no readable screen content."
    }
   }
- ]
+ ],
+ "done": true
 }

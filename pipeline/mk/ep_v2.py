@@ -178,7 +178,8 @@ def tg_card():
 
 def r_host(seg, ctx, line, t0, T, spec, appearance):
     n = int(round(T * FPS)); zoom = (1.0, 1.1)[spec.get("app", appearance) % 2]      # app — зум как у исходного выхода (respeak)
-    frs = ctx["host"].frames(line, t0, n, zoom); sg = ctx["seg"]; sg.prev = None
+    frs = ctx["host"].frames(line, t0, n, zoom); sg = ctx["seg"]
+    if sg is not None: sg.prev = None
     need_mask = bool(spec.get("behind") or spec.get("tg") or spec.get("side"))
     tgc = tg_card() if spec.get("tg") else None
     for k, fr in enumerate(frs):
@@ -474,12 +475,12 @@ def brand(ep):
 
 
 _stamps = {}
-def stamp_layer(text, col):
+def stamp_layer(text, col, size=104):
     """Штамп-печать: рамка + текст, цвет — red/green/ink."""
-    k = (text, col)
+    k = (text, col, size)
     if k in _stamps: return _stamps[k]
     c = {"red": (225, 29, 46), "green": (22, 150, 70), "ink": (14, 14, 16)}.get(col, (225, 29, 46))
-    f = F(fit_size(text, 900, 104), 900); tw = ImageDraw.Draw(Image.new("RGB", (4, 4))).textbbox((0, 0), text, font=f)
+    f = F(fit_size(text, 900, size), 900); tw = ImageDraw.Draw(Image.new("RGB", (4, 4))).textbbox((0, 0), text, font=f)
     w, h = tw[2] - tw[0] + 90, tw[3] - tw[1] + 70
     L = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
     d.rounded_rectangle((7, 7, w - 7, h - 7), 18, outline=c + (255,), width=11)
@@ -491,7 +492,7 @@ def apply_stamp(im, t, st):
     """Штамп падает сверху на карточку (2,2× → 1×) и кадр слегка трясёт. st: {t, _at, x, y, rot, c}."""
     u = (t - st["_at"]) / 0.18
     if u < 0: return im
-    L = stamp_layer(st["t"], st.get("c", "red")); sc = 2.2 - 1.2 * ease_out(u)
+    L = stamp_layer(st["t"], st.get("c", "red"), st.get("s", 104)); sc = 2.2 - 1.2 * ease_out(u)
     Lr = L.resize((max(1, int(L.width * sc)), max(1, int(L.height * sc))), Image.LANCZOS).rotate(st.get("rot", -10), expand=True, resample=Image.BICUBIC)
     if u < 1: a = np.asarray(Lr).copy(); a[..., 3] = (a[..., 3] * min(1, u * 1.6)).astype(np.uint8); Lr = Image.fromarray(a)
     im = im.convert("RGBA"); im.alpha_composite(Lr, (int(st.get("x", 1330) - Lr.width / 2), int(st.get("y", 800) - Lr.height / 2)))
