@@ -24,11 +24,30 @@ keep = np.zeros_like(core)
 for i in range(1, n):
     if st[i, cv2.CC_STAT_AREA] > 1500: keep[lab == i] = 1          # только крупные буквы, без бликов монет
 letters = cv2.morphologyEx(keep, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+# --drop-last-top: убрать последнюю букву верхней строки (у владельца генератор дописал лишнюю «Ц»: «КРИПТЕЦ» → «КРИПТЕ»)
+cut = None
+if "--drop-last-top" in sys.argv:
+    n2, lab2, st2, cen2 = cv2.connectedComponentsWithStats(letters)
+    tops = [i for i in range(1, n2) if cen2[i][1] < H * 0.76 and st2[i, cv2.CC_STAT_AREA] > 1500]
+    xa = min(st2[i, cv2.CC_STAT_LEFT] for i in tops); xb = max(st2[i, cv2.CC_STAT_LEFT] + st2[i, cv2.CC_STAT_WIDTH] for i in tops)
+    nlet = int(sys.argv[sys.argv.index("--drop-last-top") + 1]) if len(sys.argv) > sys.argv.index("--drop-last-top") + 1 else 7
+    thr = xa + (xb - xa) * (nlet - 1) / nlet                 # граница последней буквы (буквы узкого шрифта примерно равной ширины)
+    last = [i for i in tops if cen2[i][0] > thr]
+    prev = max(st2[i, cv2.CC_STAT_LEFT] + st2[i, cv2.CC_STAT_WIDTH] for i in tops if i not in last)
+    x0 = min(st2[i, cv2.CC_STAT_LEFT] for i in last); y0 = min(st2[i, cv2.CC_STAT_TOP] for i in last)
+    y1 = max(st2[i, cv2.CC_STAT_TOP] + st2[i, cv2.CC_STAT_HEIGHT] for i in last)
+    print("убираю последнюю букву: куски", len(last), "x", x0, "…", xb, "; правый край предыдущей", prev)
+    for i in last: letters[lab2 == i] = 0
+    cut = (int(prev + max(8, (x0 - prev) * 0.6)), y0 - 80, W, y1 + 10)
 # весь блок текста целиком с картинки владельца: буквы + обводка + тень + фон между буквами — без «рваных» краёв.
 # маска = буквы, расширенные на ~40 px, дырки залиты; шов — мягкий и далеко от букв.
 blk = cv2.dilate(letters, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (81, 81)))
 cnts, _ = cv2.findContours(blk, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
 m = np.zeros_like(blk); cv2.drawContours(m, cnts, -1, 1, thickness=-1)
+if cut is not None:                                            # там, где была буква, — чистый новый фон (кроме красной строки)
+    cx0, cy0, cx1, cy1 = cut; red_blk = cv2.dilate((red & zone & (np.arange(H)[:, None] > H * 0.72)).astype(np.uint8),
+                                                   cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41)))
+    sub = m[max(0, cy0):cy1, cx0:cx1]; sub[:] = 0; m[max(0, cy0):cy1, cx0:cx1] = sub | red_blk[max(0, cy0):cy1, cx0:cx1]
 alpha = cv2.GaussianBlur(m.astype(np.float32), (0, 0), 14.0)[..., None]
 alpha = np.clip((alpha - 0.15) / 0.7, 0, 1)                     # внутри блока — 100 % оригинал
 out = (sw * alpha + dst * (1 - alpha)).astype(np.uint8)
