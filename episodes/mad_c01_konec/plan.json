@@ -240,7 +240,7 @@
     "at": "санкции"
    },
    {
-    "clip": "samples/royal/mad01_veo2/s_withdraw.mp4",
+    "clip": "samples/royal/mad01_veo2/v_withdraw.mp4",
     "start": 0.2,
     "end": 5.8,
     "at": "мая"
@@ -360,7 +360,7 @@
     ]
    },
    {
-    "clip": "samples/royal/mad01_veo2/s_mail.mp4",
+    "clip": "samples/royal/mad01_veo2/v_mail.mp4",
     "start": 0.2,
     "end": 5.8,
     "at": "просто"
@@ -599,7 +599,7 @@
     "title": "БАНК СПРОСИТ"
    },
    {
-    "clip": "samples/royal/mad01_veo2/s_bank.mp4",
+    "clip": "samples/royal/mad01_veo2/v_bank.mp4",
     "start": 0.2,
     "end": 5.8,
     "at": "объяснить"
@@ -659,7 +659,7 @@
     "top": 40
    },
    {
-    "clip": "samples/royal/mad01_veo2/s_servers.mp4",
+    "clip": "samples/royal/mad01_veo2/v_servers.mp4",
     "start": 0.2,
     "end": 5.8,
     "at": "через"
@@ -934,7 +934,7 @@
     "title": "АКТИВНЫЙ ПРОДАВЕЦ P2P"
    },
    {
-    "clip": "samples/royal/mad01_veo2/s_card.mp4",
+    "clip": "samples/royal/mad01_veo2/v_card.mp4",
     "start": 0.2,
     "end": 5.8,
     "at": "отсюда"
@@ -944,7 +944,7 @@
  "51": {
   "seq": [
    {
-    "clip": "samples/royal/mad01_veo2/s_gavel.mp4",
+    "clip": "samples/royal/mad01_veo2/v_gavel.mp4",
     "start": 0.2,
     "end": 5.8
    },
@@ -1036,7 +1036,7 @@
  "57": {
   "seq": [
    {
-    "clip": "samples/royal/mad01_veo2/s_tax.mp4",
+    "clip": "samples/royal/mad01_veo2/v_tax.mp4",
     "start": 0.2,
     "end": 5.8
    },
@@ -1352,7 +1352,7 @@
  "72": {
   "seq": [
    {
-    "clip": "samples/royal/mad01_veo2/s_fork.mp4",
+    "clip": "samples/royal/mad01_veo2/v_fork.mp4",
     "start": 0.2,
     "end": 5.8
    },
@@ -1557,7 +1557,7 @@
     "tg": true
    },
    {
-    "clip": "samples/royal/mad01_veo2/s_mail.mp4",
+    "clip": "samples/royal/mad01_veo2/v_mail.mp4",
     "start": 0.4,
     "end": 5.8,
     "at": "чтобы"

@@ -1,5 +1,5 @@
 exec(open("pipeline/mk/plans/mad01_plan_base.py", encoding="utf-8").read())
-def V(name, start=0.2, end=5.8, d="mad01_veo2"): return {"clip": f"samples/royal/{d}/{name}.mp4", "start": start, "end": end}
+def V(name, start=0.2, end=5.8, d="mad01_veo2"): return {"clip": f"samples/royal/{d}/{name.replace('s_', 'v_', 1) if d == 'mad01_veo2' else name}.mp4", "start": start, "end": end}
 def at(w, spec): d = dict(spec); d["at"] = w; return d
 def quiz(q, a, reveal, sub=None):
     d = {"type": "quiz", "q": q, "a": a, "reveal": reveal}
