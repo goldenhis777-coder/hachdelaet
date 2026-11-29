@@ -73,6 +73,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("base"); ap.add_argument("out"); ap.add_argument("top"); ap.add_argument("bottom")
     ap.add_argument("--cx", type=float, default=0.70); ap.add_argument("--w", type=float, default=0.56); ap.add_argument("--bottom_y", type=float, default=0.975)
     ap.add_argument("--size", type=int, default=2560); ap.add_argument("--cap", type=float, default=0.23); ap.add_argument("--dark", type=float, default=0.0); ap.add_argument("--rot", type=float, default=4.0)
+    for k in ("ts", "bs", "top_cy", "bot_cy", "top_cx", "bot_cx"): ap.add_argument("--" + k, type=float, default=0.0)
     a = ap.parse_args()
     im = Image.open(a.base).convert("RGB"); W = a.size; H = W * 9 // 16
     sc = max(W / im.width, H / im.height); im = im.resize((int(im.width * sc + 0.5), int(im.height * sc + 0.5)), Image.LANCZOS)
@@ -81,6 +82,14 @@ def main():
     if a.dark > 0:
         darken(im, W, H, a.dark)
     maxw = int(W * a.w)
+    if a.ts:                                               # точная раскладка: кегль и центр каждой строки (доли кадра)
+        for text, kind, fs, cy, cxx in ((a.top, "white", a.ts, a.top_cy, a.top_cx or a.cx), (a.bottom, "red", a.bs, a.bot_cy, a.bot_cx or a.cx)):
+            size = int(H * fs); L = juicy_line(text, size, kind)
+            f = ImageFont.truetype("assets/fonts/Montserrat-Black.ttf", size)
+            bb = ImageDraw.Draw(Image.new("L", (4, 4))).textbbox((0, 0), text, font=f); pad = int(size * 0.25)
+            ink_cx = (pad + (bb[2] - bb[0]) / 2) * 0.86; ink_cy = pad + (bb[3] - bb[1]) / 2
+            im.alpha_composite(L, (int(W * cxx - ink_cx), int(H * cy - ink_cy)))
+        return save(im, a.out)
     cap = int(H * a.cap)                                   # не выше ~0,23 кадра: блок текста не налезает на лицо
     sb = fit(a.bottom, maxw, cap); st = min(sb, fit(a.top, maxw, cap))
     Lb = juicy_line(a.bottom, sb, "red"); Lt = juicy_line(a.top, st, "white")
@@ -90,11 +99,15 @@ def main():
     blk = blk.crop((0, 0, blk.width, Lt.height - ov + Lb.height)).rotate(a.rot, expand=True, resample=Image.BICUBIC)
     cx = int(W * a.cx); yb = int(H * a.bottom_y) - blk.height
     im.alpha_composite(blk, (cx - blk.width // 2, yb))
-    im = im.convert("RGB"); q = 92
-    im.save(a.out, quality=q, optimize=True)
+    save(im, a.out)
+
+
+def save(im, out):
     import os
-    while os.path.getsize(a.out) > 1_950_000 and q > 70: q -= 4; im.save(a.out, quality=q, optimize=True)
-    print(a.out, im.size, os.path.getsize(a.out) // 1024, "КБ")
+    im = im.convert("RGB"); q = 92
+    im.save(out, quality=q, optimize=True)
+    while os.path.getsize(out) > 1_950_000 and q > 70: q -= 4; im.save(out, quality=q, optimize=True)
+    print(out, im.size, os.path.getsize(out) // 1024, "КБ")
 
 
 if __name__ == "__main__":
