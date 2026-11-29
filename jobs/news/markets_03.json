@@ -1,0 +1,77 @@
+{
+ "out_dir": "samples/news/markets_03",
+ "items": [
+  {
+   "id": "mtgox_2014",
+   "url": "https://techcrunch.com/2014/02/28/mt-gox-files-for-bankruptcy/",
+   "highlight": [
+    "Files For Bankruptcy",
+    "filed for bankruptcy protection"
+   ]
+  },
+  {
+   "id": "bitstamp_2015",
+   "url": "https://techcrunch.com/2015/01/05/bitstamp-bitcoin-exchange-hack/",
+   "highlight": [
+    "Hackers Snatch $5M In Bitcoins",
+    "operational wallets was compromised"
+   ]
+  },
+  {
+   "id": "ftx_2022",
+   "url": "https://www.theblock.co/news/business/2022-11-11-ftx-files-for-chapter-11-bankruptcy-185083",
+   "highlight": [
+    "FTX files for Chapter 11 bankruptcy",
+    "has filed for Chapter 11 bankruptcy protection"
+   ]
+  },
+  {
+   "id": "galaxy_oct26",
+   "url": "https://www.theblock.co/news/markets/2026-10-26-galaxy-says-bitcoin-bear-market-is-over-now-is-the-time-to-buy-and-hold-431720",
+   "highlight": [
+    "bear market is over",
+    "The bear market ended in June"
+   ]
+  },
+  {
+   "id": "powell_jan2019",
+   "url": "https://www.upi.com/Powell-says-Federal-Reserve-will-have-patience-with-future-rates/5461546623580/",
+   "highlight": [
+    "will have patience",
+    "we will be patient"
+   ]
+  },
+  {
+   "id": "powell_nov2022",
+   "url": "https://www.cnbc.com/2022/11/30/fed-chair-jerome-powell-says-smaller-rate-hikes-could-come-in-december.html",
+   "highlight": [
+    "smaller rate hikes could come in December",
+    "smaller interest rate increases are likely ahead"
+   ]
+  },
+  {
+   "id": "fed_dec_odds",
+   "url": "https://www.regardsofwallstreet.com/news/december-2026-fed-meeting-dates-hike-odds",
+   "highlight": [
+    "hike odds",
+    "chance of a quarter-point hike"
+   ]
+  },
+  {
+   "id": "shutdown_dec12",
+   "url": "https://allaboutlawyer.com/government-shutdown-december-12-2026/",
+   "highlight": [
+    "December 12, 2026",
+    "A shutdown is possible"
+   ]
+  },
+  {
+   "id": "btc_apr2019",
+   "url": "https://thenextweb.com/hardfork/2019/04/02/mystery-buyer-bitcoin-price-5000-cryptocurrency/",
+   "highlight": [
+    "pushed Bitcoin over $5,000",
+    "as much as 20 percent"
+   ]
+  }
+ ]
+}

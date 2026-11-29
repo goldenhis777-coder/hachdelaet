@@ -1,0 +1,51 @@
+{
+ "out_dir": "samples/royal/m03_veo",
+ "concurrency": 2,
+ "steps": [
+  {
+   "id": "suits_start",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "A group of six serious men and women in dark business suits walking together down a grand marble hallway with tall stone columns towards large closed wooden double doors, some carrying leather folders, cool morning light through tall windows, polished floor reflections, shot from behind at a slight angle. Cinematic photorealistic film still, 35mm, natural light, anonymous generic people, no celebrities. No text, no letters, no numbers, no signs, no flags, no seals, no real logos, no watermark."
+   }
+  },
+  {
+   "id": "bored_start",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "A young trader at a home desk late in the evening, chin resting on his hand, staring with a bored face at a big monitor that shows a completely flat sideways candlestick price chart, phone lying face down next to a cold coffee mug, dim room lit mostly by the screen. Cinematic photorealistic film still, 35mm, natural light, anonymous generic people, no celebrities. No text, no letters, no numbers, no signs, no flags, no seals, no real logos, no watermark."
+   }
+  },
+  {
+   "id": "laptop_start",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "A tired man in his thirties in a grey hoodie sitting at a kitchen table at night, both hands on the lid of an open laptop whose screen shows a flat sideways candlestick chart, about to close it, a half-empty mug beside it, warm lamp light. Cinematic photorealistic film still, 35mm, natural light, anonymous generic people, no celebrities. No text, no letters, no numbers, no signs, no flags, no seals, no real logos, no watermark."
+   }
+  },
+  {
+   "id": "station_start",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "A crowded train station platform at dusk, people with bags and backpacks waiting and looking down the long empty tracks, a big dark departures board hanging above them, far away in the distance the small headlight of an approaching train, cold blue evening light. Cinematic photorealistic film still, 35mm, natural light, anonymous generic people, no celebrities. No text, no letters, no numbers, no signs, no flags, no seals, no real logos, no watermark."
+   }
+  },
+  {
+   "id": "champagne_start",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "A man in his thirties in a modern kitchen standing in front of an open refrigerator, holding an unopened bottle of champagne, looking at his phone in the other hand with a disappointed face, the fridge light illuminating him, a laptop with a red candlestick chart blurred on the counter behind him. Cinematic photorealistic film still, 35mm, natural light, anonymous generic people, no celebrities. No text, no letters, no numbers, no signs, no flags, no seals, no real logos, no watermark."
+   }
+  }
+ ]
+}
