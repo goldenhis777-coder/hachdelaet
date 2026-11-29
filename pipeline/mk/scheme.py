@@ -512,7 +512,7 @@ def steps(im, spec, t, T, icon, cam, cur):
         if st.get("sub"):
             ls = tlay(wrap(st["sub"], 30, 700, cw - 60), 30, 700, LABEL, 6); put(im, ls, xs[i], y0 + 280 + lt.height + ls.height / 2, alpha=cl((u - 0.3) / 0.3))
         if not act and t < t_over and i < cur_i:                       # пройденные шаги бледнее
-            v = Image.new("RGBA", (int(cw), int(ch)), (0, 0, 0, 0)); ImageDraw.Draw(v).rounded_rectangle((0, 0, v.width - 1, v.height - 1), 34, fill=VEIL + (int(150 * cl((t - ts[i + 1]) / 0.3))))
+            v = Image.new("RGBA", (int(cw), int(ch)), (0, 0, 0, 0)); ImageDraw.Draw(v).rounded_rectangle((0, 0, v.width - 1, v.height - 1), 34, fill=tuple(VEIL) + (int(150 * cl((t - ts[i + 1]) / 0.3)),))
             put(im, v, xs[i], cy)
         cam.at(ts[i], xs[i], cy - 50)
     cam.at(t_over, W / 2, H / 2, z=1.02)
