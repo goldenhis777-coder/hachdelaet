@@ -19,10 +19,10 @@
   },
   {
    "id": "ftx_2022",
-   "url": "https://www.theblock.co/news/business/2022-11-11-ftx-files-for-chapter-11-bankruptcy-185083",
+   "url": "https://techcrunch.com/2022/11/11/ftx-files-for-bankruptcy-ceo-sam-bankman-fried-steps-down/",
    "highlight": [
-    "FTX files for Chapter 11 bankruptcy",
-    "has filed for Chapter 11 bankruptcy protection"
+    "FTX files for bankruptcy",
+    "filed for Chapter 11 bankruptcy"
    ]
   },
   {
@@ -45,7 +45,7 @@
    "id": "powell_nov2022",
    "url": "https://www.cnbc.com/2022/11/30/fed-chair-jerome-powell-says-smaller-rate-hikes-could-come-in-december.html",
    "highlight": [
-    "smaller rate hikes could come in December",
+    "smaller interest rate hikes could start in December",
     "smaller interest rate increases are likely ahead"
    ]
   },
@@ -53,23 +53,23 @@
    "id": "fed_dec_odds",
    "url": "https://www.regardsofwallstreet.com/news/december-2026-fed-meeting-dates-hike-odds",
    "highlight": [
-    "hike odds",
+    "odds of a quarter-point",
     "chance of a quarter-point hike"
    ]
   },
   {
    "id": "shutdown_dec12",
-   "url": "https://allaboutlawyer.com/government-shutdown-december-12-2026/",
+   "url": "https://www.nerdwallet.com/finance/news/government-shutdown-news",
    "highlight": [
-    "December 12, 2026",
-    "A shutdown is possible"
+    "Averting Another Shutdown",
+    "expires on Dec. 11"
    ]
   },
   {
    "id": "btc_apr2019",
-   "url": "https://thenextweb.com/hardfork/2019/04/02/mystery-buyer-bitcoin-price-5000-cryptocurrency/",
+   "url": "https://www.thejakartapost.com/news/2019/04/02/bitcoin-briefly-hits-5000-after-20-percent-surge.html",
    "highlight": [
-    "pushed Bitcoin over $5,000",
+    "Bitcoin briefly hits $5,000 after 20 percent surge",
     "as much as 20 percent"
    ]
   }
