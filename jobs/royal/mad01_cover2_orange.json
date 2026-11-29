@@ -9,7 +9,7 @@
     "aspect_ratio": "landscape",
     "resolution": "2k",
     "reference_image_files": [
-     "samples/royal/mad01_cover2/e1.png"
+     "samples/royal/mad01_cover2/e1_ref.jpg"
     ],
     "prompt": "Edit this image. Keep EVERYTHING exactly the same — the cartoon man, his face, expression, position and size, the phone and its screen, the tiles with the padlock and P2P, the question mark, the law papers, the building, the coins, the background and all colors. Change only one thing: the glowing rim light / outline around the man's head, hair, neck and shoulders is now warm orange instead of blue (a soft orange glow behind his head and neck). No text, no watermark."
    }
