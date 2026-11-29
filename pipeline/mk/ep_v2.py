@@ -289,6 +289,7 @@ def r_news(seg, ctx, line, t0, T, spec):
 def r_veo(seg, ctx, line, t0, T, spec):
     import scene_frames as SF
     fps, dur = vfps(spec["clip"]); a = spec.get("start", 0.0); b = spec.get("end", dur)
+    if b - a > T * 1.25: b = a + T * 1.1                      # короткий кусок: не ускоряем сценку, берём её начало
     frs = video_frames(spec["clip"], a, b - a); n = int(round(T * FPS)); rate = len(frs) / n   # растянуть/сжать под реплику
     for k in range(n):
         t = k / FPS; fr = frs[min(len(frs) - 1, int(k * rate))]
