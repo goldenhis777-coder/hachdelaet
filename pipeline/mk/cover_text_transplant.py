@@ -24,19 +24,13 @@ keep = np.zeros_like(core)
 for i in range(1, n):
     if st[i, cv2.CC_STAT_AREA] > 1500: keep[lab == i] = 1          # только крупные буквы, без бликов монет
 letters = cv2.morphologyEx(keep, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
-# буквы + обводка/бортик/тень: расширяем и берём там, где исходник заметно отличается от новой картинки
-diff = np.abs(sw.astype(np.int16) - dst.astype(np.int16)).sum(2)
-near = cv2.dilate(letters, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41))).astype(bool)
-lum_s = sw.astype(np.int32).sum(2) / 3; lum_d = dst.astype(np.int32).sum(2) / 3
-sat = np.maximum(np.maximum(r, g), b) - np.minimum(np.minimum(r, g), b)
-shadow = lum_s < lum_d - 22                                  # тень/обводка — темнее нового фона
-bevel = (sat < 40) & (lum_s > 80)                            # серый бортик белых букв
-dred = (r > 80) & (r - g > 45) & (r - b > 35)                # тёмно-красный бортик
-m = (letters.astype(bool) | (near & (diff > 45) & (shadow | bevel | dred))).astype(np.uint8)
-m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
-m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((31, 61), np.uint8))   # заполнить рваные края полосы тени между строк
-m = cv2.erode(m, np.ones((3, 3), np.uint8))
-alpha = cv2.GaussianBlur(m.astype(np.float32), (0, 0), 4.0)[..., None]
+# весь блок текста целиком с картинки владельца: буквы + обводка + тень + фон между буквами — без «рваных» краёв.
+# маска = буквы, расширенные на ~40 px, дырки залиты; шов — мягкий и далеко от букв.
+blk = cv2.dilate(letters, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (81, 81)))
+cnts, _ = cv2.findContours(blk, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+m = np.zeros_like(blk); cv2.drawContours(m, cnts, -1, 1, thickness=-1)
+alpha = cv2.GaussianBlur(m.astype(np.float32), (0, 0), 14.0)[..., None]
+alpha = np.clip((alpha - 0.15) / 0.7, 0, 1)                     # внутри блока — 100 % оригинал
 out = (sw * alpha + dst * (1 - alpha)).astype(np.uint8)
 Image.fromarray(cv2.cvtColor(out, cv2.COLOR_BGR2RGB)).resize((2560, 1440), Image.LANCZOS).save(out_p, quality=93)
 Image.fromarray((m * 255).astype(np.uint8)).resize((960, 540)).save("/tmp/tmask.png")
