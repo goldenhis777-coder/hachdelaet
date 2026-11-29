@@ -8,7 +8,14 @@ chain   — кружки с 3D-значками и стрелки: {"title", "no
 cols    — колонки ✓/✕: {"title", "cols": [{"t", "icon", "c", "at"}], "rows": [{"t", "v": [1, 0, "5%"], "at"}],
           "active": {"col", "t": "СЕЙЧАС СЮДА", "at"}, "caption"}
 versus  — два варианта: {"title", "left"/"right": {"t", "icon", "c", "lines": [..], "res", "res_c", "at"}, "win": {"side", "t", "at"}, "caption"}
-formula — расчёт по строкам: {"title", "rows": [{"t", "v", "c", "res": true, "at"}], "caption"}
+formula — расчёт по строкам: {"title", "rows": [{"t", "v", "c", "res": true, "at"}], "caption"}; курсор кликает итог → зелёная рамка
+steps   — шаги 1→2→3, камера едет от шага к шагу, в конце показывает все: {"title", "steps": [{"t", "sub", "icon", "c", "at"}], "caption"}
+story   — график-история рисуется сам: {"title", "points": [числа], "x": [подписи], "notes": [{"i": точка, "t", "c", "at", "up"}], "caption"}
+bars    — столбики (минус — вниз): {"title", "bars": [{"t", "v", "c", "label", "at"}], "unit": "%", "signed", "hi": {"i", "t", "at"}, "caption"}
+dots    — сетка кружков: {"title", "n": 100, "cols", "groups": [{"k": 55, "c": "red", "t", "at"}], "caption"}
+table   — таблица-тепловая карта, курсор подсвечивает клетки: {"title", "head", "rows": [[...]], "heat": true, "hi": [{"cell": [ряд, кол], "c", "t", "at"}], "caption"}
+checklist — {"title", "items": [{"t", "ok": true|false, "at"}], "caption"};  sticky — жёлтый стикер {"t", "sub"};
+define  — карточка-определение {"term", "t": текст | {"t", "at"}, "ex": пример | {"t", "at"}, "icon", "c"}
 Общее: камера слегка едет к новому элементу ("cam": false — выключить); штамп ("stamp") ставит ep_v2 поверх.
     python3 pipeline/mk/scheme.py <out.mp4>      # демо всех видов (без звука)"""
 import math, os, sys
@@ -150,10 +157,10 @@ def ring(d, cx, cy, r, u, w=9, col=RED):
 def title(im, spec, y, maxw=1640, size=58, t=0.0):
     if not spec.get("title"): return
     lay = tlay(spec["title"], fits(spec["title"], maxw, size), 900, INK)
-    put(im, lay, W / 2, y + 20 * (1 - ease_out(t / 0.35)), alpha=cl(t / 0.25))
+    put(im, lay, W / 2, y + 20 * (1 - ease_out(t / 0.35)), alpha=cl(0.35 + t / 0.25))   # заголовок виден с первого кадра
 
 
-def auto_times(els, t0, t1):
+def auto_times(els, t0, t1, clamp=True):
     """Элементам без времени — равномерно между соседями с временем (в начале — от t0, в конце — до t1)."""
     ts = [at_of(e) for e in els]; n = len(ts); i = 0
     while i < n:
@@ -167,28 +174,64 @@ def auto_times(els, t0, t1):
             elif b is None: ts[i + k] = a + (t1 - a) * (k + 1) / m
             else: ts[i + k] = a + (b - a) * (k + 1) / (m + 1)
         i = j
-    if ts and ts[0] > 0.7: ts[0] = 0.5          # пустая доска дольше секунды скучна: первый элемент — сразу, дальше — по словам
+    if clamp and ts and ts[0] > 0.7: ts[0] = 0.5          # пустая доска дольше секунды скучна: первый элемент — сразу, дальше — по словам
     return ts
 
 
 class Cam:
-    """Камера: общий лёгкий наезд + сдвиг к последнему появившемуся элементу (как у Боша)."""
-    def __init__(self, T): self.ev = []; self.T = T
-    def at(self, t, x, y): self.ev.append((t, x, y))
+    """Камера: лёгкий наезд + сдвиг к последнему появившемуся элементу (как у Боша). at(t, x, y, z) — z меняет приближение."""
+    def __init__(self, T, z0=1.05, pan=0.07, drift=0.03): self.ev = []; self.T = T; self.z0, self.pan, self.drift = z0, pan, drift
+    def at(self, t, x, y, z=None): self.ev.append((t, x, y, z))
 
     def apply(self, im, t):
-        z = 1.05 + 0.03 * smooth(t / max(1, self.T)); fx, fy = W / 2, H / 2
-        for te, x, y in sorted(self.ev):
+        fx, fy, z = W / 2, H / 2, self.z0
+        for te, x, y, ze in sorted(self.ev, key=lambda e: e[0]):
             if t < te: break
             k = smooth((t - te) / 0.7); fx, fy = fx + (x - fx) * k, fy + (y - fy) * k
-        lim = (z - 1) * W / 2 - 8; ox = float(np.clip((fx - W / 2) * 0.07, -lim, lim)); oy = float(np.clip((fy - H / 2) * 0.07, -lim * 0.56, lim * 0.56))
+            if ze is not None: z += (ze - z) * k
+        z += self.drift * smooth(t / max(1, self.T))
+        lim = max(0.0, (z - 1) * W / 2 - 8); ox = float(np.clip((fx - W / 2) * self.pan, -lim, lim)); oy = float(np.clip((fy - H / 2) * self.pan, -lim * 0.56, lim * 0.56))
         M = np.float32([[z, 0, W / 2 * (1 - z) - ox * z], [0, z, H / 2 * (1 - z) - oy * z]])
         a = cv2.warpAffine(np.asarray(im.convert("RGB")), M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
         return Image.fromarray(a).convert("RGBA")
 
 
+def cursor_sprite(h=50):
+    def mk():
+        s = 4; pts = [(0, 0), (0, 25), (6, 19), (10, 29), (14, 27), (10, 18), (18, 18)]
+        im = Image.new("RGBA", (24 * s, 34 * s), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        P = [(x * s + 2 * s, y * s + 2 * s) for x, y in pts]; d.polygon(P, fill=(255, 255, 255, 255), outline=(0, 0, 0, 255), width=int(1.6 * s))
+        sh = Image.new("RGBA", im.size, (0, 0, 0, 0)); ImageDraw.Draw(sh).polygon([(x + 3 * s, y + 4 * s) for x, y in P], fill=(0, 0, 0, 110))
+        out = Image.new("RGBA", im.size, (0, 0, 0, 0)); out.alpha_composite(sh.filter(ImageFilter.GaussianBlur(2 * s))); out.alpha_composite(im)
+        return out.resize((int(out.width * h / out.height), h), Image.LANCZOS)
+    return cached(("cursor", h), mk)
+
+
+class Cur:
+    """Курсор мыши: подлетает к точке за 0,5 с и «кликает» (жёлтое кольцо). go(t прибытия, x, y)."""
+    def __init__(self): self.ev = []
+    def go(self, t, x, y, click=True): self.ev.append((t, x, y, click))
+
+    def draw(self, im, t):
+        if not self.ev: return
+        ev = sorted(self.ev); px, py = W * 0.9, H * 1.12
+        if t < ev[0][0] - 0.55: return
+        pos = (px, py)
+        for te, x, y, ck in ev:
+            if t >= te: pos = (x, y); continue
+            u = smooth((t - (te - 0.5)) / 0.5); pos = (pos[0] + (x - pos[0]) * u, pos[1] + (y - pos[1]) * u); break
+        d = ImageDraw.Draw(im); press = False
+        for te, x, y, ck in ev:
+            v = (t - te) / 0.45
+            if ck and 0 <= v <= 1:
+                r = 14 + 40 * ease_out(v); d.ellipse((x - r, y - r, x + r, y + r), outline=YEL + (int(240 * (1 - v)),), width=7)
+                press = press or v < 0.25
+        cs = cursor_sprite(50 if not press else 44)
+        im.alpha_composite(cs, (int(pos[0]) - 4, int(pos[1]) - 3))
+
+
 # ---------------------------------------------------------------- chain
-def chain(im, spec, t, T, icon, cam):
+def chain(im, spec, t, T, icon, cam, cur):
     rows = spec.get("rows") or [{"nodes": spec["nodes"], "label": spec.get("label")}]
     rows = [dict(r, nodes=[as_el(n) for n in r["nodes"]]) for r in rows]
     nr = len(rows); cap = spec.get("caption"); top = 160 if spec.get("title") else 90
@@ -231,7 +274,7 @@ def chain(im, spec, t, T, icon, cam):
                 ac = tuple(int(a + (205 - a) * fd) for a in INK)
                 arrow(d, xp + rr + 22, y, x - rr - 22, y, p, col=ac)
             if u <= 0: continue
-            if i == 0 or u < 0.05: cam.at(nt[(ri, i)], x, y)
+            cam.at(nt[(ri, i)], x, y)
             c = colr(nd.get("c"), i + 3 * ri)
             put(im, circle_sprite(rr, c), x, y, scale=0.3 + 0.7 * ease_back(cl(u / 0.35)))
             if nd.get("icon"): put(im, icon(nd["icon"], int(rr * 1.4)), x, y, scale=0.2 + 0.8 * ease_back(cl((u - 0.08) / 0.35)), alpha=cl((u - 0.05) / 0.1))
@@ -276,7 +319,7 @@ def _lst(x): return [] if x is None else (x if isinstance(x, list) else [x])
 
 
 # ---------------------------------------------------------------- cols
-def cols(im, spec, t, T, icon, cam):
+def cols(im, spec, t, T, icon, cam, cur):
     C = [as_el(c) for c in spec["cols"]]; R = [as_el(r) for r in spec["rows"]]; n = len(C); cap = spec.get("caption")
     act = as_el(spec["active"]) if spec.get("active") else None
     els = C + R + ([act] if act else []) + ([as_el(cap)] if cap else [])
@@ -321,7 +364,7 @@ def cols(im, spec, t, T, icon, cam):
 
 
 # ---------------------------------------------------------------- versus
-def versus(im, spec, t, T, icon, cam):
+def versus(im, spec, t, T, icon, cam, cur):
     Ls, Rs = as_el(spec["left"]), as_el(spec["right"]); cap = spec.get("caption"); win = as_el(spec["win"]) if spec.get("win") else None
     seq = []
     for s in (Ls, Rs):
@@ -339,7 +382,7 @@ def versus(im, spec, t, T, icon, cam):
     for side, s in (("left", Ls), ("right", Rs)):
         x0, x1 = boxes[side]; cx = (x0 + x1) / 2; cw = x1 - x0; u = t - tl[side]["card"]
         if u <= 0: continue
-        if u < 0.05: cam.at(tl[side]["card"], cx, 560)
+        cam.at(tl[side]["card"], cx, 560)
         won = win is not None and tw is not None and t >= tw and win.get("side") == side
         lost = win is not None and tw is not None and t >= tw and win.get("side") != side
         lift = -22 * ease_out((t - tw) / 0.3) if won else 0
@@ -380,7 +423,7 @@ def _vs():
 
 
 # ---------------------------------------------------------------- formula
-def formula(im, spec, t, T, icon, cam):
+def formula(im, spec, t, T, icon, cam, cur):
     R = [as_el(r) for r in spec["rows"]]; cap = spec.get("caption")
     ts = auto_times(R + ([as_el(cap)] if cap else []), 0.45, T - 1.5)
     y1 = 850 if cap else 960; put(im, card_sprite(1320, y1 - 110, 40), 960, (110 + y1) / 2)
@@ -403,19 +446,313 @@ def formula(im, spec, t, T, icon, cam):
             hp = ease_out(cl((u - 0.1 - dur) / 0.35))
             d.rounded_rectangle((xr - full_w - 22, y - fv.size * 0.55, xr - full_w - 22 + (full_w + 44) * hp, y + fv.size * 0.6), 10, fill=YEL)
         d.text((xr - full_w, y), v[:nch], font=fv, fill=vc, anchor="lm")
+        if r.get("res") and spec.get("cursor", True):             # курсор наводится на итог → зелёная рамка (как у Боша)
+            tc = tj + 0.1 + dur + 0.9; cur.go(tc, xr - full_w / 2, y + 8)
+            if t >= tc:
+                g = ease_back(cl((t - tc) / 0.3)); pw, ph = (full_w + 70) * (0.9 + 0.1 * g), fv.size * 1.5 * (0.9 + 0.1 * g); cx_ = xr - full_w / 2
+                d.rounded_rectangle((cx_ - pw / 2, y - ph / 2 + 4, cx_ + pw / 2, y + ph / 2 + 4), 16, outline=GRN, width=8)
         if nch < len(v) or (u < dur + 0.6 and j == max(i for i, tt in enumerate(ts[:n]) if t > tt)):
             if int(t * 3.2) % 2 == 0 or nch < len(v):          # курсор-каретка
                 cx = xr - full_w + d.textlength(v[:nch], font=fv) + 8; d.rectangle((cx, y - fv.size * 0.45, cx + 6, y + fv.size * 0.45), fill=INK)
     if cap: pill(im, 960, 935, as_el(cap)["t"], t - ts[-1], bg=RED if as_el(cap).get("c") == "red" else DARK)
 
 
-KINDS = {"chain": chain, "cols": cols, "versus": versus, "formula": formula}
+# ---------------------------------------------------------------- steps (шаги 1→2→3, камера переезжает)
+def steps(im, spec, t, T, icon, cam, cur):
+    S = [as_el(x) for x in spec["steps"]]; n = len(S); cap = spec.get("caption")
+    ts = auto_times(S + ([as_el(cap)] if cap else []), 0.3, T - 1.5)
+    t_over = ts[n] if cap else min(T - 1.0, ts[n - 1] + 1.2)       # в конце камера отъезжает и показывает все шаги
+    cam.z0, cam.pan, cam.drift = 1.15, 0.45, 0.0
+    title(im, spec, 105, t=t)
+    gap = 80; cw = min(400, (1720 - (n - 1) * gap) / n); ch = 560; y0 = 250; gx = (W - n * cw - (n - 1) * gap) / 2
+    xs = [gx + i * (cw + gap) + cw / 2 for i in range(n)]; cy = y0 + ch / 2
+    cur_i = max([i for i in range(n) if t >= ts[i]], default=-1)
+    for i, st in enumerate(S):
+        if i > 0:
+            p = cl((t - ts[i] + 0.4) / 0.35); d = ImageDraw.Draw(im)
+            arrow(d, xs[i - 1] + cw / 2 + 12, cy, xs[i] - cw / 2 - 12, cy, p, w=7, head=24)
+        u = t - ts[i]
+        if u <= 0: continue
+        act = (i == cur_i) and t < t_over
+        sc = (0.6 + 0.4 * ease_back(cl(u / 0.4))) * (1 + 0.05 * (smooth(u / 0.3) if act else 0))
+        put(im, card_sprite(cw, ch, 34, border=YEL if act else None), xs[i], cy, scale=sc, alpha=cl(u / 0.2))
+        col = colr(st.get("c"), i); oy = (1 - sc) * 0                 # содержимое карточки
+        put(im, circle_sprite(70, col), xs[i], y0 + 130, scale=sc)
+        if st.get("icon"): put(im, icon(st["icon"], 108), xs[i], y0 + 130, scale=sc * (0.3 + 0.7 * ease_back(cl((u - 0.1) / 0.35))))
+        nb = cached(("num", i + 1), lambda: _num(i + 1)); put(im, nb, xs[i] - cw / 2 + 52, y0 + 52, scale=sc)
+        lt = tlay(wrap(st["t"], 42, 900, cw - 50), 42, 900, INK, 4); put(im, lt, xs[i], y0 + 250 + lt.height / 2, alpha=cl((u - 0.15) / 0.25))
+        if st.get("sub"):
+            ls = tlay(wrap(st["sub"], 30, 700, cw - 60), 30, 700, LABEL, 6); put(im, ls, xs[i], y0 + 280 + lt.height + ls.height / 2, alpha=cl((u - 0.3) / 0.3))
+        if not act and t < t_over and i < cur_i:                       # пройденные шаги бледнее
+            v = Image.new("RGBA", (int(cw), int(ch)), (0, 0, 0, 0)); ImageDraw.Draw(v).rounded_rectangle((0, 0, v.width - 1, v.height - 1), 34, fill=(236, 236, 238, int(150 * cl((t - ts[i + 1]) / 0.3))))
+            put(im, v, xs[i], cy)
+        cam.at(ts[i], xs[i], cy - 50)
+    cam.at(t_over, W / 2, H / 2, z=1.02)
+    if cap: pill(im, 960, 960, as_el(cap)["t"], t - ts[n])
+
+
+def _num(k):
+    s = circle_sprite(34, DARK).copy(); ImageDraw.Draw(s).text((s.width / 2, s.height / 2 + 1), str(k), font=F(38, 900), fill=WHITE, anchor="mm"); return s
+
+
+# ---------------------------------------------------------------- story (график-история, рисуется сам)
+def _catmull(pts, k=14):
+    out = []
+    for i in range(len(pts) - 1):
+        p0, p1, p2, p3 = pts[max(0, i - 1)], pts[i], pts[i + 1], pts[min(len(pts) - 1, i + 2)]
+        for j in range(k):
+            u = j / k; u2, u3 = u * u, u * u * u
+            out.append((0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * u + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * u2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * u3),
+                        0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * u + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * u2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * u3), i + u))
+    out.append((pts[-1][0], pts[-1][1], len(pts) - 1)); return out
+
+
+def story(im, spec, t, T, icon, cam, cur):
+    P = spec["points"]; N = len(P); notes = [as_el(x) for x in spec.get("notes", [])]; cap = spec.get("caption")
+    put(im, card_sprite(1720, 960, 40), 960, 540); title(im, spec, 150, t=t)
+    x0, x1, y0, y1 = 230, 1690, 290, (800 if cap else 880)
+    lo, hi = min(P), max(P); pad = (hi - lo) * 0.12 or 1; lo, hi = lo - pad, hi + pad
+    pts = [(x0 + (x1 - x0) * i / (N - 1), y1 - (y1 - y0) * (v - lo) / (hi - lo)) for i, v in enumerate(P)]
+    d = ImageDraw.Draw(im)
+    for k in range(5): yy = y0 + (y1 - y0) * k / 4; d.line((x0, yy, x1, yy), fill=(232, 232, 236), width=2)
+    for i, xl in (spec.get("x") or {}).items() if isinstance(spec.get("x"), dict) else enumerate(spec.get("x") or []):
+        if xl: d.text((pts[int(i)][0], y1 + 34), str(xl), font=F(28, 700), fill=GREY, anchor="mm")
+    nt = auto_times(notes + ([as_el(cap)] if cap else []), 0.9, T - 1.5, clamp=False)
+    # голова линии доходит до точки заметки ровно к её времени
+    tl_ = nt[len(notes) - 1] if notes else 0.3
+    t_end = max(tl_ + 0.8, min(T - 1.2, tl_ + 2.0)) if notes and notes[-1]["i"] < N - 1 else (T - 1.5 if not notes else tl_)
+    anchors = sorted([(0.3, 0.0)] + [(nt[k], float(n["i"])) for k, n in enumerate(notes)] + [(t_end, float(N - 1))])
+    anchors = [a for a in anchors if a[0] <= T]
+    def s_at(tt):
+        if tt <= anchors[0][0]: return 0.0
+        for (ta, sa), (tb, sb) in zip(anchors, anchors[1:]):
+            if tt < tb: return sa + (sb - sa) * smooth((tt - ta) / max(0.01, tb - ta)) if sb >= sa else sa
+        return anchors[-1][1]
+    sh = s_at(t); dense = [p for p in _catmull(pts) if p[2] <= sh]
+    if sh > 0 and dense:
+        head = min(_catmull(pts, 60), key=lambda p: abs(p[2] - sh)); line = [(x, y) for x, y, _ in dense] + [(head[0], head[1])]
+        fill = Image.new("RGBA", im.size, (0, 0, 0, 0)); ImageDraw.Draw(fill).polygon(line + [(line[-1][0], y1), (line[0][0], y1)], fill=(60, 110, 220, 34))
+        im.alpha_composite(fill); d = ImageDraw.Draw(im)
+        if len(line) > 1: d.line(line, fill=DARK, width=10, joint="curve")
+        hx, hy = line[-1]; d.ellipse((hx - 15, hy - 15, hx + 15, hy + 15), fill=YEL, outline=DARK, width=5)
+        cam.at(0.3, hx, hy)
+    for k, n in enumerate(notes):
+        u = t - nt[k]
+        if u <= 0: continue
+        i = int(n["i"]); x, y = pts[i]; c = colr(n.get("c"), 3 if n.get("c") is None else 0)
+        up = n.get("up", not ((i == 0 or P[i] <= P[i - 1]) and (i == N - 1 or P[i] <= P[i + 1])))   # подпись снизу только у впадин
+        d = ImageDraw.Draw(im); g = ease_back(cl(u / 0.3)); r = 16 * g
+        d.ellipse((x - r - 6, y - r - 6, x + r + 6, y + r + 6), fill=WHITE); d.ellipse((x - r, y - r, x + r, y + r), fill=c)
+        f = F(34, 900); w = d.textlength(n["t"], font=f); lay = cached(("note", n["t"], c), lambda: _pill(n["t"], f, w, 64, c, WHITE))
+        ly = y - 95 if up else y + 95; d.line((x, y + (-24 if up else 24), x, ly + (28 if up else -28)), fill=c, width=4)
+        put(im, lay, min(max(x, 140 + lay.width / 2), 1780 - lay.width / 2), ly + 20 * (1 - ease_out(cl(u / 0.3))) * (1 if up else -1), alpha=cl(u / 0.2))
+        cam.at(nt[k], x, y)
+    if cap: pill(im, 960, 935, as_el(cap)["t"], t - nt[-1])
+
+
+# ---------------------------------------------------------------- bars (столбики растут по одному; минус — вниз)
+def bars(im, spec, t, T, icon, cam, cur):
+    Bs = [as_el(b) for b in spec["bars"]]; n = len(Bs); cap = spec.get("caption"); hl = as_el(spec["hi"]) if spec.get("hi") else None
+    ts = auto_times(Bs + ([hl] if hl else []) + ([as_el(cap)] if cap else []), 0.35, T - 1.5)
+    put(im, card_sprite(1720, 960, 40), 960, 540); title(im, spec, 150, t=t)
+    vals = [b["v"] for b in Bs]; hi_, lo_ = max(0, max(vals)), min(0, min(vals)); rng = (hi_ - lo_) or 1
+    x0, x1, y0, y1 = 250, 1670, (400 if hl else 320), (790 if cap else 860) - (60 if lo_ < 0 else 0)
+    zy = y0 + (y1 - y0) * hi_ / rng; d = ImageDraw.Draw(im); d.line((x0 - 20, zy, x1 + 20, zy), fill=(200, 200, 206), width=4)
+    slot = (x1 - x0) / n; bw = min(190, slot * 0.6); unit = spec.get("unit", ""); signed = lo_ < 0 or spec.get("signed")
+    th = ts[n] if hl else None
+    for i, b in enumerate(Bs):
+        u = t - ts[i]; cx = x0 + slot * (i + 0.5); d = ImageDraw.Draw(im)
+        d.text((cx, y1 + (42 if lo_ >= 0 else 100)), str(b.get("t", "")), font=F(32, 800), fill=LABEL, anchor="mm")
+        if u <= 0: continue
+        g = ease_back(cl(u / 0.55)); v = b["v"]; hpx = (y1 - y0) * abs(v) / rng * g
+        c = colr(b.get("c")) if b.get("c") else (GRN if v >= 0 else RED)
+        pale = hl is not None and t >= th and hl.get("i") != i
+        if pale: c = tuple(int(a + (232 - a) * 0.6 * cl((t - th) / 0.3)) for a in c)
+        top, bot = (zy - hpx, zy) if v >= 0 else (zy, zy + hpx)
+        if hpx > 2: d.rounded_rectangle((cx - bw / 2, top, cx + bw / 2, bot), 14, fill=c)
+        vv = v * ease_out(cl(u / 0.55)); txt = b.get("label") if (b.get("label") and u > 0.55) else (f"{vv:+.0f}{unit}" if signed else f"{vv:.0f}{unit}").replace("-", "−")
+        ly = top - 40 if v >= 0 else bot + 40
+        put(im, tlay(txt, 46, 900, INK if not pale else GREY), cx, ly, alpha=cl(u / 0.2))
+        cam.at(ts[i], cx, (top + bot) / 2)
+    if hl is not None:
+        i = hl.get("i", n - 1); cx = x0 + slot * (i + 0.5); v = Bs[i]["v"]; hpx = (y1 - y0) * abs(v) / rng
+        tip = zy - hpx - 40 if v >= 0 else zy + hpx + 40
+        if hl.get("t") and t >= th:
+            f = F(30, 900); lay = cached(("btag", hl["t"]), lambda: _pill(hl["t"], f, ImageDraw.Draw(im).textlength(hl["t"], font=f), 56, YEL, INK))
+            put(im, lay, cx, tip + (-62 if v >= 0 else 62), scale=0.5 + 0.5 * ease_back(cl((t - th) / 0.3)))
+        cur.go(th, cx + 10, tip + (10 if v >= 0 else -10)); cam.at(th, cx, zy)
+    if cap: pill(im, 960, 935, as_el(cap)["t"], t - ts[-1])
+
+
+# ---------------------------------------------------------------- dots (сетка кружков краснеет/зеленеет)
+def dots(im, spec, t, T, icon, cam, cur):
+    N = spec.get("n", 100); nc = spec.get("cols", 20 if N >= 60 else 10); nr = math.ceil(N / nc); G = [as_el(g) for g in spec["groups"]]; cap = spec.get("caption")
+    ts = auto_times(G + ([as_el(cap)] if cap else []), 1.3, T - 1.5, clamp=False)
+    put(im, card_sprite(1720, 960, 40), 960, 540); title(im, spec, 150, t=t)
+    gx0, gx1, gy0, gy1 = 190, 1150, 280, (800 if cap else 880)
+    cell = min((gx1 - gx0) / nc, (gy1 - gy0) / nr); r = cell * 0.38; ox = gx0 + ((gx1 - gx0) - cell * nc) / 2; oy = gy0 + ((gy1 - gy0) - cell * nr) / 2
+    colmap, start = {}, 0
+    for k, g in enumerate(G):
+        per = min(0.012, 0.9 / max(1, g["k"]))
+        for j in range(g["k"]): colmap[start + j] = (k, ts[k] + per * j)
+        start += g["k"]
+    d = ImageDraw.Draw(im)
+    for idx in range(N):
+        ta = 0.15 + idx * min(0.006, 0.6 / N); u = t - ta
+        if u <= 0: continue
+        x = ox + cell * (idx % nc + 0.5); y = oy + cell * (idx // nc + 0.5); c = (214, 214, 222); s = ease_back(cl(u / 0.25))
+        if idx in colmap and t >= colmap[idx][1]:
+            k, tc = colmap[idx]; c = colr(G[k].get("c"), k); s = 1 + 0.25 * (1 - ease_out(cl((t - tc) / 0.3)))
+        rr = r * s; d.ellipse((x - rr, y - rr, x + rr, y + rr), fill=c)
+    ly = 330
+    for k, g in enumerate(G):                                          # легенда справа: число набегает
+        u = t - ts[k]
+        if u <= 0: continue
+        c = colr(g.get("c"), k); v = int(round(g["k"] * ease_out(cl(u / 0.9))))
+        put(im, tlay(str(v), 120, 900, c), 1290 + tlay(str(v), 120, 900, c).width / 2, ly + 60, alpha=cl(u / 0.2))
+        lt = tlay(wrap(g.get("t", ""), 36, 800, 330), 36, 800, INK, 4, align="left")
+        put(im, lt, 1300 + lt.width / 2, ly + 160 + lt.height / 2 - 18, alpha=cl((u - 0.2) / 0.3))
+        ly += 230 + max(0, lt.height - 50); cam.at(ts[k], 900, 540)
+    if cap: pill(im, 960, 935, as_el(cap)["t"], t - ts[-1])
+
+
+# ---------------------------------------------------------------- table (тепловая таблица, курсор подсвечивает клетки)
+def _num_of(s):
+    import re
+    m = re.search(r"[-+−]?\d+(?:[.,]\d+)?", str(s).replace(" ", ""))
+    return float(m.group(0).replace("−", "-").replace(",", ".")) if m else None
+
+
+def table(im, spec, t, T, icon, cam, cur):
+    head = spec.get("head"); rows = spec["rows"]; HL = [as_el(h) for h in spec.get("hi", [])]; cap = spec.get("caption")
+    nR, nC = len(rows), len(rows[0]); ts = auto_times(HL + ([as_el(cap)] if cap else []), 1.4, T - 1.5, clamp=False)
+    put(im, card_sprite(1720, 960, 40), 960, 540); title(im, spec, 150, t=t)
+    x0, x1, top, bot = 220, 1700, 250, (830 if cap else 920)
+    nrows = nR + (1 if head else 0); rh = min(104, (bot - top) / nrows); top = top + ((bot - top) - rh * nrows) / 2
+    wts = [1.5] + [1.0] * (nC - 1); tw = sum(wts); cx = []; acc = x0
+    for w_ in wts: cx.append((acc, acc + (x1 - x0) * w_ / tw)); acc += (x1 - x0) * w_ / tw
+    d = ImageDraw.Draw(im); y = top
+    if head:
+        if t > 0.15:
+            for j, h in enumerate(head): d.text(((cx[j][0] + 30) if j == 0 else sum(cx[j]) / 2, y + rh / 2), str(h), font=F(32, 800), fill=GREY, anchor="lm" if j == 0 else "mm")
+            d.line((x0, y + rh - 2, x1, y + rh - 2), fill=(30, 30, 36), width=4)
+        y += rh
+    vals = [_num_of(c) for row in rows for c in row[1:]]; mx = max([abs(v) for v in vals if v is not None] or [1])
+    hi_cells = {}
+    for k, h in enumerate(HL): hi_cells[tuple(h["cell"])] = (k, ts[k])
+    for i, row in enumerate(rows):
+        u = t - (0.25 + i * 0.12)
+        if u <= 0: y += rh; continue
+        a = cl(u / 0.25); d = ImageDraw.Draw(im)
+        for j, c in enumerate(row):
+            xa, xb = cx[j]; v = _num_of(c) if j else None
+            if spec.get("heat", True) and v is not None and v != 0:
+                base = (22, 150, 70) if v > 0 else (225, 29, 46); al = int((40 + 90 * min(1, abs(v) / mx)) * a)
+                lay = Image.new("RGBA", (int(xb - xa - 10), int(rh - 10)), base + (al,)); im.alpha_composite(lay, (int(xa + 5), int(y + 5)))
+            if (i, j) in hi_cells and t >= hi_cells[(i, j)][1]:
+                k, th = hi_cells[(i, j)]; g = ease_back(cl((t - th) / 0.3)); hc = colr(HL[k].get("c"), 3 if (v or 0) < 0 else 1)
+                pw, ph = (xb - xa - 8) * (0.85 + 0.15 * g), (rh - 8) * (0.85 + 0.15 * g); mxc, myc = (xa + xb) / 2, y + rh / 2
+                d = ImageDraw.Draw(im); d.rounded_rectangle((mxc - pw / 2, myc - ph / 2, mxc + pw / 2, myc + ph / 2), 14, fill=hc)
+            d = ImageDraw.Draw(im); hot = (i, j) in hi_cells and t >= hi_cells[(i, j)][1]
+            d.text(((xa + 30) if j == 0 else (xa + xb) / 2, y + rh / 2), str(c).replace("-", "−") if j else str(c), font=F(40 if j else 38, 900 if j else 800), fill=WHITE if hot else INK, anchor="lm" if j == 0 else "mm")
+        d.line((x0, y + rh, x1, y + rh), fill=(228, 228, 232), width=2); y += rh
+    yb = top + (rh if head else 0)
+    for k, h in enumerate(HL):
+        i, j = h["cell"]; mxc, myc = sum(cx[j]) / 2, yb + rh * (i + 0.5); cur.go(ts[k], mxc + 18, myc + 8); cam.at(ts[k], mxc, myc)
+        if h.get("t") and t >= ts[k]:
+            f = F(28, 900); lay = cached(("ttag", h["t"]), lambda: _pill(h["t"], f, ImageDraw.Draw(im).textlength(h["t"], font=f), 52, DARK, WHITE))
+            xa_ = cx[j][0]; put(im, lay, xa_ - 16 - lay.width / 2 + 20, myc, alpha=cl((t - ts[k] - 0.2) / 0.25))
+    if cap: pill(im, 960, 960, as_el(cap)["t"], t - ts[-1])
+
+
+# ---------------------------------------------------------------- checklist / sticky / define
+def checklist(im, spec, t, T, icon, cam, cur):
+    It = [as_el(x) for x in spec["items"]]; n = len(It); cap = spec.get("caption")
+    ts = auto_times(It + ([as_el(cap)] if cap else []), 0.45, T - 1.5)
+    yb = 850 if cap else 950; put(im, card_sprite(1200, yb - 120, 40), 960, (120 + yb) / 2); title(im, spec, 210, maxw=1080, size=58, t=t)
+    top = 330 if spec.get("title") else 220; step = min(120, (yb - 60 - top) / max(1, n))
+    for k, it in enumerate(It):
+        u = t - ts[k]
+        if u <= 0: continue
+        y = top + step * (k + 0.5); bx = 470; d = ImageDraw.Draw(im)
+        put(im, cached(("cb",), lambda: _cbox()), bx, y, scale=0.5 + 0.5 * ease_back(cl(u / 0.3)))
+        lt = tlay(it["t"], fits(it["t"], 880, 50, 900), 900, INK); put(im, lt, bx + 70 + lt.width / 2, y, alpha=cl((u - 0.1) / 0.25))
+        ok = it.get("ok", True); p = cl((u - 0.35) / 0.3); d = ImageDraw.Draw(im)
+        if ok is True and p > 0:
+            a, b_, c = (bx - 20, y + 2), (bx - 5, y + 18), (bx + 26, y - 22)
+            if p < 0.4: d.line((a, (a[0] + (b_[0] - a[0]) * p / 0.4, a[1] + (b_[1] - a[1]) * p / 0.4)), fill=GRN, width=10)
+            else: q = (p - 0.4) / 0.6; d.line((a, b_, (b_[0] + (c[0] - b_[0]) * q, b_[1] + (c[1] - b_[1]) * q)), fill=GRN, width=10, joint="curve")
+        elif ok is False and p > 0:
+            cross(d, bx, y, 17, (u - 0.35), w=9)
+            if p >= 1: lt2 = d.textlength(it["t"], font=F(fits(it["t"], 880, 50, 900), 900)); q = ease_out(cl((u - 0.7) / 0.3)); d.line((bx + 66, y + 3, bx + 66 + (lt2 + 10) * q, y + 3), fill=RED, width=8)
+        cam.at(ts[k], 960, y)
+    if cap: pill(im, 960, 935, as_el(cap)["t"], t - ts[-1], bg=RED if as_el(cap).get("c") == "red" else DARK)
+
+
+def _cbox():
+    s = Image.new("RGBA", (80, 80), (0, 0, 0, 0)); ImageDraw.Draw(s).rounded_rectangle((8, 8, 72, 72), 14, fill=WHITE, outline=(30, 30, 36), width=5); return s
+
+
+def sticky(im, spec, t, T, icon, cam, cur):
+    title(im, spec, 120, t=t)
+    lay = cached(("sticky", spec["t"], spec.get("sub")), lambda: _sticky(spec["t"], spec.get("sub")))
+    u = t - 0.15
+    if u <= 0: return
+    s = 1.35 - 0.35 * ease_out(cl(u / 0.3)); rot = -3 + 4 * (1 - ease_back(cl(u / 0.45)))
+    l = lay.resize((int(lay.width * s), int(lay.height * s)), Image.BILINEAR).rotate(rot, expand=True, resample=Image.BICUBIC)
+    put(im, l, 960, 570, alpha=cl(u / 0.15)); cam.at(0.2, 960, 560)
+
+
+def _sticky(text, sub):
+    w, h = 900, 620; P = 50; im = Image.new("RGBA", (w + 2 * P, h + 2 * P), (0, 0, 0, 0))
+    sh = Image.new("RGBA", im.size, (0, 0, 0, 0)); ImageDraw.Draw(sh).polygon([(P + 10, P + 24), (P + w - 4, P + 18), (P + w + 8, P + h + 26), (P + 18, P + h + 18)], fill=(0, 0, 0, 70))
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(16))); d = ImageDraw.Draw(im); d.rectangle((P, P, P + w, P + h), fill=(255, 224, 80))
+    d.polygon([(P + w - 70, P + h), (P + w, P + h - 70), (P + w, P + h)], fill=(232, 196, 50))     # загнутый уголок
+    tape = Image.new("RGBA", (220, 56), (255, 255, 255, 150)); im.alpha_composite(tape.rotate(-4, expand=True), (int(P + w / 2 - 115), P - 30))
+    sz = fits(wrap(text, 70, 900, w - 140), w - 140, 70); body = wrap(text, sz, 900, w - 140)
+    lt = tlay(body, sz, 900, INK, 14); ls = tlay(wrap(sub, 36, 700, w - 160), 36, 700, (90, 72, 10), 6) if sub else None
+    hh = lt.height + (ls.height + 30 if ls else 0); y = P + h / 2 - hh / 2
+    im.alpha_composite(lt, (int(P + w / 2 - lt.width / 2), int(y)))
+    if ls: im.alpha_composite(ls, (int(P + w / 2 - ls.width / 2), int(y + lt.height + 30)))
+    return im
+
+
+def define(im, spec, t, T, icon, cam, cur):
+    ex = spec.get("ex"); yb = 900; put(im, card_sprite(1360, yb - 170, 40), 960, (170 + yb) / 2)
+    dfn = as_el(spec["t"]); ts = auto_times([dfn] + ([as_el(ex)] if ex else []), 0.9, T - 1.8, clamp=False)
+    d = ImageDraw.Draw(im); u = t - 0.15
+    if u > 0:
+        if spec.get("icon"): put(im, circle_sprite(62, colr(spec.get("c"), 0)), 1500, 290, scale=0.4 + 0.6 * ease_back(cl(u / 0.35))); put(im, icon(spec["icon"], 96), 1500, 290, scale=0.3 + 0.7 * ease_back(cl((u - 0.08) / 0.35)))
+        put(im, tlay("ЧТО ТАКОЕ", 30, 800, GREY), 380 + tlay("ЧТО ТАКОЕ", 30, 800, GREY).width / 2, 255, alpha=cl(u / 0.2))
+        lt = tlay(spec["term"], fits(spec["term"], 1000, 100), 900, INK); tw_ = lt.width
+        hp = ease_out(cl((u - 0.3) / 0.4)); d = ImageDraw.Draw(im)
+        if hp > 0: d.rounded_rectangle((372, 330 + lt.height * 0.25, 372 + (tw_ + 16) * hp, 330 + lt.height * 0.95), 10, fill=YEL)
+        put(im, lt, 380 + tw_ / 2, 330 + lt.height / 2, alpha=cl(u / 0.2))
+    tdef = ts[0]; body = wrap(dfn["t"], 46, 700, 1150); nch = int(len(body) * cl((t - tdef) / max(0.5, len(body) * 0.028)))
+    if t > tdef:
+        part = body[:nch]; d = ImageDraw.Draw(im); d.multiline_text((380, 480), part, font=F(46, 700), fill=INK, spacing=14)
+        cam.at(tdef, 960, 560)
+    if ex and t > ts[1]:
+        u = t - ts[1]; e = as_el(ex)["t"]; lay = cached(("ex", e), lambda: _exbox(e)); put(im, lay, 960, yb - 40 - lay.height / 2 + 30 * (1 - ease_out(cl(u / 0.3))), alpha=cl(u / 0.25))
+        cam.at(ts[1], 960, 760)
+
+
+def _exbox(e):
+    body = wrap(e, 38, 700, 1100); lt = tlay(body, 38, 700, INK, 10, align="left"); w, h = 1220, lt.height + 110
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im); d.rounded_rectangle((0, 0, w - 1, h - 1), 24, fill=(244, 244, 247))
+    d.rounded_rectangle((0, 0, 14, h - 1), 7, fill=YEL); d.text((44, 30), "ПРИМЕР", font=F(26, 900), fill=GREY)
+    im.alpha_composite(lt, (44, 66)); return im
+
+
+KINDS = {"chain": chain, "cols": cols, "versus": versus, "formula": formula, "steps": steps, "story": story, "bars": bars,
+         "dots": dots, "table": table, "checklist": checklist, "sticky": sticky, "define": define}
 
 
 def frame(bg, spec, t, T, icon):
     """Кадр схемы в момент t (сек от начала куска)."""
-    im = bg.copy().convert("RGBA"); cam = Cam(T)
-    KINDS[spec.get("kind", "chain")](im, spec, t, T, icon, cam)
+    im = bg.copy().convert("RGBA"); cam = Cam(T); cur = Cur()
+    KINDS[spec.get("kind", "chain")](im, spec, t, T, icon, cam, cur)
+    if spec.get("cursor", True) is not False: cur.draw(im, t)
     return cam.apply(im, t) if spec.get("cam", True) else im
 
 
@@ -458,6 +795,39 @@ DEMO = [
            "rows": [{"t": "Депозит", "v": "1 000 $"}, {"t": "Плечо", "v": "× 10"}, {"t": "Позиция", "v": "10 000 $"},
                     {"t": "Цена падает на 10%", "v": "−1 000 $", "c": "red", "res": True}],
            "caption": {"t": "Минус 10% — и депозита нет", "c": "red"}}),
+    # --- 29.11: остальные виды из разбора Боша
+    (9.0, {"kind": "steps", "title": "Как зайти в сделку по плану",
+           "steps": [{"t": "Найти уровень", "sub": "где цену уже разворачивали", "icon": "target", "c": "blue"},
+                     {"t": "Дождаться реакции", "sub": "не вход «заранее»", "icon": "clock", "c": "orange"},
+                     {"t": "Поставить стоп", "sub": "за уровнем, до входа", "icon": "shield", "c": "red"},
+                     {"t": "Цель", "sub": "минимум в 2–3 раза дальше стопа", "icon": "trophy", "c": "green"}],
+           "caption": "Сначала стоп — потом вход"}),
+    (9.0, {"kind": "story", "title": "Как обычно идёт цикл на рынке",
+           "points": [20, 28, 45, 70, 96, 74, 42, 30, 34, 55, 82],
+           "notes": [{"i": 4, "t": "все покупают", "c": "red"}, {"i": 7, "t": "паника", "c": "red"},
+                     {"i": 8, "t": "киты набирают", "c": "green"}, {"i": 10, "t": "новый рост", "c": "green"}],
+           "caption": "Толпа покупает на хаях — крупные игроки на страхе"}),
+    (8.0, {"kind": "bars", "title": "Сколько нужно вырасти, чтобы отбить просадку",
+           "bars": [{"t": "после −10%", "v": 11, "c": "orange"}, {"t": "после −25%", "v": 33, "c": "orange"},
+                    {"t": "после −50%", "v": 100, "c": "red"}, {"t": "после −75%", "v": 300, "c": "red"}],
+           "unit": "%", "signed": True, "hi": {"i": 3, "t": "ВОТ ЗАЧЕМ СТОП"}}),
+    (7.0, {"kind": "bars", "title": "Плюс и минус в обе стороны",
+           "bars": [{"t": "Пн", "v": 4}, {"t": "Вт", "v": -2}, {"t": "Ср", "v": 6}, {"t": "Чт", "v": -7}, {"t": "Пт", "v": 3}], "unit": "%"}),
+    (9.0, {"kind": "dots", "title": "100 сделок: угадал меньше половины — и в плюсе",
+           "n": 100, "groups": [{"k": 55, "c": "red", "t": "закрылись по стопу: −1% каждая"},
+                                {"k": 45, "c": "green", "t": "дошли до цели: +3% каждая"}],
+           "caption": "45 × 3% − 55 × 1% = +80%"}),
+    (9.0, {"kind": "table", "title": "Плечо: при каком движении против вас ликвидация (примерно)",
+           "head": ["Плечо", "Ликвидация при", "1% цены — это"],
+           "rows": [["×2", "−50%", "+2%"], ["×5", "−20%", "+5%"], ["×10", "−10%", "+10%"], ["×20", "−5%", "+20%"], ["×50", "−2%", "+50%"], ["×100", "−1%", "+100%"]],
+           "hi": [{"cell": [2, 1], "c": "red"}, {"cell": [5, 1], "c": "red", "t": "одна свеча"}]}),
+    (8.0, {"kind": "checklist", "title": "Чек-лист перед сделкой",
+           "items": [{"t": "Есть уровень на графике"}, {"t": "Стоп стоит до входа"}, {"t": "Риск не больше 1% депозита"},
+                     {"t": "Вход «на эмоциях»", "ok": False}], "caption": "Нет хоть одной галочки — сделки нет"}),
+    (5.0, {"kind": "sticky", "t": "Не торгуй то, что не можешь объяснить одной фразой", "sub": "правило, которое экономит депозит"}),
+    (8.0, {"kind": "define", "term": "Ликвидация", "icon": "fire", "c": "red",
+           "t": "биржа сама закрывает сделку с плечом, когда убыток съел ваш залог",
+           "ex": "Плечо ×10, цена пошла против вас на 10% — залога больше нет, позиция закрыта."}),
 ]
 
 
