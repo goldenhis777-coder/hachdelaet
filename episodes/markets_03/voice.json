@@ -1,0 +1,67 @@
+{
+  "template_name": "Рынки №3, Daniel, Eleven v3",
+  "provider": "lumean",
+  "groups": [
+    [
+      0,
+      5
+    ],
+    [
+      6,
+      12
+    ],
+    [
+      13,
+      19
+    ],
+    [
+      20,
+      28
+    ],
+    [
+      29,
+      36
+    ],
+    [
+      37,
+      46
+    ],
+    [
+      47,
+      52
+    ],
+    [
+      53,
+      58
+    ],
+    [
+      59,
+      62
+    ],
+    [
+      63,
+      70
+    ],
+    [
+      71,
+      75
+    ]
+  ],
+  "tts_settings": {
+    "mode": "mode_v1",
+    "model_id": "eleven_v3",
+    "language_code": "ru",
+    "advanced_voice_settings": true,
+    "apply_text_normalization": "auto",
+    "voice_id": "GC6lSBdDbTgPRulcGFDX",
+    "public_owner_id": "aedaf5c438dede0de1cd378a864e5889a81110c3e02eaaa64da3728ad0e53c64",
+    "voice_settings": {
+      "stability": 0.5,
+      "similarity_boost": 0.75,
+      "style": 0,
+      "use_speaker_boost": false,
+      "speed": 1
+    }
+  },
+  "template_id": "01a21498-e718-72fd-a537-c469efdc74ac"
+}
