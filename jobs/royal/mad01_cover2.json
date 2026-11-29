@@ -1,0 +1,66 @@
+{
+ "out_dir": "samples/royal/mad01_cover2",
+ "concurrency": 3,
+ "steps": [
+  {
+   "id": "e1",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/mad_cover_ref/owner_c01.jpg"
+    ],
+    "prompt": "Edit this image. KEEP EXACTLY: the cartoon man in the center (same face, hair, frown, blue shirt, same position and size), his hand holding the smartphone in the same place, the same size and position of every object, the stack of law papers on the right with the heading «Федеральный закон № 282-ФЗ» and «О цифровых валютах и цифровых правах», the building behind the papers, the gold coins at the bottom, the overall composition and the blue tech mood. REMOVE completely the big headline letters at the bottom right (the white and red words) and fill that area naturally with the building, background and coins — no letters there at all. Replace the coat of arms on the law papers with a plain round blue seal. No real company logos anywhere (no exchange logos, no bank logos), no watermark. CHANGES: (1) The two glossy tiles on the upper left now show instead of logos: the top tile — a big golden padlock icon, the bottom tile — the bold letters «P2P» crossed out with a red line. (2) The phone screen: a generic dark-blue bank app without any bank name, title «Крипта», balance «300 000 ₽», a red pill «Лимит в год», below a list BTC, ETH, USDT with coin icons. (3) Background: deeper navy blue with a few red warning glows."
+   }
+  },
+  {
+   "id": "e2",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/mad_cover_ref/owner_c01.jpg"
+    ],
+    "prompt": "Edit this image. KEEP EXACTLY: the cartoon man in the center (same face, hair, frown, blue shirt, same position and size), his hand holding the smartphone in the same place, the same size and position of every object, the stack of law papers on the right with the heading «Федеральный закон № 282-ФЗ» and «О цифровых валютах и цифровых правах», the building behind the papers, the gold coins at the bottom, the overall composition and the blue tech mood. REMOVE completely the big headline letters at the bottom right (the white and red words) and fill that area naturally with the building, background and coins — no letters there at all. Replace the coat of arms on the law papers with a plain round blue seal. No real company logos anywhere (no exchange logos, no bank logos), no watermark. CHANGES: (1) The two glossy tiles on the upper left now show: the top tile — a red round «prohibited» sign (circle with a slash) over a bitcoin, the bottom tile — a tear-off calendar page with «01.07» in big red digits. (2) The phone screen: a P2P transfer screen in a generic app, amount «250 000 ₽» and a red banner «Карта заблокирована» with a lock icon. (3) Background: blue tech space with a falling red candlestick chart behind."
+   }
+  },
+  {
+   "id": "e3",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/mad_cover_ref/owner_c01.jpg"
+    ],
+    "prompt": "Edit this image. KEEP EXACTLY: the cartoon man in the center (same face, hair, frown, blue shirt, same position and size), his hand holding the smartphone in the same place, the same size and position of every object, the stack of law papers on the right with the heading «Федеральный закон № 282-ФЗ» and «О цифровых валютах и цифровых правах», the building behind the papers, the gold coins at the bottom, the overall composition and the blue tech mood. REMOVE completely the big headline letters at the bottom right (the white and red words) and fill that area naturally with the building, background and coins — no letters there at all. Replace the coat of arms on the law papers with a plain round blue seal. No real company logos anywhere (no exchange logos, no bank logos), no watermark. CHANGES: (1) The two glossy tiles on the upper left now show: the top tile — a 3D bitcoin wrapped in heavy steel chains, the bottom tile — a 3D surveillance camera. (2) The phone screen: a generic crypto wallet app, balance «0,06 BTC», a list BTC, ETH, USDT with small red minus values. (3) Background: dark blue data-center bokeh with server lights."
+   }
+  },
+  {
+   "id": "e4",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/mad_cover_ref/owner_c01.jpg"
+    ],
+    "prompt": "Edit this image. KEEP EXACTLY: the cartoon man in the center (same face, hair, frown, blue shirt, same position and size), his hand holding the smartphone in the same place, the same size and position of every object, the stack of law papers on the right with the heading «Федеральный закон № 282-ФЗ» and «О цифровых валютах и цифровых правах», the building behind the papers, the gold coins at the bottom, the overall composition and the blue tech mood. REMOVE completely the big headline letters at the bottom right (the white and red words) and fill that area naturally with the building, background and coins — no letters there at all. Replace the coat of arms on the law papers with a plain round blue seal. No real company logos anywhere (no exchange logos, no bank logos), no watermark. CHANGES: (1) The two glossy tiles on the upper left now show: the top tile — a golden hourglass, the bottom tile — a red alarm clock. (2) The phone screen: a notification card on a generic app: «Биржа уходит из РФ» and «Выведите средства до 21.10», with a red warning triangle, below the list BTC, ETH, USDT. (3) Background: night city skyline in blue with soft red glow."
+   }
+  },
+  {
+   "id": "e5",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/mad_cover_ref/owner_c01.jpg"
+    ],
+    "prompt": "Edit this image. KEEP EXACTLY: the cartoon man in the center (same face, hair, frown, blue shirt, same position and size), his hand holding the smartphone in the same place, the same size and position of every object, the stack of law papers on the right with the heading «Федеральный закон № 282-ФЗ» and «О цифровых валютах и цифровых правах», the building behind the papers, the gold coins at the bottom, the overall composition and the blue tech mood. REMOVE completely the big headline letters at the bottom right (the white and red words) and fill that area naturally with the building, background and coins — no letters there at all. Replace the coat of arms on the law papers with a plain round blue seal. No real company logos anywhere (no exchange logos, no bank logos), no watermark. CHANGES: (1) The two glossy tiles on the upper left now show: the top tile — a 3D magnifying glass over a bitcoin, the bottom tile — a 3D eye icon (control, surveillance). (2) The phone screen: a generic bank app, title «Покупка крипты», a white card «Пройдите тест» with a progress bar, below the list BTC, ETH, USDT. (3) Background: deep blue with glowing network lines and a faint grid of numbers."
+   }
+  }
+ ]
+}
