@@ -113,7 +113,11 @@ class Host:
         """n кадров ведущего для времени ролика t0.. (сек), зум по центру лица (лицо — середина кадра по x)."""
         if self.photo is not None:
             return (zoom_center(self.photo, zoom * (1 + 0.025 * k / max(1, n))) for k in range(n))   # медленный наезд
-        c = next(c for c in self.cuts if line in c["lines"])
+        # кусок HeyGen по ВРЕМЕНИ (в HeyGen генерируется только то, что в кадре — куски могут быть внутри реплики)
+        c = next((c for c in self.cuts if c["ep_t0"] - 0.08 <= t0 and t0 + n / FPS <= c["ep_t1"] + 0.08), None)
+        if c is None:
+            raise SystemExit(f"реплика {line}, {t0:.2f} с: в HeyGen нет кадров ведущего — план менялся после heygen_audio? "
+                             f"Пересобрать heygen_audio и HeyGen, либо вернуть тут карточку")
         off = json.load(open(self.mp4.replace("heygen.mp4", "heygen_meta.json"))).get("offset", 0.0) if os.path.exists(self.mp4.replace("heygen.mp4", "heygen_meta.json")) else 0.0
         ft = c["file_t0"] + (t0 - c["ep_t0"]) + off
         rd = Reader(self.mp4, ft, n / FPS + 0.2)
