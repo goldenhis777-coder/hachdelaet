@@ -1,0 +1,88 @@
+{
+ "url": "https://www.thejakartapost.com/news/2019/04/02/bitcoin-briefly-hits-5000-after-20-percent-surge.html",
+ "title": "Bitcoin briefly hits $5,000 after 20 percent surge",
+ "h1": {
+  "x": 605.0,
+  "y": 398.6875,
+  "w": 1670,
+  "h": 244
+ },
+ "lede": {
+  "x": 605.0,
+  "y": 662.6875,
+  "w": 1670,
+  "h": 48
+ },
+ "logo": {
+  "x": 1073.0,
+  "y": 42,
+  "w": 734,
+  "h": 94.40625
+ },
+ "date": null,
+ "date_text": null,
+ "paras": [
+  {
+   "x": 605.0,
+   "y": 662.6875,
+   "w": 1670,
+   "h": 48
+  },
+  {
+   "x": 845.0,
+   "y": 2632.6875,
+   "w": 1190,
+   "h": 129.875
+  },
+  {
+   "x": 845.0,
+   "y": 2802.5625,
+   "w": 1190,
+   "h": 259.75
+  },
+  {
+   "x": 845.0,
+   "y": 3102.3125,
+   "w": 1190,
+   "h": 129.875
+  },
+  {
+   "x": 845.0,
+   "y": 3272.1875,
+   "w": 1190,
+   "h": 129.875
+  }
+ ],
+ "marks": [
+  {
+   "phrase": "Bitcoin briefly hits $5,000 after 20 percent surge",
+   "x": 605.0,
+   "y": 398.6875,
+   "w": 1596,
+   "h": 122
+  },
+  {
+   "phrase": "Bitcoin briefly hits $5,000 after 20 percent surge",
+   "x": 605.0,
+   "y": 520.6875,
+   "w": 644,
+   "h": 122
+  },
+  {
+   "phrase": "as much as 20 percent",
+   "x": 1975.0,
+   "y": 2808.5625,
+   "w": 38,
+   "h": 52
+  },
+  {
+   "phrase": "as much as 20 percent",
+   "x": 845.0,
+   "y": 2873.5,
+   "w": 370,
+   "h": 52
+  }
+ ],
+ "scale": 2,
+ "height_css": 1861
+}

@@ -1,0 +1,104 @@
+{
+ "url": "https://www.regardsofwallstreet.com/news/december-2026-fed-meeting-dates-hike-odds",
+ "title": "DECEMBER 2026 FED MEETING: DATE, TIME, AND THE ODDS OF A QUARTER-POINT OR HALF-POINT RATE HIKE",
+ "h1": {
+  "x": 592,
+  "y": 580,
+  "w": 1696,
+  "h": 288
+ },
+ "lede": {
+  "x": 592,
+  "y": 900,
+  "w": 1696,
+  "h": 117.0
+ },
+ "logo": {
+  "x": 32,
+  "y": 40,
+  "w": 452.09375,
+  "h": 80
+ },
+ "date": {
+  "x": 592,
+  "y": 1057.0,
+  "w": 466.125,
+  "h": 32
+ },
+ "date_text": "UPDATED 2026-11-25 · 7:15 PM ET",
+ "paras": [
+  {
+   "x": 592,
+   "y": 900,
+   "w": 1696,
+   "h": 117.0
+  },
+  {
+   "x": 626,
+   "y": 1427.0,
+   "w": 781.0,
+   "h": 88
+  },
+  {
+   "x": 626,
+   "y": 1527.0,
+   "w": 781.0,
+   "h": 66
+  },
+  {
+   "x": 592,
+   "y": 1651.0,
+   "w": 1696,
+   "h": 32
+  },
+  {
+   "x": 628,
+   "y": 1885.0,
+   "w": 1624,
+   "h": 169.0
+  },
+  {
+   "x": 592,
+   "y": 2162,
+   "w": 1696,
+   "h": 2978.0625
+  },
+  {
+   "x": 592,
+   "y": 5204.0625,
+   "w": 1696,
+   "h": 81.40625
+  },
+  {
+   "x": 644,
+   "y": 5537.46875,
+   "w": 1592,
+   "h": 45.5
+  }
+ ],
+ "marks": [
+  {
+   "phrase": "odds of a quarter-point",
+   "x": 1257.21875,
+   "y": 670,
+   "w": 973.125,
+   "h": 106
+  },
+  {
+   "phrase": "odds of a quarter-point",
+   "x": 592,
+   "y": 766,
+   "w": 269.375,
+   "h": 106
+  },
+  {
+   "phrase": "chance of a quarter-point hike",
+   "x": 1282.875,
+   "y": 4592.0625,
+   "w": 476.34375,
+   "h": 40
+  }
+ ],
+ "scale": 2,
+ "height_css": 2951
+}
