@@ -45,11 +45,11 @@ JS_MEASURE = r"""
     const hr = h1.getBoundingClientRect(), y0 = hr.bottom;
     const inCol = r => Math.abs(r.left - hr.left) < 160 && r.width > 250;
     const ps = [...document.querySelectorAll('p, [class*=lead], [class*=subtitle], [class*=anons], [class*=announce]')]
-      .filter(p => { const r = p.getBoundingClientRect(); return vis(p) && inCol(r) && r.top >= y0 - 5 && r.top < y0 + 1600 && (p.innerText || '').trim().length > 60; })
+      .filter(p => { const r = p.getBoundingClientRect(); return vis(p) && inCol(r) && r.top >= y0 - 5 && r.top < y0 + 3200 && (p.innerText || '').trim().length > 60; })
       .filter((p, i, a) => !a.some(q => q !== p && q.contains(p)))
       .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
     if (ps.length) out.lede = R(ps[0].getBoundingClientRect());
-    paraEls = ps.slice(0, 4); out.paras = paraEls.map(p => R(p.getBoundingClientRect()));
+    paraEls = ps.slice(0, 8); out.paras = paraEls.map(p => R(p.getBoundingClientRect()));   // 6–8 абзацев: новость ВСЕГДА листается вниз (владелец 29.11.2026)
     // дата/время публикации рядом с заголовком
     const ds = [...document.querySelectorAll('time, [datetime], [itemprop=datePublished], [class*=date], [class*=time], [class*=publish]')]
       .filter(e => { const r = e.getBoundingClientRect(); const t = (e.innerText || '').trim();
@@ -98,7 +98,7 @@ def shoot(page, item, out_dir):
     m = page.evaluate(JS_MEASURE, item.get("highlight", []))
     if not m["h1"]: raise RuntimeError("не нашёл заголовок")
     ends = [m["h1"]["y"] + m["h1"]["h"]] + [p["y"] + p["h"] for p in (m.get("paras") or [])]
-    H = int(min(max(ends) + 160, 3600))
+    H = int(min(max(ends) + 160, 5200))
     page.set_viewport_size({"width": VIEW["width"], "height": max(VIEW["height"], H)})
     page.evaluate("window.scrollTo(0, 0)"); page.wait_for_timeout(600); page.evaluate(JS_PREP)
     m = page.evaluate(JS_MEASURE, item.get("highlight", []))           # пересчёт после смены размера окна

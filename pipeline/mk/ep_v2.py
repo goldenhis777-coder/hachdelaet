@@ -252,19 +252,35 @@ def pill(im, text, t):
 
 
 # ---------------- новости ----------------
+# Владелец (25.11 и повторно 29.11.2026): новость ВСЕГДА листается вниз — заголовок с маркером → сразу плавная прокрутка
+# по тексту статьи до конца куска (и в стопке тоже). Статичная новость — брак.
+def news_full(nw, width): return nw.crop.shape[0] * width / nw.crop.shape[1]
+
+
+def scroll_prof(t, t0, t1):
+    """Плавная прокрутка от t0 до t1: мягкий старт, ровный ход, мягкая остановка."""
+    return smooth((t - t0) / max(0.4, t1 - t0))
+
+
 def r_news(seg, ctx, line, t0, T, spec):
     import news_card as N
     bg = ctx["bg"]
     if spec.get("stack"):
         items = [N.News(NEWSDIR, i, logo=spec.get("logo", True), top=spec.get("top", 50)) for i in spec["stack"]]; dirs = [(-1400, 200), (1400, -100), (0, 900)]
         step = min(1.3, (T - 1.2) / max(1, len(items)))
+        tgt = []
+        for i, nw in enumerate(items):                        # сколько листать каждую: ≥ 450 px, но не быстрее ~260 px/с
+            mx = max(1.0, news_full(nw, 1180) - 640); ts = 0.1 + i * step
+            px = min(mx, max(450, 260 * (T - ts - 0.9))) if spec.get("scroll") is None else spec["scroll"] * mx
+            tgt.append(min(1.0, px / mx))
+            if mx < 150: print(f"!! новость {spec['stack'][i]}: листать почти нечего ({mx:.0f} px) — переснять с 6–8 абзацами", flush=True)
         for k in range(int(round(T * FPS))):
             t = k / FPS; im = bg.copy()
             for i, nw in enumerate(items):
                 ts = 0.1 + i * step; u = (t - ts) / 0.5
                 if u <= 0: continue
-                scr = spec.get("scroll", 0.45) * smooth((t - ts - 1.0) / max(0.8, T - ts - 1.2))   # страница листается вниз
-                win, _, _, _ = N.window(nw, [ease_out((t - ts - 0.55) / 0.7), 0], 1180, 640, scr)
+                scr = tgt[i] * scroll_prof(t, ts + 0.9, T - 0.1)                       # страница листается вниз
+                win, _, _, _ = N.window(nw, [ease_out((t - ts - 0.55) / 0.7), ease_out((t - ts - 0.55 - T * 0.4) / 0.7)], 1180, 640, scr)
                 fx, fy = dirs[i]; e = ease_back(u)
                 cx = W / 2 + [-260, 230, 0][i] + fx * (1 - e); cy = H / 2 + [-150, -20, 140][i] + fy * (1 - e)
                 rot = [-5, 4, -1.5][i] + 10 * (1 - ease_out(u)) * (1 if i % 2 else -1)
@@ -272,15 +288,19 @@ def r_news(seg, ctx, line, t0, T, spec):
             yield im
         return
     nw = N.News(NEWSDIR, spec["id"], logo=spec.get("logo", True), top=spec.get("top", 50), side=spec.get("side", 50)); width, view_h = spec.get("width", 1400), spec.get("view_h", 800)
-    # маркер по заголовку сразу, прокрутка и маркер по тексту — к середине реплики. Владелец: новость ВСЕГДА листается вниз —
-    # есть вторая фраза → докручиваем до неё; нет → плавно листаем статью после маркера заголовка (spec "scroll" — доля, 0 — стоп)
-    two = nw.groups > 1; sc_to = N.scroll_to(nw, 1, width, view_h) if two else spec.get("scroll", 0.6)
-    tm = spec.get("t_body", max(1.6, T * 0.45))
+    full = news_full(nw, width)
+    if full - view_h < 450: view_h = int(max(420, min(view_h, full - 450)))   # короткая статья — окно ниже, чтобы прокрутка была
+    mx = max(1.0, full - view_h)
+    if mx < 150: print(f"!! новость {spec['id']}: листать почти нечего ({mx:.0f} px) — переснять с 6–8 абзацами", flush=True)
+    two = nw.groups > 1; s1 = N.scroll_to(nw, 1, width, view_h) if two else 0.0
+    ts, te = 1.0, T - 0.1                                     # маркер по заголовку 0,55–1,25 с, прокрутка сразу за ним до конца куска
+    px = min(mx, max(500, 300 * (te - ts))) if spec.get("scroll") is None else spec["scroll"] * mx
+    goal = max(px / mx, min(1.0, s1 + 260 / mx) if two else 0.0); goal = min(1.0, goal)
+    tm = next((k / FPS for k in range(int(T * FPS)) if goal * scroll_prof(k / FPS, ts, te) >= s1 - 0.02), ts) if two else T
     for k in range(int(round(T * FPS))):
         t = k / FPS; im = bg.copy()
-        p = [ease_out((t - 0.55) / 0.7), ease_out((t - tm - 0.3) / 0.8)]
-        sc = sc_to * (smooth((t - (tm - 1.2)) / 1.3) if two else smooth((t - 1.4) / max(1.0, T - 1.8)))
-        win, _, _, _ = N.window(nw, p, width, view_h, sc)
+        p = [ease_out((t - 0.55) / 0.7), ease_out((t - tm - 0.1) / 0.8)]
+        win, _, _, _ = N.window(nw, p, width, view_h, goal * scroll_prof(t, ts, te))
         u = t / 0.5; dy = 700 * (1 - ease_back(u)); rot = -4 * (1 - ease_out(u)) + 0.6
         N.put_win(im, win, W / 2, H / 2 + 10 + dy, rot=rot, scale=1 + 0.035 * ease_out(max(0, t - 0.5) / max(0.5, T - 0.5)))
         yield im
