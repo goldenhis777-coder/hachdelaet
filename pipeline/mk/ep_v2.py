@@ -344,6 +344,9 @@ def r_card(seg, ctx, line, t0, T, spec):
                     c = tuple(int(a + (b - a) * i / 99) for a, b in zip((225, 29, 46), (22, 163, 74)))
                     d.rectangle((x0 + (x1 - x0) * i / 100, y0, x0 + (x1 - x0) * (i + 1) / 100 + 1, y0 + 26), fill=c)
                 px = x0 + (x1 - x0) * v / 100; d.polygon([(px, y0 - 6), (px - 18, y0 - 34), (px + 18, y0 - 34)], fill=INK)
+        elif typ == "scheme":                                 # схема «как у Боша» (pipeline/mk/scheme.py, стиль №1 «Доска»)
+            import scheme as SC
+            im = SC.frame(bg, spec, t, T, icon_img)
         elif typ == "quiz":                                   # «угадай цифру»: вопрос и «?» → ответ ровно на слове озвучки
             rev = spec.get("_rev", T * 0.5)
             card_box(im, (360, 250, 1560, 830)); d = ImageDraw.Draw(im)
@@ -569,6 +572,9 @@ def pieces_of(ep, i, t0, n, spec, kind):
             if q.get(key):
                 st = dict(q[key]); at = st.get("at", 0.6)
                 st["_at"] = (word_time(ep, i, at) - tp) if isinstance(at, str) else float(at); q[key] = st
+        if q.get("type") == "scheme":                         # схемы: "at" у кружков/строк/колонок → время от начала куска
+            import scheme as SC
+            q = SC.resolve(json.loads(json.dumps(q)), lambda ln, w: word_time(ep, ln, w), i, tp)
         if q.get("type") == "quiz":
             rv = q.get("reveal")
             q["_rev"] = (word_time(ep, i, rv) - tp) if isinstance(rv, str) else float(rv if rv is not None else 99)
