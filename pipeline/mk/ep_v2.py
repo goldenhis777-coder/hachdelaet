@@ -316,10 +316,10 @@ def r_veo(seg, ctx, line, t0, T, spec):
     fps, dur = vfps(spec["clip"]); a = spec.get("start", 0.0); b = spec.get("end", dur)
     if b - a > T * 1.25: b = a + T * 1.1                      # короткий кусок: не ускоряем сценку, берём её начало
     frs = video_frames(spec["clip"], a, b - a); n = int(round(T * FPS)); rate = len(frs) / n   # растянуть/сжать под реплику
+    # Владелец 29.11.2026: сценка сразу в готовой жёлтой рамке — рамка не рисуется и кадр не «въезжает»: внимание на само видео.
     for k in range(n):
         t = k / FPS; fr = frs[min(len(frs) - 1, int(k * rate))]
-        u = ease_out(t / 0.45); sc = 1.0 - 0.14 * u
-        yield SF.v_yellow(fr, t, scale=sc, prog=ease_out((t - 0.25) / 0.7)) if t < 1.0 else SF.v_yellow(fr, t)
+        yield SF.v_yellow(fr, t)
 
 
 # ---------------- карточки ----------------
