@@ -1,0 +1,42 @@
+{
+ "out_dir": "samples/royal/mad01_cover",
+ "concurrency": 3,
+ "steps": [
+  {
+   "id": "m01_a",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/mad_host/mad_ref_bust.jpg"
+    ],
+    "prompt": "YouTube thumbnail, 16:9, high-end glossy 3D thumbnail style with strong contrast. In the center: the cartoon character from the reference image — keep exactly his face, hairstyle, skin tone and blue shirt, keep his 2D cartoon illustration style with clean outlines — shown from the chest up, large in frame, head in the upper middle, looking straight into the camera with a serious, slightly suspicious frown (eyebrows a bit lowered, lips pressed). With his hand on the left side of the frame he holds a modern smartphone towards the camera, tilted slightly: the phone screen shows a generic banking app in light theme with a balance in rubles and a short list of crypto assets with round coin icons: BTC (orange), ETH (purple), USDT (green); no bank name and no logos. Left side of the frame: a big glossy glowing blue 3D question mark at the lower left, floating 3D crypto coins (a gold Bitcoin coin, a silver Ethereum coin, a green coin) above it. Right side: a stack of official white document pages, slightly tilted, with the heading «Федеральный закон № 282-ФЗ» and «О цифровых валютах» and small body text, with a generic round blue seal (no coat of arms); behind the document, the Russian State Duma building lit in cool blue at night. Background: dark navy-blue tech space with glowing network lines, faint candlestick chart and soft bokeh. Shiny gold coins scattered along the very bottom edge. Cinematic blue rim light around the character, warm key light on the face. Keep the lower right quarter of the image relatively dark and uncluttered for a big headline that will be added later. No headline text, no other words, no exchange or bank logos, no watermark."
+   }
+  },
+  {
+   "id": "m01_b",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/mad_host/mad_ref_bust.jpg"
+    ],
+    "prompt": "YouTube thumbnail, 16:9, high-end glossy 3D thumbnail style with strong contrast. In the center: the cartoon character from the reference image — keep exactly his face, hairstyle, skin tone and blue shirt, keep his 2D cartoon illustration style with clean outlines — shown from the chest up, large in frame, head in the upper middle, looking straight into the camera with a serious, slightly suspicious frown (eyebrows a bit lowered, lips pressed). With his hand on the left side of the frame he holds a modern smartphone towards the camera, tilted slightly: the phone screen shows a generic banking app in light theme with a balance in rubles and a short list of crypto assets with round coin icons: BTC (orange), ETH (purple), USDT (green); no bank name and no logos. Left side of the frame: a big glossy glowing blue 3D question mark at the lower left, floating 3D crypto coins (a gold Bitcoin coin, a silver Ethereum coin, a green coin) above it. Right side: a stack of official white document pages, slightly tilted, with the heading «Федеральный закон № 282-ФЗ» and «О цифровых валютах» and small body text, with a generic round blue seal (no coat of arms); behind the document, the Russian State Duma building lit in cool blue at night. Background: dark navy-blue tech space with glowing network lines, faint candlestick chart and soft bokeh. Shiny gold coins scattered along the very bottom edge. Cinematic blue rim light around the character, warm key light on the face. Keep the lower right quarter of the image relatively dark and uncluttered for a big headline that will be added later. No headline text, no other words, no exchange or bank logos, no watermark. Variation: the phone is a bit bigger and closer to the camera, the character leans slightly forward."
+   }
+  },
+  {
+   "id": "m01_c",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/mad_host/mad_ref_bust.jpg"
+    ],
+    "prompt": "YouTube thumbnail, 16:9, high-end glossy 3D thumbnail style with strong contrast. In the center: the cartoon character from the reference image — keep exactly his face, hairstyle, skin tone and blue shirt, keep his 2D cartoon illustration style with clean outlines — shown from the chest up, large in frame, head in the upper middle, looking straight into the camera with a serious, slightly suspicious frown (eyebrows a bit lowered, lips pressed). With his hand on the left side of the frame he holds a modern smartphone towards the camera, tilted slightly: the phone screen shows a generic banking app in light theme with a balance in rubles and a short list of crypto assets with round coin icons: BTC (orange), ETH (purple), USDT (green); no bank name and no logos. Left side of the frame: a big glossy glowing blue 3D question mark at the lower left, floating 3D crypto coins (a gold Bitcoin coin, a silver Ethereum coin, a green coin) above it. Right side: a stack of official white document pages, slightly tilted, with the heading «Федеральный закон № 282-ФЗ» and «О цифровых валютах» and small body text, with a generic round blue seal (no coat of arms); behind the document, the Russian State Duma building lit in cool blue at night. Background: dark navy-blue tech space with glowing network lines, faint candlestick chart and soft bokeh. Shiny gold coins scattered along the very bottom edge. Cinematic blue rim light around the character, warm key light on the face. Keep the lower right quarter of the image relatively dark and uncluttered for a big headline that will be added later. No headline text, no other words, no exchange or bank logos, no watermark. Variation: his expression is more alarmed — one eyebrow raised, looking straight into the camera."
+   }
+  }
+ ]
+}

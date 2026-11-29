@@ -10,6 +10,9 @@ jobs:
           mkdir -p assets/fonts
           curl -sSfL -o assets/fonts/Montserrat-VF.ttf "https://github.com/google/fonts/raw/main/ofl/montserrat/Montserrat%5Bwght%5D.ttf"
           curl -sSfL -o assets/fonts/OFL.txt "https://github.com/google/fonts/raw/main/ofl/montserrat/OFL.txt"
+          curl -sSfL -o assets/fonts/Oswald-VF.ttf "https://github.com/google/fonts/raw/main/ofl/oswald/Oswald%5Bwght%5D.ttf"
+          curl -sSfL -o assets/fonts/Oswald-OFL.txt "https://github.com/google/fonts/raw/main/ofl/oswald/OFL.txt"
+          curl -sSfL -o assets/fonts/RobotoCondensed-VF.ttf "https://github.com/google/fonts/raw/main/ofl/robotocondensed/RobotoCondensed%5Bwght%5D.ttf"
           ls -la assets/fonts | sed 's/^/::notice::/'
           git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
-          git add assets/fonts && git commit -m "fonts: Montserrat (OFL)" && git pull --rebase && git push
+          git add assets/fonts && git commit -m "fonts: Montserrat, Oswald, Roboto Condensed (OFL)" && git pull --rebase && git push
