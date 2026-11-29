@@ -1,0 +1,161 @@
+{
+ "out_dir": "samples/tv_scene/mad_c01_konec",
+ "items": [
+  {
+   "id": "t_law",
+   "symbol": "KRAKEN:XBTUSD",
+   "interval": "D",
+   "range": "12M",
+   "view": {
+    "from": "2026-06-01",
+    "to": "last",
+    "left": 0.05,
+    "right": 0.88
+   },
+   "steps": [
+    {
+     "do": "hold",
+     "sec": 0.4
+    },
+    {
+     "do": "vline",
+     "at": "2026-09-01"
+    },
+    {
+     "do": "point",
+     "at": [
+      "2026-09-01",
+      "close"
+     ],
+     "sec": 0.8
+    },
+    {
+     "do": "hold",
+     "sec": 0.6
+    },
+    {
+     "do": "drift",
+     "dx": 50
+    },
+    {
+     "do": "away",
+     "x": 0.5,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "id": "t_october",
+   "symbol": "KRAKEN:XBTUSD",
+   "interval": "D",
+   "range": "12M",
+   "view": {
+    "from": "2026-09-10",
+    "to": "last",
+    "left": 0.05,
+    "right": 0.88
+   },
+   "steps": [
+    {
+     "do": "hold",
+     "sec": 0.3
+    },
+    {
+     "do": "vline",
+     "at": "2026-10-16"
+    },
+    {
+     "do": "vline",
+     "at": "2026-10-20"
+    },
+    {
+     "do": "vline",
+     "at": "2026-10-29"
+    },
+    {
+     "do": "measure",
+     "a": [
+      "2026-10-16",
+      "close"
+     ],
+     "b": [
+      "2026-10-29",
+      "close"
+     ],
+     "sec": 1.1,
+     "hold": 0.8
+    },
+    {
+     "do": "away",
+     "x": 0.5,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "id": "t_btc60",
+   "symbol": "KRAKEN:XBTUSD",
+   "interval": "D",
+   "range": "12M",
+   "view": {
+    "from": "2026-08-01",
+    "to": "last",
+    "left": 0.05,
+    "right": 0.85
+   },
+   "steps": [
+    {
+     "do": "hold",
+     "sec": 0.3
+    },
+    {
+     "do": "hline",
+     "price": 60000,
+     "x": 0.45
+    },
+    {
+     "do": "point",
+     "at": [
+      "last",
+      "close"
+     ],
+     "sec": 0.8
+    },
+    {
+     "do": "hold",
+     "sec": 0.6
+    },
+    {
+     "do": "away",
+     "x": 0.5,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "id": "t_usdrub",
+   "symbol": "FX_IDC:USDRUB",
+   "interval": "D",
+   "nomap": true,
+   "steps": [
+    {
+     "do": "hold",
+     "sec": 0.6
+    },
+    {
+     "do": "drift",
+     "dx": 60
+    },
+    {
+     "do": "hold",
+     "sec": 0.8
+    },
+    {
+     "do": "away",
+     "x": 0.6,
+     "y": 0.35
+    }
+   ]
+  }
+ ]
+}

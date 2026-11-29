@@ -1,0 +1,78 @@
+{
+ "out_dir": "samples/royal/mad01_veo2",
+ "concurrency": 3,
+ "steps": [
+  {
+   "id": "s_mail",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "Close-up of a hand holding a smartphone at night in a dark bedroom; the phone screen glows with a generic email app and a large red warning triangle icon in the middle; blanket and a bedside lamp softly out of focus. Cinematic photorealistic film still, 35mm, shallow depth of field, moody natural light, anonymous generic people, no celebrity. No text, no letters, no numbers, no readable screens, no real logos or brand names, no watermark."
+   }
+  },
+  {
+   "id": "s_bank",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "Interior of an ordinary modern bank branch in a Russian city: several people waiting in a queue with paper ticket numbers, a consultant behind a desk with a monitor, glass partitions, neutral green and grey interior, no logos on walls. Cinematic photorealistic film still, 35mm, shallow depth of field, moody natural light, anonymous generic people, no celebrity. No text, no letters, no numbers, no readable screens, no real logos or brand names, no watermark."
+   }
+  },
+  {
+   "id": "s_card",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "Close-up on a kitchen table: a plain dark bank card lying next to a smartphone whose screen glows deep red with a big white padlock symbol; a man's hand reaching for the phone; evening light. Cinematic photorealistic film still, 35mm, shallow depth of field, moody natural light, anonymous generic people, no celebrity. No text, no letters, no numbers, no readable screens, no real logos or brand names, no watermark."
+   }
+  },
+  {
+   "id": "s_servers",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "Long dark data-center corridor between server racks with rows of blinking blue and green status LEDs, cold blue light, slight haze, symmetrical perspective, a security camera on the ceiling. Cinematic photorealistic film still, 35mm, shallow depth of field, moody natural light, anonymous generic people, no celebrity. No text, no letters, no numbers, no readable screens, no real logos or brand names, no watermark."
+   }
+  },
+  {
+   "id": "s_gavel",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "Courtroom close-up: a wooden judge's gavel raised above the sound block on a desk with legal papers and a closed folder, dramatic side light, dark wood paneling in the background. Cinematic photorealistic film still, 35mm, shallow depth of field, moody natural light, anonymous generic people, no celebrity. No text, no letters, no numbers, no readable screens, no real logos or brand names, no watermark."
+   }
+  },
+  {
+   "id": "s_tax",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "Overhead-angle close-up of a desk with a calculator, printed tax forms with tables, a pen, reading glasses and a cup of coffee; a person's hands pressing calculator buttons; warm desk lamp light. Cinematic photorealistic film still, 35mm, shallow depth of field, moody natural light, anonymous generic people, no celebrity. No text, no letters, no numbers, no readable screens, no real logos or brand names, no watermark."
+   }
+  },
+  {
+   "id": "s_fork",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "Aerial drone view of a country road that forks into two directions in a misty autumn forest at dawn: the left road is lit by warm sunlight, the right road disappears into dark fog. Cinematic photorealistic film still, 35mm, shallow depth of field, moody natural light, anonymous generic people, no celebrity. No text, no letters, no numbers, no readable screens, no real logos or brand names, no watermark."
+   }
+  },
+  {
+   "id": "s_withdraw",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "A man in his thirties sitting at a laptop late at night in a dim room, nervously rubbing his forehead; the laptop shows a generic trading chart with red and green candlesticks; a round wall clock behind him shows almost midnight. Cinematic photorealistic film still, 35mm, shallow depth of field, moody natural light, anonymous generic people, no celebrity. No text, no letters, no numbers, no readable screens, no real logos or brand names, no watermark."
+   }
+  }
+ ]
+}
