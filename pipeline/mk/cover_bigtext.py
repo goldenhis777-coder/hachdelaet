@@ -34,20 +34,25 @@ def fit(text, max_w, start):
     return s
 
 
-def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("base"); ap.add_argument("out"); ap.add_argument("top"); ap.add_argument("bottom")
-    ap.add_argument("--cx", type=float, default=0.70); ap.add_argument("--w", type=float, default=0.56); ap.add_argument("--bottom_y", type=float, default=0.975)
-    ap.add_argument("--size", type=int, default=2560); ap.add_argument("--cap", type=float, default=0.23)
-    a = ap.parse_args()
-    im = Image.open(a.base).convert("RGB"); W = a.size; H = W * 9 // 16
-    sc = max(W / im.width, H / im.height); im = im.resize((int(im.width * sc + 0.5), int(im.height * sc + 0.5)), Image.LANCZOS)
-    x0, y0 = (im.width - W) // 2, (im.height - H) // 2; im = im.crop((x0, y0, x0 + W, y0 + H)).convert("RGBA")
-    # затемнение снизу справа — текст читается на любом фоне
+def darken(im, W, H):
     g = Image.new("L", (W, H), 0); d = ImageDraw.Draw(g)
     for k in range(60):
         d.ellipse((W * 0.30 - k * 6, H * 0.50 - k * 4, W * 1.25 + k * 6, H * 1.35 + k * 4), fill=int(2.2 * k))
     g = g.filter(ImageFilter.GaussianBlur(60)); dark = Image.new("RGBA", (W, H), (4, 8, 24, 255)); dark.putalpha(g.point(lambda v: int(v * 0.75)))
     im.alpha_composite(dark)
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("base"); ap.add_argument("out"); ap.add_argument("top"); ap.add_argument("bottom")
+    ap.add_argument("--cx", type=float, default=0.70); ap.add_argument("--w", type=float, default=0.56); ap.add_argument("--bottom_y", type=float, default=0.975)
+    ap.add_argument("--size", type=int, default=2560); ap.add_argument("--cap", type=float, default=0.23); ap.add_argument("--dark", action="store_true")
+    a = ap.parse_args()
+    im = Image.open(a.base).convert("RGB"); W = a.size; H = W * 9 // 16
+    sc = max(W / im.width, H / im.height); im = im.resize((int(im.width * sc + 0.5), int(im.height * sc + 0.5)), Image.LANCZOS)
+    x0, y0 = (im.width - W) // 2, (im.height - H) // 2; im = im.crop((x0, y0, x0 + W, y0 + H)).convert("RGBA")
+    # затемнение снизу справа (--dark) — по умолчанию ВЫКЛ: владелец 29.11 — «чёрная замазка делает фотку хуже»
+    if a.dark:
+        darken(im, W, H)
     maxw = int(W * a.w)
     cap = int(H * a.cap)                                   # не выше ~0,23 кадра: блок текста не налезает на лицо
     sb = fit(a.bottom, maxw, cap); st = min(sb, fit(a.top, maxw, cap))
