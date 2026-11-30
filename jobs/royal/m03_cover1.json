@@ -1,0 +1,54 @@
+{
+ "out_dir": "samples/royal/m03_cover1",
+ "concurrency": 2,
+ "steps": [
+  {
+   "id": "c1_hands",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/m02_cover4/ref_man.jpg"
+    ],
+    "prompt": "Create a dramatic YouTube thumbnail photo, 16:9 landscape. The man from the reference image is the hero: keep his identity exactly (same face, short grey hair, grey stubble beard, age). Big close-up in the CENTER of the frame, head and shoulders, his head about 55% of the frame height, placed in the upper-middle part; the bottom 26% of the frame must stay simple and dark (it will be covered by a text band later). He wears a dark charcoal blazer over a black t-shirt. His face shows real fear and shock: eyes wide open, eyebrows raised, teeth clenched in a tense grimace, both hands clasped together tightly in front of his chin. Background: very dark red-black studio, a huge glowing red crashing price chart with falling red candlesticks and red curved lines going down behind him, big glowing red numbers \"-56%\" on the left side and \"-85%\" on the right side, slightly blurred, like the background of a crypto news thumbnail, two glossy red coins with a white bitcoin symbol floating on the right side, strong red rim light on his hair and shoulders, cinematic, high contrast, sharp face, realistic natural skin texture, photorealistic. No other text or letters anywhere except the two red numbers. No watermark, no logos."
+   }
+  },
+  {
+   "id": "c2_head",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/m02_cover4/ref_man.jpg"
+    ],
+    "prompt": "Create a dramatic YouTube thumbnail photo, 16:9 landscape. The man from the reference image is the hero: keep his identity exactly (same face, short grey hair, grey stubble beard, age). Big close-up in the CENTER of the frame, head and shoulders, his head about 55% of the frame height, placed in the upper-middle part; the bottom 26% of the frame must stay simple and dark (it will be covered by a text band later). He wears a dark charcoal blazer over a black t-shirt. He is shocked and panicking: eyes wide open, mouth open, both hands grabbing the sides of his head. Background: very dark red-black studio, a huge glowing red crashing price chart with falling red candlesticks and red curved lines going down behind him, big glowing red numbers \"-56%\" on the left side and \"-85%\" on the right side, slightly blurred, like the background of a crypto news thumbnail, two glossy red coins with a white bitcoin symbol floating on the right side, strong red rim light on his hair and shoulders, cinematic, high contrast, sharp face, realistic natural skin texture, photorealistic. No other text or letters anywhere except the two red numbers. No watermark, no logos."
+   }
+  },
+  {
+   "id": "c3_stern",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/m02_cover4/ref_man.jpg"
+    ],
+    "prompt": "Create a dramatic YouTube thumbnail photo, 16:9 landscape. The man from the reference image is the hero: keep his identity exactly (same face, short grey hair, grey stubble beard, age). Big close-up in the CENTER of the frame, head and shoulders, his head about 55% of the frame height, placed in the upper-middle part; the bottom 26% of the frame must stay simple and dark (it will be covered by a text band later). He wears a dark charcoal blazer over a black t-shirt. He looks straight into the camera with a very serious, stern, worried look, slightly frowning, lips pressed, like he is warning the viewer about danger. Background: very dark red-black studio, a huge glowing red crashing price chart with falling red candlesticks and red curved lines going down behind him, big glowing red numbers \"-56%\" on the left side and \"-85%\" on the right side, slightly blurred, like the background of a crypto news thumbnail, two glossy red coins with a white bitcoin symbol floating on the right side, strong red rim light on his hair and shoulders, cinematic, high contrast, sharp face, realistic natural skin texture, photorealistic. No other text or letters anywhere except the two red numbers. No watermark, no logos."
+   }
+  },
+  {
+   "id": "c4_point",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/m02_cover4/ref_man.jpg"
+    ],
+    "prompt": "Create a dramatic YouTube thumbnail photo, 16:9 landscape. The man from the reference image is the hero: keep his identity exactly (same face, short grey hair, grey stubble beard, age). Big close-up in the CENTER of the frame, head and shoulders, his head about 55% of the frame height, placed in the upper-middle part; the bottom 26% of the frame must stay simple and dark (it will be covered by a text band later). He wears a dark charcoal blazer over a black t-shirt. He is shocked, eyes wide open, mouth slightly open, and points down with his index finger towards the bottom of the frame. Background: very dark red-black studio, a huge glowing red crashing price chart with falling red candlesticks and red curved lines going down behind him, big glowing red numbers \"-56%\" on the left side and \"-85%\" on the right side, slightly blurred, like the background of a crypto news thumbnail, two glossy red coins with a white bitcoin symbol floating on the right side, strong red rim light on his hair and shoulders, cinematic, high contrast, sharp face, realistic natural skin texture, photorealistic. No other text or letters anywhere except the two red numbers. No watermark, no logos."
+   }
+  }
+ ]
+}
