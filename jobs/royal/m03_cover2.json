@@ -1,0 +1,54 @@
+{
+ "out_dir": "samples/royal/m03_cover2",
+ "concurrency": 2,
+ "steps": [
+  {
+   "id": "d1_hands",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/m02_cover4/ref_man.jpg"
+    ],
+    "prompt": "Create a dramatic, high-quality YouTube thumbnail photo, 16:9 landscape. The man from the reference image is the hero: keep his identity EXACTLY (the same face shape, eyes, nose, short grey hair, grey stubble beard, age) — it must be clearly the same person. Close-up in the CENTER of the frame, head and upper chest, his head about 50% of the frame height, placed in the upper-middle part of the frame; the bottom 22% of the frame stays simple and dark (a text plate will be placed there later), nothing important there. He wears a dark charcoal blazer over a black t-shirt. His face shows real fear and shock: eyes wide open, eyebrows raised, teeth clenched in a tense grimace, both fists pressed together in front of his chin. IMAGE QUALITY: tack-sharp focus on his face and eyes, crisp detailed natural skin texture, clean bright soft studio key light on his face from the front-left, the face is well lit and clearly visible, no red haze, no glow and no blur over the face or body, like a professional photo shot on an 85mm lens at f/5.6, 8k detail. Background (behind him, slightly out of focus): very dark red-black studio, a big glowing red crashing price chart with falling red candlesticks and red curved lines going down, big glowing red numbers \"-56%\" in the upper-left area and \"-85%\" in the upper-right area, two glossy red coins with a white bitcoin symbol on the right side, subtle red rim light on his hair and shoulders only. High contrast, cinematic, photorealistic. No other text or letters anywhere except the two red numbers. No watermark, no logos."
+   }
+  },
+  {
+   "id": "d2_head",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/m02_cover4/ref_man.jpg"
+    ],
+    "prompt": "Create a dramatic, high-quality YouTube thumbnail photo, 16:9 landscape. The man from the reference image is the hero: keep his identity EXACTLY (the same face shape, eyes, nose, short grey hair, grey stubble beard, age) — it must be clearly the same person. Close-up in the CENTER of the frame, head and upper chest, his head about 50% of the frame height, placed in the upper-middle part of the frame; the bottom 22% of the frame stays simple and dark (a text plate will be placed there later), nothing important there. He wears a dark charcoal blazer over a black t-shirt. He is shocked and panicking: eyes wide open, mouth open in shock, both hands grabbing the sides of his head. IMAGE QUALITY: tack-sharp focus on his face and eyes, crisp detailed natural skin texture, clean bright soft studio key light on his face from the front-left, the face is well lit and clearly visible, no red haze, no glow and no blur over the face or body, like a professional photo shot on an 85mm lens at f/5.6, 8k detail. Background (behind him, slightly out of focus): very dark red-black studio, a big glowing red crashing price chart with falling red candlesticks and red curved lines going down, big glowing red numbers \"-56%\" in the upper-left area and \"-85%\" in the upper-right area, two glossy red coins with a white bitcoin symbol on the right side, subtle red rim light on his hair and shoulders only. High contrast, cinematic, photorealistic. No other text or letters anywhere except the two red numbers. No watermark, no logos."
+   }
+  },
+  {
+   "id": "d3_stern",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/m02_cover4/ref_man.jpg"
+    ],
+    "prompt": "Create a dramatic, high-quality YouTube thumbnail photo, 16:9 landscape. The man from the reference image is the hero: keep his identity EXACTLY (the same face shape, eyes, nose, short grey hair, grey stubble beard, age) — it must be clearly the same person. Close-up in the CENTER of the frame, head and upper chest, his head about 50% of the frame height, placed in the upper-middle part of the frame; the bottom 22% of the frame stays simple and dark (a text plate will be placed there later), nothing important there. He wears a dark charcoal blazer over a black t-shirt. He looks straight into the camera with a very serious, stern, worried look, slightly frowning, lips pressed, like he is warning the viewer about danger. IMAGE QUALITY: tack-sharp focus on his face and eyes, crisp detailed natural skin texture, clean bright soft studio key light on his face from the front-left, the face is well lit and clearly visible, no red haze, no glow and no blur over the face or body, like a professional photo shot on an 85mm lens at f/5.6, 8k detail. Background (behind him, slightly out of focus): very dark red-black studio, a big glowing red crashing price chart with falling red candlesticks and red curved lines going down, big glowing red numbers \"-56%\" in the upper-left area and \"-85%\" in the upper-right area, two glossy red coins with a white bitcoin symbol on the right side, subtle red rim light on his hair and shoulders only. High contrast, cinematic, photorealistic. No other text or letters anywhere except the two red numbers. No watermark, no logos."
+   }
+  },
+  {
+   "id": "d4_point",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/m02_cover4/ref_man.jpg"
+    ],
+    "prompt": "Create a dramatic, high-quality YouTube thumbnail photo, 16:9 landscape. The man from the reference image is the hero: keep his identity EXACTLY (the same face shape, eyes, nose, short grey hair, grey stubble beard, age) — it must be clearly the same person. Close-up in the CENTER of the frame, head and upper chest, his head about 50% of the frame height, placed in the upper-middle part of the frame; the bottom 22% of the frame stays simple and dark (a text plate will be placed there later), nothing important there. He wears a dark charcoal blazer over a black t-shirt. He is shocked, eyes wide open, mouth slightly open, and points down with his index finger; his hand is at chest level, clearly visible. IMAGE QUALITY: tack-sharp focus on his face and eyes, crisp detailed natural skin texture, clean bright soft studio key light on his face from the front-left, the face is well lit and clearly visible, no red haze, no glow and no blur over the face or body, like a professional photo shot on an 85mm lens at f/5.6, 8k detail. Background (behind him, slightly out of focus): very dark red-black studio, a big glowing red crashing price chart with falling red candlesticks and red curved lines going down, big glowing red numbers \"-56%\" in the upper-left area and \"-85%\" in the upper-right area, two glossy red coins with a white bitcoin symbol on the right side, subtle red rim light on his hair and shoulders only. High contrast, cinematic, photorealistic. No other text or letters anywhere except the two red numbers. No watermark, no logos."
+   }
+  }
+ ]
+}
