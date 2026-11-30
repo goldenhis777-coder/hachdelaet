@@ -1,0 +1,62 @@
+name: ref
+# Ролики-ориентиры конкурентов для разбора монтажа (зум, звуки, переходы). Только для внутреннего разбора — не публикуем.
+# jobs/ref/<name>.json: {"urls": ["https://youtu.be/..."], "channel": "@cryptobosh", "latest": 2, "height": 480}
+# Результат: ветка media/ref-<run> с ref/<id>_NN.mp4 (куски по 5 мин) и ref/<id>.m4a (звук целиком), ref/<id>.json (метаданные).
+on:
+  push:
+    paths: ["jobs/ref/**"]
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  ref:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y ffmpeg >/dev/null
+          python3 -m pip install -q -U --pre "yt-dlp[default]"
+          yt-dlp --version
+      - name: Download
+        run: |
+          mkdir -p ref
+          python3 - <<'PY'
+          import glob, json, subprocess, os
+          CL = ["default", "tv,web_safari", "mweb", "ios", "android_vr"]
+          def yt(args):
+              for c in CL:
+                  ex = [] if c == "default" else ["--extractor-args", f"youtube:player_client={c}"]
+                  r = subprocess.run(["yt-dlp", "--no-progress", "--retries", "3"] + ex + args, capture_output=True, text=True)
+                  if r.returncode == 0: return r.stdout
+                  print("::warning::", c, (r.stderr or "")[-400:])
+              return None
+          for jf in sorted(glob.glob("jobs/ref/*.json")):
+              job = json.load(open(jf)); urls = list(job.get("urls", [])); h = job.get("height", 480)
+              if job.get("channel"):
+                  out = yt(["--flat-playlist", "--playlist-end", str(job.get("latest", 2)), "--print", "%(id)s\t%(title)s",
+                            f"https://www.youtube.com/{job['channel']}/videos"])
+                  for ln in (out or "").splitlines():
+                      vid, _, title = ln.partition("\t"); print("::notice::latest", vid, title)
+                      urls.append(f"https://youtu.be/{vid}")
+              for u in urls:
+                  vid = u.rstrip("/").split("/")[-1].split("=")[-1][:11]
+                  if glob.glob(f"ref/{vid}*"): continue
+                  info = yt(["--skip-download", "--print", "%(.{id,title,duration,upload_date,view_count,channel})j", u])
+                  if info: open(f"ref/{vid}.json", "w").write(info)
+                  yt(["-f", "ba[ext=m4a]/ba", "-o", f"ref/{vid}.%(ext)s", u])
+                  yt(["-f", f"bv*[height<={h}][ext=mp4]/bv*[height<={h}]", "-o", f"ref/{vid}_v.%(ext)s", u])
+                  v = (glob.glob(f"ref/{vid}_v.*") or [None])[0]
+                  if not v: print("::warning::видео не скачалось:", u); continue
+                  subprocess.run(["ffmpeg", "-v", "error", "-i", v, "-c", "copy", "-f", "segment", "-segment_time", "300",
+                                  "-reset_timestamps", "1", f"ref/{vid}_%02d.mp4"], check=True)
+                  os.remove(v); print("::notice::", vid, sorted(glob.glob(f"ref/{vid}*")))
+          PY
+          ls -la ref
+      - name: Push media branch
+        run: |
+          shopt -s nullglob; f=(ref/*)
+          [ ${#f[@]} -eq 0 ] && { echo "::error::ничего не скачалось"; exit 1; }
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          b=media/ref-${{ github.run_id }}; git checkout -q --orphan "$b"; git rm -rq --cached . >/dev/null; git add -f "${f[@]}"; git commit -q -m "ref videos"
+          git push -q origin "$b"; echo "::notice::ref → $b (${#f[@]} шт.)"
