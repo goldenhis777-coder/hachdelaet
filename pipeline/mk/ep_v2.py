@@ -109,10 +109,12 @@ class Host:
             im = Image.open(src).convert("RGB")
             self.photo = np.asarray(im.resize((W, H), Image.LANCZOS))
 
-    def frames(self, line, t0, n, zoom=1.0):
-        """n кадров ведущего для времени ролика t0.. (сек), зум по центру лица (лицо — середина кадра по x)."""
+    def frames(self, line, t0, n, zoom=1.0, zfun=None):
+        """n кадров ведущего для времени ролика t0.. (сек), зум по центру лица (лицо — середина кадра по x).
+        zfun(k) → зум кадра k (планы «общий/средний/крупный», host_shots); без него — старый медленный наезд."""
+        zf = zfun or (lambda k: zoom * (1 + 0.02 * k / max(1, n)))
         if self.photo is not None:
-            return (zoom_center(self.photo, zoom * (1 + 0.025 * k / max(1, n))) for k in range(n))   # медленный наезд
+            return (zoom_center(self.photo, zf(k)) for k in range(n))
         # кусок HeyGen по ВРЕМЕНИ (в HeyGen генерируется только то, что в кадре — куски могут быть внутри реплики)
         c = next((c for c in self.cuts if c["ep_t0"] - 0.08 <= t0 and t0 + n / FPS <= c["ep_t1"] + 0.08), None)
         if c is None:
@@ -122,16 +124,23 @@ class Host:
         ft = c["file_t0"] + (t0 - c["ep_t0"]) + off
         rd = Reader(self.mp4, ft, n / FPS + 0.2)
         def gen():
-            for k in range(n): yield zoom_center(rd.get(k), zoom * (1 + 0.02 * k / max(1, n)))
+            for k in range(n): yield zoom_center(rd.get(k), zf(k))
             rd.close()
         return gen()
 
 
-def zoom_center(a, z, cy=0.42):
+FACE = (0.5, 0.37)          # центр лица Седого в кадре HeyGen (MediaPipe, №3: x 0,49–0,51, y 0,35–0,38; макушка 0,08)
+
+
+def zoom_center(a, z, cy=None, cx=None):
+    """Зум с неподвижной точкой в центре лица: лицо растёт на месте, не уезжает."""
+    cx = FACE[0] if cx is None else cx; cy = FACE[1] if cy is None else cy
     if z <= 1.0005: out = a
     else:
-        h, w = a.shape[:2]; cw, ch = int(w / z), int(h / z); x0 = (w - cw) // 2; y0 = int(min(h - ch, max(0, h * cy - ch * cy)))
-        out = cv2.resize(a[y0:y0 + ch, x0:x0 + cw], (W, H), interpolation=cv2.INTER_LINEAR)
+        h, w = a.shape[:2]; cw, ch = w / z, h / z
+        x0 = min(w - cw, max(0.0, w * cx * (1 - 1 / z))); y0 = min(h - ch, max(0.0, h * cy * (1 - 1 / z)))
+        M = np.float32([[z * W / w, 0, -x0 * z * W / w], [0, z * H / h, -y0 * z * H / h]])   # субпиксельно: плавный наезд без дрожи
+        out = cv2.warpAffine(a, M, (W, H), flags=cv2.INTER_CUBIC if z > 1.08 else cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     return (out.astype(np.float32) * (1 - _grad)).clip(0, 255).astype(np.uint8)
 
 
@@ -180,14 +189,60 @@ def tg_card():
     return c
 
 
+ZOOMS = (1.0, 1.15, 1.3)                  # планы ведущего: общий / средний / крупный (крупный — макушка у верхнего края)
+SHOT_ORDER = (0, 1, 0, 2, 1, 2)           # соседние планы всегда разные; поровну общих, средних и крупных
+
+
+def _ss(u): u = min(max(u, 0.0), 1.0); return u * u * (3 - 2 * u)
+
+
+def host_shots(words, t0, T, app, small=False, j0=0, last=None):
+    """Планы ведущего внутри куска (владелец 30.11.2026: «у Боша персонаж отдаляется/приближается на монтаже, чтоб поинтереснее»).
+    Режем по паузам и концам фраз каждые 2–5 с; смена плана через раз — резкая (punch-in на склейке) и плавная (наезд/отъезд 0,5 с,
+    начинается в паузе). Внутри плана — лёгкий наезд +1,5 %. small — только общий/средний (карточка Telegram, слова за головой).
+    j0 — сколько планов уже было в этом выходе ведущего, last — план, которым закончился прошлый кусок (новый начинается с другого).
+    → (zfun(k) зум кадра k, кадры резких смен, [(t, план, плавно?)] для проверки)."""
+    ws = [w for w in words if t0 + 0.05 < w["start"] < t0 + T - 0.3]; cands = []
+    for a, b in zip(ws, ws[1:]):
+        gap = b["start"] - a["end"]; p = a["word"].rstrip()[-1:]
+        if gap >= 0.12 or p in ".!?…:;,—":
+            cands.append((b["start"] - t0 - 0.05, gap + (0.45 if p in ".!?…" else 0.15 if p else 0)))
+    cuts = []; cur = 0.0
+    while T - cur > 4.0:
+        win = [(c, sc) for c, sc in cands if cur + 2.0 <= c <= min(cur + 5.0, T - 1.6)]
+        if not win: break
+        cur = max(win, key=lambda x: x[1] - 0.08 * abs(x[0] - (cur + 3.3)))[0]; cuts.append(cur)
+    lv = []
+    for j in range(len(cuts) + 1):
+        c = SHOT_ORDER[(app * 3 + j0 + j) % len(SHOT_ORDER)]
+        if small and c == 2: c = 1
+        if c == last: c = (1 - c) if small else (c + 1) % 3
+        lv.append(c); last = c
+    bd = [0.0] + cuts + [T]; sm = [j % 2 == 1 for j in range(len(lv))]
+    def base(j, t): return ZOOMS[lv[j]] * (1 + 0.015 * _ss((t - bd[j]) / max(0.5, bd[j + 1] - bd[j])))
+    def z(t):
+        j = max([i for i in range(len(lv)) if bd[i] <= t] or [0])
+        if j + 1 < len(lv) and sm[j + 1] and t >= bd[j + 1] - 0.15:
+            u = _ss((t - bd[j + 1] + 0.15) / 0.5); return base(j, t) + (base(j + 1, bd[j + 1]) - base(j, t)) * u
+        if j >= 1 and sm[j] and t < bd[j] + 0.35:
+            a = base(j - 1, bd[j]); u = _ss((t - bd[j] + 0.15) / 0.5); return a + (base(j, t) - a) * u
+        return base(j, t)
+    hard = {int(round(c * FPS)) for j, c in enumerate(cuts, 1) if not sm[j]}
+    return (lambda k: z(k / FPS)), hard, [(round(b, 2), lv[j], sm[j]) for j, b in enumerate(bd[:-1])]
+
+
 def r_host(seg, ctx, line, t0, T, spec, appearance):
-    n = int(round(T * FPS)); zoom = (1.0, 1.1)[spec.get("app", appearance) % 2]      # app — зум как у исходного выхода (respeak)
-    frs = ctx["host"].frames(line, t0, n, zoom); sg = ctx["seg"]
+    n = int(round(T * FPS)); app = spec.get("app", appearance)          # app — как у исходного выхода (respeak)
+    need_mask = _need_mask(spec)
+    zfun, hard = None, set()
+    if ctx.get("hmask") is None and ctx.get("words") is not None and spec.get("shots", True):
+        j0, last = spec.get("_prev", (0, None)); zfun, hard, _ = host_shots(ctx["words"], t0, T, app, need_mask, j0, last)
+    frs = ctx["host"].frames(line, t0, n, (1.0, 1.1)[app % 2], zfun); sg = ctx["seg"]
     if sg is not None: sg.prev = None
-    need_mask = bool(spec.get("behind") or spec.get("tg") or spec.get("side"))
     tgc = tg_card() if spec.get("tg") else None
     for k, fr in enumerate(frs):
         t = k / FPS; im = Image.fromarray(fr).convert("RGBA")
+        if sg is not None and k in hard: sg.prev = None            # резкая смена плана — маску не тянуть с прошлого кадра
         if need_mask:
             m = ctx["hmask"] if ctx.get("hmask") is not None else sg(fr)   # Мэд (мульт): MediaPipe его не видит → статичная маска
             if spec.get("behind"): behind_words(im, m, t, spec["behind"], T)
@@ -204,12 +259,10 @@ def r_host(seg, ctx, line, t0, T, spec, appearance):
 
 
 # ---------------- TradingView ----------------
-def r_tv(seg, ctx, line, t0, T, spec):
-    rec = os.path.join(TVDIR, spec["rec"] + ".mp4"); meta = json.load(open(os.path.join(TVDIR, spec["rec"] + ".json"), encoding="utf-8"))
-    cur = meta["cursor"]; clip = meta["clip_css"]; nrec = meta["frames"]; n = int(round(T * FPS))
-    # подгонка под реплику: длиннее — ускоряем (до 1.8×); короче — паузы между шагами (экран в этот момент неподвижен)
+def tv_fmap(meta, n):
+    """Кадр записи для каждого кадра куска: длиннее — ускоряем (до 1.8×); короче — паузы между шагами."""
+    nrec = meta["frames"]; last = nrec - 1
     sp = min(1.8, max(1.0, (nrec - 1) / max(1, n - 8)))
-    rd = Reader(rec); last = nrec - 1
     fmap = [min(last, int(j * sp)) for j in range(n)]
     if nrec < n:
         cuts = [st["f1"] for st in meta["log"] if "f1" in st and st.get("do") not in ("hold",)][:-1]   # после каждого шага
@@ -218,6 +271,14 @@ def r_tv(seg, ctx, line, t0, T, spec):
             fmap.append(f)
             if f in cuts: fmap += [f] * per
         fmap += [nrec - 1] * (n - len(fmap)); fmap = [min(last, f) for f in fmap[:n]]
+    return fmap
+
+
+def r_tv(seg, ctx, line, t0, T, spec):
+    rec = os.path.join(TVDIR, spec["rec"] + ".mp4"); meta = json.load(open(os.path.join(TVDIR, spec["rec"] + ".json"), encoding="utf-8"))
+    cur = meta["cursor"]; clip = meta["clip_css"]; nrec = meta["frames"]; n = int(round(T * FPS))
+    # подгонка под реплику: длиннее — ускоряем (до 1.8×); короче — паузы между шагами (экран в этот момент неподвижен)
+    rd = Reader(rec); last = nrec - 1; fmap = tv_fmap(meta, n)
     cs = cursor_sprite(46); k = W / clip["width"]; ripple = []
     for j in range(n):
         t = j / FPS; fi = fmap[j]; view = Image.fromarray(rd.get(fi)).convert("RGBA")
@@ -469,6 +530,77 @@ def icon_img(name, h):
     im = im.convert("RGBA"); im = im.resize((max(1, int(im.width * h / im.height)), h), Image.LANCZOS); _icons[k] = im; return im
 
 
+# ---------------- звуки монтажа (pipeline/mk/sfx.py) ----------------
+# Владелец 30.11.2026: «у Боша на схемах какой-то звук бывает». Звук на каждое событие анимации: появление элемента — поп
+# (чуть выше с каждым следующим), клик курсора — клик мыши, галочка — «дзынь», крестик — «ошибка», цифры набегают — тики,
+# штамп — удар, вход схемы/карточки/новости — свуш, слова на ведущем выпрыгивают — поп. Всё тихо, под голосом.
+def piece_sfx(kind, tp, Tp, ps):
+    ev = []
+    def add(t, k, db=0.0, p=1.0, pan=0.0):
+        if -0.3 <= t <= Tp - 0.05: ev.append({"t": tp + t, "k": k, "db": db, "p": p, "pan": pan})
+    def pops(ts, db=0.0):
+        last = -9
+        for j, t in enumerate(sorted(ts)):
+            if t - last >= 0.16: add(t, "pop", db, 1.0 + 0.06 * min(j, 6)); last = t
+    if kind == "card":
+        typ = ps.get("type")
+        if typ == "scheme":
+            import scheme as SC
+            SC.TRACE = []
+            try: SC.frame(Image.new("RGBA", (W, H)), ps, max(0.0, Tp - 1 / FPS), Tp, icon_img)
+            finally: tr, SC.TRACE = SC.TRACE, None
+            big = {"click": ("click", -1), "check": ("ding", -2), "cross": ("error", 0), "ring": ("pop", -2)}
+            special = sorted({round(t, 2): (k, kw) for k, t, kw in tr if k in big}.items())
+            for t, (k, kw) in special:
+                snd, db = big[k]; add(t + (0.0 if k != "ring" else 0.05), snd, db, 0.8 if k == "ring" else 1.0)
+            sp = [t for t, _ in special]
+            els = sorted({round(t, 2) for k, t, kw in tr if k == "el" and t > 0.3 and all(abs(t - x) > 0.15 for x in sp)})
+            pops(els)
+            for t in sorted({round(t, 2) for k, t, kw in tr if k == "cam" and kw.get("z") is not None and t > 0.4}):
+                add(t - 0.2, "whoosh_dn", -9)
+        elif typ == "big":
+            add(0.15, "pop", 0)
+            if spec_num(ps.get("from")) != spec_num(ps.get("to")):
+                N = 10
+                for i in range(1, N + 1): add(0.15 + 0.9 * (1 - (1 - i / N) ** (1 / 3)), "tick", -2)
+            if ps.get("sub"): add(1.0, "pop", -3, 0.85)
+        elif typ == "quiz":
+            add(0.05, "pop", -1); add(ps.get("_rev", 99), "ding", -1)
+        elif typ == "list":
+            items = ps["items"]; done = ps.get("done", 0); gap = min(1.1, (Tp - 1.0) / max(1, len(items) - done))
+            pops([0.2 + (i - done) * gap for i in range(done, len(items))])
+        elif typ == "grid":
+            nn = len(ps["items"]); pops([0.15 + i * min(0.55, (Tp - 1.2) / nn) + 0.12 for i in range(nn)])
+        elif typ == "say":
+            pops([0.15 + 0.35 * j + 0.05 for j in range(len(ps["lines"]))])
+            if ps.get("strike") is not None: add(0.15 + 0.35 * ps["strike"] + 0.8, "whoosh", -8)
+    elif kind == "tv":
+        meta = json.load(open(os.path.join(TVDIR, ps["rec"] + ".json"), encoding="utf-8")); cur = meta["cursor"]
+        seen = set()
+        for j, fi in enumerate(tv_fmap(meta, int(round(Tp * FPS)))):
+            if fi < len(cur) and cur[fi][2] and (fi == 0 or not cur[fi - 1][2]) and fi not in seen:
+                seen.add(fi); add(j / FPS, "click", -4)
+    elif kind == "host" and ps.get("front"):
+        pops([0.25 + 0.3 * j for j in range(len(ps["front"]))], db=-3)
+    if ps.get("stamp"): add(ps["stamp"]["_at"] + 0.16, "thud", -2)
+    return ev
+
+
+def spec_num(x):
+    try: return float(x)
+    except (TypeError, ValueError): return None
+
+
+def sfx_events(ep):
+    """Все звуки ролика: события кусков + свуш на входе схемы/карточки/новости."""
+    L, mont, plan, fb, app = load(ep); ev = []
+    for i, m in enumerate(mont):
+        for pk, tp, np_, ps in pieces_of(ep, i, fb[i] / FPS, fb[i + 1] - fb[i], plan.get(i, {}), m["kind"]):
+            if pk in ("card", "news") and tp > 0.5: ev.append({"t": tp - 0.24, "k": "whoosh", "db": -4, "pan": 0.0})
+            ev += piece_sfx(pk, tp, np_ / FPS, ps)
+    return sorted(ev, key=lambda e: e["t"])
+
+
 # ---------------- сборка ----------------
 def load(ep):
     res = json.load(open(os.path.join(ep, "audio", "result_final.json"))); mont = json.load(open(os.path.join(ep, "montage.json")))
@@ -586,15 +718,33 @@ def pieces_of(ep, i, t0, n, spec, kind):
     return out
 
 
+def _need_mask(ps): return bool(ps.get("behind") or ps.get("tg") or ps.get("side"))
+
+
+def host_prev(ep, mont, plan, fb, app, words, i, tp):
+    """(сколько планов было, последний план) в этом выходе ведущего до куска (i, tp) — планы идут сквозной чередой по репликам."""
+    j = i
+    while j > 0 and mont[j - 1]["kind"] == "host" and app[j - 1] == app[i]: j -= 1
+    k, last = 0, None
+    for jj in range(j, i + 1):
+        for pk, tq, nq, ps in pieces_of(ep, jj, fb[jj] / FPS, fb[jj + 1] - fb[jj], plan.get(jj, {}), mont[jj]["kind"]):
+            if pk != "host": continue
+            if jj == i and tq >= tp - 1e-6: return k, last
+            sh = host_shots(words, tq, nq / FPS, ps.get("app", app[jj]), _need_mask(ps), k, last)[2]; k += len(sh); last = sh[-1][1]
+    return k, last
+
+
 def render_seg(args):
     ep, out_dir, i = args
     set_dirs(ep)
     L, mont, plan, fb, app = load(ep)
     n = fb[i + 1] - fb[i]; T = n / FPS; t0 = fb[i] / FPS; kind = mont[i]["kind"]; spec = plan.get(i, {})
     pcs = pieces_of(ep, i, t0, n, spec, kind)
+    words = json.load(open(os.path.join(ep, "audio", "result_final.json")))["words"]
+    pcs = [(pk, tp, np_, dict(ps, _prev=host_prev(ep, mont, plan, fb, app, words, i, tp)) if pk == "host" else ps) for pk, tp, np_, ps in pcs]
     hmask = host_mask(ep)
     ctx = {"bg": B.background(brand(ep)), "host": Host(ep), "seg": Seg() if any(k == "host" for k, *_ in pcs) and hmask is None else None,
-           "hmask": hmask}
+           "hmask": hmask, "words": words}
     out = os.path.join(out_dir, f"seg_{i:03d}.mp4")
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                             "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
@@ -630,6 +780,11 @@ def final(ep, out_dir):
         k = nin; nin += 1; ms = int(tp * 1000)
         ins += ["-ss", f"{spec.get('start', 0):.2f}", "-i", spec["clip"]]
         fl.append(f"[{k}:a]atrim=0:{T:.2f},afade=t=in:d=0.3,afade=t=out:st={max(0, T - 0.6):.2f}:d=0.6,volume=0.16,adelay={ms}|{ms}[s{k}]"); mix.append(f"[s{k}]")
+    if "--no-sfx" not in sys.argv:                          # звуки монтажа (sfx.py) — отдельной дорожкой под голосом
+        import sfx as SX
+        ev = sfx_events(ep); wav = os.path.join(out_dir, "sfx.wav")
+        SX.write_wav(wav, SX.render(ev, fb[-1] / FPS, float(os.environ.get("SFX_DB", "0")))); print(f"звуки: {len(ev)} шт. → {wav}")
+        k = nin; nin += 1; ins += ["-i", wav]; fl.append(f"[{k}:a]aformat=sample_rates=48000:channel_layouts=stereo[x{k}]"); mix.append(f"[x{k}]")
     fc = ";".join(fl + [f"{''.join(mix)}amix=inputs={len(mix)}:normalize=0:duration=first,alimiter=limit=0.95[a]"])
     subprocess.run(["ffmpeg", "-v", "error", "-y", *ins, "-filter_complex", fc, "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac",
                     "-b:a", "192k", "-shortest", "-movflags", "+faststart", out], check=True)

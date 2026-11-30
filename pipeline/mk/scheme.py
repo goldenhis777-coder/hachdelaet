@@ -202,13 +202,19 @@ def auto_times(els, t0, t1, clamp=True):
             else: ts[i + k] = a + (b - a) * (k + 1) / (m + 1)
         i = j
     if clamp and ts and ts[0] > 0.7: ts[0] = 0.5          # пустая доска дольше секунды скучна: первый элемент — сразу, дальше — по словам
+    for x in ts: trace("el", x)
     return ts
+
+
+TRACE = None   # ep_v2.final → sfx: список (вид, t) — моменты анимации для звуков (появление, клик курсора, переезд камеры)
+def trace(kind, t, **kw):
+    if TRACE is not None and t is not None: TRACE.append((kind, float(t), kw))
 
 
 class Cam:
     """Камера: лёгкий наезд + сдвиг к последнему появившемуся элементу (как у Боша). at(t, x, y, z) — z меняет приближение."""
     def __init__(self, T, z0=1.05, pan=0.07, drift=0.03): self.ev = []; self.T = T; self.z0, self.pan, self.drift = z0, pan, drift
-    def at(self, t, x, y, z=None): self.ev.append((t, x, y, z))
+    def at(self, t, x, y, z=None): self.ev.append((t, x, y, z)); trace("cam", t, z=z)
 
     def apply(self, im, t):
         fx, fy, z = W / 2, H / 2, self.z0
@@ -237,7 +243,9 @@ def cursor_sprite(h=50):
 class Cur:
     """Курсор мыши: подлетает к точке за 0,5 с и «кликает» (жёлтое кольцо). go(t прибытия, x, y)."""
     def __init__(self): self.ev = []
-    def go(self, t, x, y, click=True): self.ev.append((t, x, y, click))
+    def go(self, t, x, y, click=True):
+        self.ev.append((t, x, y, click))
+        if click: trace("click", t)
 
     def draw(self, im, t):
         if not self.ev: return
@@ -324,7 +332,7 @@ def chain(im, spec, t, T, icon, cam, cur):
         d = ImageDraw.Draw(im)
         if kind == "mark":
             k = e.get("node", 0); ri, i = (k if isinstance(k, (list, tuple)) else (0, k)); x, y, rr, sp = pos[(ri, i)]
-            ring(d, x, y, rr + 30, u); cam.at(te, x, y)
+            ring(d, x, y, rr + 30, u); cam.at(te, x, y); trace("ring", te)
             if e.get("t"):
                 lay = tlay(e["t"], 34 if nr == 1 else 28, 800, RED)
                 put(im, lay, x + rr * 0.5 + lay.width / 2, y - rr - 66, alpha=cl((u - 0.25) / 0.25))
@@ -334,7 +342,7 @@ def chain(im, spec, t, T, icon, cam, cur):
                 i = e["arrow"]; x = (pos[(ri, i)][0] + pos[(ri, i + 1)][0]) / 2; y = ys[ri]; s = 42
             else:
                 i = e.get("node", 0); x, y, rr, _ = pos[(ri, i)]; s = rr * 0.75
-            cross(d, x, y, s, u); cam.at(te, x, y)
+            cross(d, x, y, s, u); cam.at(te, x, y); trace("cross", te)
             if e.get("t"):
                 lay = cached(("xl", e["t"]), lambda: _pill(e["t"], F(28, 900), d.textlength(e["t"], font=F(28, 900)), 50, RED, WHITE))
                 put(im, lay, x, y - (r + 56 if "node" in e else 82), alpha=cl((u - 0.25) / 0.25))
@@ -706,6 +714,7 @@ def checklist(im, spec, t, T, icon, cam, cur):
         put(im, cached(("cb", THEME), lambda: _cbox()), bx, y, scale=0.5 + 0.5 * ease_back(cl(u / 0.3)))
         lt = tlay(it["t"], fits(it["t"], 880, 50, 900), 900, INK); put(im, lt, bx + 70 + lt.width / 2, y, alpha=cl((u - 0.1) / 0.25))
         ok = it.get("ok", True); p = cl((u - 0.35) / 0.3); d = ImageDraw.Draw(im)
+        trace({True: "check", False: "cross"}.get(ok, "el"), ts[k] + 0.4)
         if ok is True and p > 0:
             a, b_, c = (bx - 20, y + 2), (bx - 5, y + 18), (bx + 26, y - 22)
             if p < 0.4: d.line((a, (a[0] + (b_[0] - a[0]) * p / 0.4, a[1] + (b_[1] - a[1]) * p / 0.4)), fill=GRN, width=10)
@@ -1216,6 +1225,7 @@ def checkrows(im, spec, t, T, icon, cam, cur):
         put(im, card_sprite(x1 - x0, rh - 22, 22), (x0 + x1) / 2 + dx, y, alpha=cl(u / 0.2))
         d = ImageDraw.Draw(im); bx = x0 + 60 + dx; d.rounded_rectangle((bx - 26, y - 26, bx + 26, y + 26), 8, outline=LINE, width=5)
         ok = it.get("ok", True); pr = cl((u - 0.3) / 0.25)
+        trace({True: "check", False: "cross"}.get(ok, "el"), ts[k] + 0.33)
         if ok is True and pr > 0:
             a, b_, c = (bx - 15, y + 1), (bx - 3, y + 14), (bx + 22, y - 18); q = pr
             d.line((a, (a[0] + (b_[0] - a[0]) * min(1, q / 0.4), a[1] + (b_[1] - a[1]) * min(1, q / 0.4))) if q < 0.4 else (a, b_, (b_[0] + (c[0] - b_[0]) * (q - 0.4) / 0.6, b_[1] + (c[1] - b_[1]) * (q - 0.4) / 0.6)), fill=(22, 150, 70), width=8)
