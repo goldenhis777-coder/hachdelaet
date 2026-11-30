@@ -531,17 +531,30 @@ def icon_img(name, h):
 
 
 # ---------------- звуки монтажа (pipeline/mk/sfx.py) ----------------
-# Владелец 30.11.2026: «у Боша на схемах какой-то звук бывает». Звук на каждое событие анимации: появление элемента — поп
-# (чуть выше с каждым следующим), клик курсора — клик мыши, галочка — «дзынь», крестик — «ошибка», цифры набегают — тики,
-# штамп — удар, вход схемы/карточки/новости — свуш. На ведущем (текст поверх Седого) звуков нет. Всё тихо, под голосом.
+# Как у КриптоБоша (разбор 30.11.2026, docs/channels/markets.md — правило 8): звук только на то, что ПОЯВЛЯЕТСЯ поверх картинки.
+#   предмет схемы/карточки (точка, плашка, клетка, иконка, пункт, цифра) — один и тот же высокий «пик», очередью — тот же пик;
+#   чек-лист (галочки) — без звука, как у Боша; отдельных «дзынь»/«ошибки» нет;
+#   крупная плашка (строка say, карточка grid, ответ quiz, красный круг/крестик схемы) — низкий «блуп»;
+#   цифра набегает — тики; клик курсора — тихий щелчок; штамп — удар;
+#   TradingView: щелчки курсора только пока рисуем (линейка, уровень, трендовая, сетап), законченная разметка — «блуп»,
+#   плашка «СЦЕНАРИЙ А» — пик, смена одного графика на другой подряд — свуш.
+# БЕЗ звука: склейки (вход карточки/схемы/новости/графика), переезды камеры, протаскивание/зум графика, новости, Veo, ведущий.
+TV_DRAW = {"measure", "hline", "vline", "trend", "long", "short", "path", "zone", "fib", "ray", "level"}
+
+
 def piece_sfx(kind, tp, Tp, ps):
     ev = []
     def add(t, k, db=0.0, p=1.0, pan=0.0):
         if -0.3 <= t <= Tp - 0.05: ev.append({"t": tp + t, "k": k, "db": db, "p": p, "pan": pan})
-    def pops(ts, db=0.0):
+    def piks(ts, db=0.0, gap=0.1):                            # очередь предметов: тот же пик, не чаще раза в 0,1 с
         last = -9
-        for j, t in enumerate(sorted(ts)):
-            if t - last >= 0.16: add(t, "pop", db, 1.0 + 0.06 * min(j, 6)); last = t
+        for t in sorted(ts):
+            if t - last >= gap: add(t, "pik", db); last = t
+    def ticks(t0, dur, n=12, db=0.0):                         # счётчик (ease_out): тики чаще в начале, ≥55 мс друг от друга
+        last = -9
+        for i in range(1, n + 1):
+            t = t0 + dur * (1 - (1 - i / n) ** (1 / 3))
+            if t - last >= 0.055: add(t, "tick", db); last = t
     if kind == "card":
         typ = ps.get("type")
         if typ == "scheme":
@@ -549,39 +562,55 @@ def piece_sfx(kind, tp, Tp, ps):
             SC.TRACE = []
             try: SC.frame(Image.new("RGBA", (W, H)), ps, max(0.0, Tp - 1 / FPS), Tp, icon_img)
             finally: tr, SC.TRACE = SC.TRACE, None
-            big = {"click": ("click", -1), "check": ("ding", -2), "cross": ("error", 0), "ring": ("pop", -2)}
-            special = sorted({round(t, 2): (k, kw) for k, t, kw in tr if k in big}.items())
-            for t, (k, kw) in special:
-                snd, db = big[k]; add(t + (0.0 if k != "ring" else 0.05), snd, db, 0.8 if k == "ring" else 1.0)
-            sp = [t for t, _ in special]
-            els = sorted({round(t, 2) for k, t, kw in tr if k == "el" and t > 0.3 and all(abs(t - x) > 0.15 for x in sp)})
-            pops(els)
-            for t in sorted({round(t, 2) for k, t, kw in tr if k == "cam" and kw.get("z") is not None and t > 0.4}):
-                add(t - 0.2, "whoosh_dn", -9)
+            if ps.get("kind") in ("checklist", "checkrows"):      # у Боша чек-лист с галочками идёт БЕЗ звука (остаётся только клик курсора)
+                tr = [x for x in tr if x[0] == "click"]
+            special = {}
+            for k, t, kw in tr:
+                if k in ("click", "check", "cross", "ring"): special[round(t, 2)] = k
+            for t, k in sorted(special.items()):
+                if k == "click": add(t, "click")
+                elif k == "check": add(t, "pik")
+                else: add(t + (0.05 if k == "ring" else 0.0), "bloop")
+            sp = list(special)
+            piks([t for k, t, kw in tr if k == "el" and t > 0.25 and all(abs(t - x) > 0.12 for x in sp)])
         elif typ == "big":
-            add(0.15, "pop", 0)
-            if spec_num(ps.get("from")) != spec_num(ps.get("to")):
-                N = 10
-                for i in range(1, N + 1): add(0.15 + 0.9 * (1 - (1 - i / N) ** (1 / 3)), "tick", -2)
-            if ps.get("sub"): add(1.0, "pop", -3, 0.85)
+            add(0.1, "pik", -2)
+            if spec_num(ps.get("from")) != spec_num(ps.get("to")): ticks(0.15, 0.9)
+            if ps.get("sub"): add(1.0, "pik", -2)
         elif typ == "quiz":
-            add(0.05, "pop", -1); add(ps.get("_rev", 99), "ding", -1)
+            add(ps.get("_rev", 99), "bloop")
+            if ps.get("sub"): add(ps.get("_rev", 99) + 0.35, "pik", -2)
         elif typ == "list":
             items = ps["items"]; done = ps.get("done", 0); gap = min(1.1, (Tp - 1.0) / max(1, len(items) - done))
-            pops([0.2 + (i - done) * gap for i in range(done, len(items))])
+            piks([0.2 + (i - done) * gap for i in range(done, len(items))])
         elif typ == "grid":
-            nn = len(ps["items"]); pops([0.15 + i * min(0.55, (Tp - 1.2) / nn) + 0.12 for i in range(nn)])
+            nn = len(ps["items"])
+            for i in range(nn): add(0.15 + i * min(0.55, (Tp - 1.2) / nn) + 0.2, "bloop")
         elif typ == "say":
-            pops([0.15 + 0.35 * j + 0.05 for j in range(len(ps["lines"]))])
-            if ps.get("strike") is not None: add(0.15 + 0.35 * ps["strike"] + 0.8, "whoosh", -8)
+            for j in range(len(ps["lines"])): add(0.15 + 0.35 * j + 0.04, "bloop")
+            if ps.get("strike") is not None: add(0.15 + 0.35 * ps["strike"] + 0.8, "pik")
+        elif typ == "leverage":
+            rows = ps["rows"]; piks([0.4 + i * min(1.4, (Tp - 1.5) / len(rows)) for i in range(len(rows))])
+        elif typ == "strategy":
+            add(0.1, "pik"); ticks(0.2, 1.0); add(1.2, "pik", -2)
+            if ps.get("below"): add(2.4, "pik", -2)
     elif kind == "tv":
         meta = json.load(open(os.path.join(TVDIR, ps["rec"] + ".json"), encoding="utf-8")); cur = meta["cursor"]
+        fmap = tv_fmap(meta, int(round(Tp * FPS)))
+        steps = [st for st in meta.get("log", []) if "f0" in st and "f1" in st]
+        def step_of(fi): return next((st.get("do") for st in steps if st["f0"] <= fi < st["f1"]), None)
         seen = set()
-        for j, fi in enumerate(tv_fmap(meta, int(round(Tp * FPS)))):
+        for j, fi in enumerate(fmap):                         # щелчок — только когда курсор рисует, не когда тащит/зумит график
             if fi < len(cur) and cur[fi][2] and (fi == 0 or not cur[fi - 1][2]) and fi not in seen:
-                seen.add(fi); add(j / FPS, "click", -4)
+                seen.add(fi)
+                if step_of(fi) in TV_DRAW: add(j / FPS, "click")
+        for st in steps:                                      # разметка дорисована — «блуп», как пометка на графике у Боша
+            if st.get("do") in TV_DRAW:
+                j = next((j for j, fi in enumerate(fmap) if fi >= st["f1"] - 1), None)
+                if j is not None: add(j / FPS + 0.08, "bloop")
+        if ps.get("pill"): add(0.32, "pik")
     # на ведущем звуков НЕТ — ни на словах снизу, ни на словах за головой (владелец 30.11.2026: «где просто текст идёт, где ещё чел — не нужно»)
-    if ps.get("stamp"): add(ps["stamp"]["_at"] + 0.16, "thud", -2)
+    if ps.get("stamp"): add(ps["stamp"]["_at"] + 0.16, "thud")
     return ev
 
 
@@ -591,12 +620,14 @@ def spec_num(x):
 
 
 def sfx_events(ep):
-    """Все звуки ролика: события кусков + свуш на входе схемы/карточки/новости."""
-    L, mont, plan, fb, app = load(ep); ev = []
+    """Все звуки ролика. Склейки тихие (у Боша звук на склейке ≈1 раз из 7–20); свуш — только когда один график TradingView
+    сразу сменяется другим (смена шага/вида графика)."""
+    L, mont, plan, fb, app = load(ep); ev = []; prev = None
     for i, m in enumerate(mont):
         for pk, tp, np_, ps in pieces_of(ep, i, fb[i] / FPS, fb[i + 1] - fb[i], plan.get(i, {}), m["kind"]):
-            if pk in ("card", "news") and tp > 0.5: ev.append({"t": tp - 0.24, "k": "whoosh", "db": -4, "pan": 0.0})
-            ev += piece_sfx(pk, tp, np_ / FPS, ps)
+            if pk == "tv" and prev and prev[0] == "tv" and prev[1] != ps.get("rec") and tp > 0.5:
+                ev.append({"t": tp - 0.15, "k": "whoosh", "db": 0.0, "pan": 0.0})
+            ev += piece_sfx(pk, tp, np_ / FPS, ps); prev = (pk, ps.get("rec"))
     return sorted(ev, key=lambda e: e["t"])
 
 
