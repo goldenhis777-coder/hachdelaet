@@ -94,6 +94,10 @@ def sim(ep, t_from=None, hours=None, verbose=True):
     grid = sorted({t for c in data for t in data[c][0] if t0 <= t < t1})   # все 5-минутки окна по времени
     for t in grid:
         for pos in [p for p in opened if not p.get("t_out")]: manage(pos, t, data, R)
+        if R.get("sync_fix") and any(p.get("t_out") and "dep_after" not in p and p["pnl"] > 0 for p in opened):
+            for pos in [p for p in opened if not p.get("t_out")]:   # рынок ходит вместе: одну закрыли в плюс — вторую в плюсе тоже фиксируем
+                b5 = data[pos["coin"]][0].get(t)
+                if b5 and ((b5[3] - pos["entry"]) if pos["side"] == "long" else (pos["entry"] - b5[3])) > 0: close(pos, t + 300, b5[3], "фиксация вместе")
         for pos in sorted([p for p in opened if p.get("t_out") and "dep_after" not in p], key=lambda p: p["t_out"]):
             pos["stop_final"] = pos["stop"]; pos["stop"] = pos["stop0"]        # в отчёте — исходный стоп; куда переехал — stop_final
             dep += pos["pnl"]; pos["dep_after"] = round(dep, 2); trades.append(pos)
