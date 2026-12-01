@@ -142,6 +142,7 @@ def sim(ep, t_from=None, hours=None, verbose=True):
             if len(live) >= MAXO or len(opened) >= R["max_trades"]: break
             used = sum(p["notional"] for p in live); room = dep * R["max_leverage"] - used   # маржа: всё вместе не больше депозит × плечо
             risk = dep * R["risk_pct"] / 100; notional = min(risk / dist, dep * R["max_leverage"], room)
+            if R.get("fixed_lev"): notional = min(dep * R["fixed_lev"], room)   # как Дигашка: всегда одно плечо на весь депозит
             if notional < dep * 0.5: continue                       # маржи почти не осталось — пропуск
             take = c + R["rr"] * (c - stop) if side == "long" else c - R["rr"] * (stop - c)
             day = [b for tt, b in data[coin][0].items() if t - 86400 < tt <= t]
