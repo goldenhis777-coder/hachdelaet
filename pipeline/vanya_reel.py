@@ -5,6 +5,7 @@
 
 episodes/<ep>/plan.json:
   host     — фото ведущего (пока нет HeyGen); heygen — видео HeyGen в папке выпуска (если есть — берётся оно), --host перекрывает
+  sfx_db / mix_gain_db — громкость звуков относительно голоса (sfx.py рассчитан на голос −14 LUFS) и общий подъём до −14 LUFS (с лимитером)
   host_offset — на сколько секунд звук HeyGen отстаёт от нашей озвучки (обычно 0.80): столько видео пропускаем в начале
   audio    — озвучка; words — result.json озвучки (тайминги слов)
   subs     — [["сто двадцать одну тысячу", "121 000"], …] — как писать числа в субтитрах
@@ -51,10 +52,11 @@ def money(v): return "$" + f"{v:,.0f}".replace(",", " ")
 def num(v): return f"{v:,.0f}".replace(",", " ")
 
 
-def text(d, xy, s, size, col=WHITE, w="Black", anchor="la", alpha=1.0, img=None):
+def text(d, xy, s, size, col=WHITE, w="Black", anchor="la", alpha=1.0, stroke=0):
     if alpha <= 0: return
     c = tuple(int(BG[i] + (col[i] - BG[i]) * alpha) for i in range(3))
-    d.text(xy, s, font=font(size, w), fill=c, anchor=anchor)
+    kw = {"stroke_width": stroke, "stroke_fill": BG} if stroke else {}
+    d.text(xy, s, font=font(size, w), fill=c, anchor=anchor, **kw)
 
 
 def pill(d, cx, cy, s, size, bg, fg=WHITE, pad=(34, 18), alpha=1.0, scale=1.0):
@@ -376,6 +378,29 @@ def scene_cta(fr, d, sc, t, cx):
 SCENES = {"price": scene_price, "counter": scene_counter, "define": scene_define, "bars": scene_bars, "rows": scene_rows, "cta": scene_cta}
 
 
+def at_fn(lines):
+    """"at": [реплика] | [реплика, "слово"] | [реплика, "слово", N] | [реплика, +сек] → секунды."""
+    def at(spec):
+        li = spec[0]
+        if len(spec) == 1: return 0.0 if li == 0 else cue(lines, li) - 0.08
+        if isinstance(spec[1], (int, float)): return cue(lines, li) + spec[1]
+        return cue(lines, li, spec[1], spec[2] if len(spec) > 2 else 1) - 0.03
+    return at
+
+
+def mix_audio(ep, plan, sfx_events, dur, out_wav):
+    """Озвучка + звуки монтажа (pipeline/mk/sfx.py: семплы CC0, громкость относительно голоса)."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "mk"))
+    import sfx
+    v = subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(ep, plan["audio"]), "-ac", "1", "-ar", str(sfx.SR), "-f", "f32le", "-"],
+                       capture_output=True, check=True).stdout
+    v = np.frombuffer(v, np.float32)
+    n = int(dur * sfx.SR); voice = np.zeros(n, np.float32); voice[:min(n, len(v))] = v[:n]
+    st = np.stack([voice, voice], 1) + sfx.render(sfx_events, dur, plan.get("sfx_db", 0.0))[:n]
+    sfx.write_wav(out_wav, st)
+    return out_wav
+
+
 def resolve(ep, plan, lines):
     end = lines[-1][-1]["e"] + 0.5
     sc_list = plan["scenes"]
@@ -434,7 +459,13 @@ def host_mask():
 
 def render(ep, out, host=None, stills=None, frames=None):
     plan = json.load(open(os.path.join(ep, "plan.json")))
-    lines = load_words(ep, plan); end = resolve(ep, plan, lines)
+    lines = load_words(ep, plan)
+    story = None
+    if plan.get("chart"):                                   # режим образца: снизу весь ролик один график
+        from vanya_chart import ChartStory
+        story = ChartStory(plan["chart"], at_fn(lines)); end = lines[-1][-1]["e"] + 0.5
+    else:
+        end = resolve(ep, plan, lines)
     chunks = captions(lines, plan.get("subs", []))
     cx = {"whale": whale_img()}
     n = int(end * FPS) + 1
@@ -446,10 +477,14 @@ def render(ep, out, host=None, stills=None, frames=None):
     print("ведущий:", hsrc, "сдвиг", plan.get("host_offset", 0), flush=True)
     hosts = host_frames(hsrc, n, plan.get("host_offset", 0.0))
     enc = None
+    audio = os.path.join(ep, plan["audio"])
+    if not stills and story and story.sfx and not plan.get("no_sfx"):
+        audio = mix_audio(ep, plan, story.sfx, n / FPS, out + ".mix.wav")
+        print("звуки:", {k: sum(1 for e in story.sfx if e["k"] == k) for k in {e["k"] for e in story.sfx}}, flush=True)
     if not stills:
         enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-                                "-i", os.path.join(ep, plan["audio"]), "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "veryfast",
-                                "-crf", "18", "-pix_fmt", "yuv420p", "-af", "apad", "-c:a", "aac", "-b:a", "192k", "-t", f"{n / FPS:.3f}",
+                                "-i", audio, "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "veryfast",
+                                "-crf", "18", "-pix_fmt", "yuv420p", "-af", f"apad,volume={plan.get('mix_gain_db', 0)}dB,alimiter=limit=0.891:level=disabled", "-c:a", "aac", "-b:a", "192k", "-t", f"{n / FPS:.3f}",
                                 "-movflags", "+faststart", out],
                                stdin=subprocess.PIPE)
     for i in range(n):
@@ -459,19 +494,24 @@ def render(ep, out, host=None, stills=None, frames=None):
         fr = base.copy()
         reg = fr[hy0:hy1, hx0:hx1].astype(np.float32)
         fr[hy0:hy1, hx0:hx1] = (reg * (1 - mask) + hf.astype(np.float32) * mask).astype(np.uint8)
-        sc = next(s for s in plan["scenes"] if s["_t0"] <= t < s["_t1"] or s is plan["scenes"][-1])
-        # фигуры рисует cv2 прямо по массиву, текст и картинки PIL ставятся в очередь и кладутся поверх
-        SCENES[sc["type"]](fr, _Deferred(MEASURE), sc, t, cx)
+        if story:
+            story.draw(fr, _Deferred(MEASURE), t, text, font)
+        else:
+            sc = next(s for s in plan["scenes"] if s["_t0"] <= t < s["_t1"] or s is plan["scenes"][-1])
+            # фигуры рисует cv2 прямо по массиву, текст и картинки PIL ставятся в очередь и кладутся поверх
+            SCENES[sc["type"]](fr, _Deferred(MEASURE), sc, t, cx)
         img = Image.fromarray(fr); d2 = ImageDraw.Draw(img)
         _DEFERRED.flush(d2, img)
         draw_caption(d2, chunks, t)
-        k = prog(t, sc["_t0"], 0.18) if sc is not plan["scenes"][0] else 1.0     # мягкий вход сцены
+        k = 1.0 if story else (prog(t, sc["_t0"], 0.18) if sc is not plan["scenes"][0] else 1.0)     # мягкий вход сцены
         res = np.asarray(img).copy()
         if k < 1:
             py0 = PANEL[1]; res[py0:] = (res[py0:].astype(np.float32) * k + np.array(BG, np.float32) * (1 - k)).astype(np.uint8)
         if enc: enc.stdin.write(res.tobytes())
         else: Image.fromarray(res).save(f"{out}_{t:05.2f}.jpg", quality=90)
-    if enc: enc.stdin.close(); enc.wait()
+    if enc:
+        enc.stdin.close(); enc.wait()
+        if audio.endswith(".mix.wav"): os.remove(audio)
 
 
 class _Q:
