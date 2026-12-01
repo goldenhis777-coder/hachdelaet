@@ -3,7 +3,7 @@ on:
   push:
     paths: ["jobs/challenge/**"]
   schedule:
-    - cron: "17 * * * *"
+    - cron: "17 */3 * * *"
   workflow_dispatch:
 permissions: { contents: write }
 concurrency: { group: challenge, cancel-in-progress: false }
