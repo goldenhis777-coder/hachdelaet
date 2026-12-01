@@ -1,0 +1,28 @@
+{
+ "note": "Coin Metrics Community API (бесплатно, без ключа): BTC в адресах по размеру баланса — для линии «китов» 1 000–10 000 BTC",
+ "files": [
+  {
+   "out": "data/ext/cm_btc_sply_1k_10k",
+   "ext": ".json",
+   "urls": [
+    "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&frequency=1d&start_time=2019-06-01&page_size=10000&metrics=SplyAdrBalNtv1K,SplyAdrBalNtv10K",
+    "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&frequency=1d&start_time=2019-06-01&page_size=10000&metrics=SplyAdrBalNtv1K"
+   ]
+  },
+  {
+   "out": "data/ext/cm_btc_adr_1k_10k",
+   "ext": ".json",
+   "urls": [
+    "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&frequency=1d&start_time=2019-06-01&page_size=10000&metrics=AdrBalNtv1KCnt,AdrBalNtv10KCnt",
+    "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&frequency=1d&start_time=2019-06-01&page_size=10000&metrics=AdrBalNtv1KCnt"
+   ]
+  },
+  {
+   "out": "data/ext/cm_btc_price",
+   "ext": ".json",
+   "urls": [
+    "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&frequency=1d&start_time=2019-06-01&page_size=10000&metrics=PriceUSD"
+   ]
+  }
+ ]
+}

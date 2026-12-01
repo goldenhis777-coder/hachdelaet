@@ -31,7 +31,7 @@ jobs:
                       t = time.time()
                       try: b = get(u)
                       except Exception as e: print("miss", u, type(e).__name__, f"{time.time() - t:.1f}s"); continue
-                      out = os.path.splitext(f["out"])[0] + os.path.splitext(u)[1]; open(out, "wb").write(b)
+                      out = os.path.splitext(f["out"])[0] + (f.get("ext") or os.path.splitext(u)[1]); open(out, "wb").write(b)
                       print(f"::notice::{out} ← {u} ({len(b)//1024} КБ)")
                       if "template" in f and good is None: good = f["template"][f["urls"].index(u)] if u in f["urls"] else None
                       break
@@ -40,5 +40,5 @@ jobs:
       - name: Commit
         run: |
           git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
-          git add -A assets/fx && git commit -q -m "fetch: assets" || echo nothing
+          git add -A assets/fx data/ext && git commit -q -m "fetch: assets" || echo nothing
           git pull -q --rebase && git push -q
