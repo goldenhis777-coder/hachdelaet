@@ -1,0 +1,54 @@
+{
+ "out_dir": "samples/royal/vanya_169",
+ "concurrency": 2,
+ "steps": [
+  {
+   "id": "b1_slats_lamp",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/vanya_human/v3_studio_smirk.jpg"
+    ],
+    "prompt": "Keep this exact man and his identity from the reference photo: the same face, thick wavy dark-brown hair swept up and back, thin neat mustache and short pointed goatee with light stubble, the same olive-green tinted rectangular metal-frame aviator sunglasses (light tint, his eyes visible through the lenses), the same black chunky ribbed crew-neck knit sweater, the same sly confident character. New photo, horizontal 16:9 frame: he sits in a black leather office chair exactly in the horizontal center of the frame, head straight (not tilted), looking straight into the camera lens, calm confident expression with a subtle sly half-smile, lips closed, relaxed shoulders. Medium close-up, head and upper chest, eyes in the upper third, some space above the head, nothing in front of his face or mouth. Background: a dark cozy room at night; the wall behind him is covered with warm brown horizontal wooden slat acoustic panels; on the left, on a dark wooden side cabinet, a small glowing warm-orange table lamp that casts an amber glow on the slats; dim, warm, intimate. Real camera photo, 35mm lens, shallow depth of field, background softly out of focus, moody warm low-key lighting with a soft key light on his face, natural skin texture, realistic hair. Photorealistic, not an illustration, no plastic AI skin. No text, no letters, no logos, no watermark."
+   }
+  },
+  {
+   "id": "b2_slats_candle",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/vanya_human/v3_studio_smirk.jpg"
+    ],
+    "prompt": "Keep this exact man and his identity from the reference photo: the same face, thick wavy dark-brown hair swept up and back, thin neat mustache and short pointed goatee with light stubble, the same olive-green tinted rectangular metal-frame aviator sunglasses (light tint, his eyes visible through the lenses), the same black chunky ribbed crew-neck knit sweater, the same sly confident character. New photo, horizontal 16:9 frame: he sits in a black leather office chair exactly in the horizontal center of the frame, head straight (not tilted), looking straight into the camera lens, calm confident expression with a subtle sly half-smile, lips closed, relaxed shoulders. Medium close-up, head and upper chest, eyes in the upper third, some space above the head, nothing in front of his face or mouth. Background: a dark room at night; behind him a wall of horizontal walnut wooden slats with soft shadows between them; on the right, on a low dark wooden shelf, a lit candle in a glass and a small plant, warm orange light falling on the slats; the rest of the room in deep shadow. Real camera photo, 35mm lens, shallow depth of field, background softly out of focus, moody warm low-key lighting with a soft key light on his face, natural skin texture, realistic hair. Photorealistic, not an illustration, no plastic AI skin. No text, no letters, no logos, no watermark."
+   }
+  },
+  {
+   "id": "b3_slats_led",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/vanya_human/v3_studio_smirk.jpg"
+    ],
+    "prompt": "Keep this exact man and his identity from the reference photo: the same face, thick wavy dark-brown hair swept up and back, thin neat mustache and short pointed goatee with light stubble, the same olive-green tinted rectangular metal-frame aviator sunglasses (light tint, his eyes visible through the lenses), the same black chunky ribbed crew-neck knit sweater, the same sly confident character. New photo, horizontal 16:9 frame: he sits in a black leather office chair exactly in the horizontal center of the frame, head straight (not tilted), looking straight into the camera lens, calm confident expression with a subtle sly half-smile, lips closed, relaxed shoulders. Medium close-up, head and upper chest, eyes in the upper third, some space above the head, nothing in front of his face or mouth. Background: a dark home studio at night; horizontal dark-wood slat wall behind him with a warm amber LED strip glowing along the top of the panels; on the left a small warm lamp on a dark wooden table; a black podcast microphone on a boom arm enters from the lower-left corner, far from his face. Real camera photo, 35mm lens, shallow depth of field, background softly out of focus, moody warm low-key lighting with a soft key light on his face, natural skin texture, realistic hair. Photorealistic, not an illustration, no plastic AI skin. No text, no letters, no logos, no watermark."
+   }
+  },
+  {
+   "id": "b4_slats_monitor",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/vanya_human/v3_studio_smirk.jpg"
+    ],
+    "prompt": "Keep this exact man and his identity from the reference photo: the same face, thick wavy dark-brown hair swept up and back, thin neat mustache and short pointed goatee with light stubble, the same olive-green tinted rectangular metal-frame aviator sunglasses (light tint, his eyes visible through the lenses), the same black chunky ribbed crew-neck knit sweater, the same sly confident character. New photo, horizontal 16:9 frame: he sits in a black leather office chair exactly in the horizontal center of the frame, head straight (not tilted), looking straight into the camera lens, calm confident expression with a subtle sly half-smile, lips closed, relaxed shoulders. Medium close-up, head and upper chest, eyes in the upper third, some space above the head, nothing in front of his face or mouth. Background: a dark room at night; horizontal warm wooden slat wall behind him lit by a small amber lamp on a dark cabinet on the left; on the right edge, softly blurred, a monitor with a green and red candlestick chart giving a faint cool glow. Real camera photo, 35mm lens, shallow depth of field, background softly out of focus, moody warm low-key lighting with a soft key light on his face, natural skin texture, realistic hair. Photorealistic, not an illustration, no plastic AI skin. No text, no letters, no logos, no watermark."
+   }
+  }
+ ]
+}

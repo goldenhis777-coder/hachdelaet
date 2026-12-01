@@ -8,7 +8,9 @@
    "input": {
     "aspect_ratio": "portrait",
     "resolution": "2k",
-    "reference_image_files": ["samples/images/vanya/avatar_ref.jpg"],
+    "reference_image_files": [
+     "samples/images/vanya/avatar_ref.jpg"
+    ],
     "prompt": "Turn this illustrated character into a real photograph of a real-looking man, keeping the same character design and the same face shape and proportions. A man in his early 30s: thick wavy dark-brown hair swept up and back, strong arched dark eyebrows, a thin neat mustache and a short pointed goatee with light stubble on the cheeks, olive-green tinted rectangular metal-frame aviator sunglasses through which his eyes are softly visible, a sly confident half-smile with closed lips, head slightly tilted, black chunky ribbed crew-neck knit sweater. Studio portrait photo: plain warm beige paper backdrop with a large solid red circle behind his head and shoulders, exactly like the poster composition. Head and shoulders, centered, eyes in the upper third. Real camera photo, 85mm lens, soft key light, natural skin texture with pores, realistic hair strands, true-to-life colors. Not an illustration: no ink lines, no cross-hatching, no cartoon or painterly look, no plastic AI skin. No text, no letters, no logos, no watermark."
    }
   },
@@ -18,7 +20,9 @@
    "input": {
     "aspect_ratio": "portrait",
     "resolution": "2k",
-    "reference_image_files": ["samples/images/vanya/avatar_ref.jpg"],
+    "reference_image_files": [
+     "samples/images/vanya/avatar_ref.jpg"
+    ],
     "prompt": "Turn this illustrated character into a real photograph of a real-looking man, keeping the same character design and the same face shape and proportions. A man in his early 30s: thick wavy dark-brown hair swept up and back, strong arched dark eyebrows, a thin neat mustache and a short pointed goatee with light stubble, olive-green tinted rectangular metal-frame aviator sunglasses with light tint so his eyes are clearly visible through the lenses, black chunky ribbed crew-neck knit sweater. He sits at a desk in a cozy dark home studio in the evening and looks straight into the camera, head straight, calm confident expression with a subtle smirk, lips closed, relaxed shoulders. Behind him, softly out of focus: a warm table lamp, a bookshelf, a monitor with a green and red candlestick chart. Vertical video frame for a talking-head reel: head and shoulders centered, eyes in the upper third, some space above the head, nothing in front of the face or mouth. Real camera photo, 50mm lens, warm cinematic light, natural skin texture, realistic hair, sharp focus on the face. Not an illustration, no cartoon look, no plastic AI skin. No text, no letters, no logos, no watermark."
    }
   },
@@ -28,7 +32,9 @@
    "input": {
     "aspect_ratio": "portrait",
     "resolution": "2k",
-    "reference_image_files": ["samples/images/vanya/avatar_ref.jpg"],
+    "reference_image_files": [
+     "samples/images/vanya/avatar_ref.jpg"
+    ],
     "prompt": "Turn this illustrated character into a real photograph of a real-looking man, keeping the same character design, the same face and the same pose: head slightly tilted, one eyebrow raised, sly knowing smirk with closed lips, looking into the camera over the top of his sunglasses. A man in his early 30s: thick wavy dark-brown hair swept up and back, a thin neat mustache and a short pointed goatee, olive-green tinted rectangular metal-frame aviator sunglasses, black chunky ribbed crew-neck knit sweater. Background: dark cozy home studio at night, warm lamp light, a softly blurred monitor with a candlestick chart. Vertical frame, head and shoulders centered, eyes in the upper third. Real camera photo, 50mm lens, warm cinematic light with a gentle red rim light, natural skin texture, realistic hair. Not an illustration, no cartoon look, no plastic AI skin. No text, no letters, no logos, no watermark."
    }
   },
@@ -38,9 +44,12 @@
    "input": {
     "aspect_ratio": "portrait",
     "resolution": "2k",
-    "reference_image_files": ["samples/images/vanya/avatar_ref.jpg"],
+    "reference_image_files": [
+     "samples/images/vanya/avatar_ref.jpg"
+    ],
     "prompt": "Turn this illustrated character into a real photograph of a real-looking man, keeping the same character design and the same face shape and proportions. A man in his early 30s: thick wavy dark-brown hair swept up and back, strong arched dark eyebrows, a thin neat mustache and a short pointed goatee with light stubble, olive-green tinted rectangular metal-frame aviator sunglasses with light tint so his eyes are visible, black chunky ribbed crew-neck knit sweater. Plain dark charcoal studio background with a soft warm gradient behind his head. He looks straight into the camera, head straight, friendly confident expression, slight smile with closed lips. Vertical frame, head and shoulders centered, eyes in the upper third. Real camera photo, 85mm lens, soft key light from the left, natural skin texture with pores, realistic hair strands. Not an illustration, no cartoon look, no plastic AI skin. No text, no letters, no logos, no watermark."
    }
   }
- ]
+ ],
+ "done": true
 }
