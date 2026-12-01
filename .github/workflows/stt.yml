@@ -1,0 +1,26 @@
+name: stt
+# Расшифровка речи открытой моделью faster-whisper (без ключей): jobs/stt/*.json → <out>.txt / <out>.json в репозитории.
+# Для разбора роликов-образцов (сценарий, темп). Готовые результаты пропускаются (force: true — пересчитать).
+on:
+  push:
+    paths: ["jobs/stt/**"]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: stt, cancel-in-progress: false }
+jobs:
+  stt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/huggingface, key: whisper-large-v3 }
+      - name: Tools
+        run: python3 -m pip install -q faster-whisper
+      - name: Transcribe
+        run: python3 pipeline/stt.py jobs/stt/*.json
+      - name: Commit
+        run: |
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add -A samples/stt && git commit -q -m "stt: расшифровка" || echo nothing
+          git pull -q --rebase && git push -q
