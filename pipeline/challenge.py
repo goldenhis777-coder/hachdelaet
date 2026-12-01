@@ -81,6 +81,12 @@ def manage(pos, t, data, R):
         for T in NEWS:                                         # перед важными новостями: в плюсе — закрыть руками
             tf = T - R.get("news_fix_min", 10) * 60
             if tt <= tf < tt + 60 and ((c - pos["entry"]) if L else (pos["entry"] - c)) > 0: close(pos, tt + 60, c, "перед новостями"); return
+    ob = pos.get("obst")                                       # упёрлись в уровень (хай/лой суток до входа) и не пробили — фиксируем
+    if bar5 and ob and R.get("fix_at_level") and t >= pos["t_in"]:
+        touch = bar5[1] >= ob * (1 - 0.0005) if L else bar5[2] <= ob * (1 + 0.0005)
+        held = bar5[3] < ob if L else bar5[3] > ob
+        inprof = (bar5[3] - pos["entry"]) if L else (pos["entry"] - bar5[3])
+        if touch and held and inprof / pos["entry"] > 3 * FEE[0]: close(pos, t + 300, bar5[3], "фиксация у уровня"); return   # плюс больше комиссий
     if bar5 and R.get("fix_after_r") and pos.get("mfe", 0) >= R["fix_after_r"] and t >= pos["t_in"]:
         if (bar5[3] < bar5[0]) if L else (bar5[3] > bar5[0]): close(pos, t + 300, bar5[3], "фиксация на откате")
 
@@ -127,7 +133,10 @@ def sim(ep, t_from=None, hours=None, verbose=True):
             risk = dep * R["risk_pct"] / 100; notional = min(risk / dist, dep * R["max_leverage"], room)
             if notional < dep * 0.5: continue                       # маржи почти не осталось — пропуск
             take = c + R["rr"] * (c - stop) if side == "long" else c - R["rr"] * (stop - c)
-            pos = {"n": len(opened) + 1, "coin": coin, "side": side, "t_sig": t, "t_in": t + 300, "entry": c, "stop": stop, "stop0": stop,
+            day = [b for tt, b in data[coin][0].items() if t - 86400 < tt <= t]
+            obst = (max(b[1] for b in day) if side == "long" else min(b[2] for b in day)) if day else None
+            if obst is not None and not ((c < obst < take) if side == "long" else (take < obst < c)): obst = None   # уровень между входом и тейком
+            pos = {"n": len(opened) + 1, "obst": obst, "coin": coin, "side": side, "t_sig": t, "t_in": t + 300, "entry": c, "stop": stop, "stop0": stop,
                    "take": take, "level": lvl, "range": [lo, hi], "notional": round(notional, 2), "lev": round(notional / dep, 1),
                    "dep_before": round(dep, 2), "vol_x": round(score, 1), "open_with": [p["n"] for p in live]}
             opened.append(pos); live.append(pos)
