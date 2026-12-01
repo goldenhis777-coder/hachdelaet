@@ -1,16 +1,93 @@
-{"out_dir": "samples/tv_scene/markets_04", "items": [
- {"id": "demo_sol_long", "symbol": "KRAKEN:SOLUSD", "pair": "SOLUSD", "interval": "5", "log": false,
-  "view": {"from": "2026-11-29 08:50", "to": "2026-11-29 11:40", "left": 0.05, "right": 0.84, "lo": 68.95, "hi": 71.0},
-  "steps": [
-   {"do": "hold", "sec": 0.5},
-   {"do": "point", "at": ["2026-11-29 09:35", 69.91], "sec": 0.8},
-   {"do": "hline", "price": 69.91, "at": ["2026-11-29 10:30", 69.91]},
-   {"do": "hline", "price": 69.05, "at": ["2026-11-29 10:30", 69.05]},
-   {"do": "point", "at": ["2026-11-29 11:30", "high"], "sec": 0.7, "hold": 0.3},
-   {"do": "position", "side": "long", "at": "2026-11-29 11:35", "entry": 70.03, "take": 70.872, "stop": 69.609, "to": "2026-11-29 13:20"},
-   {"do": "away", "x": 0.5, "y": 0.18},
-   {"do": "pan", "to": "2026-11-29 11:35", "x": 0.22, "sec": 2.4},
-   {"do": "point", "at": ["2026-11-29 13:20", 70.872], "sec": 0.9, "hold": 0.6},
-   {"do": "hold", "sec": 1.0}
-  ]}
-]}
+{
+ "out_dir": "samples/tv_scene/markets_04",
+ "items": [
+  {
+   "id": "demo_sol_long",
+   "symbol": "KRAKEN:SOLUSD",
+   "pair": "SOLUSD",
+   "interval": "5",
+   "log": false,
+   "view": {
+    "from": "2026-11-29 08:50",
+    "to": "2026-11-29 11:40",
+    "left": 0.05,
+    "right": 0.84,
+    "lo": 68.95,
+    "hi": 71.0
+   },
+   "steps": [
+    {
+     "do": "hold",
+     "sec": 0.5
+    },
+    {
+     "do": "point",
+     "at": [
+      "2026-11-29 09:35",
+      69.91
+     ],
+     "sec": 0.8
+    },
+    {
+     "do": "hline",
+     "price": 69.91,
+     "at": [
+      "2026-11-29 10:30",
+      69.91
+     ]
+    },
+    {
+     "do": "hline",
+     "price": 69.05,
+     "at": [
+      "2026-11-29 10:30",
+      69.05
+     ]
+    },
+    {
+     "do": "point",
+     "at": [
+      "2026-11-29 11:30",
+      "high"
+     ],
+     "sec": 0.7,
+     "hold": 0.3
+    },
+    {
+     "do": "position",
+     "side": "long",
+     "at": "2026-11-29 11:35",
+     "entry": 70.03,
+     "take": 70.872,
+     "stop": 69.609,
+     "to": "2026-11-29 13:20"
+    },
+    {
+     "do": "away",
+     "x": 0.5,
+     "y": 0.18
+    },
+    {
+     "do": "pan",
+     "to": "2026-11-29 11:35",
+     "x": 0.22,
+     "sec": 2.4
+    },
+    {
+     "do": "point",
+     "at": [
+      "2026-11-29 13:20",
+      70.872
+     ],
+     "sec": 0.9,
+     "hold": 0.6
+    },
+    {
+     "do": "hold",
+     "sec": 1.0
+    }
+   ]
+  }
+ ],
+ "rev": 2
+}
