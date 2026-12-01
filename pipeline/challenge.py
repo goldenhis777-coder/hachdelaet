@@ -1,0 +1,141 @@
+"""Челлендж «24 часа разгоняю $100» (повтор формата Digahka по-нашему) — честный счёт сделок по настоящим ценам Kraken.
+
+Седой — ИИ-ведущий, сам не торгует: депозит учебный (виртуальный), но правила зафиксированы в episodes/<ep>/challenge.json
+ДО старта (коммит виден в истории), а каждая сделка считается по настоящим минутным свечам Kraken. Итог — какой выйдет.
+
+  python3 pipeline/challenge.py fetch [<ep> ...]   — докачать минутки (1m за 12 ч, 5m за 60 ч) в data/challenge/<ep>/<COIN>.json
+                                                    (workflow challenge.yml каждый час, пока идёт окно ±3 ч)
+  python3 pipeline/challenge.py sim <ep> [--from ISO --hours N]  — прогнать правила, напечатать сделки, записать trades.json
+
+Свеча: [время_unix_начала, open, high, low, close, volume]. Минуты собираем в 5-минутки сами (так стоп/тейк внутри 5-минутки
+решаются по минутам; если в одной минуте задеты и стоп, и тейк — считаем стоп, в нашу же невыгоду).
+"""
+import glob, json, os, sys, time, urllib.request
+from datetime import datetime, timezone
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FEE = [0.0005]                                                    # комиссия за сторону (из rules.fee_pct при прогоне)
+
+
+def iso(t): return datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%d %H:%M")
+def ts(s): return int(datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp())
+
+
+def load_cfg(ep): return json.load(open(os.path.join(ROOT, "episodes", ep, "challenge.json"), encoding="utf-8"))
+
+
+def kraken(pair, iv):
+    url = f"https://api.kraken.com/0/public/OHLC?pair={pair}&interval={iv}"
+    req = urllib.request.Request(url, headers={"User-Agent": "hachdelaet-pipeline/1.0"})
+    with urllib.request.urlopen(req, timeout=60) as f: d = json.load(f)
+    if d.get("error"): raise RuntimeError(f"{pair} {iv}: {d['error']}")
+    rows = next(v for k, v in d["result"].items() if k != "last")
+    return [[int(r[0]), float(r[1]), float(r[2]), float(r[3]), float(r[4]), float(r[6])] for r in rows]
+
+
+def fetch(ep, force=False):
+    cfg = load_cfg(ep); t0 = ts(cfg["start_utc"]); t1 = t0 + cfg["hours"] * 3600; now = time.time()
+    if not force and not (t0 - 3 * 86400 <= now <= t1 + 3 * 3600): print(f"{ep}: вне окна — пропуск"); return
+    out = os.path.join(ROOT, "data", "challenge", ep); os.makedirs(out, exist_ok=True)
+    for coin, pair in cfg["pairs"].items():
+        path = os.path.join(out, coin + ".json")
+        old = json.load(open(path)) if os.path.exists(path) else {"m1": {}, "m5": {}}
+        for iv, key in ((1, "m1"), (5, "m5")):
+            rows = kraken(pair, iv); time.sleep(1.2)
+            for r in rows[:-1]:                                   # последняя свеча ещё не закрыта
+                old[key][str(r[0])] = r[1:]
+        old.update({"pair": pair, "source": "Kraken public OHLC", "fetched": int(now)})
+        json.dump(old, open(path, "w"), separators=(",", ":"))
+        m1 = sorted(map(int, old["m1"]))
+        print(f"::notice::{ep} {coin}: минуток {len(m1)} ({iso(m1[0])} → {iso(m1[-1])}), 5-минуток {len(old['m5'])}")
+
+
+def candles(ep, coin):
+    d = json.load(open(os.path.join(ROOT, "data", "challenge", ep, coin + ".json")))
+    m1 = {int(k): v for k, v in d["m1"].items()}; m5 = {int(k): v for k, v in d["m5"].items()}
+    # 5-минутки: из минуток, где они есть (точнее), иначе — готовые 5m Kraken
+    agg = {}
+    for t, (o, h, l, c, v) in sorted(m1.items()):
+        b = t - t % 300; a = agg.get(b)
+        agg[b] = [o, h, l, c, v] if a is None else [a[0], max(a[1], h), min(a[2], l), c, a[4] + v]
+    full = {b for b in agg if all((b + 60 * i) in m1 for i in range(5))}
+    bars = {**m5, **{b: agg[b] for b in full}}
+    return dict(sorted(bars.items())), m1
+
+
+def sim(ep, t_from=None, hours=None, verbose=True):
+    cfg = load_cfg(ep); R = cfg["rules"]; FEE[0] = R["fee_pct"] / 100
+    t0 = ts(t_from) if t_from else ts(cfg["start_utc"]); t1 = t0 + (hours or cfg["hours"]) * 3600
+    data = {c: candles(ep, c) for c in cfg["pairs"]}
+    dep = float(cfg["deposit"]); trades = []; pos = None; N = R["range_bars"]
+    # все 5-минутки окна по времени
+    grid = sorted({t for c in data for t in data[c][0] if t0 <= t < t1})
+    for t in grid:
+        if pos:                                                   # ведём позицию по минутам внутри этой 5-минутки
+            m1 = data[pos["coin"]][1]; bar5 = data[pos["coin"]][0].get(t)
+            mins = [(t + 60 * i, m1.get(t + 60 * i)) for i in range(5)]
+            mins = [(tt, x) for tt, x in mins if x] or ([(t, bar5)] if bar5 else [])
+            for tt, (o, h, l, c, v) in mins:
+                hit_s = (l <= pos["stop"]) if pos["side"] == "long" else (h >= pos["stop"])
+                hit_t = (h >= pos["take"]) if pos["side"] == "long" else (l <= pos["take"])
+                if hit_s: close(pos, tt, pos["stop"], "стоп"); break
+                if hit_t: close(pos, tt, pos["take"], "тейк"); break
+                if tt + 60 - pos["t_in"] >= R["max_hold_min"] * 60: close(pos, tt + 60, c, "время"); break
+            if pos.get("t_out"):
+                dep += pos["pnl"]; pos["dep_after"] = round(dep, 2); trades.append(pos); pos = None
+                if dep < R["stop_if_below"] or len(trades) >= R["max_trades"]: break
+            continue
+        if t + 300 > t1 - R["no_new_last_min"] * 60: continue
+        best = None
+        for coin, (bars, _) in data.items():
+            b = bars.get(t); prev = [bars.get(t - 300 * (k + 1)) for k in range(N)]
+            if not b or any(p is None for p in prev): continue
+            hi = max(p[1] for p in prev); lo = min(p[2] for p in prev); width = (hi - lo) / b[3]
+            o, h, l, c, v = b; vavg = sum(p[4] for p in prev) / N; body = abs(c - o) / max(h - l, 1e-12)
+            if width > R["max_range_pct"] / 100 or vavg <= 0 or v < R["vol_mult"] * vavg or body < R["min_body"]: continue
+            side = "long" if c > hi else "short" if c < lo else None
+            if not side: continue
+            lvl = hi if side == "long" else lo
+            stop = lvl - R["stop_in_range"] * (hi - lo) if side == "long" else lvl + R["stop_in_range"] * (hi - lo)
+            dist = abs(c - stop) / c
+            if dist < R["min_stop_pct"] / 100:
+                stop = c * (1 - R["min_stop_pct"] / 100) if side == "long" else c * (1 + R["min_stop_pct"] / 100); dist = R["min_stop_pct"] / 100
+            score = v / vavg
+            if not best or score > best[0]: best = (score, coin, side, c, stop, dist, lvl, hi, lo)
+        if best:
+            score, coin, side, c, stop, dist, lvl, hi, lo = best
+            risk = dep * R["risk_pct"] / 100; notional = min(risk / dist, dep * R["max_leverage"])
+            take = c + R["rr"] * (c - stop) if side == "long" else c - R["rr"] * (stop - c)
+            pos = {"n": len(trades) + 1, "coin": coin, "side": side, "t_sig": t, "t_in": t + 300, "entry": c, "stop": stop, "take": take,
+                   "level": lvl, "range": [lo, hi], "notional": round(notional, 2), "lev": round(notional / dep, 1), "dep_before": round(dep, 2),
+                   "vol_x": round(score, 1)}
+    if pos:                                                       # конец суток — закрыть по рынку
+        bars = data[pos["coin"]][0]; last = max(tt for tt in bars if tt < t1); close(pos, t1, bars[last][3], "конец суток")
+        dep += pos["pnl"]; pos["dep_after"] = round(dep, 2); trades.append(pos)
+    if verbose:
+        print(f"окно {iso(t0)} → {iso(t1)} UTC, депозит {cfg['deposit']} → {dep:.2f}, сделок {len(trades)}")
+        for p in trades:
+            print(f"  №{p['n']} {p['coin']:4s} {p['side']:5s} вход {iso(p['t_in'])} по {p['entry']:.6g}, стоп {p['stop']:.6g}, тейк {p['take']:.6g}, "
+                  f"x{p['lev']} → {p['why']} {iso(p['t_out'])} по {p['exit']:.6g}: {p['pnl']:+.2f}$ ⇒ {p['dep_after']:.2f}$")
+    return trades, dep
+
+
+def close(p, t, px, why):
+    R_fee = FEE[0]
+    move = (px - p["entry"]) / p["entry"] * (1 if p["side"] == "long" else -1)
+    fee = p["notional"] * R_fee * 2
+    p.update({"t_out": t, "exit": px, "why": why, "move_pct": round(move * 100, 3), "fee": round(fee, 2), "pnl": round(p["notional"] * move - fee, 2)})
+
+
+if __name__ == "__main__":
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "fetch"
+    if cmd == "fetch":
+        eps = sys.argv[2:] or [os.path.basename(os.path.dirname(f)) for f in glob.glob(os.path.join(ROOT, "episodes", "*", "challenge.json"))]
+        for ep in eps: fetch(ep, force="--force" in sys.argv)
+    elif cmd == "sim":
+        ep = sys.argv[2]; a = sys.argv
+        fr = a[a.index("--from") + 1] if "--from" in a else None; hr = float(a[a.index("--hours") + 1]) if "--hours" in a else None
+        trades, dep = sim(ep, fr, hr)
+        if not fr:
+            json.dump({"deposit_end": round(dep, 2), "trades": trades}, open(os.path.join(ROOT, "episodes", ep, "trades.json"), "w"),
+                      ensure_ascii=False, indent=1)

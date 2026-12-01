@@ -1,0 +1,21 @@
+name: challenge
+on:
+  push:
+    paths: ["jobs/challenge/**"]
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: challenge, cancel-in-progress: false }
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Минутки Kraken для идущих челленджей (episodes/*/challenge.json, окно ±3 ч)
+        run: python3 pipeline/challenge.py fetch
+      - run: |
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add data/challenge && git commit -q -m "challenge: минутки Kraken" || echo nothing
+          git pull -q --rebase && git push -q
