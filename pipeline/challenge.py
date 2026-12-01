@@ -137,6 +137,7 @@ def sim(ep, t_from=None, hours=None, verbose=True):
             if R.get("stop_fixed_pct"):                         # стоп всегда на одном расстоянии от входа (одна и та же потеря на стопе)
                 stop = c * (1 - R["stop_fixed_pct"] / 100) if side == "long" else c * (1 + R["stop_fixed_pct"] / 100)
             dist = abs(c - stop) / c
+            if R.get("max_stop_pct") and dist > R["max_stop_pct"] / 100: continue   # уровень слишком далеко — сделку не берём
             if dist < R["min_stop_pct"] / 100:
                 stop = c * (1 - R["min_stop_pct"] / 100) if side == "long" else c * (1 + R["min_stop_pct"] / 100); dist = R["min_stop_pct"] / 100
             sig.append((v / vavg, coin, side, c, stop, dist, lvl, hi, lo))
