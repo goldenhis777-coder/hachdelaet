@@ -288,7 +288,8 @@ def position_box(R, e):
             if col_g[y]: top = y; miss = 0
             else: miss += 1
             y -= 1
-        y = ye + 3 * S; miss = 0; bot = None
+        y = ye + 3 * S; miss = 0; bot = None            # под линией входа — подпись «Откр. поз…» (~30 px): начать с первой красной точки
+        while y < min(H - 1, ye + 45 * S) and not col_r[y]: y += 1
         while y < H - 1 and miss < 6 * S:
             if col_r[y]: bot = y; miss = 0
             else: miss += 1
@@ -296,8 +297,10 @@ def position_box(R, e):
         if top is not None: tops.append(top)
         if bot is not None: bots.append(bot)
     if len(tops) < 4 or len(bots) < 4: return None
-    ym_g = int((np.median(tops) + ye) / 2); ym_r = int((np.median(bots) + ye) / 2)   # середины зон: там нет подписей (они у краёв)
-    row_g = green[ym_g - 2 * S: ym_g + 2 * S].any(0) | red[ym_r - 2 * S: ym_r + 2 * S].any(0)
+    top, bot = float(np.median(tops)), float(np.median(bots))
+    if bot - ye < 0.6 * (ye - top): bot = ye + (ye - top)  # по умолчанию рамка 1:1 — если низ «съела» подпись
+    ym_g = int((top + ye) / 2)                             # середина зелёной зоны: там подписей нет (они у краёв и под входом)
+    row_g = green[ym_g - 2 * S: ym_g + 2 * S].any(0)
     right, gap = None, 0                                   # правый край — конец сплошной полосы от входа (дырки до 6 px)
     for x in range(xe + 2 * S, W - 70 * S):
         if row_g[x]: right, gap = x, 0
@@ -305,8 +308,8 @@ def position_box(R, e):
             gap += 1
             if gap > 6 * S and right is not None: break
             if gap > 20 * S: break
-    if len(tops) < 4 or len(bots) < 4 or right is None: return None
-    return (float(np.median(tops)) / S + R.clip["y"], float(np.median(bots)) / S + R.clip["y"], right / S + R.clip["x"])
+    if right is None: return None
+    return (top / S + R.clip["y"], bot / S + R.clip["y"], right / S + R.clip["x"])
 
 
 # ---------------- шаги сценария ----------------
