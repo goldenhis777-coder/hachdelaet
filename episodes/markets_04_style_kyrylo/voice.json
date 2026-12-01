@@ -1,27 +1,28 @@
 {
- "template_name": "Рынки стиль: Kyrylo (натуральный), v3",
- "provider": "lumean",
- "service_key": "elevenlabs",
- "tts_settings": {
-  "mode": "mode_v1",
-  "model_id": "eleven_v3",
-  "language_code": "ru",
-  "advanced_voice_settings": true,
-  "apply_text_normalization": "auto",
-  "voice_id": "srULqtwUV9XZPg1ZCO5w",
-  "public_owner_id": "294ef98d586a7ed8dcd5d63d2b25bc3e9dc3ae6400ca81bba458987e23ba40b9",
-  "voice_settings": {
-   "stability": 0.5,
-   "similarity_boost": 0.75,
-   "style": 0,
-   "use_speaker_boost": false,
-   "speed": 1
-  }
- },
- "groups": [
-  [
-   0,
-   8
-  ]
- ]
+  "template_name": "Рынки стиль: Kyrylo (натуральный), v3",
+  "provider": "lumean",
+  "service_key": "elevenlabs",
+  "tts_settings": {
+    "mode": "mode_v1",
+    "model_id": "eleven_v3",
+    "language_code": "ru",
+    "advanced_voice_settings": true,
+    "apply_text_normalization": "auto",
+    "voice_id": "srULqtwUV9XZPg1ZCO5w",
+    "public_owner_id": "294ef98d586a7ed8dcd5d63d2b25bc3e9dc3ae6400ca81bba458987e23ba40b9",
+    "voice_settings": {
+      "stability": 0.5,
+      "similarity_boost": 0.75,
+      "style": 0,
+      "use_speaker_boost": false,
+      "speed": 1
+    }
+  },
+  "groups": [
+    [
+      0,
+      8
+    ]
+  ],
+  "template_id": "01a231ac-24de-7233-a9d1-194c2ee950e5"
 }

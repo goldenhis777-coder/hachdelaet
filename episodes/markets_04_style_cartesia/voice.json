@@ -1,16 +1,17 @@
 {
- "template_name": "Рынки стиль: Cartesia Dmitri",
- "provider": "lumean",
- "service_key": "cartesia",
- "tts_settings": {
-  "voice_id": "888b7df4-e165-4852-bfec-0ab2b96aaa46",
-  "model_id": "sonic-3.6",
-  "language_code": "ru"
- },
- "groups": [
-  [
-   0,
-   8
-  ]
- ]
+  "template_name": "Рынки стиль: Cartesia Dmitri",
+  "provider": "lumean",
+  "service_key": "cartesia",
+  "tts_settings": {
+    "voice_id": "888b7df4-e165-4852-bfec-0ab2b96aaa46",
+    "model_id": "sonic-3.6",
+    "language_code": "ru"
+  },
+  "groups": [
+    [
+      0,
+      8
+    ]
+  ],
+  "template_id": "01a231aa-191f-7280-ba7a-bb9871a3fd8a"
 }
