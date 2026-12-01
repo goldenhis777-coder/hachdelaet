@@ -379,15 +379,15 @@ def run_steps(R, page, fr, rows, it, M):
                 xe, ye = M.x(st["at"]), M.y(float(st["entry"])); yt, ys = M.y(float(st["take"])), M.y(float(st["stop"]))
                 btn = tool_button(fr, ["linetool-group-prediction-and-measurement"])
                 bb = btn.bounding_box(); R.move((bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2), 0.5); R.click()
-                R.move((xe, ye), st.get("sec", 0.8)); R.click(); R.hold(0.25)
+                R.move((xe, ye), st.get("sec", 0.8)); info["fe"] = R.n; R.click(); R.hold(0.25)
                 bx = position_box(R, (xe, ye)); info["box0"] = bx
-                if bx:
-                    R.move((xe, bx[0]), 0.45); R.drag((xe, yt), 0.7); R.hold(0.15)
+                if bx:                                     # порядок как в речи: стоп, тейк, срок (кадры начала — fs, ft, fr)
+                    info["fs"] = R.n; R.move((xe, bx[1]), 0.45); R.drag((xe, ys), 0.7); R.hold(0.15)
                     bx2 = position_box(R, (xe, ye)) or bx
-                    R.move((xe, bx2[1]), 0.45); R.drag((xe, ys), 0.7); R.hold(0.15)
+                    info["ft"] = R.n; R.move((xe, bx2[0]), 0.45); R.drag((xe, yt), 0.7); R.hold(0.15)
                     if st.get("to"):
                         bx3 = position_box(R, (xe, ye)) or bx2
-                        R.move((bx3[2], ye), 0.45); R.drag((M.x(st["to"]), ye), 0.8); R.hold(0.15)
+                        info["fr"] = R.n; R.move((bx3[2], ye), 0.45); R.drag((M.x(st["to"]), ye), 0.8); R.hold(0.15)
                     info["box"] = position_box(R, (xe, ye)); info["via"] = "position"
                 else:                                          # не нашли рамку — уровни линиями (вход, тейк, стоп)
                     page.keyboard.press("Escape")
