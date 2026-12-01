@@ -295,7 +295,9 @@ def position_box(R, e):
             y += 1
         if top is not None: tops.append(top)
         if bot is not None: bots.append(bot)
-    row_g = green[max(0, ye - 8 * S): ye - 2 * S].any(0) | red[ye + 2 * S: ye + 8 * S].any(0)
+    if len(tops) < 4 or len(bots) < 4: return None
+    ym_g = int((np.median(tops) + ye) / 2); ym_r = int((np.median(bots) + ye) / 2)   # середины зон: там нет подписей (они у краёв)
+    row_g = green[ym_g - 2 * S: ym_g + 2 * S].any(0) | red[ym_r - 2 * S: ym_r + 2 * S].any(0)
     right, gap = None, 0                                   # правый край — конец сплошной полосы от входа (дырки до 6 px)
     for x in range(xe + 2 * S, W - 70 * S):
         if row_g[x]: right, gap = x, 0
@@ -385,9 +387,10 @@ def run_steps(R, page, fr, rows, it, M):
                     info["fs"] = R.n; R.move((xe, bx[1]), 0.45); R.drag((xe, ys), 0.7); R.hold(0.15)
                     bx2 = position_box(R, (xe, ye)) or bx
                     info["ft"] = R.n; R.move((xe, bx2[0]), 0.45); R.drag((xe, yt), 0.7); R.hold(0.15)
-                    if st.get("to"):
+                    if st.get("to") and M.x(st["to"]) < R.clip["x"] + W - 110:   # срок за краем экрана — потянуть позже (position_to после pan)
                         bx3 = position_box(R, (xe, ye)) or bx2
                         info["fr"] = R.n; R.move((bx3[2], ye), 0.45); R.drag((M.x(st["to"]), ye), 0.8); R.hold(0.15)
+                    elif st.get("to"): info["to_later"] = True
                     info["box"] = position_box(R, (xe, ye)); info["via"] = "position"
                 else:                                          # не нашли рамку — уровни линиями (вход, тейк, стоп)
                     page.keyboard.press("Escape")
@@ -395,6 +398,14 @@ def run_steps(R, page, fr, rows, it, M):
                         R.move((xe + W * 0.04, M.y(float(pr))), 0.5); R.hold(0.1); page.keyboard.press("Alt+KeyH"); R.snap(60); R.snap(60)
                     info["via"] = "hlines"
                 R.hold(st.get("hold", 0.4))
+            elif do == "position_to":                          # растянуть рамку позиции вправо до даты: выделить кликом, тянуть правую ручку
+                xe, ye = M.x(st["at"]), M.y(float(st["entry"])); bx = position_box(R, (xe, ye)); info["box0"] = bx
+                if bx:
+                    R.move((xe + 8, (bx[0] + ye) / 2), 0.5); R.click(); R.hold(0.15)
+                    bx = position_box(R, (xe, ye)) or bx; info["fr"] = R.n
+                    R.move((bx[2] - 1, ye), 0.45); R.drag((min(M.x(st["to"]), R.clip["x"] + W - 110), ye), st.get("sec", 0.9)); R.hold(0.15)
+                    info["box"] = position_box(R, (xe, ye))
+                R.hold(st.get("hold", 0.3))
             elif do == "away":
                 R.move((R.clip["x"] + W * st.get("x", 0.5), R.clip["y"] + H * st.get("y", 0.25)), st.get("sec", 0.5)); R.hold(st.get("hold", 0.5))
         except Exception as ex:
