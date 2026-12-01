@@ -330,7 +330,7 @@ def run_steps(R, page, fr, rows, it, M):
                     want = R.clip["x"] + W * st.get("x", 0.5); dx = want - M.x(st["to"])
                     if abs(dx) < 15: break
                     step = max(-W * 0.8, min(W * 0.8, dx))
-                    sx = R.clip["x"] + (W * 0.1 if step > 0 else W * 0.9); sy = R.clip["y"] + H * 0.55
+                    sx = R.clip["x"] + (W * 0.1 if step > 0 else W * 0.9); sy = R.clip["y"] + H * st.get("y", 0.55)   # y — мимо рисунков (рамка позиции тащится вместо графика)
                     R.move((sx, sy), 0.4); R.drag((sx + step, sy), st.get("sec", 1.5) * abs(step) / (W * 0.8) + 0.4); R.hold(0.15)
                     M = analyze(R, rows, log, tf, "pan") or M
                 info["x_after"] = round(M.x(st["to"]), 1)
