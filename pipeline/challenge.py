@@ -64,43 +64,46 @@ def candles(ep, coin):
     return dict(sorted(bars.items())), m1
 
 
+def manage(pos, t, data, R):
+    """Провести открытую позицию через 5-минутку t (по минуткам): стоп/тейк/время/безубыток/новости/фиксация на откате."""
+    m1 = data[pos["coin"]][1]; bar5 = data[pos["coin"]][0].get(t)
+    mins = [(t + 60 * i, m1.get(t + 60 * i)) for i in range(5)]
+    mins = [(tt, x) for tt, x in mins if x] or ([(t, bar5)] if bar5 else [])
+    L = pos["side"] == "long"; r1 = abs(pos["entry"] - pos["stop0"])
+    for tt, (o, h, l, c, v) in mins:
+        hit_s = (l <= pos["stop"]) if L else (h >= pos["stop"])
+        hit_t = (h >= pos["take"]) if L else (l <= pos["take"])
+        if hit_s: close(pos, tt, pos["stop"], "безубыток" if pos["stop"] == pos["entry"] else "стоп"); return
+        if hit_t: close(pos, tt, pos["take"], "тейк"); return
+        if tt + 60 - pos["t_in"] >= R["max_hold_min"] * 60: close(pos, tt + 60, c, "время"); return
+        pos["mfe"] = max(pos.get("mfe", 0.0), ((h - pos["entry"]) if L else (pos["entry"] - l)) / r1)
+        if R.get("be_after_r") and pos["mfe"] >= R["be_after_r"]: pos["stop"] = pos["entry"]           # стоп в безубыток
+        for T in NEWS:                                         # перед важными новостями: в плюсе — закрыть руками
+            tf = T - R.get("news_fix_min", 10) * 60
+            if tt <= tf < tt + 60 and ((c - pos["entry"]) if L else (pos["entry"] - c)) > 0: close(pos, tt + 60, c, "перед новостями"); return
+    if bar5 and R.get("fix_after_r") and pos.get("mfe", 0) >= R["fix_after_r"] and t >= pos["t_in"]:
+        if (bar5[3] < bar5[0]) if L else (bar5[3] > bar5[0]): close(pos, t + 300, bar5[3], "фиксация на откате")
+
+
 def sim(ep, t_from=None, hours=None, verbose=True):
     cfg = load_cfg(ep); R = cfg["rules"]; FEE[0] = R["fee_pct"] / 100
     NEWS[:] = [ts(x) for x in R.get("news_utc", [])]
     t0 = ts(t_from) if t_from else ts(cfg["start_utc"]); t1 = t0 + (hours or cfg["hours"]) * 3600
     data = {c: candles(ep, c) for c in cfg["pairs"]}
-    dep = float(cfg["deposit"]); trades = []; pos = None; N = R["range_bars"]
-    # все 5-минутки окна по времени
-    grid = sorted({t for c in data for t in data[c][0] if t0 <= t < t1})
+    dep = float(cfg["deposit"]); trades = []; opened = []; N = R["range_bars"]; MAXO = R.get("max_open", 1); done = False
+    grid = sorted({t for c in data for t in data[c][0] if t0 <= t < t1})   # все 5-минутки окна по времени
     for t in grid:
-        if pos:                                                   # ведём позицию по минутам внутри этой 5-минутки
-            m1 = data[pos["coin"]][1]; bar5 = data[pos["coin"]][0].get(t)
-            mins = [(t + 60 * i, m1.get(t + 60 * i)) for i in range(5)]
-            mins = [(tt, x) for tt, x in mins if x] or ([(t, bar5)] if bar5 else [])
-            L = pos["side"] == "long"; r1 = abs(pos["entry"] - pos["stop0"])
-            for tt, (o, h, l, c, v) in mins:
-                hit_s = (l <= pos["stop"]) if L else (h >= pos["stop"])
-                hit_t = (h >= pos["take"]) if L else (l <= pos["take"])
-                if hit_s: close(pos, tt, pos["stop"], "безубыток" if pos["stop"] == pos["entry"] else "стоп"); break
-                if hit_t: close(pos, tt, pos["take"], "тейк"); break
-                if tt + 60 - pos["t_in"] >= R["max_hold_min"] * 60: close(pos, tt + 60, c, "время"); break
-                pos["mfe"] = max(pos.get("mfe", 0.0), ((h - pos["entry"]) if L else (pos["entry"] - l)) / r1)
-                if R.get("be_after_r") and pos["mfe"] >= R["be_after_r"]: pos["stop"] = pos["entry"]       # стоп в безубыток
-                for T in NEWS:                                     # перед важными новостями: в плюсе — закрыть руками
-                    tf = T - R.get("news_fix_min", 10) * 60
-                    if tt <= tf < tt + 60 and ((c - pos["entry"]) if L else (pos["entry"] - c)) > 0: close(pos, tt + 60, c, "перед новостями")
-                if pos.get("t_out"): break
-            if not pos.get("t_out") and bar5 and R.get("fix_after_r") and pos.get("mfe", 0) >= R["fix_after_r"] and t >= pos["t_in"]:
-                if (bar5[3] < bar5[0]) if L else (bar5[3] > bar5[0]): close(pos, t + 300, bar5[3], "фиксация на откате")
-            if pos.get("t_out"):
-                pos["stop_final"] = pos["stop"]; pos["stop"] = pos["stop0"]          # в отчёте — исходный стоп; куда переехал — stop_final
-                dep += pos["pnl"]; pos["dep_after"] = round(dep, 2); trades.append(pos); pos = None
-                if dep < R["stop_if_below"] or len(trades) >= R["max_trades"]: break
-            continue
-        if t + 300 > t1 - R["no_new_last_min"] * 60: continue
+        for pos in [p for p in opened if not p.get("t_out")]: manage(pos, t, data, R)
+        for pos in sorted([p for p in opened if p.get("t_out") and "dep_after" not in p], key=lambda p: p["t_out"]):
+            pos["stop_final"] = pos["stop"]; pos["stop"] = pos["stop0"]        # в отчёте — исходный стоп; куда переехал — stop_final
+            dep += pos["pnl"]; pos["dep_after"] = round(dep, 2); trades.append(pos)
+        live = [p for p in opened if not p.get("t_out")]
+        if dep < R["stop_if_below"]: done = True                   # слив — новых нет
+        if done or len(opened) >= R["max_trades"] or t + 300 > t1 - R["no_new_last_min"] * 60: continue
         if any(T - R.get("news_pause_min", [30, 15])[0] * 60 <= t + 300 < T + R.get("news_pause_min", [30, 15])[1] * 60 for T in NEWS): continue
-        best = None
+        sig = []
         for coin, (bars, _) in data.items():
+            if any(p["coin"] == coin for p in live): continue     # по монете — одна позиция
             b = bars.get(t); prev = [bars.get(t - 300 * (k + 1)) for k in range(N)]
             if not b or any(p is None for p in prev): continue
             hi = max(p[1] for p in prev); lo = min(p[2] for p in prev); width = (hi - lo) / b[3]
@@ -113,24 +116,28 @@ def sim(ep, t_from=None, hours=None, verbose=True):
             dist = abs(c - stop) / c
             if dist < R["min_stop_pct"] / 100:
                 stop = c * (1 - R["min_stop_pct"] / 100) if side == "long" else c * (1 + R["min_stop_pct"] / 100); dist = R["min_stop_pct"] / 100
-            score = v / vavg
-            if not best or score > best[0]: best = (score, coin, side, c, stop, dist, lvl, hi, lo)
-        if best:
-            score, coin, side, c, stop, dist, lvl, hi, lo = best
-            risk = dep * R["risk_pct"] / 100; notional = min(risk / dist, dep * R["max_leverage"])
+            sig.append((v / vavg, coin, side, c, stop, dist, lvl, hi, lo))
+        for score, coin, side, c, stop, dist, lvl, hi, lo in sorted(sig, reverse=True):   # сильнее всплеск объёма — раньше
+            if len(live) >= MAXO or len(opened) >= R["max_trades"]: break
+            used = sum(p["notional"] for p in live); room = dep * R["max_leverage"] - used   # маржа: всё вместе не больше депозит × плечо
+            risk = dep * R["risk_pct"] / 100; notional = min(risk / dist, dep * R["max_leverage"], room)
+            if notional < dep * 0.5: continue                       # маржи почти не осталось — пропуск
             take = c + R["rr"] * (c - stop) if side == "long" else c - R["rr"] * (stop - c)
-            pos = {"n": len(trades) + 1, "coin": coin, "side": side, "t_sig": t, "t_in": t + 300, "entry": c, "stop": stop, "stop0": stop, "take": take,
-                   "level": lvl, "range": [lo, hi], "notional": round(notional, 2), "lev": round(notional / dep, 1), "dep_before": round(dep, 2),
-                   "vol_x": round(score, 1)}
-    if pos:                                                       # конец суток — закрыть по рынку
+            pos = {"n": len(opened) + 1, "coin": coin, "side": side, "t_sig": t, "t_in": t + 300, "entry": c, "stop": stop, "stop0": stop,
+                   "take": take, "level": lvl, "range": [lo, hi], "notional": round(notional, 2), "lev": round(notional / dep, 1),
+                   "dep_before": round(dep, 2), "vol_x": round(score, 1), "open_with": [p["n"] for p in live]}
+            opened.append(pos); live.append(pos)
+    for pos in [p for p in opened if not p.get("t_out")]:          # конец суток — закрыть по рынку
         bars = data[pos["coin"]][0]; last = max(tt for tt in bars if tt < t1); close(pos, t1, bars[last][3], "конец суток")
-        pos["stop_final"] = pos["stop"]; pos["stop"] = pos["stop0"]
-        dep += pos["pnl"]; pos["dep_after"] = round(dep, 2); trades.append(pos)
+    for pos in sorted([p for p in opened if "dep_after" not in p], key=lambda p: p["t_out"]):
+        pos["stop_final"] = pos["stop"]; pos["stop"] = pos["stop0"]; dep += pos["pnl"]; pos["dep_after"] = round(dep, 2); trades.append(pos)
+    trades.sort(key=lambda p: p["n"])
     if verbose:
-        print(f"окно {iso(t0)} → {iso(t1)} UTC, депозит {cfg['deposit']} → {dep:.2f}, сделок {len(trades)}")
+        print(f"окно {iso(t0)} → {iso(t1)} UTC, депозит {cfg['deposit']} → {dep:.2f}, сделок {len(trades)}, одновременно до {MAXO}")
         for p in trades:
             print(f"  №{p['n']} {p['coin']:4s} {p['side']:5s} вход {iso(p['t_in'])} по {p['entry']:.6g}, стоп {p['stop']:.6g}, тейк {p['take']:.6g}, "
-                  f"x{p['lev']} → {p['why']} {iso(p['t_out'])} по {p['exit']:.6g}: {p['pnl']:+.2f}$ ⇒ {p['dep_after']:.2f}$")
+                  f"x{p['lev']}{' (вместе с №' + ','.join(map(str, p['open_with'])) + ')' if p['open_with'] else ''} → {p['why']} {iso(p['t_out'])} "
+                  f"по {p['exit']:.6g}: {p['pnl']:+.2f}$ ⇒ {p['dep_after']:.2f}$")
     return trades, dep
 
 
