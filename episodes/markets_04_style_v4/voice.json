@@ -1,0 +1,27 @@
+{
+ "template_name": "Рынки стиль: текущий голос, Eleven v4",
+ "provider": "lumean",
+ "service_key": "elevenlabs",
+ "tts_settings": {
+  "mode": "mode_v1",
+  "model_id": "eleven_v4",
+  "language_code": "ru",
+  "advanced_voice_settings": true,
+  "apply_text_normalization": "auto",
+  "voice_id": "GC6lSBdDbTgPRulcGFDX",
+  "public_owner_id": "aedaf5c438dede0de1cd378a864e5889a81110c3e02eaaa64da3728ad0e53c64",
+  "voice_settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "style": 0,
+   "use_speaker_boost": false,
+   "speed": 1
+  }
+ },
+ "groups": [
+  [
+   0,
+   8
+  ]
+ ]
+}
