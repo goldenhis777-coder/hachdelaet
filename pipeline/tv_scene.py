@@ -29,13 +29,17 @@ WIDGET = """<!doctype html><html><head><meta charset="utf-8"><style>html,body{ma
  <div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank"><span class="blue-text">Track all markets on TradingView</span></a></div>
  <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>CFG</script>
 </div></body></html>"""
-TF = {"60": 3600, "240": 14400, "D": 86400, "M": None}
-KR = {"60": 60, "240": 240, "D": 1440, "M": 10080}      # недели Kraken (с четверга) ≠ недели TradingView — берём D или M
+TF = {"1": 60, "5": 300, "15": 900, "60": 3600, "240": 14400, "D": 86400, "M": None}
+KR = {"1": 1, "5": 5, "15": 15, "60": 60, "240": 240, "D": 1440, "M": 10080}   # минутки Kraken: 720 последних свечей (5m ≈ 60 ч)
+PAIR = {"XBTUSD": "XBTUSD", "BTCUSD": "XBTUSD", "DOGEUSD": "XDGUSD"}          # символ TradingView → пара Kraken (иначе как есть)
+
+
+def pair_of(it): return it.get("pair") or PAIR.get(it.get("symbol", "KRAKEN:XBTUSD").split(":")[-1], it.get("symbol", "KRAKEN:XBTUSD").split(":")[-1])      # недели Kraken (с четверга) ≠ недели TradingView — берём D или M
 
 
 # ---------------- данные Kraken ----------------
-def kraken(interval):
-    url = f"https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval={KR[interval]}"
+def kraken(interval, pair="XBTUSD"):
+    url = f"https://api.kraken.com/0/public/OHLC?pair={pair}&interval={KR[interval]}"
     for k in range(4):
         try:
             d = json.load(urllib.request.urlopen(url, timeout=30))
@@ -262,6 +266,37 @@ def blue_rows(png, y_css, tol=6):
     band = m[max(0, y - tol * S): y + tol * S]; return band.mean(1).max() if band.size else 0
 
 
+def position_box(R, e):
+    """Рамка «позиции» на снимке: зелёная зона (тейк) над входом, красная (стоп) под ним — от x входа вправо.
+    → (y_верх_зелёной, y_низ_красной, x_правого_края) в css-пикселях страницы или None."""
+    p = "/tmp/tvscene_pos.png"; R.p.wait_for_timeout(120); R.shot(p)
+    a = np.asarray(Image.open(p).convert("RGB")).astype(int); r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    green = (g - r > 14) & (b - r > 8) & (g < 140); red = (r - g > 18) & (r - b > 6) & (r < 170)
+    xe = int((e[0] - R.clip["x"]) * S); ye = int((e[1] - R.clip["y"]) * S); H, W = g.shape
+    tops, bots, rights = [], [], []
+    for dx in range(6 * S, 90 * S, 4 * S):
+        x = xe + dx
+        if x >= W - 70 * S: break
+        col_g, col_r = green[:, x], red[:, x]
+        y = ye - 3 * S; miss = 0; top = None
+        while y > 0 and miss < 6 * S:
+            if col_g[y]: top = y; miss = 0
+            else: miss += 1
+            y -= 1
+        y = ye + 3 * S; miss = 0; bot = None
+        while y < H - 1 and miss < 6 * S:
+            if col_r[y]: bot = y; miss = 0
+            else: miss += 1
+            y += 1
+        if top is not None: tops.append(top)
+        if bot is not None: bots.append(bot)
+    row_g = green[max(0, ye - 8 * S): ye - 2 * S].any(0) | red[ye + 2 * S: ye + 8 * S].any(0)
+    xs = np.where(row_g[xe:])[0]
+    if len(tops) < 4 or len(bots) < 4 or not len(xs): return None
+    right = xe + int(xs.max())
+    return (float(np.median(tops)) / S + R.clip["y"], float(np.median(bots)) / S + R.clip["y"], right / S + R.clip["x"])
+
+
 # ---------------- шаги сценария ----------------
 def run_steps(R, page, fr, rows, it, M):
     log = it.get("log", False); tf = TF.get(it.get("interval", "D")); W = R.clip["width"]; H = R.clip["height"]
@@ -330,6 +365,26 @@ def run_steps(R, page, fr, rows, it, M):
                 btn = tool_button(fr, ["linetool-group-prediction-and-measurement"])
                 bb = btn.bounding_box(); R.move((bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2), 0.5); R.click()
                 R.move(e, 0.7); R.click(); R.hold(0.2)
+            elif do == "position":                             # «Длинная позиция» TradingView: вход в точке, потом тянем тейк, стоп и правый край
+                xe, ye = M.x(st["at"]), M.y(float(st["entry"])); yt, ys = M.y(float(st["take"])), M.y(float(st["stop"]))
+                btn = tool_button(fr, ["linetool-group-prediction-and-measurement"])
+                bb = btn.bounding_box(); R.move((bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2), 0.5); R.click()
+                R.move((xe, ye), st.get("sec", 0.8)); R.click(); R.hold(0.25)
+                bx = position_box(R, (xe, ye)); info["box0"] = bx
+                if bx:
+                    R.move((xe, bx[0]), 0.45); R.drag((xe, yt), 0.7); R.hold(0.15)
+                    bx2 = position_box(R, (xe, ye)) or bx
+                    R.move((xe, bx2[1]), 0.45); R.drag((xe, ys), 0.7); R.hold(0.15)
+                    if st.get("to"):
+                        bx3 = position_box(R, (xe, ye)) or bx2
+                        R.move((bx3[2], ye), 0.45); R.drag((M.x(st["to"]), ye), 0.8); R.hold(0.15)
+                    info["box"] = position_box(R, (xe, ye)); info["via"] = "position"
+                else:                                          # не нашли рамку — уровни линиями (вход, тейк, стоп)
+                    page.keyboard.press("Escape")
+                    for pr in (st["entry"], st["take"], st["stop"]):
+                        R.move((xe + W * 0.04, M.y(float(pr))), 0.5); R.hold(0.1); page.keyboard.press("Alt+KeyH"); R.snap(60); R.snap(60)
+                    info["via"] = "hlines"
+                R.hold(st.get("hold", 0.4))
             elif do == "away":
                 R.move((R.clip["x"] + W * st.get("x", 0.5), R.clip["y"] + H * st.get("y", 0.25)), st.get("sec", 0.5)); R.hold(st.get("hold", 0.5))
         except Exception as ex:
@@ -381,10 +436,10 @@ def main():
             if job.get("done"): continue
             for it in job["items"]:
                 if os.path.exists(os.path.join(od, it["id"] + ".json")): continue
-                iv = it.get("interval", "D")
-                ck = iv if iv in KR else "60"          # без сопоставления (nomap) можно любой интервал TradingView (15, 30…): данные не нужны
-                if ck not in cache: cache[ck] = kraken(ck)
-                if iv not in cache: cache[iv] = cache[ck]
+                iv = it.get("interval", "D"); pr = pair_of(it)
+                ck = (iv if iv in KR else "60", pr)    # без сопоставления (nomap) можно любой интервал TradingView (30…): данные не нужны
+                if ck not in cache: cache[ck] = kraken(*ck)
+                if (iv, pr) not in cache: cache[(iv, pr)] = cache[ck]
                 ctx = br.new_context(viewport=VIEW, device_scale_factor=S, locale="ru-RU", timezone_id="UTC", color_scheme="dark",
                                      user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36")
                 page = ctx.new_page()
@@ -397,7 +452,7 @@ def main():
                     if it.get("compare"): cfg["compareSymbols"] = [{"symbol": s, "position": "NewPriceScale"} for s in it["compare"]]
                     open(os.path.join(root, it["id"] + ".html"), "w").write(WIDGET.replace("CFG", json.dumps(cfg)))
                     page.goto(f"http://127.0.0.1:8767/{it['id']}.html", wait_until="load", timeout=60000); page.wait_for_timeout(9000)
-                    t = time.time(); record(page, it, od, cache[iv]); print(f"{it['id']}: запись {time.time() - t:.0f} с")
+                    t = time.time(); record(page, it, od, cache[(iv, pr)]); print(f"{it['id']}: запись {time.time() - t:.0f} с")
                 except Exception as e:
                     print(f"::warning::{it['id']}: {type(e).__name__}: {str(e)[:400]}"); rc = 1
                     try: page.screenshot(path=os.path.join(od, it["id"] + "_fail.jpg"))
