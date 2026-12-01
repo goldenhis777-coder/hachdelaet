@@ -87,20 +87,50 @@ t_hit = wt("плюс") - 0.1; dep0, dep1 = 88.64, 104.89
 money = lambda v: f"${v:,.2f}".replace(",", " ").replace(".", ",")
 
 
+m5 = json.load(open("data/challenge/markets_04/SOL.json"))["m5"]
+t_in = __import__("tv_scene").ts_of("2026-11-29 11:35"); ENTRY, STOP, TAKE = 70.03, 69.609, 70.872
+QTY = dep0 * 0.10 / (ENTRY - STOP); FEE = 0.0005                      # риск 10 % депозита до стопа, комиссия 0,05 % за сторону
+closes = [m5[str(t_in + 300 * i)][3] for i in range(22)]               # 11:35 … 13:20 (на 13:20 — тейк)
+j_of = lambda f: next((j for j, x in enumerate(fmap) if x >= f), n - 1)
+t_open, t_stop, t_take = j_of(pos.get("fe", 0) + 2) / FPS, j_of(pos.get("ft", pos["f1"])) / FPS, j_of(pos["f1"] - 1) / FPS
+num = lambda v, d=2: f"{v:,.{d}f}".replace(",", " ").replace(".", ",")
+
+
 def overlay(im, t):
-    a = min(1.0, max(0.0, (t - 0.6) / 0.35)); u = min(1.0, max(0.0, (t - t_hit) / 0.9)); v = dep0 + (dep1 - dep0) * ease_out(u)
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
-    x1, y1 = W - 150, H - 120; x0, y0 = x1 - 440, y1 - 170
-    d.rounded_rectangle((x0, y0, x1, y1), 30, fill=(255, 255, 255, int(240 * a)))
-    d.text((x0 + 34, y0 + 26), "ДЕПОЗИТ", font=F(30, 800), fill=(120, 120, 130, int(255 * a)))
-    d.text((x0 + 32, y0 + 64), money(v), font=F(78, 900), fill=INK + (int(255 * a),))
-    if u > 0: d.text((x1 - 30, y0 + 28), "+16,25 $", font=F(36, 900), fill=GRN + (int(255 * min(1, u * 2)),), anchor="ra")
     p = min(1.0, max(0.0, (t - 0.3) / 0.4))
     if p > 0:
         f = F(40, 900); w = d.textlength(PILL, font=f) + 52; px, py = 96, 92 - 30 * (1 - ease_out(p))
         d.rounded_rectangle((px, py, px + w, py + 70), 35, fill=YEL + (int(255 * min(1, p * 2)),))
         d.text((px + w / 2, py + 35), PILL, font=f, fill=INK + (int(255 * min(1, p * 2)),), anchor="mm")
         d.text((px + 6, py + 84), "ДЕМО: сделка 29.11 по правилам челленджа · цены Kraken", font=F(24, 700), fill=(255, 255, 255, int(170 * p)))
+    # нижняя панель «в сделке» (как терминал под графиком): позиция, вход, цена, стоп, тейк, PnL, депозит
+    a = min(1.0, max(0.0, (t - 0.6) / 0.35))
+    if a <= 0: im.alpha_composite(lay); return
+    x0, x1, y0, y1 = 96, 1800, 884, 1024
+    d.rounded_rectangle((x0, y0, x1, y1), 22, fill=(22, 24, 30, int(238 * a)), outline=(70, 74, 86, int(255 * a)), width=2)
+    A = lambda c, k=1.0: tuple(c[:3]) + (int(255 * a * k),)
+    u = min(1.0, max(0.0, (t - t_hit) / 0.9)); dep = dep0 + (dep1 - dep0) * ease_out(u)
+    hdr = F(24, 800); val = F(38, 900); grey = (140, 146, 160)
+    d.text((x1 - 36, y0 + 22), "ДЕПОЗИТ", font=hdr, fill=A(grey), anchor="ra")
+    d.text((x1 - 36, y0 + 60), num(dep) + " $", font=val, fill=A((255, 255, 255)), anchor="ra")
+    if t < t_open:
+        d.text((x0 + 36, y0 + 22), "ПОЗИЦИИ (учебный счёт)", font=hdr, fill=A(grey))
+        d.text((x0 + 36, y0 + 60), "Открытых позиций нет — ждём пробой коридора", font=F(34, 700), fill=A((200, 204, 214)))
+        im.alpha_composite(lay); return
+    closed = t >= t_r1 - 0.05
+    if closed: price = TAKE
+    elif t > t_r0:
+        k = int(reveal * ease_out(min(1, (t - t_r0) / (t_r1 - t_r0))) / sp); price = closes[k - 1] if k >= 1 else ENTRY
+    else: price = ENTRY
+    pnl = 16.25 if closed else QTY * (price - ENTRY) - QTY * ENTRY * FEE
+    cols = [("ПОЗИЦИЯ (учебный счёт)", "SOL/USD · ЛОНГ ×16", (255, 255, 255)), ("ВХОД", num(ENTRY), (255, 255, 255)),
+            ("ЦЕНА", num(price), (255, 255, 255)), ("СТОП", num(STOP) if t >= t_stop else "—", (242, 54, 69)),
+            ("ТЕЙК", num(TAKE) if t >= t_take else "—", (8, 190, 150)),
+            ("ЗАКРЫТО: ТЕЙК" if closed else "PnL", ("+" if pnl >= 0 else "−") + num(abs(pnl)) + " $", (8, 200, 150) if pnl >= 0 else (242, 70, 80))]
+    xs = [x0 + 36, x0 + 540, x0 + 720, x0 + 900, x0 + 1080, x0 + 1260]
+    for (h, v, c), x in zip(cols, xs):
+        d.text((x, y0 + 22), h, font=hdr, fill=A(grey)); d.text((x, y0 + 60), v, font=val, fill=A(c))
     im.alpha_composite(lay)
 
 
