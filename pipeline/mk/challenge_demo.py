@@ -103,7 +103,6 @@ def overlay(im, t):
         f = F(40, 900); w = d.textlength(PILL, font=f) + 52; px, py = 96, 92 - 30 * (1 - ease_out(p))
         d.rounded_rectangle((px, py, px + w, py + 70), 35, fill=YEL + (int(255 * min(1, p * 2)),))
         d.text((px + w / 2, py + 35), PILL, font=f, fill=INK + (int(255 * min(1, p * 2)),), anchor="mm")
-        d.text((px + 6, py + 84), "ДЕМО: сделка 29.11 по правилам челленджа · цены Kraken", font=F(24, 700), fill=(255, 255, 255, int(170 * p)))
     # нижняя панель «в сделке» (как терминал под графиком): позиция, вход, цена, стоп, тейк, PnL, депозит
     a = min(1.0, max(0.0, (t - 0.6) / 0.35))
     if a <= 0: im.alpha_composite(lay); return
@@ -115,7 +114,7 @@ def overlay(im, t):
     d.text((x1 - 36, y0 + 22), "ДЕПОЗИТ", font=hdr, fill=A(grey), anchor="ra")
     d.text((x1 - 36, y0 + 60), num(dep) + " $", font=val, fill=A((255, 255, 255)), anchor="ra")
     if t < t_open:
-        d.text((x0 + 36, y0 + 22), "ПОЗИЦИИ (учебный счёт)", font=hdr, fill=A(grey))
+        d.text((x0 + 36, y0 + 22), "ПОЗИЦИИ", font=hdr, fill=A(grey))
         d.text((x0 + 36, y0 + 60), "Открытых позиций нет — ждём пробой коридора", font=F(34, 700), fill=A((200, 204, 214)))
         im.alpha_composite(lay); return
     closed = t >= t_r1 - 0.05
@@ -124,7 +123,7 @@ def overlay(im, t):
         k = int(reveal * ease_out(min(1, (t - t_r0) / (t_r1 - t_r0))) / sp); price = closes[k - 1] if k >= 1 else ENTRY
     else: price = ENTRY
     pnl = 16.25 if closed else QTY * (price - ENTRY) - QTY * ENTRY * FEE
-    cols = [("ПОЗИЦИЯ (учебный счёт)", "SOL/USD · ЛОНГ ×16", (255, 255, 255)), ("ВХОД", num(ENTRY), (255, 255, 255)),
+    cols = [("ПОЗИЦИЯ", "SOL/USD · ЛОНГ ×16", (255, 255, 255)), ("ВХОД", num(ENTRY), (255, 255, 255)),
             ("ЦЕНА", num(price), (255, 255, 255)), ("СТОП", num(STOP) if t >= t_stop else "—", (242, 54, 69)),
             ("ТЕЙК", num(TAKE) if t >= t_take else "—", (8, 190, 150)),
             ("ЗАКРЫТО: ТЕЙК" if closed else "PnL", ("+" if pnl >= 0 else "−") + num(abs(pnl)) + " $", (8, 200, 150) if pnl >= 0 else (242, 70, 80))]
