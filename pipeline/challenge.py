@@ -134,6 +134,18 @@ def sim(ep, t_from=None, hours=None, verbose=True):
                 atr = sum(tr) / len(tr); stop = lvl - R.get("atr_mult", 1.0) * atr if side == "long" else lvl + R.get("atr_mult", 1.0) * atr
             elif R.get("stop_mode") == "candle":                # за начало пробойной свечи (её лой/хай)
                 stop = l * (1 - 0.0005) if side == "long" else h * (1 + 0.0005)
+            if R.get("stop_mode") == "strong":                  # за сильный уровень: где цена разворачивалась ≥2 раз за сутки (фракталы 5m)
+                hist = sorted((tt, q) for tt, q in bars.items() if t - 86400 <= tt <= t)
+                ext = [q[2] if side == "long" else q[1] for _, q in hist]
+                piv = [ext[i] for i in range(2, len(ext) - 2)
+                       if (ext[i] <= min(ext[i - 2:i + 3]) if side == "long" else ext[i] >= max(ext[i - 2:i + 3]))]
+                tol = R.get("level_tol_pct", 0.15) / 100; near, far = R["min_stop_pct"] / 100, R.get("max_stop_pct", 1.0) / 100
+                cands = sorted({x for x in piv if (c * (1 - far) <= x <= c * (1 - near)) if side == "long"} |
+                               {x for x in piv if (c * (1 + near) <= x <= c * (1 + far)) if side == "short"}, reverse=(side == "long"))
+                strong = next((x for x in cands if sum(abs(y - x) <= x * tol for y in piv) >= 2), None)   # ближайший сильный
+                if strong is None: continue                         # сильного уровня в пределах 1 % нет — сделку не берём
+                buf = R.get("stop_buffer_pct", 0.1) / 100
+                stop = strong * (1 - buf) if side == "long" else strong * (1 + buf)
             if R.get("stop_fixed_pct"):                         # стоп всегда на одном расстоянии от входа (одна и та же потеря на стопе)
                 stop = c * (1 - R["stop_fixed_pct"] / 100) if side == "long" else c * (1 + R["stop_fixed_pct"] / 100)
             dist = abs(c - stop) / c
