@@ -403,6 +403,7 @@ def run_steps(R, page, fr, rows, it, M):
                         info["fr"] = R.n; R.move((bx3[2], ye), 0.45); R.drag((M.x(st["to"]), ye), 0.8); R.hold(0.15)
                     elif st.get("to"): info["to_later"] = True
                     info["box"] = position_box(R, (xe, ye)); info["via"] = "position"
+                    page.keyboard.press("Escape"); R.snap(40)            # снять выделение: подписи TradingView с его «Количеством» прячутся
                 else:                                          # не нашли рамку — уровни линиями (вход, тейк, стоп)
                     page.keyboard.press("Escape")
                     for pr in (st["entry"], st["take"], st["stop"]):
@@ -415,7 +416,7 @@ def run_steps(R, page, fr, rows, it, M):
                     R.move((xe + 8, (bx[0] + ye) / 2), 0.5); R.click(); R.hold(0.15)
                     bx = position_box(R, (xe, ye)) or bx; info["fr"] = R.n
                     R.move((bx[2] - 1, ye), 0.45); R.drag((min(M.x(st["to"]), R.clip["x"] + W - 110), ye), st.get("sec", 0.9)); R.hold(0.15)
-                    info["box"] = position_box(R, (xe, ye))
+                    info["box"] = position_box(R, (xe, ye)); page.keyboard.press("Escape"); R.snap(40)
                 R.hold(st.get("hold", 0.3))
             elif do == "away":
                 R.move((R.clip["x"] + W * st.get("x", 0.5), R.clip["y"] + H * st.get("y", 0.25)), st.get("sec", 0.5)); R.hold(st.get("hold", 0.5))
