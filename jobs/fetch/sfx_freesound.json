@@ -1,0 +1,40 @@
+{
+ "files": [
+  {
+   "out": "assets/fx/sfx/pik.mp3",
+   "urls": [
+    "https://cdn.freesound.org/previews/239/239523_214099-hq.mp3"
+   ]
+  },
+  {
+   "out": "assets/fx/sfx/bloop.mp3",
+   "urls": [
+    "https://cdn.freesound.org/previews/665/665183_9129912-hq.mp3"
+   ]
+  },
+  {
+   "out": "assets/fx/sfx/whoosh.mp3",
+   "urls": [
+    "https://cdn.freesound.org/previews/268/268225_5078136-hq.mp3"
+   ]
+  },
+  {
+   "out": "assets/fx/sfx/click.mp3",
+   "urls": [
+    "https://cdn.freesound.org/previews/448/448086_9159316-hq.mp3"
+   ]
+  },
+  {
+   "out": "assets/fx/sfx/tick.mp3",
+   "urls": [
+    "https://cdn.freesound.org/previews/108/108336_1855536-hq.mp3"
+   ]
+  },
+  {
+   "out": "assets/fx/sfx/thud.mp3",
+   "urls": [
+    "https://cdn.freesound.org/previews/683/683031_4257513-hq.mp3"
+   ]
+  }
+ ]
+}
