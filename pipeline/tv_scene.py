@@ -379,10 +379,16 @@ def run_steps(R, page, fr, rows, it, M):
                 R.move(e, 0.7); R.click(); R.hold(0.2)
             elif do == "position":                             # «Длинная позиция» TradingView: вход в точке, потом тянем тейк, стоп и правый край
                 xe, ye = M.x(st["at"]), M.y(float(st["entry"])); yt, ys = M.y(float(st["take"])), M.y(float(st["stop"]))
-                btn = tool_button(fr, ["linetool-group-prediction-and-measurement"])
-                bb = btn.bounding_box(); R.move((bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2), 0.5); R.click()
-                R.move((xe, ye), st.get("sec", 0.8)); info["fe"] = R.n; R.click(); R.hold(0.25)
-                bx = position_box(R, (xe, ye)); info["box0"] = bx
+                page.keyboard.press("Escape"); bx = None
+                for att in range(2):                       # кнопка «Длинная позиция» (сама кнопка, не стрелка группы); проверка isActive
+                    for _ in range(3):
+                        btn = fr.query_selector('[data-name="linetool-group-prediction-and-measurement"] button')
+                        bb = btn.bounding_box(); R.move((bb["x"] + bb["width"] * 0.4, bb["y"] + bb["height"] / 2), 0.5); R.click()
+                        if "isActive" in (btn.get_attribute("class") or ""): break
+                    R.move((xe, ye), st.get("sec", 0.8)); info["fe"] = R.n; R.click(); R.hold(0.25)
+                    bx = position_box(R, (xe, ye)); info["box0"] = bx; info["tries"] = att + 1
+                    if bx: break
+                    page.keyboard.press("Escape")
                 if bx:                                     # порядок как в речи: стоп, тейк, срок (кадры начала — fs, ft, fr)
                     info["fs"] = R.n; R.move((xe, bx[1]), 0.45); R.drag((xe, ys), 0.7); R.hold(0.15)
                     bx2 = position_box(R, (xe, ye)) or bx
