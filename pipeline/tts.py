@@ -111,7 +111,7 @@ def run_dialogue(ep_dir):
         ov = json.load(open(ov_p, encoding="utf-8")); sets["A"] = ov["tts_settings"]; prov["A"] = ov.get("provider", "lumean")
         if prov["A"] == "lumean":
             if not ov.get("template_id"):
-                _, r = call("POST", "/templates", {"service_key": "elevenlabs", "name": ov.get("template_name", os.path.basename(ep_dir)),
+                _, r = call("POST", "/templates", {"service_key": ov.get("service_key", "elevenlabs"), "name": ov.get("template_name", os.path.basename(ep_dir)),
                                                    "config": {"tts_settings": ov["tts_settings"]}})
                 ov["template_id"] = r["data"]["id"]; json.dump(ov, open(ov_p, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
                 print("episode template created:", ov["template_id"])

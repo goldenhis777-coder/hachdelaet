@@ -22,3 +22,15 @@ if os.environ.get("LIST_VOICES"):
             print(f"::notice::VOICES {g}: " + line[:3500])
         except ApiError as e:
             print(f"::notice::VOICES {g}: " + str(e)[:300])
+
+    for svc, q in (("fishaudio", {"language": "ru", "gender": "male", "per_page": 15}),
+                   ("cartesia", {"language": "ru", "gender": "masculine", "per_page": 15})):
+        try:
+            _, v = call("GET", f"/voices/{svc}", query=q)
+            d = v.get("data") if isinstance(v.get("data"), dict) else v
+            items = (d or {}).get("items") or []
+            line = " | ".join(f"{x.get('name') or x.get('title') or x.get('display_name')}#{x.get('voice_id')}#{(x.get('description') or '')[:50]}"
+                              for x in items)
+            print(f"::notice::VOICES {svc} ru male ({(d or {}).get('total')}): " + line[:3800])
+        except ApiError as e:
+            print(f"::notice::VOICES {svc}: " + str(e)[:300])
