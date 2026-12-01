@@ -9,8 +9,10 @@ jobs/stt/<name>.json:
 """
 import json
 import os
+import subprocess
 import sys
 
+import numpy as np
 from faster_whisper import WhisperModel
 
 
@@ -19,9 +21,16 @@ def tc(t):
     return f"{int(m)}:{s:05.2f}"
 
 
+def load_audio(src):
+    """16 кГц моно float32 через ffmpeg (PyAV у faster-whisper ломается на новых версиях av)."""
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", src, "-ac", "1", "-ar", "16000", "-f", "f32le", "-"],
+                         capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32)
+
+
 def run_file(model, src, out, lang):
     segs, info = model.transcribe(
-        src, language=lang, beam_size=5, word_timestamps=True,
+        load_audio(src), language=lang, beam_size=5, word_timestamps=True,
         vad_filter=True, vad_parameters={"min_silence_duration_ms": 400})
     rows = []
     for s in segs:
