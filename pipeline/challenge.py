@@ -123,6 +123,11 @@ def sim(ep, t_from=None, hours=None, verbose=True):
             if not side: continue
             lvl = hi if side == "long" else lo
             stop = lvl - R["stop_in_range"] * (hi - lo) if side == "long" else lvl + R["stop_in_range"] * (hi - lo)
+            if R.get("stop_mode") == "atr":                     # за уровень на «шум» монеты: ATR(14) 5-минуток
+                tr = [max(q[1], pq[3]) - min(q[2], pq[3]) for q, pq in zip(prev[:14], prev[1:15])]
+                atr = sum(tr) / len(tr); stop = lvl - R.get("atr_mult", 1.0) * atr if side == "long" else lvl + R.get("atr_mult", 1.0) * atr
+            elif R.get("stop_mode") == "candle":                # за начало пробойной свечи (её лой/хай)
+                stop = l * (1 - 0.0005) if side == "long" else h * (1 + 0.0005)
             dist = abs(c - stop) / c
             if dist < R["min_stop_pct"] / 100:
                 stop = c * (1 - R["min_stop_pct"] / 100) if side == "long" else c * (1 + R["min_stop_pct"] / 100); dist = R["min_stop_pct"] / 100
