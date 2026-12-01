@@ -381,10 +381,12 @@ def run_steps(R, page, fr, rows, it, M):
                 xe, ye = M.x(st["at"]), M.y(float(st["entry"])); yt, ys = M.y(float(st["take"])), M.y(float(st["stop"]))
                 page.keyboard.press("Escape"); bx = None
                 for att in range(2):                       # кнопка «Длинная позиция» (сама кнопка, не стрелка группы); проверка isActive
-                    for _ in range(3):
+                    for _ in range(3):                     # класс обновляется не сразу: проверять ДО клика (иначе второй клик выключает)
                         btn = fr.query_selector('[data-name="linetool-group-prediction-and-measurement"] button')
-                        bb = btn.bounding_box(); R.move((bb["x"] + bb["width"] * 0.4, bb["y"] + bb["height"] / 2), 0.5); R.click()
                         if "isActive" in (btn.get_attribute("class") or ""): break
+                        bb = btn.bounding_box(); R.move((bb["x"] + bb["width"] * 0.4, bb["y"] + bb["height"] / 2), 0.5); R.click()
+                        page.wait_for_timeout(400)
+                    info.setdefault("active", []).append("isActive" in (btn.get_attribute("class") or ""))
                     R.move((xe, ye), st.get("sec", 0.8)); info["fe"] = R.n; R.click(); R.hold(0.25)
                     bx = position_box(R, (xe, ye)); info["box0"] = bx; info["tries"] = att + 1
                     if bx: break
