@@ -90,27 +90,32 @@ KX = W / meta["clip_css"]["width"]
 
 def unfuture(a, x_css):
     out = a
-    if x_css < 1543 and (hx := int(max(x_css, 700) * KX)) < int(1543 * KX):   # верх над шапкой: шапку слева не трогать
-        out = unfuture_box(out, hx, int(1543 * KX), int(28 * KX), int(74 * KX))
-    return unfuture_box(out, int(max(0, x_css * KX)), int(1543 * KX), int(72 * KX), int(866 * KX))
+    if x_css < 1547 and (hx := int(max(x_css, 700) * KX)) < int(1547 * KX):   # верх над шапкой: шапку слева не трогать
+        out = unfuture_box(out, hx, int(1547 * KX), int(28 * KX), int(74 * KX))
+    return unfuture_box(out, int(max(0, x_css * KX)), int(1547 * KX), int(72 * KX), int(866 * KX))
 
 
 def unfuture_box(a, x0, x1, y0, y1):
     if x0 >= x1: return a
     xc = max(0, x0 - 90); reg = a[y0:y1, xc:x1].astype(np.int16)
     r, g, b = reg[..., 0], reg[..., 1], reg[..., 2]
-    c = ((g > r + 22) & (g > 52) & (b < g + 6)) | ((r > g + 32) & (r > 62))    # свечи и фитили; синие линии — нет
+    c = ((g > r + 30) & (g > 75) & (b < g + 6)) | ((r > g + 45) & (r > 110))   # свечи и фитили; заливки рамки и синие линии — нет
+    zg = (r < 15) & (g >= 38) & (g <= 75) & (b < g); zr = (g < 32) & (r >= 58) & (r <= 140) & (b < 60)   # «пройденная» часть рамки ярче —
+    zone = zg | zr | ((r < 9) & (abs(g - 32) < 9) & (abs(b - 26) < 9)) | ((abs(r - 47) < 12) & (g < 22) & (b < 26))
+    blue = (b > r + 60) & (b > g + 20); white = r + g + b > 560
+    c = c | ((r + g + b > 100) & ~zone & ~blue & ~white)                          # прочее в будущем (пунктир входа→выхода рамки) — стереть
+    reg[zg] = (2, 32, 26); reg[zr] = (47, 10, 13)                                  # выдаёт будущее: красим как обычную заливку
     c = ndi.binary_opening(c, np.ones((4, 1), bool))                           # тонкие горизонтали (сетка в рамке) — не свечи
     lab = ndi.binary_opening(c, np.ones((1, 70), bool))                       # подписи — широкие плашки: не трогать
     if lab.any(): c &= ~ndi.binary_dilation(lab | ndi.binary_closing(lab, np.ones((41, 1), bool)), np.ones((3, 9), bool))
     c = ndi.binary_dilation(c, np.ones((5, 7), bool))
-    if not c.any(): return a
+    if not c.any() and not (zg | zr)[:, x0 - xc:].any(): return a
     hh, ww = c.shape; ar = np.broadcast_to(np.arange(ww), (hh, ww))          # заливка — ближайший нестёртый пиксель строки
     nr = np.minimum.accumulate(np.where(~c, ar, ww)[:, ::-1], axis=1)[:, ::-1]; nl = np.maximum.accumulate(np.where(~c, ar, -1), axis=1)
     src = np.where((nr < ww) & ((nl < 0) | (nr - ar <= ar - nl)), nr, np.maximum(nl, 0))
     fill = np.take_along_axis(reg, src[..., None].repeat(3, 2), axis=1); fill[(nr >= ww) & (nl < 0)] = 0
-    c[:, : x0 - xc] = False
-    out = a.copy(); sub = out[y0:y1, xc:x1]; sub[c] = fill[c].astype(np.uint8); return out
+    c[:, : x0 - xc] = False; zz = (zg | zr); zz[:, : x0 - xc] = False
+    out = a.copy(); sub = out[y0:y1, xc:x1]; sub[zz] = reg[zz].astype(np.uint8); sub[c] = fill[c].astype(np.uint8); return out
 
 
 class MaskReader(E.Reader):

@@ -268,7 +268,7 @@ def blue_rows(png, y_css, tol=6):
     band = m[max(0, y - tol * S): y + tol * S]; return band.mean(1).max() if band.size else 0
 
 
-def position_box(R, e):
+def position_box(R, e, sym=False):
     """Рамка «позиции» на снимке: зелёная зона (тейк) над входом, красная (стоп) под ним — от x входа вправо.
     → (y_верх_зелёной, y_низ_красной, x_правого_края) в css-пикселях страницы или None."""
     p = "/tmp/tvscene_pos.png"; R.p.wait_for_timeout(120); R.shot(p)
@@ -299,7 +299,7 @@ def position_box(R, e):
         if bot is not None: bots.append(bot)
     if len(tops) < 4 or len(bots) < 4: return None
     top, bot = float(np.median(tops)), float(np.median(bots))
-    if bot - ye < 0.6 * (ye - top): bot = ye + (ye - top)  # по умолчанию рамка 1:1 — если низ «съела» подпись
+    if sym and bot - ye < 0.6 * (ye - top): bot = ye + (ye - top)   # только новая рамка (1:1 по умолчанию) — если низ «съела» подпись
     ym_g = int((top + ye) / 2)                             # середина зелёной зоны: там подписей нет (они у краёв и под входом)
     row_g = green[ym_g - 2 * S: ym_g + 2 * S].any(0); row_s = skip[ym_g - 2 * S: ym_g + 2 * S].any(0)
     right, gap = None, 0                                   # правый край — конец сплошной полосы от входа (дырки до 6 px; свечи — не дырка)
@@ -393,7 +393,7 @@ def run_steps(R, page, fr, rows, it, M):
                         page.wait_for_timeout(400)
                     info.setdefault("active", []).append("isActive" in (btn.get_attribute("class") or ""))
                     R.move((xe, ye), st.get("sec", 0.8)); info["fe"] = R.n; R.click(); R.hold(0.25)
-                    bx = position_box(R, (xe, ye)); info["box0"] = bx; info["tries"] = att + 1
+                    bx = position_box(R, (xe, ye), sym=True); info["box0"] = bx; info["tries"] = att + 1
                     if bx: break
                     page.keyboard.press("Escape")
                 if bx:                                     # порядок как в речи: стоп, тейк, срок (кадры начала — fs, ft, fr)
