@@ -134,6 +134,8 @@ def sim(ep, t_from=None, hours=None, verbose=True):
                 atr = sum(tr) / len(tr); stop = lvl - R.get("atr_mult", 1.0) * atr if side == "long" else lvl + R.get("atr_mult", 1.0) * atr
             elif R.get("stop_mode") == "candle":                # за начало пробойной свечи (её лой/хай)
                 stop = l * (1 - 0.0005) if side == "long" else h * (1 + 0.0005)
+            if R.get("stop_fixed_pct"):                         # стоп всегда на одном расстоянии от входа (одна и та же потеря на стопе)
+                stop = c * (1 - R["stop_fixed_pct"] / 100) if side == "long" else c * (1 + R["stop_fixed_pct"] / 100)
             dist = abs(c - stop) / c
             if dist < R["min_stop_pct"] / 100:
                 stop = c * (1 - R["min_stop_pct"] / 100) if side == "long" else c * (1 + R["min_stop_pct"] / 100); dist = R["min_stop_pct"] / 100
