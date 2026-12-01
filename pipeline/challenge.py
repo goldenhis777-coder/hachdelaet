@@ -10,7 +10,7 @@
 Свеча: [время_unix_начала, open, high, low, close, volume]. Минуты собираем в 5-минутки сами (так стоп/тейк внутри 5-минутки
 решаются по минутам; если в одной минуте задеты и стоп, и тейк — считаем стоп, в нашу же невыгоду).
 """
-import glob, json, os, sys, time, urllib.request
+import math, glob, json, os, sys, time, urllib.request
 from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -81,12 +81,16 @@ def manage(pos, t, data, R):
         for T in NEWS:                                         # перед важными новостями: в плюсе — закрыть руками
             tf = T - R.get("news_fix_min", 10) * 60
             if tt <= tf < tt + 60 and ((c - pos["entry"]) if L else (pos["entry"] - c)) > 0: close(pos, tt + 60, c, "перед новостями"); return
-    ob = pos.get("obst")                                       # упёрлись в уровень (хай/лой суток до входа) и не пробили — фиксируем
-    if bar5 and ob and R.get("fix_at_level") and t >= pos["t_in"]:
-        touch = bar5[1] >= ob * (1 - 0.0005) if L else bar5[2] <= ob * (1 + 0.0005)
-        held = bar5[3] < ob if L else bar5[3] > ob
+    lv = ([(pos["obst"], "фиксация у уровня")] if pos.get("obst") and R.get("fix_at_level") else []) + \
+         ([(x, "фиксация у круглого числа") for x in pos.get("rounds", [])] if R.get("fix_at_round") else [])
+    if bar5 and t >= pos["t_in"]:                              # упёрлись в уровень / круглое число и не пробили — фиксируем плюс
         inprof = (bar5[3] - pos["entry"]) if L else (pos["entry"] - bar5[3])
-        if touch and held and inprof / pos["entry"] > 3 * FEE[0]: close(pos, t + 300, bar5[3], "фиксация у уровня"); return   # плюс больше комиссий
+        for ob, why in lv:
+            touch = bar5[1] >= ob * (1 - 0.0005) if L else bar5[2] <= ob * (1 + 0.0005)
+            held = bar5[3] < ob if L else bar5[3] > ob
+            if touch and held and inprof / pos["entry"] > 3 * FEE[0]: close(pos, t + 300, bar5[3], why); return
+        nm = R.get("no_move_min")                              # сделка не пошла: за N минут не дала и полстопа, а сейчас в минусе — выходим
+        if nm and t + 300 - pos["t_in"] >= nm * 60 and pos.get("mfe", 0) < 0.5 and inprof < 0: close(pos, t + 300, bar5[3], "не пошла"); return   # плюс больше комиссий
     if bar5 and R.get("fix_after_r") and pos.get("mfe", 0) >= R["fix_after_r"] and t >= pos["t_in"]:
         if (bar5[3] < bar5[0]) if L else (bar5[3] > bar5[0]): close(pos, t + 300, bar5[3], "фиксация на откате")
 
@@ -109,6 +113,8 @@ def sim(ep, t_from=None, hours=None, verbose=True):
             dep += pos["pnl"]; pos["dep_after"] = round(dep, 2); trades.append(pos)
         live = [p for p in opened if not p.get("t_out")]
         if dep < R["stop_if_below"]: done = True                   # слив — новых нет
+        if R.get("stop_after_first_stop_in_profit") and any(p["why"] == "стоп" and p["dep_before"] > cfg["deposit"] for p in trades):
+            done = True                                            # день в плюсе и поймали стоп — заканчиваем (как Дигашка: «торгуем до первого стопа»)
         if done or len(opened) >= R["max_trades"] or t + 300 > t1 - R["no_new_last_min"] * 60: continue
         if any(T - R.get("news_pause_min", [30, 15])[0] * 60 <= t + 300 < T + R.get("news_pause_min", [30, 15])[1] * 60 for T in NEWS): continue
         sig = []
@@ -141,7 +147,10 @@ def sim(ep, t_from=None, hours=None, verbose=True):
             day = [b for tt, b in data[coin][0].items() if t - 86400 < tt <= t]
             obst = (max(b[1] for b in day) if side == "long" else min(b[2] for b in day)) if day else None
             if obst is not None and not ((c < obst < take) if side == "long" else (take < obst < c)): obst = None   # уровень между входом и тейком
-            pos = {"n": len(opened) + 1, "obst": obst, "coin": coin, "side": side, "t_sig": t, "t_in": t + 300, "entry": c, "stop": stop, "stop0": stop,
+            step = 10 ** round(math.log10(c * 0.01))             # «круглые» цены: шаг ≈ 1 % цены (BTC 1000, ETH 10, SOL 1, XRP 0,01, DOGE 0,001)
+            k0, k1 = sorted((c / step, take / step))
+            rounds = [round(k * step, 10) for k in range(math.floor(k0) + 1, math.ceil(k1))]
+            pos = {"n": len(opened) + 1, "obst": obst, "rounds": rounds if side == "long" else rounds[::-1], "coin": coin, "side": side, "t_sig": t, "t_in": t + 300, "entry": c, "stop": stop, "stop0": stop,
                    "take": take, "level": lvl, "range": [lo, hi], "notional": round(notional, 2), "lev": round(notional / dep, 1),
                    "dep_before": round(dep, 2), "vol_x": round(score, 1), "open_with": [p["n"] for p in live]}
             opened.append(pos); live.append(pos)
