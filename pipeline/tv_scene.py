@@ -204,7 +204,7 @@ def fit_view(R, page, rows, it):
     W = R.clip["width"]; H = R.clip["height"]; L = v.get("left", 0.05); Rt = v.get("right", 0.90)
     chart_mid = (R.clip["x"] + W * 0.5, R.clip["y"] + H * 0.5)
     M = None; good = None; fails = 0; last_zoom = 0; locked = False
-    for it_ in range(24):
+    for it_ in range(36):
         M = analyze(R, rows, log, tf, "fit")
         dbg = {"fit": it_}
         if M: dbg.update(res=round(M.m["res"], 2), bars=M.m["n"], o=M.m["o"])
@@ -228,12 +228,14 @@ def fit_view(R, page, rows, it):
             last_zoom = 100 * ticks; page.wait_for_timeout(400); continue
         last_zoom = 0
         dx = wb - xb
-        if abs(dx) > 3:
-            sx, sy = R.clip["x"] + W * (0.5 if dx > 0 else 0.7), R.clip["y"] + H * 0.55
-            dx = max(-W * 0.6, min(W * 0.6, dx))
-            page.mouse.move(sx, sy); page.mouse.down()
-            for i in range(1, 11): page.mouse.move(sx + dx * i / 10, sy, steps=1); page.wait_for_timeout(15)
-            page.mouse.up(); page.wait_for_timeout(400); continue
+        if abs(dx) > 3:                                    # далеко (дни назад) — несколько протяжек подряд, потом снова сверка
+            sx, sy = R.clip["x"] + W * (0.2 if dx > 0 else 0.8), R.clip["y"] + H * 0.55
+            nd = min(12, max(1, math.ceil(abs(dx) / (W * 0.55)))); step = dx / nd
+            for _ in range(nd):
+                page.mouse.move(sx, sy); page.mouse.down()
+                for i in range(1, 11): page.mouse.move(sx + step * i / 10, sy, steps=1); page.wait_for_timeout(15)
+                page.mouse.up(); page.wait_for_timeout(250)
+            page.wait_for_timeout(600 if nd > 1 else 300); continue
         break
     # вертикальный запас: нужные цены внутри кадра (тянем шкалу цены)
     lo, hi = v.get("lo"), v.get("hi")
@@ -273,6 +275,9 @@ def position_box(R, e):
     a = np.asarray(Image.open(p).convert("RGB")).astype(int); r, g, b = a[..., 0], a[..., 1], a[..., 2]
     green = (g - r > 14) & (b - r > 8) & (g < 140); red = (r - g > 18) & (r - b > 6) & (r < 170)
     xe = int((e[0] - R.clip["x"]) * S); ye = int((e[1] - R.clip["y"]) * S); H, W = g.shape
+    if not (0 <= xe < W - 80 * S and 12 * S <= ye < H - 12 * S): return None
+    R.npos = getattr(R, "npos", 0) + 1
+    Image.fromarray(a.astype(np.uint8)).save(os.path.join(R.d, f"dbg_pos{getattr(R, 'npos', 0)}.jpg"), quality=85)
     tops, bots, rights = [], [], []
     for dx in range(6 * S, 90 * S, 4 * S):
         x = xe + dx
@@ -291,9 +296,14 @@ def position_box(R, e):
         if top is not None: tops.append(top)
         if bot is not None: bots.append(bot)
     row_g = green[max(0, ye - 8 * S): ye - 2 * S].any(0) | red[ye + 2 * S: ye + 8 * S].any(0)
-    xs = np.where(row_g[xe:])[0]
-    if len(tops) < 4 or len(bots) < 4 or not len(xs): return None
-    right = xe + int(xs.max())
+    right, gap = None, 0                                   # правый край — конец сплошной полосы от входа (дырки до 6 px)
+    for x in range(xe + 2 * S, W - 70 * S):
+        if row_g[x]: right, gap = x, 0
+        else:
+            gap += 1
+            if gap > 6 * S and right is not None: break
+            if gap > 20 * S: break
+    if len(tops) < 4 or len(bots) < 4 or right is None: return None
     return (float(np.median(tops)) / S + R.clip["y"], float(np.median(bots)) / S + R.clip["y"], right / S + R.clip["x"])
 
 
@@ -420,6 +430,8 @@ def record(page, it, od, rows):
                     "-preset", "slow", "-crf", "14", "-pix_fmt", "yuv420p", mp4], check=True)
     meta = {**it, "fps": FPS, "scale": S, "clip_css": clip, "frames": R.n, "cursor": R.cur, "log": R.log}
     json.dump(meta, open(os.path.join(od, rid + ".json"), "w"), ensure_ascii=False)
+    for f in sorted(glob.glob(os.path.join(d, "dbg_pos*.jpg")))[:4]:                      # снимки рамки позиции — для проверки
+        im = Image.open(f); im.thumbnail((960, 540)); im.save(os.path.join(od, rid + "_" + os.path.basename(f)), quality=80)
     print(f"::notice::{rid}: {R.n / FPS:.1f} с; " + "; ".join(json.dumps({k: v for k, v in x.items() if k not in ('a', 'b', 'entry')},
                                                                      ensure_ascii=False)[:140] for x in R.log))
 
