@@ -1,6 +1,6 @@
 """Демо для владельца: одна сделка челленджа №4 (SOL лонг 29.11, по замороженным правилам) — запись TradingView + курсор,
 плашка сделки, счётчик депозита, звуки монтажа, голос Седого. Кадры записи привязаны к словам голоса (якоря)."""
-import json, os, subprocess, sys
+import json, math, os, subprocess, sys
 import numpy as np
 import scipy.ndimage as ndi
 from PIL import Image, ImageDraw
@@ -52,24 +52,27 @@ KX = W / meta["clip_css"]["width"]
 
 def unfuture(a, x_css):
     out = a
-    if x_css < 1536 and (hx := int(max(x_css, 700) * KX)) < int(1536 * KX):   # верх над шапкой (свечи выше 71): шапку слева не трогать
-        out = unfuture_box(out, hx, int(1536 * KX), int(28 * KX), int(74 * KX))
-    return unfuture_box(out, int(max(0, x_css * KX)), int(1536 * KX), int(72 * KX), int(866 * KX))
+    if x_css < 1543 and (hx := int(max(x_css, 700) * KX)) < int(1543 * KX):   # верх над шапкой (свечи выше 71): шапку слева не трогать
+        out = unfuture_box(out, hx, int(1543 * KX), int(28 * KX), int(74 * KX))
+    return unfuture_box(out, int(max(0, x_css * KX)), int(1543 * KX), int(72 * KX), int(866 * KX))
 
 
 def unfuture_box(a, x0, x1, y0, y1):
     if x0 >= x1: return a
-    reg = a[y0:y1, x0:x1].astype(np.int16); r, g, b = reg[..., 0], reg[..., 1], reg[..., 2]
+    xc = max(0, x0 - 90); full = a[y0:y1, xc:x1].astype(np.int16)                  # с запасом слева — фон для заливки
+    r, g, b = full[..., 0], full[..., 1], full[..., 2]; reg = full
     c = ((g > r + 22) & (g > 52) & (b < g + 6)) | ((r > g + 32) & (r > 62))    # свечи и фитили (тусклые края тоже); синие линии — нет
+    c = ndi.binary_opening(c, np.ones((4, 1), bool))                       # тонкие горизонтали (сетка в рамке позиции) — не свечи
     lab = ndi.binary_opening(c, np.ones((1, 70), bool))                   # подписи позиции/уровней — широкие плашки: не трогать
-    if lab.any(): c &= ~ndi.binary_dilation(lab, np.ones((31, 11), bool))
-    c = c | np.roll(c, 1, 0) | np.roll(c, -1, 0) | np.roll(c, 1, 1) | np.roll(c, -1, 1) | np.roll(c, 2, 1) | np.roll(c, -2, 1)
+    if lab.any(): c &= ~ndi.binary_dilation(lab | ndi.binary_closing(lab, np.ones((41, 1), bool)), np.ones((3, 9), bool))
+    c = ndi.binary_dilation(c, np.ones((5, 7), bool))                      # с краями (сглаживание свечей и фитилей)
     if not c.any(): return a
-    m = (~c).astype(np.float32); val = reg.astype(np.float32) * m[..., None]; K = 61
-    cs = lambda z: np.cumsum(np.pad(z, [(0, 0), (K // 2 + 1, K // 2)] + [(0, 0)] * (z.ndim - 2)), 1)
-    cv, cm = cs(val), cs(m); sv = cv[:, K:] - cv[:, :-K]; sm = cm[:, K:] - cm[:, :-K]
-    fill = sv / np.maximum(sm, 1)[..., None]; bg = np.median(reg[~c], 0) if (~c).any() else np.array([15, 15, 15])
-    fill[sm < 1] = bg; out = a.copy(); sub = out[y0:y1, x0:x1]; sub[c] = fill[c].astype(np.uint8); return out
+    hh, ww = c.shape; ar = np.broadcast_to(np.arange(ww), (hh, ww))      # заливка — ближайший нестёртый пиксель строки (ближайший)
+    nr = np.minimum.accumulate(np.where(~c, ar, ww)[:, ::-1], axis=1)[:, ::-1]; nl = np.maximum.accumulate(np.where(~c, ar, -1), axis=1)
+    src = np.where((nr < ww) & ((nl < 0) | (nr - ar <= ar - nl)), nr, np.maximum(nl, 0)); fill = np.take_along_axis(reg, src[..., None].repeat(3, 2), axis=1).astype(np.float32)
+    sm = np.where((nr < ww) | (nl >= 0), 1, 0); bg = np.array([0, 0, 0])
+    fill[sm < 1] = bg; c[:, : x0 - xc] = False                              # левее края — не трогаем (только фон для окна)
+    out = a.copy(); sub = out[y0:y1, xc:x1]; sub[c] = fill[c].astype(np.uint8); return out
 
 
 class MaskReader(E.Reader):
@@ -77,7 +80,7 @@ class MaskReader(E.Reader):
     def get(self, idx):
         fr = super().get(idx); MaskReader.j += 1; t = MaskReader.j / FPS
         if t >= t_r1: return fr
-        x = edge0 + shift[min(idx, nrec - 1)] + (reveal * ease_out(min(1, (t - t_r0) / (t_r1 - t_r0))) if t > t_r0 else 0)
+        x = edge0 + shift[min(idx, nrec - 1)] + (sp * math.floor(reveal * ease_out(min(1, (t - t_r0) / (t_r1 - t_r0))) / sp + 1e-6) if t > t_r0 else 0)
         return unfuture(fr, x)
 
 
