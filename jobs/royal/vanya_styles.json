@@ -1,0 +1,42 @@
+{
+ "out_dir": "samples/royal/vanya_styles",
+ "concurrency": 3,
+ "steps": [
+  {
+   "id": "g1_greenscreen",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/vanya_host/vertical.jpg"
+    ],
+    "prompt": "Keep this exact man and his identity from the reference photo: the same face, thick wavy dark-brown hair swept up and back, thin neat mustache and short pointed goatee, the same olive-green tinted rectangular metal-frame aviator sunglasses (light tint, eyes visible), the same black chunky ribbed crew-neck knit sweater. Photorealistic real camera photo, natural skin texture. Vertical 9:16. He looks straight into the camera, lips closed, subtle confident half-smile, nothing in front of his face. No text, no letters, no logos, no watermark. Studio shot on a perfectly flat, evenly lit pure chroma-key green background (#00B140), no shadows on the background. Waist-up, he stands centered, arms relaxed, sharp clean edges of hair and sweater, soft front light."
+   }
+  },
+  {
+   "id": "l1_city_bank",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/vanya_host/vertical.jpg"
+    ],
+    "prompt": "Keep this exact man and his identity from the reference photo: the same face, thick wavy dark-brown hair swept up and back, thin neat mustache and short pointed goatee, the same olive-green tinted rectangular metal-frame aviator sunglasses (light tint, eyes visible), the same black chunky ribbed crew-neck knit sweater. Photorealistic real camera photo, natural skin texture. Vertical 9:16. He looks straight into the camera, lips closed, subtle confident half-smile, nothing in front of his face. No text, no letters, no logos, no watermark. He stands on a city street in the evening in front of a grand old bank building with columns, warm street lights, shallow depth of field. Chest-up framing, head in the upper third."
+   }
+  },
+  {
+   "id": "l2_beach_retire",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/vanya_host/vertical.jpg"
+    ],
+    "prompt": "Keep this exact man and his identity from the reference photo: the same face, thick wavy dark-brown hair swept up and back, thin neat mustache and short pointed goatee, the same olive-green tinted rectangular metal-frame aviator sunglasses (light tint, eyes visible), the same black chunky ribbed crew-neck knit sweater. Photorealistic real camera photo, natural skin texture. Vertical 9:16. He looks straight into the camera, lips closed, subtle confident half-smile, nothing in front of his face. No text, no letters, no logos, no watermark. He sits in a wooden lounge chair on a sunny tropical beach at golden hour, turquoise sea behind, relaxed retirement vibe. Chest-up framing, head in the upper third."
+   }
+  }
+ ]
+}
