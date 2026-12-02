@@ -1,0 +1,24 @@
+{
+ "out_dir": "samples/royal/vanya_linetsky",
+ "concurrency": 2,
+ "steps": [
+  {
+   "id": "il1_parable_coins",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "2k",
+    "prompt": "Flat minimalist vector illustration, vertical 9:16. Light warm-grey paper texture background with subtle grain, a large solid red sun circle in the upper right, soft grey layered hills in the middle, solid black ground with sharp grass tufts along the bottom quarter of the frame. On the ground: on the left a black silhouette of an old man with a cane standing next to a very small stack of gold coins; on the right a black silhouette of a young man standing next to a very tall stack of gold coins reaching high into the sky. Only black, greys, red and a little gold. Clean shapes, no outlines, no faces details, editorial infographic style. Leave empty space at the top for a headline. No text, no letters, no logos, no watermark."
+   }
+  },
+  {
+   "id": "money_stack",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "square",
+    "resolution": "2k",
+    "prompt": "Product photo of one neat bundle of US 100-dollar banknotes with a paper band, seen from the front at a slight angle, isolated on a perfectly flat pure chroma-key green background (#00B140), soft studio light, sharp edges, no shadow on the background. No text overlay, no watermark."
+   }
+  }
+ ]
+}
