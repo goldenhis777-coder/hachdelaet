@@ -1,0 +1,2 @@
+{"lang": "ru", "model": "large-v3",
+ "files": [{"in": "samples/stt/ref_bosh_invest_month.mp3", "out": "samples/stt/ref_bosh_invest_month"}]}
