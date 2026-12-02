@@ -168,5 +168,27 @@ def sub(img, s, mode="host", key=None, p=1.0):
     sh = 10 if mode in ("host", "dark", "strip") else 0
     return words_line(img, W / 2, S["y"] * H, parts, f, shadow=sh)
 
+# ---------- субтитр не повторяет крупный текст (владелец 02.12.2026) ----------
+import re as _re
+_STOP = {"чтобы", "этого", "этот", "тебе", "тебя", "твои", "всего", "почти", "будет", "уже", "если", "когда", "только", "долларов", "доллар"}
+def _nums(s):
+    out = []
+    for m in _re.finditer(r"\d[\d \u00a0]*(?:[.,]\d+)?\s*(тысяч|тыс|млн|миллион\w*)?", s.lower()):
+        v = float(_re.sub(r"[ \u00a0]", "", m.group(0).split("т")[0].split("м")[0]).replace(",", "."))
+        u = m.group(1) or ""
+        out.append(v * (1e3 if u.startswith("тыс") else 1e6 if u.startswith(("млн", "миллион")) else 1))
+    return out
+def _stems(s):
+    return {w[:4] for w in _re.findall(r"[а-яёa-z]+", s.lower()) if len(w) >= 4 and w not in _STOP}
+def repeats(sub_text, shown):
+    """True, если субтитр повторяет то, что уже крупно на экране (слово или число) — такой субтитр не показываем."""
+    if not sub_text: return False
+    big = " ".join(shown)
+    if _stems(sub_text) & _stems(big): return True
+    for a in _nums(sub_text):
+        for b in _nums(big):
+            if b and (abs(a - b) / b < 0.07 or abs(a * 1e3 - b) / b < 0.07): return True
+    return False
+
 def money(v, cur="$"):
     return f"{cur}{v:,.0f}".replace(",", " ")

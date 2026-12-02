@@ -1,0 +1,1 @@
+{"video": "data/seg/vanya02_hook.mp4", "out_dir": "data/seg/vanya02_hook_masks", "model": "u2net_human_seg"}

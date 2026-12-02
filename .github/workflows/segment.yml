@@ -1,0 +1,41 @@
+name: segment
+# Маска человека по кадрам (вырезать ведущего из видео HeyGen: «цифра за головой» и т.п.).
+# Задание: jobs/segment/<имя>.json {"video": "...mp4", "out_dir": "...", "model": "u2net_human_seg"} → PNG-маски кадров (0…255).
+on:
+  push:
+    paths: ["jobs/segment/**"]
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  seg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q "rembg[cpu]" pillow numpy
+      - name: Segment
+        run: |
+          python3 - <<'PY'
+          import glob, json, os, subprocess
+          from rembg import new_session, remove
+          from PIL import Image
+          for jf in sorted(glob.glob("jobs/segment/*.json")):
+              j = json.load(open(jf)); out = j["out_dir"]
+              if os.path.exists(os.path.join(out, "done")): print("пропуск", jf); continue
+              os.makedirs(out, exist_ok=True); tmp = "/tmp/fr_" + os.path.basename(out); os.makedirs(tmp, exist_ok=True)
+              subprocess.run(["ffmpeg", "-v", "error", "-i", j["video"], os.path.join(tmp, "%05d.png")], check=True)
+              s = new_session(j.get("model", "u2net_human_seg"))
+              fr = sorted(glob.glob(tmp + "/*.png"))
+              for f in fr:
+                  m = remove(Image.open(f).convert("RGB"), session=s, only_mask=True, post_process_mask=j.get("post", False))
+                  m.convert("L").save(os.path.join(out, os.path.basename(f)), optimize=True)
+              open(os.path.join(out, "done"), "w").write(str(len(fr)))
+              print(f"::notice::{jf}: {len(fr)} масок → {out}")
+          PY
+      - name: Commit
+        run: |
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add -A data/seg && git commit -q -m "segment: маски" || echo nothing
+          git pull -q --rebase && git push -q

@@ -6,13 +6,26 @@ import math, os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from .kit import (W, H, C, F, col, ease, ease_back, seg, bg_dark, bg_light, grid, host_frame, blurred_host, chroma_cutout,
-                  rrect, polyline, text, fit_font, marker, words_line, sub, money, ROOT)
+                  rrect, polyline, text, fit_font, marker, words_line, sub, money, ROOT, repeats)
 
 HOST = "samples/images/vanya_host/vertical.jpg"
 HOST_GREEN = "samples/royal/vanya_mont/vanya_green.jpg"
 
+_NOT_SHOWN = {"sub", "key", "img", "fig", "host", "xs", "ys", "vals", "curve", "dx", "word_y", "rot", "color", "ages", "active"}
+def _shown(prm):
+    """Весь крупный текст, который вставка показывает на экране."""
+    out = []
+    def walk(v):
+        if isinstance(v, str): out.append(v)
+        elif isinstance(v, dict): [walk(x) for x in v.values()]
+        elif isinstance(v, (list, tuple)): [walk(x) for x in v]
+    for k, v in prm.items():
+        if k not in _NOT_SHOWN: walk(v)
+    return out
+
 def _sub(im, prm, mode):
-    if prm.get("sub"): im = sub(im, prm["sub"], mode, prm.get("key"))
+    """Субтитр — только если он не повторяет крупный текст в кадре (правило владельца 02.12.2026)."""
+    if prm.get("sub") and not repeats(prm["sub"], _shown(prm)): im = sub(im, prm["sub"], mode, prm.get("key"))
     return im
 
 # ======================= ВСТАВКИ НА ВЕСЬ КАДР (без Вани) =======================
@@ -334,6 +347,37 @@ def search(prm, p=1.0):
     arrow = [(cx, cy), (cx, cy + 62), (cx + 16, cy + 47), (cx + 28, cy + 74), (cx + 40, cy + 68), (cx + 28, cy + 42), (cx + 48, cy + 42)]
     d = ImageDraw.Draw(im); d.polygon(arrow, fill=(20, 20, 20), outline=(255, 255, 255), width=3)
     return _sub(im, prm, "host")
+
+# Звуки по приёмам Линецкого (разбор звука 02.12.2026, docs/channels/vanya.md): (p, звук) внутри вставки.
+# whoosh — вжух с басом (вход вставки на весь кадр, лента, фото влетает); pop — мягкий «поп» (появилась карточка/надпись);
+# boom — низкий бум (хук); thud — короткий низкий удар (столбики, слово-штамп); swish — лёгкий свист (рисуется линия/кривая/кольцо);
+# click — щелчок (курсор, кнопка). Звуков немного: по делу, не на каждое слово.
+FULL = {"лента", "карточка", "график", "зачёркнуто", "столбики", "карточки", "счётчик", "варианты", "возраст", "капитал", "притча", "сценка"}
+EVENTS = {
+    "лента": [(0.0, "whoosh")],
+    "карточка": [(0.05, "pop")],
+    "график": [(0.02, "swish"), (0.56, "pop"), (0.72, "pop")],
+    "зачёркнуто": [(0.15, "swish"), (0.36, "thud")],
+    "столбики": [(0.1, "thud"), (0.3, "thud")],
+    "карточки": [(0.06, "pop"), (0.21, "pop"), (0.36, "swish"), (0.61, "pop")],
+    "счётчик": [(0.1, "swish"), (0.85, "pop")],
+    "варианты": [(0.0, "pop"), (0.05, "pop"), (0.1, "pop"), (0.15, "pop")],
+    "возраст": [(0.0, "swish")],
+    "капитал": [(0.25, "swish"), (0.9, "pop")],
+    "притча": [],
+    "сценка": [(0.12, "thud")],
+    "хук-цифра": [(0.0, "boom")],
+    "хук-буквы": [(i * 0.1, "pop") for i in range(7)],
+    "пуш": [(0.0, "pop")],
+    "виджет": [(0.0, "pop"), (0.3, "swish")],
+    "ярлыки": [(0.0, "pop"), (0.25, "pop"), (0.5, "pop")],
+    "поиск": [(0.72, "click")],
+}
+def sfx_events(name, t0, dur, after_host=True):
+    """События звука для вставки name, стоящей с t0 длительностью dur: [(сек, звук)]. Вход вставки на весь кадр после Вани — whoosh."""
+    ev = [(t0 + p * dur * 0.8, s) for p, s in EVENTS.get(name, [])]
+    if name in FULL and after_host and not any(s == "whoosh" and abs(t - t0) < 0.05 for t, s in ev): ev.insert(0, (max(0, t0 - 0.12), "whoosh"))
+    return ev
 
 REGISTRY = {
     # вставки на весь кадр (без Вани)
