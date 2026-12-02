@@ -268,12 +268,13 @@ def blue_rows(png, y_css, tol=6):
     band = m[max(0, y - tol * S): y + tol * S]; return band.mean(1).max() if band.size else 0
 
 
-def position_box(R, e, sym=False):
+def position_box(R, e, sym=False, side="long"):
     """Рамка «позиции» на снимке: зелёная зона (тейк) над входом, красная (стоп) под ним — от x входа вправо.
     → (y_верх_зелёной, y_низ_красной, x_правого_края) в css-пикселях страницы или None."""
     p = "/tmp/tvscene_pos.png"; R.p.wait_for_timeout(120); R.shot(p)
     a = np.asarray(Image.open(p).convert("RGB")).astype(int); r, g, b = a[..., 0], a[..., 1], a[..., 2]
     green = (g - r > 14) & (b - r > 8) & (g < 140); red = (r - g > 18) & (r - b > 6) & (r < 170)
+    if side == "short": green, red = red, green                 # шорт: сверху стоп (красная), снизу тейк (зелёная)
     skip = ((g > r + 40) & (g > 100)) | ((r > 150) & (r > g + 80)) | (r + g + b > 420)   # свечи внутри рамки, подписи, текст — не край
     xe = int((e[0] - R.clip["x"]) * S); ye = int((e[1] - R.clip["y"]) * S); H, W = g.shape
     if not (0 <= xe < W - 80 * S and 12 * S <= ye < H - 12 * S): return None
@@ -384,27 +385,36 @@ def run_steps(R, page, fr, rows, it, M):
                 R.move(e, 0.7); R.click(); R.hold(0.2)
             elif do == "position":                             # «Длинная позиция» TradingView: вход в точке, потом тянем тейк, стоп и правый край
                 xe, ye = M.x(st["at"]), M.y(float(st["entry"])); yt, ys = M.y(float(st["take"])), M.y(float(st["stop"]))
-                page.keyboard.press("Escape"); bx = None
-                for att in range(2):                       # кнопка «Длинная позиция» (сама кнопка, не стрелка группы); проверка isActive
+                side = st.get("side", "long"); want = "Длинная позиция" if side == "long" else "Короткая позиция"
+                page.keyboard.press("Escape"); bx = None; info["side"] = side
+                grp = '[data-name="linetool-group-prediction-and-measurement"]'
+                btn = fr.query_selector(grp + " button")
+                if (btn.get_attribute("aria-label") or "") != want:   # в группе другой инструмент — выбрать из списка (стрелка → пункт)
+                    ar = fr.query_selector(grp + ' button[class*="arrow"]'); bb = ar.bounding_box()
+                    R.move((bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2), 0.5); R.click(); page.wait_for_timeout(500)
+                    it = fr.query_selector('[data-name="LineToolRiskRewardLong"]' if side == "long" else '[data-name="LineToolRiskRewardShort"]')
+                    bb = it.bounding_box(); R.move((bb["x"] + bb["width"] * 0.3, bb["y"] + bb["height"] / 2), 0.4); R.click(); page.wait_for_timeout(400)
+                for att in range(2):                       # кнопка инструмента (сама кнопка, не стрелка группы); проверка isActive
                     for _ in range(3):                     # класс обновляется не сразу: проверять ДО клика (иначе второй клик выключает)
-                        btn = fr.query_selector('[data-name="linetool-group-prediction-and-measurement"] button')
+                        btn = fr.query_selector(grp + " button")
                         if "isActive" in (btn.get_attribute("class") or ""): break
                         bb = btn.bounding_box(); R.move((bb["x"] + bb["width"] * 0.4, bb["y"] + bb["height"] / 2), 0.5); R.click()
                         page.wait_for_timeout(400)
                     info.setdefault("active", []).append("isActive" in (btn.get_attribute("class") or ""))
                     R.move((xe, ye), st.get("sec", 0.8)); info["fe"] = R.n; R.click(); R.hold(0.25)
-                    bx = position_box(R, (xe, ye), sym=True); info["box0"] = bx; info["tries"] = att + 1
+                    bx = position_box(R, (xe, ye), sym=True, side=side); info["box0"] = bx; info["tries"] = att + 1
                     if bx: break
                     page.keyboard.press("Escape")
                 if bx:                                     # порядок как в речи: стоп, тейк, срок (кадры начала — fs, ft, fr)
-                    info["fs"] = R.n; R.move((xe, bx[1]), 0.45); R.drag((xe, ys), 0.7); R.hold(0.15)
-                    bx2 = position_box(R, (xe, ye)) or bx
-                    info["ft"] = R.n; R.move((xe, bx2[0]), 0.45); R.drag((xe, yt), 0.7); R.hold(0.15)
+                    S_, T_ = (1, 0) if side == "long" else (0, 1)   # ручка стопа: лонг — низ, шорт — верх; тейк — наоборот
+                    info["fs"] = R.n; R.move((xe, bx[S_]), 0.45); R.drag((xe, ys), 0.7); R.hold(0.15)
+                    bx2 = position_box(R, (xe, ye), side=side) or bx
+                    info["ft"] = R.n; R.move((xe, bx2[T_]), 0.45); R.drag((xe, yt), 0.7); R.hold(0.15)
                     if st.get("to") and M.x(st["to"]) < R.clip["x"] + W - 110:   # срок за краем экрана — потянуть позже (position_to после pan)
-                        bx3 = position_box(R, (xe, ye)) or bx2
+                        bx3 = position_box(R, (xe, ye), side=side) or bx2
                         info["fr"] = R.n; R.move((bx3[2], ye), 0.45); R.drag((M.x(st["to"]), ye), 0.8); R.hold(0.15)
                     elif st.get("to"): info["to_later"] = True
-                    info["box"] = position_box(R, (xe, ye)); info["via"] = "position"
+                    info["box"] = position_box(R, (xe, ye), side=side); info["via"] = "position"
                     page.keyboard.press("Escape"); R.snap(40)            # снять выделение: подписи TradingView с его «Количеством» прячутся
                 else:                                          # не нашли рамку — уровни линиями (вход, тейк, стоп)
                     page.keyboard.press("Escape")
