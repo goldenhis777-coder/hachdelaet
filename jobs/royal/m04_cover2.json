@@ -1,0 +1,30 @@
+{
+ "out_dir": "samples/royal/m04_cover2",
+ "concurrency": 2,
+ "steps": [
+  {
+   "id": "k1_serious",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/fin_host03/center.png"
+    ],
+    "prompt": "Create a high-quality YouTube thumbnail photo, 16:9 landscape. The man from the reference image is the hero: keep his identity EXACTLY (the same face shape, eyes, nose, short grey hair, grey stubble beard, age) — it must be clearly the same person; he wears a dark navy knit sweater over a light shirt collar. He stands in the CENTER, head and upper body, head about 40% of the frame height in the upper-middle part; serious calm confident expression, mouth closed, looking straight into the camera. In his right hand (on the left side of the frame) he holds a modern black smartphone facing the camera, its screen shows a big white stopwatch icon and large white digits \"24:00\". In his left hand (on the right side of the frame) he holds a fan of crisp 100-dollar banknotes towards the camera. Background: a dark studio, behind him a big glowing RED candlestick chart falling down (red candles, red lines going down), slightly out of focus, subtle red rim light on his hair and shoulders. The bottom 22% of the frame stays simple and dark (a text plate will be placed there later), nothing important there, his hands and the props are above it. Tack-sharp focus on his face, clean soft front key light, natural skin texture, photorealistic, professional photo, 85mm, high detail. No other text or letters anywhere except the \"24:00\" on the phone. No watermark, no logos."
+   }
+  },
+  {
+   "id": "k2_smirk",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/fin_host03/center.png"
+    ],
+    "prompt": "Create a high-quality YouTube thumbnail photo, 16:9 landscape. The man from the reference image is the hero: keep his identity EXACTLY (the same face shape, eyes, nose, short grey hair, grey stubble beard, age) — it must be clearly the same person; he wears a dark navy knit sweater over a light shirt collar. He stands in the CENTER, head and upper body, head about 40% of the frame height in the upper-middle part; a slight skeptical half-smile, one eyebrow slightly raised, looking straight into the camera. In his right hand (on the left side of the frame) he holds a modern black smartphone facing the camera, its screen shows a big white stopwatch icon and large white digits \"24:00\". In his left hand (on the right side of the frame) he holds a fan of crisp 100-dollar banknotes towards the camera. Background: a dark studio, behind him a big glowing RED candlestick chart falling down (red candles, red lines going down), slightly out of focus, subtle red rim light on his hair and shoulders. The bottom 22% of the frame stays simple and dark (a text plate will be placed there later), nothing important there, his hands and the props are above it. Tack-sharp focus on his face, clean soft front key light, natural skin texture, photorealistic, professional photo, 85mm, high detail. No other text or letters anywhere except the \"24:00\" on the phone. No watermark, no logos."
+   }
+  }
+ ]
+}
