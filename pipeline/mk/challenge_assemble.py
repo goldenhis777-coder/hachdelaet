@@ -17,7 +17,7 @@ from brand_mock import F, INK, YEL
 ap = argparse.ArgumentParser(); ap.add_argument("scenes"); ap.add_argument("out")
 ap.add_argument("--intro", help="HeyGen начала (группа 00)"); ap.add_argument("--final"); a = ap.parse_args()
 EP = "episodes/markets_04"; TMP = "/tmp/asm04"; os.makedirs(TMP, exist_ok=True)
-HOST = "samples/images/fin_host01/center.png"; W, H, FPS = 1920, 1080, 30
+HOST = "samples/images/fin_host03/center.png"; W, H, FPS = 1920, 1080, 30
 ENC = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-r", str(FPS),
        "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2"]
 norm = lambda w: w.strip(".,!?…—:;«»\"").lower()
