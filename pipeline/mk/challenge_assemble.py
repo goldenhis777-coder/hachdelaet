@@ -1,10 +1,10 @@
-"""Сборка ролика челленджа №4 (сценарий v2): хук → Седой (вступление, ч.1) → «как я торгую» → Седой (ч.2) → сделки 1–12 →
+"""Сборка ролика челленджа №4 (сценарий v2): Седой в кадре (начало) → «как я торгую» → сделки 1–12 → Седой (финал).
 Седой (финал). Сцены — готовые mp4 challenge_trade.py; Седой — видео HeyGen (если есть) или фото с медленным наездом и наш голос.
 
     python3 pipeline/mk/challenge_assemble.py <scenes_dir> <out.mp4> [--intro heygen_intro.mp4] [--final heygen_final.mp4]
 
-Вступление HeyGen режется по словам озвучки episodes/markets_04_intro (ч.1 «Тысяча долларов… доги.», ч.2 «Сколько осталось…
-Поехали.»); сдвиг HeyGen относительно нашего аудио ищется по корреляции звука. На вступление — титр «24 ЧАСА · $1000 · ×10»,
+Начало — Седой в кадре (группа озвучки 00; HeyGen --intro) с титром и врезкой графика №12 (t00.mp4) на «биткоин дал самый сильный
+сигнал… заход»; сдвиг HeyGen относительно нашего аудио ищется по корреляции звука. На начало — титр «24 ЧАСА · $1000 · ×10»,
 на финал — плашки итога по словам группы 14. Рядом с out.mp4 пишется out_chapters.txt (тайм-коды для описания)."""
 import argparse, json, os, subprocess, sys
 import numpy as np
@@ -15,7 +15,7 @@ from voice_chain import CHAIN
 from brand_mock import F, INK, YEL
 
 ap = argparse.ArgumentParser(); ap.add_argument("scenes"); ap.add_argument("out")
-ap.add_argument("--intro"); ap.add_argument("--final"); a = ap.parse_args()
+ap.add_argument("--intro", help="HeyGen начала (группа 00)"); ap.add_argument("--final"); a = ap.parse_args()
 EP = "episodes/markets_04"; TMP = "/tmp/asm04"; os.makedirs(TMP, exist_ok=True)
 HOST = "samples/images/fin_host01/center.png"; W, H, FPS = 1920, 1080, 30
 ENC = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-r", str(FPS),
@@ -56,8 +56,9 @@ def cards(items, tag):                        # плашки по времени
     return out
 
 
-def host(tag, voice, t0, t1, heygen=None, hoff=0.0, overlays=()):
-    """Седой: кусок HeyGen [t0, t1] нашего аудио (со сдвигом hoff) или фото с наездом + голос; поверх — плашки."""
+def host(tag, voice, t0, t1, heygen=None, hoff=0.0, overlays=(), cut=None):
+    """Седой: кусок HeyGen [t0, t1] нашего аудио (со сдвигом hoff) или фото с наездом + голос; поверх — плашки;
+    cut=(видео, с какой секунды, c0, c1) — врезка другого видео (без звука) на весь кадр с c0 по c1."""
     out = f"{TMP}/{tag}.mp4"; d_ = t1 - t0 + 0.35
     if heygen:
         ins = ["-ss", f"{max(0, t0 + hoff - 0.1):.3f}", "-t", f"{d_:.3f}", "-i", heygen]
@@ -69,10 +70,14 @@ def host(tag, voice, t0, t1, heygen=None, hoff=0.0, overlays=()):
         vf = (f"[0:v]scale=2880:-2,zoompan=z='1.0+0.06*on/{n}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={W}x{H}:fps={FPS},"
               f"setsar=1[v0]")
         af = f"[1:a]{CHAIN}[a]"
-    chain, last = vf, "v0"
+    chain, last = vf, "v0"; nin = 1 if heygen else 2
+    if cut:
+        cv, cs, c0, c1 = cut; ins += ["-ss", f"{cs:.3f}", "-t", f"{c1 - c0:.3f}", "-i", cv]
+        chain += (f";[{nin}:v]scale={W}:{H},setsar=1,fps={FPS},setpts=PTS-STARTPTS+{c0:.3f}/TB[cv]"
+                  f";[{last}][cv]overlay=0:0:eof_action=pass:enable='between(t,{c0:.3f},{c1:.3f})'[vc]"); last = "vc"; nin += 1
     for i, (png, a0, a1) in enumerate(overlays):
         a0 = max(0.0, a0)
-        ins += ["-loop", "1", "-t", f"{d_:.3f}", "-i", png]; idx = (2 if not heygen else 1) + i
+        ins += ["-loop", "1", "-t", f"{d_:.3f}", "-i", png]; idx = nin + i
         chain += (f";[{idx}:v]format=rgba,fade=t=in:st={a0:.2f}:d=0.25:alpha=1,fade=t=out:st={max(a0, a1 - 0.3):.2f}:d=0.3:alpha=1[o{i}]"
                   f";[{last}][o{i}]overlay=0:0:enable='between(t,{a0:.2f},{a1:.2f})'[w{i}]"); last = f"w{i}"
     run("ffmpeg", "-v", "error", "-y", *ins, "-filter_complex", chain + ";" + af, "-map", f"[{last}]", "-map", "[a]",
@@ -80,17 +85,18 @@ def host(tag, voice, t0, t1, heygen=None, hoff=0.0, overlays=()):
     return out
 
 
-# ---- вступление: ч.1 «Тысяча долларов… доги.», ч.2 «Сколько осталось… Поехали.» ----
-IV = "episodes/markets_04_intro/audio/groups/00"; iw = words(IV)
-i_doge = next(e for w, s, e in iw if w == "доги"); i_sk = next(s for w, s, e in iw if w == "сколько")
-hoff_i = offset(a.intro, IV + "/voice.mp3") if a.intro else 0.0
+# ---- начало: Седой в кадре (группа 00), титр, врезка графика №12 на «биткоин дал самый сильный сигнал… заход» ----
+OV = f"{EP}/audio/groups/00"; ow = words(OV)
+o_doge = next(e for w, s, e in ow if w == "доги")
+o_btc = [s for w, s, e in ow if w == "биткоин"][1]; o_zah = next(e for w, s, e in ow if w == "заход")
+hoff_o = offset(a.intro, OV + "/voice.mp3") if a.intro else 0.0
 title = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(title)
 for j, (txt, f, fill, col) in enumerate([("24 ЧАСА · $1000 · ×10", F(96, 900), YEL, INK), ("ТОРГУЮ ТОЛЬКО ПРОБОИ", F(56, 900), (255, 255, 255), INK)]):
     tw = d.textlength(txt, font=f) + 80; y = 700 + j * 150; hh = 130 if j == 0 else 100
     d.rounded_rectangle((96, y, 96 + tw, y + hh), 22, fill=fill + (255,)); d.text((96 + 40, y + hh / 2), txt, font=f, fill=col + (255,), anchor="lm")
 title.save(f"{TMP}/title.png")
-seg = {"intro1": host("intro1", IV + "/voice.mp3", 0.0, i_doge, a.intro, hoff_i, [(f"{TMP}/title.png", 0.3, i_doge + 0.3)]),
-       "intro2": host("intro2", IV + "/voice.mp3", i_sk, iw[-1][2], a.intro, hoff_i)}
+seg = {"open": host("open", OV + "/voice.mp3", 0.0, ow[-1][2], a.intro, hoff_o, [(f"{TMP}/title.png", 0.3, o_doge + 0.4)],
+                    cut=(f"{a.scenes}/t00.mp4", 7.0, o_btc - 0.15, o_zah + 0.5))}
 
 # ---- финал: плашки итога по словам ----
 FV = f"{EP}/audio/groups/14"; fw = words(FV)
@@ -106,7 +112,7 @@ seg["final"] = host("final", FV + "/voice.mp3", 0.0, fw[-1][2] + 0.6, a.final, h
 
 # ---- порядок и склейка ----
 S = a.scenes
-order = [("Хук: до плюса 11 $", f"{S}/t00.mp4"), (None, seg["intro1"]), ("Как я торгую", f"{S}/rules.mp4"), (None, seg["intro2"])]
+order = [("Начало: $1000, плечо ×10, сутки", seg["open"]), ("Как я торгую", f"{S}/rules.mp4")]
 names = {1: "SOL шорт", 2: "ETH шорт", 3: "SOL лонг", 4: "ETH шорт — тейк", 5: "SOL шорт", 6: "XRP шорт", 7: "BTC лонг",
          8: "SOL шорт", 9: "DOGE лонг", 10: "ETH шорт", 11: "SOL лонг — тейк", 12: "BTC лонг: объём ×30"}
 order += [(f"Сделка №{n}: {names[n]}", f"{S}/t{n:02d}.mp4") for n in range(1, 13)] + [("Итог", seg["final"])]
