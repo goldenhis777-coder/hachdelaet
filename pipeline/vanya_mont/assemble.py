@@ -10,7 +10,7 @@ from pipeline.vanya_mont import templates as T
 FPS = ST["fps"]; SR = 48000
 HOST_KIND = {"ваня", "хук-цифра", "хук-буквы", "пуш", "виджет", "ярлыки", "поиск"}
 SFX_DIR = os.path.join(ROOT, "assets", "fx", "sfx_vanya")
-SFX_DB = {"whoosh": -9, "pop": -11, "boom": -6, "thud": -9, "swish": -14, "click": -11}   # от пика, под голос −16 LUFS
+SFX_DB = {"whoosh": -15, "pop": -11, "boom": -6, "thud": -9, "swish": -14, "click": -11}   # от пика, под голос −16 LUFS
 
 def rp(p): return p if os.path.isabs(p) else os.path.join(ROOT, p)
 
