@@ -1,0 +1,46 @@
+{
+ "type": "cartesia_try",
+ "language": "ru",
+ "gender": "masculine",
+ "out": "samples/voices/cartesia_ru_male.json",
+ "include": [
+  "888b7df4-e165-4852-bfec-0ab2b96aaa46"
+ ],
+ "keywords": [
+  "mature",
+  "middle-aged",
+  "middle aged",
+  "older",
+  "deep",
+  "baritone",
+  "warm",
+  "calm",
+  "authorit",
+  "narrat",
+  "confident",
+  "grounded",
+  "wise",
+  "steady",
+  "rich"
+ ],
+ "exclude": [
+  "young",
+  "teen",
+  "child",
+  "kid",
+  "cartoon",
+  "anime",
+  "whisper",
+  "asmr"
+ ],
+ "try": {
+  "template_id": "01a232b5-2fd7-72ad-8042-049c1be923c3",
+  "text_file": "episodes/markets_04_hook_cartesia/dialogue.txt",
+  "n": 6,
+  "tts": {
+   "model_id": "sonic-3.6",
+   "language_code": "ru"
+  },
+  "out_dir": "samples/voices/sedoy_cast_ct"
+ }
+}

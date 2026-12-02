@@ -1,0 +1,31 @@
+{
+ "type": "try",
+ "voices": [
+  "ouyTiWqmHA5WI5bbX7zj",
+  "UIaC9QMb6UP5hfzy6uOD",
+  "XuEV9VY3VUASYgJVNBh0",
+  "ogi2DyUAKJb7CEdqqvlU",
+  "rQOBu7YxCDxGiFdTm28w",
+  "sRk0zCqhS2Cmv0bzx5wA",
+  "HcaxAsrhw4ByUo4CBCBN",
+  "txnCCHHGKmYIwrn7HfHQ",
+  "vQxSi2EuaRWwBw3nn6dK",
+  "Vl27Cllkuw8BhyPqus2n"
+ ],
+ "try": {
+  "template_id": "01a231ad-4b53-73e9-898b-af503a46a724",
+  "text_file": "episodes/markets_04_hook_cartesia/dialogue.txt",
+  "n": 10,
+  "tts": {
+   "model_id": "eleven_v4",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "use_speaker_boost": false,
+    "speed": 1
+   }
+  },
+  "out_dir": "samples/voices/sedoy_cast_el"
+ }
+}

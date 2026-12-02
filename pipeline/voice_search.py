@@ -117,6 +117,27 @@ if __name__ == "__main__":
                         found[x["voice_id"]]["query"] = q
             json.dump(list(found.values()), open(j["out"], "w"), ensure_ascii=False, indent=1)
             print("::notice::найдено:", "; ".join(f"{x['name']} [{x['query']}]" for x in found.values())[:2000]); continue
+        if j.get("type") == "cartesia_try":             # каталог Cartesia (язык, пол) → отбор по словам в описании → проба
+            if not os.path.exists(j["out"]):
+                items, page = [], 1
+                while True:
+                    _, v = call("GET", "/voices/cartesia", query={"language": j.get("language", "ru"), "gender": j.get("gender", "masculine"),
+                                                                  "page": page, "per_page": 200})
+                    d = v.get("data") if isinstance(v.get("data"), dict) else v
+                    items += (d or {}).get("items") or []
+                    if page >= int((d or {}).get("last_page") or 1): break
+                    page += 1
+                json.dump(items, open(j["out"], "w"), ensure_ascii=False, indent=1)
+            items = json.load(open(j["out"]))
+            kw = [k.lower() for k in j.get("keywords", [])]
+            txt = lambda x: f"{x.get('name') or ''} {x.get('description') or ''}".lower()
+            score = lambda x: sum(k in txt(x) for k in kw)
+            pick = [x for x in items if x.get("voice_id") in j.get("include", [])]
+            pick += sorted([x for x in items if score(x) > 0 and x not in pick and not any(b_ in txt(x) for b_ in j.get("exclude", []))],
+                           key=lambda x: -score(x))[: j["try"].get("n", 6) - len(pick)]
+            print("::notice::Cartesia ru: всего", len(items), "| проба:", "; ".join(f"{x.get('name')} — {(x.get('description') or '')[:60]}" for x in pick)[:3000])
+            json.dump(pick, open(j["try"]["out_dir"].rstrip("/") + "_meta.json", "w"), ensure_ascii=False, indent=1) if os.makedirs(j["try"]["out_dir"], exist_ok=True) is None else None
+            try_voices(j, {"result": {"voices": [{"voice_id": x["voice_id"], "name": x.get("name")} for x in pick]}}); continue
         if j.get("type") == "try":                      # проба голосов, присланных владельцем
             vs = [lookup(v) for v in j["voices"]]
             json.dump(vs, open(j["try"]["out_dir"].rstrip("/") + "_meta.json", "w"), ensure_ascii=False, indent=1) if os.makedirs(j["try"]["out_dir"], exist_ok=True) is None else None
