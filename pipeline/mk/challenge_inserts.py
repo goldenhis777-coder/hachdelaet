@@ -259,3 +259,10 @@ def lever(t_x10, t_note):
         plate(d, 960, 880, "плечо умножает всё: и плюс, и минус", F(46, 900), YEL, INK, t, t_note, h=96)
         return im
     return fn
+
+
+def veo_framed(clip, start, dur, out):
+    """Veo-сценка в фирменной жёлтой обводке (сразу готовая, без «въезда» — владелец 29.11), фон — размытый тёмный тот же кадр."""
+    import brand_anim as A, scene_frames as SF
+    frs = A.clip_frames(clip, start, dur + 0.1)
+    return render(lambda t: SF.v_yellow(frs[min(len(frs) - 1, int(t * 24))]), dur, out)
