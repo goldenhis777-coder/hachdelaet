@@ -268,6 +268,29 @@ def blue_rows(png, y_css, tol=6):
     band = m[max(0, y - tol * S): y + tol * S]; return band.mean(1).max() if band.size else 0
 
 
+def handles_y(a, xe, ye):
+    """Ручки рамки позиции на левом крае: кружки с синей обводкой ниже/выше входа → (y_верхней, y_нижней) в px снимка или None."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]; H_, W_ = r.shape
+    blue = (b > 180) & (r < 110) & (g > 60) & (g < 170)
+    col = blue[:, max(0, xe - 3 * S): xe + 3 * S + 1].any(1); ys = np.where(col)[0]
+    if not len(ys): return None
+    runs = {y: int(blue[y, max(0, xe - 40 * S): xe + 40 * S].sum()) for y in ys}
+    cl, cur = [], [ys[0]]
+    for y in ys[1:]:
+        if y - cur[-1] > 12 * S: cl.append(cur); cur = [y]
+        else: cur.append(y)
+    cl.append(cur)
+    cent = []
+    for c in cl:
+        short = [y for y in c if runs[y] <= 60 * S]               # строки длинных линий (уровни) не считаем
+        if short and c[-1] - c[0] >= 4 * S: cent.append(sum(short) / len(short))
+    if len(cent) < 3: return None
+    ent = min(cent, key=lambda y: abs(y - ye))
+    up = [y for y in cent if y < ent - 6 * S]; dn = [y for y in cent if y > ent + 6 * S]
+    if not up or not dn: return None
+    return max(up), min(dn)
+
+
 def position_box(R, e, sym=False, side="long"):
     """Рамка «позиции» на снимке: зелёная зона (тейк) над входом, красная (стоп) под ним — от x входа вправо.
     → (y_верх_зелёной, y_низ_красной, x_правого_края) в css-пикселях страницы или None."""
@@ -299,6 +322,8 @@ def position_box(R, e, sym=False, side="long"):
             y += 1
         if top is not None: tops.append(top)
         if bot is not None: bots.append(bot)
+    hv = handles_y(a, xe, ye)                                  # ручки рамки на левом крае (синие кружки) — надёжнее заливки под подписями
+    if hv: tops, bots = [hv[0]] * 4, [hv[1]] * 4
     if len(tops) < 4 or len(bots) < 4: return None
     top, bot = float(np.median(tops)), float(np.median(bots))
     if sym and bot - ye < 0.6 * (ye - top): bot = ye + (ye - top)   # только новая рамка (1:1 по умолчанию) — если низ «съела» подпись
@@ -312,6 +337,15 @@ def position_box(R, e, sym=False, side="long"):
             gap += 1
             if gap > 6 * S and right is not None: break
             if gap > 20 * S: break
+    if right is None:                                      # верхнюю зону закрыла подпись — правый край по нижней зоне
+        ym_r = int((bot + ye) / 2); row_r = red[ym_r - 2 * S: ym_r + 2 * S].any(0); row_s2 = skip_d[ym_r - 2 * S: ym_r + 2 * S].any(0); gap = 0
+        for x in range(xe + 2 * S, W - 70 * S):
+            if row_r[x]: right, gap = x, 0
+            elif row_s2[x]: continue
+            else:
+                gap += 1
+                if gap > 6 * S and right is not None: break
+                if gap > 20 * S: break
     if right is None: return None
     return (top / S + R.clip["y"], bot / S + R.clip["y"], right / S + R.clip["x"])
 
