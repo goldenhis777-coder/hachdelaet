@@ -1,0 +1,17 @@
+{
+  "template_name": "Дядя Ваня: Cartesia Dmitri",
+  "provider": "lumean",
+  "service_key": "cartesia",
+  "tts_settings": {
+    "voice_id": "888b7df4-e165-4852-bfec-0ab2b96aaa46",
+    "model_id": "sonic-3.6",
+    "language_code": "ru"
+  },
+  "groups": [
+    [
+      0,
+      9
+    ]
+  ],
+  "template_id": "01a232b5-2fd7-72ad-8042-049c1be923c3"
+}
