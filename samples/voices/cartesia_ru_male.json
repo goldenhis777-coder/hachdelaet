@@ -1,0 +1,29 @@
+[
+ {
+  "id": 563,
+  "voice_id": "069ff31a-5524-4945-a403-f746ee617507",
+  "name": "Alexei",
+  "description": "Polished Russian voice for capable transactional assistance.",
+  "language": "ru",
+  "gender": "masculine",
+  "preview_url": "https://s3.lumean.app/lumean/cartesia/voice-previews/069ff31a-5524-4945-a403-f746ee617507.mp3?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=lumean-app%2F20261202%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261202T102805Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=2bff1d5e8c17299756151102f63a69130f9f883c7bbd01dcb40af1b1f479911e"
+ },
+ {
+  "id": 895,
+  "voice_id": "888b7df4-e165-4852-bfec-0ab2b96aaa46",
+  "name": "Dmitri",
+  "description": "Approachable adult male voice with a relaxed tone for casual chats and everyday conversations",
+  "language": "ru",
+  "gender": "masculine",
+  "preview_url": "https://s3.lumean.app/lumean/cartesia/voice-previews/888b7df4-e165-4852-bfec-0ab2b96aaa46.mp3?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=lumean-app%2F20261202%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261202T102805Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=aede903a2197f44504ed755c37584726411696daff490d38b3231877490231dd"
+ },
+ {
+  "id": 194,
+  "voice_id": "1e4176b1-3db9-44d6-a601-4fe68b041942",
+  "name": "Sergei",
+  "description": "Reliable Russian male for clear, efficient dialogue.",
+  "language": "ru",
+  "gender": "masculine",
+  "preview_url": "https://s3.lumean.app/lumean/cartesia/voice-previews/1e4176b1-3db9-44d6-a601-4fe68b041942.mp3?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=lumean-app%2F20261202%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261202T102805Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=957ee329bf5e96c5c7a79e6c53c6e052a70433ed80056361f40b61d32303e41b"
+ }
+]

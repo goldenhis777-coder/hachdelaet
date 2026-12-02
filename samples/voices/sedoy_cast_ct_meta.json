@@ -1,0 +1,11 @@
+[
+ {
+  "id": 895,
+  "voice_id": "888b7df4-e165-4852-bfec-0ab2b96aaa46",
+  "name": "Dmitri",
+  "description": "Approachable adult male voice with a relaxed tone for casual chats and everyday conversations",
+  "language": "ru",
+  "gender": "masculine",
+  "preview_url": "https://s3.lumean.app/lumean/cartesia/voice-previews/888b7df4-e165-4852-bfec-0ab2b96aaa46.mp3?X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=lumean-app%2F20261202%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261202T102805Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3600&X-Amz-Signature=aede903a2197f44504ed755c37584726411696daff490d38b3231877490231dd"
+ }
+]
