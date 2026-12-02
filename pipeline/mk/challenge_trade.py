@@ -119,10 +119,13 @@ def unfuture_box(a, x0, x1, y0, y1):
 
 
 class MaskReader(E.Reader):
-    j = -1
+    j = -1; key = None; out = None
     def get(self, idx):
         fr = super().get(idx); MaskReader.j += 1; t = MaskReader.j / FPS
-        return unfuture(fr, edge0 + shift[min(idx, nrec - 1)] + sp * bars_at(t))   # после выхода будущее тоже скрыто
+        x = edge0 + shift[min(idx, nrec - 1)] + sp * bars_at(t)          # после выхода будущее тоже скрыто
+        if MaskReader.key != (idx, round(x, 1)):                           # тот же кадр записи и тот же край — маска уже готова
+            MaskReader.key, MaskReader.out = (idx, round(x, 1)), unfuture(fr, x)
+        return MaskReader.out
 
 
 E.Reader = MaskReader
