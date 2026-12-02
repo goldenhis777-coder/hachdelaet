@@ -225,12 +225,31 @@ def parable(prm, p=1.0):
     prm: l1, l2, img"""
     im = Image.new("RGBA", (W, H), (0, 0, 0, 255)); f = F("main", 56, "ExtraBold")
     im = text(im, (W / 2, 0.255 * H), prm["l1"], f, "white"); im = text(im, (W / 2, 0.255 * H + 68), prm["l2"], f, "yellow")
-    il = Image.open(os.path.join(ROOT, prm["img"])).convert("RGB"); bh = int(W * 9 / 16)
+    il = prm["img"] if isinstance(prm["img"], Image.Image) else Image.open(os.path.join(ROOT, prm["img"]))
+    il = il.convert("RGB"); bh = int(W * 9 / 16)
     s = max(W / il.width, bh / il.height); z = 1.0 + 0.06 * p
     il = il.resize((int(il.width * s * z), int(il.height * s * z)), Image.LANCZOS)
     il = il.crop(((il.width - W) // 2, (il.height - bh) // 2, (il.width - W) // 2 + W, (il.height - bh) // 2 + bh))
     im.paste(il, (0, int(0.335 * H)))
     return _sub(im, prm, "strip")
+
+def scene(prm, p=1.0):
+    """Вео-сценка на весь кадр (живое кино без Вани) + крупное жёлтое слово + субтитр (первый лист стилей, вариант C).
+    prm: img (кадр клипа: путь или PIL), word, sub, key, word_y"""
+    src = prm["img"] if isinstance(prm["img"], Image.Image) else Image.open(os.path.join(ROOT, prm["img"]))
+    src = src.convert("RGB"); s_ = max(W / src.width, H / src.height) * (1.0 + 0.05 * p)
+    src = src.resize((int(src.width * s_), int(src.height * s_)), Image.LANCZOS)
+    x0 = (src.width - W) // 2; y0 = (src.height - H) // 2; im = src.crop((x0, y0, x0 + W, y0 + H)).convert("RGBA")
+    shade = Image.new("L", (1, H)); [shade.putpixel((0, y), int(150 * max(0, (y / H - 0.45) / 0.55) ** 1.3)) for y in range(H)]
+    im.alpha_composite(Image.merge("RGBA", [Image.new("L", (W, H), 0)] * 3 + [shade.resize((W, H))]))
+    if prm.get("word"):
+        k = ease_back(seg(p, 0.1, 0.35))
+        if k > 0:
+            f = fit_font("main", "Black", prm["word"], int(190 * (0.7 + 0.3 * k)), 980); y = prm.get("word_y", 0.62) * H
+            glow = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(glow).text((W / 2, y), prm["word"], font=f, fill=(255, 190, 0, 150), anchor="mm")
+            im.alpha_composite(glow.filter(ImageFilter.GaussianBlur(22)))
+            im = text(im, (W / 2, y), prm["word"], f, "yellow", shadow=12, sa=200)
+    return _sub(im, prm, "host")
 
 def band_transition(frame, p=0.5):
     """Переход: жёлтая косая лента проходит через кадр (Линецкий №4, низ кадра)."""
@@ -320,7 +339,7 @@ REGISTRY = {
     # вставки на весь кадр (без Вани)
     "лента": ribbon, "карточка": stat_card, "график": line_chart, "зачёркнуто": strike, "столбики": bars,
     "карточки": two_cards, "счётчик": counter, "варианты": options_light, "возраст": age_bars, "капитал": capital_curve,
-    "притча": parable,
+    "притча": parable, "сценка": scene,
     # на Ване
     "ваня": host_plain, "хук-цифра": hook_digit, "хук-буквы": hook_letters, "пуш": push, "виджет": widget,
     "ярлыки": tags, "поиск": search,
