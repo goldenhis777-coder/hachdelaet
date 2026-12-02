@@ -56,7 +56,15 @@ def grid(img, box, step=96, a=22):
     img.alpha_composite(lay); return img
 
 # ---------- ведущий ----------
+_hf = {}
 def host_frame(src="samples/images/vanya_host/vertical.jpg", zoom=1.0, cy=0.42):
+    k = (src, round(zoom, 3), cy)
+    if k not in _hf:
+        if len(_hf) > 8: _hf.clear()
+        _hf[k] = _host_frame(src, zoom, cy)
+    return _hf[k].copy()
+
+def _host_frame(src, zoom, cy):
     im = Image.open(os.path.join(ROOT, src)).convert("RGB")
     s = max(W / im.width, H / im.height); im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
     x0 = (im.width - W) // 2; y0 = (im.height - H) // 2; im = im.crop((x0, y0, x0 + W, y0 + H))
@@ -65,9 +73,20 @@ def host_frame(src="samples/images/vanya_host/vertical.jpg", zoom=1.0, cy=0.42):
         im = im.crop((int(x0), int(y0), int(x0 + w), int(y0 + h))).resize((W, H), Image.LANCZOS)
     return im.convert("RGBA")
 
+_bh = {}
 def blurred_host(src="samples/images/vanya_host/vertical.jpg", dark=120, r=34):
-    b = host_frame(src).filter(ImageFilter.GaussianBlur(r))
-    return Image.alpha_composite(b, Image.new("RGBA", (W, H), (0, 0, 0, dark)))
+    if (src, dark, r) not in _bh:
+        b = host_frame(src).filter(ImageFilter.GaussianBlur(r))
+        _bh[(src, dark, r)] = Image.alpha_composite(b, Image.new("RGBA", (W, H), (0, 0, 0, dark)))
+    return _bh[(src, dark, r)].copy()
+
+def zoom_img(im, zoom=1.0, cy=0.42):
+    """Кадр ведущего (PIL) → 1080×1920 с наездом zoom вокруг точки cy (доля высоты)."""
+    im = im.convert("RGBA")
+    if im.size != (W, H): im = im.resize((W, H), Image.LANCZOS)
+    if zoom <= 1.001: return im.copy()
+    w, h = W / zoom, H / zoom; x0 = (W - w) / 2; y0 = cy * H - h * cy
+    return im.crop((int(x0), int(y0), int(x0 + w), int(y0 + h))).resize((W, H), Image.BILINEAR)
 
 def chroma_cutout(path, zoom=1.0, cy=0.42, ymax=1.0):
     """Ваня на зелёном (#00B140) → RGBA с прозрачным фоном, кадр как host_frame."""

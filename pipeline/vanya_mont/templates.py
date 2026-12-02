@@ -5,13 +5,13 @@ p — прогресс анимации 0…1 (для скринов p=1). Вс�
 import math, os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
-from .kit import (W, H, C, F, col, ease, ease_back, seg, bg_dark, bg_light, grid, host_frame, blurred_host, chroma_cutout,
+from .kit import (W, H, C, F, col, ease, ease_back, seg, bg_dark, bg_light, grid, host_frame, blurred_host, chroma_cutout, zoom_img,
                   rrect, polyline, text, fit_font, marker, words_line, sub, money, ROOT, repeats)
 
 HOST = "samples/images/vanya_host/vertical.jpg"
 HOST_GREEN = "samples/royal/vanya_mont/vanya_green.jpg"
 
-_NOT_SHOWN = {"sub", "key", "img", "fig", "host", "xs", "ys", "vals", "curve", "dx", "word_y", "rot", "color", "ages", "active"}
+_NOT_SHOWN = {"sub", "key", "img", "fig", "host", "host_img", "cut", "zoom", "word_p", "xs", "ys", "vals", "curve", "dx", "word_y", "rot", "color", "ages", "active"}
 def _shown(prm):
     """Весь крупный текст, который вставка показывает на экране."""
     out = []
@@ -22,6 +22,12 @@ def _shown(prm):
     for k, v in prm.items():
         if k not in _NOT_SHOWN: walk(v)
     return out
+
+def _host(prm, zoom=1.0, cy=0.42):
+    """Кадр ведущего: живой кадр HeyGen (prm['host_img']) или фото; prm['zoom'] — наезд."""
+    z = prm.get("zoom", 1.0) * zoom
+    if prm.get("host_img") is not None: return zoom_img(prm["host_img"], z, cy)
+    return host_frame(prm.get("host", HOST), z, cy)
 
 def _sub(im, prm, mode):
     """Субтитр — только если он не повторяет крупный текст в кадре (правило владельца 02.12.2026)."""
@@ -172,8 +178,9 @@ def options_light(prm, p=1.0):
     im = text(im, (x, 0.17 * H), prm["title"], f, "ink", "lm")
     marker(im, (x + f.getlength(prm["title"] + " ") + 18, 0.17 * H), prm["mark"], f, "lm")
     cards = prm["cards"]; act = prm["active"]; cw, ch, gx, gy = 420, 330, 40, 44; X0 = W / 2 - cw - gx / 2; Y0 = 470
+    nf = prm.get("new_from", 0)                     # карточки до nf уже были на экране — появляются сразу
     for i, (num, big, lab) in enumerate(cards):
-        k = ease_back(seg(p, 0.05 * i, 0.3 + 0.05 * i))
+        k = 1.0 if i < nf else ease_back(seg(p, 0.05 * (i - nf), 0.3 + 0.05 * (i - nf)))
         if k <= 0: continue
         r_, c_ = divmod(i, 2); x0 = X0 + c_ * (cw + gx); y0 = Y0 + r_ * (ch + gy)
         lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -183,9 +190,10 @@ def options_light(prm, p=1.0):
         lay = text(lay, (x0 + cw / 2, y0 + 160), big, fit_font("main", "Black", big, 76, cw - 50), "ink")
         lay = text(lay, (x0 + cw / 2, y0 + 262), lab.upper(), F("main", 30, "ExtraBold"), (110, 110, 110))
         if i < act:
-            a = lay.getchannel("A").point(lambda v: int(v * 0.42)); lay.putalpha(a)
+            fade = 0.42 if (i < act - 1 or p > 0.25) else 1.0
+            a = lay.getchannel("A").point(lambda v, f=fade: int(v * f)); lay.putalpha(a)
         im.alpha_composite(lay)
-        if i < act:
+        if i < act and (i < act - 1 or p > 0.25):
             cx, cy = x0 + cw - 20, y0 + 20; rrect(im, (cx - 32, cy - 32, cx + 32, cy + 32), 32, fill="red", shadow=8)
             d = ImageDraw.Draw(im); d.line((cx - 12, cy - 12, cx + 12, cy + 12), fill="white", width=7); d.line((cx - 12, cy + 12, cx + 12, cy - 12), fill="white", width=7)
     return _sub(im, prm, "light")
@@ -253,10 +261,10 @@ def scene(prm, p=1.0):
     src = src.convert("RGB"); s_ = max(W / src.width, H / src.height) * (1.0 + 0.05 * p)
     src = src.resize((int(src.width * s_), int(src.height * s_)), Image.LANCZOS)
     x0 = (src.width - W) // 2; y0 = (src.height - H) // 2; im = src.crop((x0, y0, x0 + W, y0 + H)).convert("RGBA")
-    shade = Image.new("L", (1, H)); [shade.putpixel((0, y), int(150 * max(0, (y / H - 0.45) / 0.55) ** 1.3)) for y in range(H)]
+    shade = Image.new("L", (1, H)); [shade.putpixel((0, y), int(115 * max(0, (y / H - 0.5) / 0.5) ** 1.3)) for y in range(H)]
     im.alpha_composite(Image.merge("RGBA", [Image.new("L", (W, H), 0)] * 3 + [shade.resize((W, H))]))
     if prm.get("word"):
-        k = ease_back(seg(p, 0.1, 0.35))
+        wp = prm.get("word_p", 0.1); k = ease_back(seg(p, wp, wp + 0.2))
         if k > 0:
             f = fit_font("main", "Black", prm["word"], int(190 * (0.7 + 0.3 * k)), 980); y = prm.get("word_y", 0.62) * H
             glow = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(glow).text((W / 2, y), prm["word"], font=f, fill=(255, 190, 0, 150), anchor="mm")
@@ -272,15 +280,16 @@ def band_transition(frame, p=0.5):
 # ======================= ЭЛЕМЕНТЫ НА ВАНЕ =======================
 
 def host_plain(prm, p=1.0):
-    im = host_frame(prm.get("host", HOST)); return _sub(im, prm, "host")
+    im = _host(prm); return _sub(im, prm, "host")
 
 def hook_digit(prm, p=1.0):
     """Хук: огромная цифра ЗА головой (Ваня вырезан поверх), заголовок в 2 строки узким шрифтом, 2-я жёлтая (Линецкий №13)."""
-    im = host_frame(prm.get("host", HOST)); k = ease_back(seg(p, 0, 0.4))
+    im = _host(prm); k = ease_back(seg(p, 0, 0.4))
     dig = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     dig = text(dig, (W * prm.get("dx", 0.5), H * 0.215), prm["digit"], F("huge", int(760 * (0.8 + 0.2 * k))), "white", shadow=22, sa=150)
     im.alpha_composite(dig)
-    if os.path.exists(os.path.join(ROOT, HOST_GREEN)): im.alpha_composite(chroma_cutout(HOST_GREEN, ymax=0.6))
+    if prm.get("cut") is not None: im.alpha_composite(prm["cut"])          # Ваня, вырезанный из кадра HeyGen (маска)
+    elif os.path.exists(os.path.join(ROOT, HOST_GREEN)): im.alpha_composite(chroma_cutout(HOST_GREEN, ymax=0.6))
     f1 = fit_font("cond", "Bold", prm["l1"], 150, 990); f2 = fit_font("cond", "Bold", prm["l2"], 150, 990)
     im = text(im, (W / 2, 0.705 * H), prm["l1"], f1, "white", shadow=14, sa=220)
     im = text(im, (W / 2, 0.705 * H + f1.size * 1.05), prm["l2"], f2, "yellow", shadow=14, sa=220)
@@ -288,7 +297,7 @@ def hook_digit(prm, p=1.0):
 
 def hook_letters(prm, p=1.0):
     """Хук: буквы слова влетают по одной (Линецкий №5). Для скрина берём середину (p≈0.55)."""
-    im = host_frame(prm.get("host", HOST), 1.08, 0.38); word = prm["word"]; f = F("main", 150, "Black")
+    im = _host(prm, 1.08, 0.38); word = prm["word"]; f = F("main", 150, "Black")
     tw = f.getlength(word); x = W / 2 - tw / 2; y = 0.16 * H
     for i, ch in enumerate(word):
         k = ease(seg(p, i / len(word) * 0.7, i / len(word) * 0.7 + 0.3)); w = f.getlength(ch)
@@ -302,7 +311,7 @@ def hook_letters(prm, p=1.0):
 
 def push(prm, p=1.0):
     """Пуш-уведомление сверху (iOS), выезжает вниз. prm: app, title, time"""
-    im = host_frame(prm.get("host", HOST)); k = ease_back(seg(p, 0, 0.4)); dy = -260 * (1 - k)
+    im = _host(prm); k = ease_back(seg(p, 0, 0.4)); dy = -260 * (1 - k)
     rrect(im, (40, 70 + dy, 1040, 250 + dy), 44, fill=(246, 246, 248, 238), shadow=20)
     rrect(im, (70, 110 + dy, 170, 210 + dy), 24, fill=(26, 26, 30)); rrect(im, (93, 133 + dy, 147, 187 + dy), 27, fill="yellow")
     im = text(im, (120, 160 + dy), "$", F("main", 38, "Black"), (26, 26, 30))
@@ -313,7 +322,7 @@ def push(prm, p=1.0):
 
 def widget(prm, p=1.0):
     """Мини-виджет с графиком у плеча (Линецкий №6). prm: label, ys, value"""
-    im = host_frame(prm.get("host", HOST)); k = ease_back(seg(p, 0, 0.35))
+    im = _host(prm); k = ease_back(seg(p, 0, 0.35))
     x0, y0, w, h = 50, 600, 330, 300
     rrect(im, (x0, y0, x0 + w * k, y0 + h * k), 34, fill=(20, 20, 24, 232), shadow=16)
     if k > 0.95:
@@ -326,7 +335,7 @@ def widget(prm, p=1.0):
 
 def tags(prm, p=1.0):
     """Ярлыки-стикеры столбиком у головы (Линецкий №9). prm: items"""
-    im = host_frame(prm.get("host", HOST)); f = F("main", 50, "Black"); y = 500
+    im = _host(prm); f = F("main", 50, "Black"); y = 500
     x = min(690, W - 60 - max(f.getlength(t) + 56 for t in prm["items"]))
     for i, t in enumerate(prm["items"]):
         k = ease_back(seg(p, i * 0.25, i * 0.25 + 0.25))
@@ -338,7 +347,7 @@ def tags(prm, p=1.0):
 
 def search(prm, p=1.0):
     """Поле ввода + курсор мыши (Линецкий №12). prm: query"""
-    im = host_frame(prm.get("host", HOST)); x0, y0, x1, y1 = 50, 180, 1030, 310
+    im = _host(prm); x0, y0, x1, y1 = 50, 180, 1030, 310
     rrect(im, (x0, y0, x1, y1), 55, fill=(252, 252, 252, 245), shadow=18)
     d = ImageDraw.Draw(im); d.ellipse((x0 + 40, (y0 + y1) / 2 - 15, x0 + 70, (y0 + y1) / 2 + 15), outline=(30, 30, 30), width=5)
     q = prm["query"]; n = int(len(q) * ease(seg(p, 0, 0.7)))
@@ -361,7 +370,7 @@ EVENTS = {
     "столбики": [(0.1, "thud"), (0.3, "thud")],
     "карточки": [(0.06, "pop"), (0.21, "pop"), (0.36, "swish"), (0.61, "pop")],
     "счётчик": [(0.1, "swish"), (0.85, "pop")],
-    "варианты": [(0.0, "pop"), (0.05, "pop"), (0.1, "pop"), (0.15, "pop")],
+    "варианты": [(0.02, "pop"), (0.26, "click")],
     "возраст": [(0.0, "swish")],
     "капитал": [(0.25, "swish"), (0.9, "pop")],
     "притча": [],
@@ -373,10 +382,13 @@ EVENTS = {
     "ярлыки": [(0.0, "pop"), (0.25, "pop"), (0.5, "pop")],
     "поиск": [(0.72, "click")],
 }
-def sfx_events(name, t0, dur, after_host=True):
-    """События звука для вставки name, стоящей с t0 длительностью dur: [(сек, звук)]. Вход вставки на весь кадр после Вани — whoosh."""
-    ev = [(t0 + p * dur * 0.8, s) for p, s in EVENTS.get(name, [])]
-    if name in FULL and after_host and not any(s == "whoosh" and abs(t - t0) < 0.05 for t, s in ev): ev.insert(0, (max(0, t0 - 0.12), "whoosh"))
+def sfx_events(name, t0, dur, after_host=True, prm=None):
+    """События звука для вставки name, стоящей с t0 длительностью dur: [(сек, звук)]. Вход вставки на весь кадр — whoosh
+    (у Линецкого каждый заход графики/сценки — «вжух»); слово в сценке — удар в момент появления слова."""
+    ev = list(EVENTS.get(name, []))
+    if name == "сценка" and prm and "word_p" in prm: ev = [(prm["word_p"], "thud")]
+    ev = [(t0 + p * dur * 0.8, s) for p, s in ev]
+    if name in FULL and not any(s == "whoosh" and abs(t - t0) < 0.05 for t, s in ev): ev.insert(0, (max(0, t0 - 0.12), "whoosh"))
     return ev
 
 REGISTRY = {
