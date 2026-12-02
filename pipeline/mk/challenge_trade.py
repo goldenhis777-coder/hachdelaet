@@ -146,11 +146,11 @@ t_open, t_stop, t_take = j_of(pos.get("fe", 0) + 2) / FPS, j_of(pos.get("ft", po
 t_be = wt(*C["be_at"]) if C.get("be_at") else 1e9
 t_close = wt(*C["close_at"]); t_dep = wt(*C["dep_at"])
 num = lambda v, d=None: f"{v:,.{d if d is not None else (2 if abs(v) >= 1 else 6)}f}".replace(",", " ").replace(".", ",")
-px = lambda v: num(v, 2 if v >= 10 else 4 if v >= 0.1 else 6)
+px = lambda v: num(v, 0 if v >= 10000 else 1 if v >= 1000 else 2 if v >= 10 else 4 if v >= 0.1 else 6)
 WHY = {"тейк": "ЗАКРЫТО: ТЕЙК", "стоп": "ЗАКРЫТО: СТОП", "безубыток": "ЗАКРЫТО: Б/У", "не пошла": "ВЫШЕЛ: НЕ ПОШЛА",
        "фиксация на откате": "ЗАФИКСИРОВАЛ", "фиксация у уровня": "ЗАФИКСИРОВАЛ", "фиксация у круглого числа": "ЗАФИКСИРОВАЛ",
        "время": "ЗАКРЫТО ПО ВРЕМЕНИ", "конец суток": "ЗАКРЫТО"}
-SIDE = f"{tr['coin']}/USD · {'ЛОНГ' if L else 'ШОРТ'} ×{tr.get('lev', 10)}"; PILL = C["pill"]
+SIDE = f"{tr['coin']}/USD · {'ЛОНГ' if L else 'ШОРТ'} ×{int(tr.get('lev', 10))}"; PILL = C["pill"]
 
 
 def overlay(im, t):
@@ -189,7 +189,7 @@ def overlay(im, t):
     d.rounded_rectangle((x0, y0, x1, y1), 22, fill=(22, 24, 30, int(238 * a)), outline=(70, 74, 86, int(255 * a)), width=2)
     A_ = lambda c: tuple(c[:3]) + (int(255 * a),)
     u = min(1.0, max(0.0, (t - t_dep) / 0.9)); dep = tr["dep_before"] + (tr["dep_after"] - tr["dep_before"]) * ease_out(u)
-    hdr = F(24, 800); val = F(38, 900); grey = (140, 146, 160)
+    hdr = F(24, 800); val = F(36, 900); grey = (140, 146, 160)
     d.text((x1 - 36, y0 + 22), "ДЕПОЗИТ", font=hdr, fill=A_(grey), anchor="ra")
     d.text((x1 - 36, y0 + 60), num(dep, 2) + " $", font=val, fill=A_((255, 255, 255)), anchor="ra")
     if t < t_open:

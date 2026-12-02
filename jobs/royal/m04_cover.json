@@ -1,0 +1,30 @@
+{
+ "out_dir": "samples/royal/m04_cover",
+ "concurrency": 2,
+ "steps": [
+  {
+   "id": "c1_tense",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/m02_cover4/ref_man.jpg"
+    ],
+    "prompt": "Create a dramatic, high-quality YouTube thumbnail photo, 16:9 landscape. The man from the reference image is the hero: keep his identity EXACTLY (the same face shape, eyes, nose, short grey hair, grey stubble beard, age) — it must be clearly the same person. Close-up, head and upper chest, his head about 50% of the frame height, placed in the upper-middle part of the frame slightly right of center; the bottom 22% of the frame stays simple and dark (a text plate will be placed there later), nothing important there. He wears a dark charcoal blazer over a black t-shirt. He leans toward the camera with a tense, nervous expression: eyebrows raised, lips pressed together, eyes wide, one hand gripping his chin, as if watching the last seconds of a trade. IMAGE QUALITY: tack-sharp focus on his face and eyes, crisp detailed natural skin texture, clean bright soft studio key light on his face from the front-left, the face is well lit and clearly visible, no haze and no blur over the face, like a professional photo shot on an 85mm lens at f/5.6, 8k detail. Background (behind him, slightly out of focus): a very dark trading room, a huge glowing monitor with a 5-minute candlestick chart: a tall bright green breakout candle with a long upper wick, followed by red candles falling back; a glowing green zone and a red zone of a trading position box; a big glowing digital clock \"24:00\" in the upper-left area. High contrast, cinematic, photorealistic. No other text or letters anywhere except the clock digits \"24:00\". No watermark, no logos."
+   }
+  },
+  {
+   "id": "c2_point",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/m02_cover4/ref_man.jpg"
+    ],
+    "prompt": "Create a dramatic, high-quality YouTube thumbnail photo, 16:9 landscape. The man from the reference image is the hero: keep his identity EXACTLY (the same face shape, eyes, nose, short grey hair, grey stubble beard, age) — it must be clearly the same person. Close-up, head and upper chest, his head about 50% of the frame height, placed in the upper-middle part of the frame slightly right of center; the bottom 22% of the frame stays simple and dark (a text plate will be placed there later), nothing important there. He wears a dark charcoal blazer over a black t-shirt. He points with his index finger at the chart behind him and looks straight into the camera with a serious, intense, slightly worried expression, one eyebrow raised. IMAGE QUALITY: tack-sharp focus on his face and eyes, crisp detailed natural skin texture, clean bright soft studio key light on his face from the front-left, the face is well lit and clearly visible, no haze and no blur over the face, like a professional photo shot on an 85mm lens at f/5.6, 8k detail. Background (behind him, slightly out of focus): a very dark studio, a big glowing candlestick chart that first rises with green candles and then drops with red candles, a red horizontal stop line and a green take-profit zone, a big glowing white \"$1000\" in the upper-left area. High contrast, cinematic, photorealistic. No other text or letters anywhere except the white \"$1000\". No watermark, no logos."
+   }
+  }
+ ]
+}
