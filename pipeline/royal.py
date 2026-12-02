@@ -86,8 +86,11 @@ def run():
         if job.get("done"): print("job:", p, "— done, пропуск"); continue      # mp4 нет в git: без флага всё сгенерилось бы заново
         todo = [s for s in job["steps"] if not glob.glob(os.path.join(out_dir, s["id"] + ".*"))]
         print("job:", p, "шагов к генерации:", len(todo))
-        with ThreadPoolExecutor(max_workers=job.get("concurrency", 2)) as ex:
-            res = list(ex.map(lambda s: one(s, out_dir), todo))
+        try:   # сбой одного задания (таймаут API) не должен останавливать остальные
+            with ThreadPoolExecutor(max_workers=job.get("concurrency", 2)) as ex:
+                res = list(ex.map(lambda s: one(s, out_dir), todo))
+        except Exception as e:
+            print(f"::warning::{p}: {type(e).__name__}: {e}"); res = [False]
         if not all(res): rc = 1
     return rc
 
