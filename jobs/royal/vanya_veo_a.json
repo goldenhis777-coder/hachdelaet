@@ -1,4 +1,5 @@
 {
+ "done": true,
  "out_dir": "samples/royal/vanya_veo",
  "concurrency": 4,
  "steps": [

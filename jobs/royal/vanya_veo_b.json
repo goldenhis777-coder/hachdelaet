@@ -1,0 +1,39 @@
+{
+ "out_dir": "samples/royal/vanya_veo",
+ "concurrency": 3,
+ "steps": [
+  {
+   "id": "sc_hard",
+   "model": "veo-3.1",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/vanya_veo/sc_hard_start.jpg",
+    "prompt": "Very slow push-in. The tired grey-haired man slowly lowers his hand from his forehead, looks at the pile of bills, picks up one bill, looks at the calculator and sighs, shaking his head slightly. Same place, person and lighting as in the image. Cinematic photorealistic shot. Audio: quiet kitchen night ambience, clock ticking, a soft tired sigh; no speech, no music. No text, no captions, no subtitles, no logos."
+   }
+  },
+  {
+   "id": "sc_easy",
+   "model": "veo-3.1",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/vanya_veo/sc_easy_start.jpg",
+    "prompt": "Very slow push-in. The relaxed young man taps his phone once, smiles, puts the phone down on the sofa and leans back with his hands behind his head, calm and happy, sunlight flickers softly through the window. Same place, person and lighting as in the image. Cinematic photorealistic shot. Audio: calm morning apartment ambience, birds outside; no speech, no music. No text, no captions, no subtitles, no logos."
+   }
+  },
+  {
+   "id": "sc_wallst",
+   "model": "veo-3.1",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/vanya_veo/sc_wallst_start.png",
+    "prompt": "Slow upward tilt along the columns of the stock exchange building, the big American flag waves in the wind, business people walk past below, golden hour light. Same place and lighting as in the image. Cinematic photorealistic shot. Audio: city street ambience, distant traffic, flag flapping; no speech, no music. No text, no captions, no subtitles, no logos."
+   }
+  }
+ ]
+}
