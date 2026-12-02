@@ -16,6 +16,10 @@
 - С №4 — Daniel на модели ElevenLabs v4 (владелец 01.12.2026: из 5 проб на одном тексте — текущий v3, текущий v4, Kyrylo, Kup,
   Cartesia Dmitri — выбрал «2 вар норм»: тот же голос, v4; пробы — episodes/markets_04_style*). Шаблон Lumean
   01a231ad-4b53-73e9-898b-af503a46a724 (episodes/markets_04_style_v4/voice.json) — копировать в voice.json новых выпусков.
+- ГОЛОС СЕДОГО С 02.12.2026 — Cartesia Dmitri (владелец: «беру Дмитрия, Cartesia… теперь это основной голос Седого»): Lumean,
+  service_key cartesia, шаблон 01a232b5-2fd7-72ad-8042-049c1be923c3, voice_id 888b7df4-e165-4852-bfec-0ab2b96aaa46, model sonic-3.6,
+  language ru; дикторская цепочка voice_chain — как раньше. voice.json новых выпусков — копия episodes/markets_04/voice.json.
+  Строки про Daniel выше — история, для новых выпусков не использовать.
 - 02.12.2026 владелец: «голос не нравится, его надо железно поменять» — Daniel для Седого БОЛЬШЕ НЕ БЕРЁМ. Кастинг под облик
   (≈45–50 лет, седой, спокойный): 10 русских голосов ElevenLabs v4 + взрослые голоса Cartesia ru на тексте хука №4
   (jobs/casting/sedoy_cast_el.json, sedoy_cast_ct.json → samples/voices/sedoy_cast_*). Выбор — за владельцем.

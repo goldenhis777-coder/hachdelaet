@@ -1,84 +1,73 @@
 {
- "template_name": "Рынки №4 — Daniel, Eleven v4",
- "provider": "lumean",
- "service_key": "elevenlabs",
- "tts_settings": {
-  "mode": "mode_v1",
-  "model_id": "eleven_v4",
-  "language_code": "ru",
-  "advanced_voice_settings": true,
-  "apply_text_normalization": "auto",
-  "voice_id": "GC6lSBdDbTgPRulcGFDX",
-  "public_owner_id": "aedaf5c438dede0de1cd378a864e5889a81110c3e02eaaa64da3728ad0e53c64",
-  "voice_settings": {
-   "stability": 0.5,
-   "similarity_boost": 0.75,
-   "style": 0,
-   "use_speaker_boost": false,
-   "speed": 1
-  }
- },
- "groups": [
-  [
-   0,
-   4
-  ],
-  [
-   5,
-   20
-  ],
-  [
-   21,
-   33
-  ],
-  [
-   34,
-   43
-  ],
-  [
-   44,
-   52
-  ],
-  [
-   53,
-   61
-  ],
-  [
-   62,
-   66
-  ],
-  [
-   67,
-   69
-  ],
-  [
-   70,
-   74
-  ],
-  [
-   75,
-   81
-  ],
-  [
-   82,
-   89
-  ],
-  [
-   90,
-   94
-  ],
-  [
-   95,
-   100
-  ],
-  [
-   101,
-   109
-  ],
-  [
-   110,
-   117
+  "provider": "lumean",
+  "service_key": "cartesia",
+  "tts_settings": {
+    "voice_id": "888b7df4-e165-4852-bfec-0ab2b96aaa46",
+    "model_id": "sonic-3.6",
+    "language_code": "ru"
+  },
+  "template_id": "01a232b5-2fd7-72ad-8042-049c1be923c3",
+  "template_name": "Седой — Cartesia Dmitri (основной голос с 02.12.2026)",
+  "groups": [
+    [
+      0,
+      4
+    ],
+    [
+      5,
+      20
+    ],
+    [
+      21,
+      33
+    ],
+    [
+      34,
+      43
+    ],
+    [
+      44,
+      52
+    ],
+    [
+      53,
+      61
+    ],
+    [
+      62,
+      66
+    ],
+    [
+      67,
+      69
+    ],
+    [
+      70,
+      74
+    ],
+    [
+      75,
+      81
+    ],
+    [
+      82,
+      89
+    ],
+    [
+      90,
+      94
+    ],
+    [
+      95,
+      100
+    ],
+    [
+      101,
+      109
+    ],
+    [
+      110,
+      117
+    ]
   ]
- ],
- "template_id": "01a231ad-4b53-73e9-898b-af503a46a724"
 }
