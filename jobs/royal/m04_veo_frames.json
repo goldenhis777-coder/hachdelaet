@@ -1,0 +1,15 @@
+{
+ "out_dir": "samples/royal/m04_veo",
+ "concurrency": 1,
+ "steps": [
+  {
+   "id": "tilt_start",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "A tired man in his forties sitting at a desk late at night in a dark room, lit mostly by a big monitor that shows a falling red candlestick price chart, he rubs his face with both hands in frustration, a cold coffee mug and a phone on the desk, dim blue light from the screen, city lights through a window behind. Shot over the shoulder from the side so his face is partly visible. Cinematic photorealistic film still, 35mm, natural light, anonymous generic person, no celebrities. No text, no letters, no numbers, no signs, no real logos, no watermark."
+   }
+  }
+ ]
+}
