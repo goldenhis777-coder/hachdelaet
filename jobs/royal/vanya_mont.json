@@ -1,0 +1,43 @@
+{
+ "out_dir": "samples/royal/vanya_mont",
+ "concurrency": 4,
+ "steps": [
+  {
+   "id": "vanya_green",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "2k",
+    "reference_image_files": ["samples/images/vanya_host/vertical.jpg"],
+    "prompt": "Edit this photo. Keep the man exactly the same: same face, sunglasses, hair, moustache and beard, black knit sweater, pose, hands, the same camera framing, size and position in the frame, the same lighting on him. Replace EVERYTHING behind and around him (wall, lamp, chair, desk) with a perfectly flat, uniform pure chroma-key green background (#00B140), no gradient, no shadows on the background. Crop at the same place at the bottom of the frame. Photorealistic. No text, no letters, no logos, no watermark."
+   }
+  },
+  {
+   "id": "par_a",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "Warm cozy storybook digital painting, cinematic 16:9 wide shot, soft gouache texture, golden morning light. A young man about 20 years old in a light shirt kneels in a sunny backyard and plants a tiny apple tree sapling, a small watering can next to him, a wooden fence and a small house behind, green grass, blue sky with soft clouds. Gentle, hopeful mood, rich warm colours, detailed but clean, like a modern animated film still. No text, no letters, no logos, no watermark."
+   }
+  },
+  {
+   "id": "par_b",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "Warm cozy storybook digital painting, cinematic 16:9 wide shot, soft gouache texture, golden evening light. Two neighbouring backyards divided by a low wooden fence. On the left a calm smiling grey-haired man about 65 sits in a wooden chair under a huge old apple tree heavy with golden apples, many apples in baskets around him. On the right, behind the fence, another grey-haired man about 60 is just now planting a tiny thin sapling, looking worried and tired. Rich warm colours, detailed but clean, like a modern animated film still. No text, no letters, no logos, no watermark."
+   }
+  },
+  {
+   "id": "fig_old",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "2k",
+    "prompt": "Photorealistic full-body photo of a grey-haired man about 60 years old in a brown cardigan, beige shirt and grey trousers, standing and anxiously counting a few US dollar banknotes in his hands, looking down at them. Isolated on a perfectly flat pure black background (#000000), soft studio light from the front, the whole figure visible from head to shoes with empty black space around. No text, no letters, no logos, no watermark."
+   }
+  }
+ ]
+}
