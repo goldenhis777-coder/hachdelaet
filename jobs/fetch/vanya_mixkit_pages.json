@@ -1,0 +1,145 @@
+{
+ "files": [
+  {
+   "out": "data/ext/mixkit/whoosh_1.html",
+   "urls": [
+    "https://mixkit.co/free-sound-effects/whoosh/"
+   ],
+   "ext": ".html"
+  },
+  {
+   "out": "data/ext/mixkit/whoosh_2.html",
+   "urls": [
+    "https://mixkit.co/free-sound-effects/whoosh/?page=2"
+   ],
+   "ext": ".html"
+  },
+  {
+   "out": "data/ext/mixkit/swoosh_1.html",
+   "urls": [
+    "https://mixkit.co/free-sound-effects/swoosh/"
+   ],
+   "ext": ".html"
+  },
+  {
+   "out": "data/ext/mixkit/swoosh_2.html",
+   "urls": [
+    "https://mixkit.co/free-sound-effects/swoosh/?page=2"
+   ],
+   "ext": ".html"
+  },
+  {
+   "out": "data/ext/mixkit/pop_1.html",
+   "urls": [
+    "https://mixkit.co/free-sound-effects/pop/"
+   ],
+   "ext": ".html"
+  },
+  {
+   "out": "data/ext/mixkit/pop_2.html",
+   "urls": [
+    "https://mixkit.co/free-sound-effects/pop/?page=2"
+   ],
+   "ext": ".html"
+  },
+  {
+   "out": "data/ext/mixkit/impact_1.html",
+   "urls": [
+    "https://mixkit.co/free-sound-effects/impact/"
+   ],
+   "ext": ".html"
+  },
+  {
+   "out": "data/ext/mixkit/impact_2.html",
+   "urls": [
+    "https://mixkit.co/free-sound-effects/impact/?page=2"
+   ],
+   "ext": ".html"
+  },
+  {
+   "out": "data/ext/mixkit/transition_1.html",
+   "urls": [
+    "https://mixkit.co/free-sound-effects/transition/"
+   ],
+   "ext": ".html"
+  },
+  {
+   "out": "data/ext/mixkit/transition_2.html",
+   "urls": [
+    "https://mixkit.co/free-sound-effects/transition/?page=2"
+   ],
+   "ext": ".html"
+  },
+  {
+   "out": "data/ext/mixkit/click_1.html",
+   "urls": [
+    "https://mixkit.co/free-sound-effects/click/"
+   ],
+   "ext": ".html"
+  },
+  {
+   "out": "data/ext/mixkit/click_2.html",
+   "urls": [
+    "https://mixkit.co/free-sound-effects/click/?page=2"
+   ],
+   "ext": ".html"
+  },
+  {
+   "out": "data/ext/mixkit/boom_1.html",
+   "urls": [
+    "https://mixkit.co/free-sound-effects/boom/"
+   ],
+   "ext": ".html"
+  },
+  {
+   "out": "data/ext/mixkit/boom_2.html",
+   "urls": [
+    "https://mixkit.co/free-sound-effects/boom/?page=2"
+   ],
+   "ext": ".html"
+  },
+  {
+   "out": "data/ext/mixkit/bubble_1.html",
+   "urls": [
+    "https://mixkit.co/free-sound-effects/bubble/"
+   ],
+   "ext": ".html"
+  },
+  {
+   "out": "data/ext/mixkit/bubble_2.html",
+   "urls": [
+    "https://mixkit.co/free-sound-effects/bubble/?page=2"
+   ],
+   "ext": ".html"
+  },
+  {
+   "out": "data/ext/mixkit/swish_1.html",
+   "urls": [
+    "https://mixkit.co/free-sound-effects/swish/"
+   ],
+   "ext": ".html"
+  },
+  {
+   "out": "data/ext/mixkit/swish_2.html",
+   "urls": [
+    "https://mixkit.co/free-sound-effects/swish/?page=2"
+   ],
+   "ext": ".html"
+  },
+  {
+   "out": "data/ext/mixkit/interface_1.html",
+   "urls": [
+    "https://mixkit.co/free-sound-effects/interface/"
+   ],
+   "ext": ".html"
+  },
+  {
+   "out": "data/ext/mixkit/interface_2.html",
+   "urls": [
+    "https://mixkit.co/free-sound-effects/interface/?page=2"
+   ],
+   "ext": ".html"
+  }
+ ],
+ "max_tries": 1
+}
