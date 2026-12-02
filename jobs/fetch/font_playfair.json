@@ -1,0 +1,19 @@
+{
+ "note": "Шрифт для хука в стиле КриптоБоша (вторая строка — курсив с засечками). Playfair Display, SIL OFL, кириллица.",
+ "files": [
+  {
+   "out": "assets/fonts/PlayfairDisplay-Italic-VF",
+   "ext": ".ttf",
+   "urls": [
+    "https://github.com/google/fonts/raw/main/ofl/playfairdisplay/PlayfairDisplay-Italic%5Bwght%5D.ttf"
+   ]
+  },
+  {
+   "out": "assets/fonts/PlayfairDisplay-OFL",
+   "ext": ".txt",
+   "urls": [
+    "https://github.com/google/fonts/raw/main/ofl/playfairdisplay/OFL.txt"
+   ]
+  }
+ ]
+}
