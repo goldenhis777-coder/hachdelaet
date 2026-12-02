@@ -4,7 +4,9 @@
  "gender": "masculine",
  "out": "samples/voices/cartesia_ru_male.json",
  "include": [
-  "888b7df4-e165-4852-bfec-0ab2b96aaa46"
+  "888b7df4-e165-4852-bfec-0ab2b96aaa46",
+  "069ff31a-5524-4945-a403-f746ee617507",
+  "1e4176b1-3db9-44d6-a601-4fe68b041942"
  ],
  "keywords": [
   "mature",
@@ -36,7 +38,7 @@
  "try": {
   "template_id": "01a232b5-2fd7-72ad-8042-049c1be923c3",
   "text_file": "episodes/markets_04_hook_cartesia/dialogue.txt",
-  "n": 6,
+  "n": 3,
   "tts": {
    "model_id": "sonic-3.6",
    "language_code": "ru"
