@@ -1,31 +1,152 @@
 {
  "_": "СТИЛЬ-ПАКЕТ «Дяди Вани» (монтаж как у Линецкого, 02.12.2026). Поменял здесь — поменялось во всех роликах.",
- "size": [1080, 1920],
+ "size": [
+  1080,
+  1920
+ ],
  "fps": 30,
  "colors": {
-  "bg": [12, 12, 14], "bg_glow": [34, 34, 37],
-  "yellow": [255, 207, 26], "red": [232, 56, 46], "orange": [238, 92, 48], "green": [52, 199, 89],
-  "white": [248, 248, 248], "grey": [150, 150, 156], "dim": [70, 70, 74],
-  "light_bg": [247, 243, 232], "light_glow": [255, 252, 240], "light_bar": [228, 221, 200], "ink": [22, 22, 22], "ink_soft": [70, 70, 70]
+  "bg": [
+   12,
+   12,
+   14
+  ],
+  "bg_glow": [
+   34,
+   34,
+   37
+  ],
+  "yellow": [
+   255,
+   207,
+   26
+  ],
+  "red": [
+   232,
+   56,
+   46
+  ],
+  "orange": [
+   238,
+   92,
+   48
+  ],
+  "green": [
+   52,
+   199,
+   89
+  ],
+  "white": [
+   248,
+   248,
+   248
+  ],
+  "grey": [
+   150,
+   150,
+   156
+  ],
+  "dim": [
+   70,
+   70,
+   74
+  ],
+  "light_bg": [
+   247,
+   243,
+   232
+  ],
+  "light_glow": [
+   255,
+   252,
+   240
+  ],
+  "light_bar": [
+   228,
+   221,
+   200
+  ],
+  "ink": [
+   22,
+   22,
+   22
+  ],
+  "ink_soft": [
+   70,
+   70,
+   70
+  ]
  },
  "fonts": {
   "main": "assets/fonts/Montserrat-VF.ttf",
   "cond": "assets/fonts/Oswald-VF.ttf",
   "huge": "assets/fonts/Anton-Regular.ttf",
-  "hand": "assets/fonts/Caveat.ttf"
+  "hand": "assets/fonts/Caveat.ttf",
+  "serif_it": "assets/fonts/PlayfairDisplay-Italic-VF.ttf"
  },
  "subs": {
-  "host":  {"font": "main", "weight": "ExtraBold", "size": 62, "y": 0.74, "case": "upper", "max_words": 3, "color": "white", "key": "yellow"},
-  "dark":  {"font": "main", "weight": "ExtraBold", "size": 58, "y": 0.80, "case": "upper", "max_words": 3, "color": "white", "key": "yellow"},
-  "light": {"font": "main", "weight": "Bold",      "size": 50, "y": 0.78, "case": "lower", "max_words": 4, "color": "ink_soft", "key": "ink"},
-  "strip": {"font": "main", "weight": "SemiBold",  "size": 38, "y": 0.69, "case": "lower", "max_words": 5, "color": "white", "key": "yellow"}
+  "host": {
+   "font": "main",
+   "weight": "ExtraBold",
+   "size": 62,
+   "y": 0.74,
+   "case": "upper",
+   "max_words": 3,
+   "color": "white",
+   "key": "yellow"
+  },
+  "dark": {
+   "font": "main",
+   "weight": "ExtraBold",
+   "size": 58,
+   "y": 0.8,
+   "case": "upper",
+   "max_words": 3,
+   "color": "white",
+   "key": "yellow"
+  },
+  "light": {
+   "font": "main",
+   "weight": "Bold",
+   "size": 50,
+   "y": 0.78,
+   "case": "lower",
+   "max_words": 4,
+   "color": "ink_soft",
+   "key": "ink"
+  },
+  "strip": {
+   "font": "main",
+   "weight": "SemiBold",
+   "size": 38,
+   "y": 0.69,
+   "case": "lower",
+   "max_words": 5,
+   "color": "white",
+   "key": "yellow"
+  }
  },
  "two_lines_rule": "в тексте в 2 строки главное — жёлтым: на тёмном — жёлтый текст, на светлом — жёлтая плашка под словом (чёрный текст)",
  "sfx": {
-  "insert_in": "whoosh", "number": "pik", "card": "bloop", "cross": "pik", "letters": "pik", "push": "bloop", "line": "whoosh"
+  "insert_in": "whoosh",
+  "number": "pik",
+  "card": "bloop",
+  "cross": "pik",
+  "letters": "pik",
+  "push": "bloop",
+  "line": "whoosh"
  },
  "rhythm": {
-  "insert_sec": [2.0, 4.0], "change_every_sec": [2.0, 3.0], "host_plain_max_sec": 5.0,
-  "hook": "первые 2–3 с — хук-вставка на Ване", "end": "Ваня + призыв"
+  "insert_sec": [
+   2.0,
+   4.0
+  ],
+  "change_every_sec": [
+   2.0,
+   3.0
+  ],
+  "host_plain_max_sec": 5.0,
+  "hook": "первые 2–3 с — хук-вставка на Ване",
+  "end": "Ваня + призыв"
  }
 }

@@ -279,6 +279,17 @@ def band_transition(frame, p=0.5):
 
 # ======================= ЭЛЕМЕНТЫ НА ВАНЕ =======================
 
+def cta_comment(prm, p=1.0):
+    """Финал как у КриптоБоша: поверх Вани стопкой «напиши / в комментариях / КОД» (жёлтый жирный, белый курсив, крупное
+    число), субтитры идут дальше («и всё пришлю»). prm: l1, l2, code"""
+    prm = dict({"l1": "напиши", "l2": "в комментариях"}, **prm)     # чтобы субтитр не повторял крупный текст
+    im = _host(prm); cy = prm.get("y", 0.50) * H
+    k1, k2, k3 = (ease_back(seg(p, a, a + 0.18)) for a in (0.0, 0.12, 0.24))
+    if k1 > 0: im = text(im, (W / 2, cy), prm["l1"], F("main", int(96 * (0.6 + 0.4 * k1)), "Black"), "yellow", shadow=16, sa=230)
+    if k2 > 0: im = text(im, (W / 2, cy + 92), prm["l2"], F("serif_it", int(88 * (0.6 + 0.4 * k2)), "Italic"), "white", shadow=16, sa=230)
+    if k3 > 0: im = text(im, (W / 2, cy + 238), prm["code"], F("main", int(190 * (0.5 + 0.5 * k3)), "Black"), "white", shadow=18, sa=230)
+    return _sub(im, prm, "host")
+
 def host_plain(prm, p=1.0):
     im = _host(prm); return _sub(im, prm, "host")
 
@@ -381,6 +392,7 @@ EVENTS = {
     "виджет": [(0.0, "pop"), (0.3, "swish")],
     "ярлыки": [(0.0, "pop"), (0.25, "pop"), (0.5, "pop")],
     "поиск": [(0.72, "click")],
+    "финал-коммент": [(0.0, "pop"), (0.12, "pop"), (0.24, "thud")],
 }
 def sfx_events(name, t0, dur, after_host=True, prm=None):
     """События звука для вставки name, стоящей с t0 длительностью dur: [(сек, звук)]. Вход вставки на весь кадр — whoosh
@@ -398,5 +410,5 @@ REGISTRY = {
     "притча": parable, "сценка": scene,
     # на Ване
     "ваня": host_plain, "хук-цифра": hook_digit, "хук-буквы": hook_letters, "пуш": push, "виджет": widget,
-    "ярлыки": tags, "поиск": search,
+    "ярлыки": tags, "поиск": search, "финал-коммент": cta_comment,
 }
