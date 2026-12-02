@@ -286,7 +286,7 @@ def hook_digit(prm, p=1.0):
     """Хук: огромная цифра ЗА головой (Ваня вырезан поверх), заголовок в 2 строки узким шрифтом, 2-я жёлтая (Линецкий №13)."""
     im = _host(prm); k = ease_back(seg(p, 0, 0.4))
     dig = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    dig = text(dig, (W * prm.get("dx", 0.5), H * 0.215), prm["digit"], F("huge", int(760 * (0.8 + 0.2 * k))), "white", shadow=22, sa=150)
+    dig = text(dig, (W * prm.get("dx", 0.5), H * 0.235), prm["digit"], F("huge", int(720 * (0.8 + 0.2 * k))), "white", shadow=22, sa=150)
     im.alpha_composite(dig)
     if prm.get("cut") is not None: im.alpha_composite(prm["cut"])          # Ваня, вырезанный из кадра HeyGen (маска)
     elif os.path.exists(os.path.join(ROOT, HOST_GREEN)): im.alpha_composite(chroma_cutout(HOST_GREEN, ymax=0.6))
@@ -335,13 +335,13 @@ def widget(prm, p=1.0):
 
 def tags(prm, p=1.0):
     """Ярлыки-стикеры столбиком у головы (Линецкий №9). prm: items"""
-    im = _host(prm); f = F("main", 50, "Black"); y = 500
-    x = min(690, W - 60 - max(f.getlength(t) + 56 for t in prm["items"]))
+    im = _host(prm); f = F("main", 44, "Black"); y = prm.get("y", 0.25 * H)
     for i, t in enumerate(prm["items"]):
         k = ease_back(seg(p, i * 0.25, i * 0.25 + 0.25))
         if k <= 0: continue
-        w = f.getlength(t) + 56; rot = (-4, 3, -2, 4)[i % 4]; cy = y + i * 116; s = k
-        rrect(im, (x, cy - 46 * s, x + w * s, cy + 46 * s), 12, fill="yellow" if i == 0 else (250, 250, 250), rot=rot, shadow=10)
+        w = f.getlength(t) + 50; rot = (-4, 3, -2, 4)[i % 4]; cy = y + i * 104; s = k
+        x = W - 34 - w                                   # у правого края, рядом с головой (не на голове)
+        rrect(im, (x + w * (1 - s), cy - 42 * s, x + w, cy + 42 * s), 12, fill="yellow" if i == 0 else (250, 250, 250), rot=rot, shadow=10)
         if k > 0.9: im = text(im, (x + w / 2, cy), t, f, "ink", rot=rot)
     return _sub(im, prm, "host")
 

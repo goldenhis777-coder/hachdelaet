@@ -49,6 +49,7 @@ def load_audio(path):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("plan"); ap.add_argument("out")
+    ap.add_argument("--reuse-video", action="store_true", help="картинка уже собрана (out.video.mp4) — только звук и склейка")
     ap.add_argument("--from", dest="t_from", type=float, default=0); ap.add_argument("--to", dest="t_to", type=float, default=None)
     a = ap.parse_args(); P = json.load(open(a.plan, encoding="utf-8"))
     words = json.load(open(rp(P["words"])))["words"]; ws = [w["start"] for w in words]
@@ -94,6 +95,10 @@ def main():
     n0, n1 = int(round(t_from * FPS)), int(round(t_to * FPS))
 
     # ---- кадры HeyGen (сдвиг звука HeyGen host_offset), клипы Вео, маски ----
+    if not (a.reuse_video and os.path.exists(a.out + ".video.mp4")): render_video(a, full, sub_at, P, t_from, t_to, n0, n1)
+    mix_and_mux(a, P, voice, events, t_from, t_to, full)
+
+def render_video(a, full, sub_at, P, t_from, t_to, n0, n1):
     host = Reader(P["heygen"], P.get("host_offset", 0.8) + t_from, t_to - t_from + 0.3, (W, H))
     clips = {}; masks = {}
     for idx, s in enumerate(full):
@@ -113,7 +118,7 @@ def main():
             if text: prm["sub"] = text; prm["key"] = key
         if s.get("clip"):
             if idx not in clips:
-                [c.close() for c in clips.values()]; clips.clear()
+                [c[0].close() for c in clips.values()]; clips.clear()
                 k0 = max(0.0, t - s["t0"]); size = (W, H) if s["tpl"] == "сценка" else (1200, 675)
                 clips[idx] = (Reader(rp(s["clip"]), s.get("clip_t0", 0) + k0, s["t1"] - s["t0"] + 0.3, size), n)
             r, nn = clips[idx]; prm["img"] = r.get(n - nn)
@@ -125,6 +130,7 @@ def main():
         enc.stdin.write(fr.tobytes())
     enc.stdin.close(); enc.wait(); host.close(); [c[0].close() for c in clips.values()]
 
+def mix_and_mux(a, P, voice, events, t_from, t_to, full):
     # ---- звук: голос + эффекты, громкость −14 LUFS ----
     L = int((t_to - t_from) * SR) + SR; mix = np.zeros((L, 2), np.float32)
     v = voice[int(t_from * SR):int(t_to * SR)]; mix[:len(v)] += v

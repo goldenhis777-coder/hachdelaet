@@ -204,6 +204,9 @@ def repeats(sub_text, shown):
     if not sub_text: return False
     big = " ".join(shown)
     if _stems(sub_text) & _stems(big): return True
+    toks = [w[:4] for w in _re.findall(r"[а-яёa-z]+", sub_text.lower()) if len(w) >= 3]
+    bigt = {w[:4] for w in _re.findall(r"[а-яёa-z]+", big.lower()) if len(w) >= 3}
+    if toks and all(t in bigt for t in toks): return True          # «в год» при крупном «в год»
     for a in _nums(sub_text):
         for b in _nums(big):
             if b and (abs(a - b) / b < 0.07 or abs(a * 1e3 - b) / b < 0.07): return True
