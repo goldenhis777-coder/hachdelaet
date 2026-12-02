@@ -11,7 +11,7 @@ from .kit import (W, H, C, F, col, ease, ease_back, seg, bg_dark, bg_light, grid
 HOST = "samples/images/vanya_host/vertical.jpg"
 HOST_GREEN = "samples/royal/vanya_mont/vanya_green.jpg"
 
-_NOT_SHOWN = {"sub", "key", "img", "fig", "host", "host_img", "cut", "zoom", "word_p", "xs", "ys", "vals", "curve", "dx", "word_y", "rot", "color", "ages", "active"}
+_NOT_SHOWN = {"sub", "key", "img", "fig", "host", "host_img", "cut", "zoom", "word_p", "blur", "xs", "ys", "vals", "curve", "dx", "word_y", "rot", "color", "ages", "active"}
 def _shown(prm):
     """Весь крупный текст, который вставка показывает на экране."""
     out = []
@@ -279,15 +279,42 @@ def band_transition(frame, p=0.5):
 
 # ======================= ЭЛЕМЕНТЫ НА ВАНЕ =======================
 
+_AV = {}
+def _avatar(im, cx, cy, r):
+    """Круглая аватарка Вани (лицо с фото)."""
+    if r not in _AV:
+        f = Image.open(os.path.join(ROOT, HOST)).convert("RGB"); fw = f.width
+        f = f.crop((int(fw * .32), int(f.height * .22), int(fw * .68), int(f.height * .22) + int(fw * .36))).resize((2 * r, 2 * r), Image.LANCZOS)
+        m = Image.new("L", (6 * r, 6 * r), 0); ImageDraw.Draw(m).ellipse((0, 0, 6 * r, 6 * r), fill=255)
+        f.putalpha(m.resize((2 * r, 2 * r), Image.LANCZOS)); _AV[r] = f.convert("RGBA")
+    im.alpha_composite(_AV[r], (int(cx - r), int(cy - r)))
+
+def community(prm, p=1.0):
+    """Концовка, часть 1: «бесплатное сообщество» — заголовок в 2 строки (2-я жёлтая) + синяя плашка TELEGRAM на размытом кадре
+    (владелец 02.12.2026: «Дядя Ваня не пиши, просто значок ТГ»; сам логотип Telegram не рисуем — только надпись на плашке).
+    prm: l1, l2, badge"""
+    im = blurred_host(); k1 = ease_back(seg(p, 0.0, 0.25)); k2 = ease_back(seg(p, 0.15, 0.45))
+    f1 = fit_font("cond", "Bold", prm["l1"], 120, 990); f2 = fit_font("cond", "Bold", prm["l2"], 120, 990); y = 0.30 * H
+    if k1 > 0:
+        im = text(im, (W / 2, y), prm["l1"], f1, "white", shadow=14, sa=220)
+        im = text(im, (W / 2, y + f1.size * 1.05), prm["l2"], f2, "yellow", shadow=14, sa=220)
+    if k2 > 0:
+        fb = F("main", int(72 * (0.6 + 0.4 * k2)), "Black"); lab = prm.get("badge", "TELEGRAM"); bw = fb.getlength(lab) + 120 * k2
+        cy = 0.52 * H; bh = 140 * k2
+        rrect(im, (W / 2 - bw / 2, cy - bh / 2, W / 2 + bw / 2, cy + bh / 2), bh / 2, fill=(42, 171, 238), shadow=26)
+        if k2 > 0.9: im = text(im, (W / 2, cy), lab, fb, "white")
+    return _sub(im, prm, "dark")
+
 def cta_comment(prm, p=1.0):
     """Финал как у КриптоБоша: поверх Вани стопкой «напиши / в комментариях / КОД» (жёлтый жирный, белый курсив, крупное
     число), субтитры идут дальше («и всё пришлю»). prm: l1, l2, code"""
     prm = dict({"l1": "напиши", "l2": "в комментариях"}, **prm)     # чтобы субтитр не повторял крупный текст
-    im = _host(prm); cy = prm.get("y", 0.50) * H
+    im = blurred_host() if prm.get("blur") else _host(prm); cy = prm.get("y", 0.50) * H
     k1, k2, k3 = (ease_back(seg(p, a, a + 0.18)) for a in (0.0, 0.12, 0.24))
     if k1 > 0: im = text(im, (W / 2, cy), prm["l1"], F("main", int(96 * (0.6 + 0.4 * k1)), "Black"), "yellow", shadow=16, sa=230)
     if k2 > 0: im = text(im, (W / 2, cy + 92), prm["l2"], F("serif_it", int(88 * (0.6 + 0.4 * k2)), "Italic"), "white", shadow=16, sa=230)
-    if k3 > 0: im = text(im, (W / 2, cy + 238), prm["code"], F("main", int(190 * (0.5 + 0.5 * k3)), "Black"), "white", shadow=18, sa=230)
+    big = 300 if len(prm["code"]) == 1 else 190                       # «+» крупнее: знак в шрифте мелкий
+    if k3 > 0: im = text(im, (W / 2, cy + 238 + (40 if big > 190 else 0)), prm["code"], F("main", int(big * (0.5 + 0.5 * k3)), "Black"), "white", shadow=18, sa=230)
     return _sub(im, prm, "host")
 
 def host_plain(prm, p=1.0):
@@ -372,7 +399,7 @@ def search(prm, p=1.0):
 # whoosh — вжух с басом (вход вставки на весь кадр, лента, фото влетает); pop — мягкий «поп» (появилась карточка/надпись);
 # boom — низкий бум (хук); thud — короткий низкий удар (столбики, слово-штамп); swish — лёгкий свист (рисуется линия/кривая/кольцо);
 # click — щелчок (курсор, кнопка). Звуков немного: по делу, не на каждое слово.
-FULL = {"лента", "карточка", "график", "зачёркнуто", "столбики", "карточки", "счётчик", "варианты", "возраст", "капитал", "притча", "сценка"}
+FULL = {"сообщество", "лента", "карточка", "график", "зачёркнуто", "столбики", "карточки", "счётчик", "варианты", "возраст", "капитал", "притча", "сценка"}
 EVENTS = {
     "лента": [(0.0, "whoosh")],
     "карточка": [(0.05, "pop")],
@@ -393,6 +420,7 @@ EVENTS = {
     "ярлыки": [(0.0, "pop"), (0.25, "pop"), (0.5, "pop")],
     "поиск": [(0.72, "click")],
     "финал-коммент": [(0.0, "pop"), (0.12, "pop"), (0.24, "thud")],
+    "сообщество": [(0.0, "pop"), (0.17, "pop")],
 }
 def sfx_events(name, t0, dur, after_host=True, prm=None):
     """События звука для вставки name, стоящей с t0 длительностью dur: [(сек, звук)]. Вход вставки на весь кадр — whoosh
@@ -410,5 +438,5 @@ REGISTRY = {
     "притча": parable, "сценка": scene,
     # на Ване
     "ваня": host_plain, "хук-цифра": hook_digit, "хук-буквы": hook_letters, "пуш": push, "виджет": widget,
-    "ярлыки": tags, "поиск": search, "финал-коммент": cta_comment,
+    "ярлыки": tags, "поиск": search, "финал-коммент": cta_comment, "сообщество": community,
 }

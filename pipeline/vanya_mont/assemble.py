@@ -52,8 +52,14 @@ def main():
     ap.add_argument("--reuse-video", action="store_true", help="картинка уже собрана (out.video.mp4) — только звук и склейка")
     ap.add_argument("--from", dest="t_from", type=float, default=0); ap.add_argument("--to", dest="t_to", type=float, default=None)
     a = ap.parse_args(); P = json.load(open(a.plan, encoding="utf-8"))
-    words = json.load(open(rp(P["words"])))["words"]; ws = [w["start"] for w in words]
-    voice = load_audio(rp(P["voice"])); total = len(voice) / SR + P.get("tail", 0.8)
+    words = json.load(open(rp(P["words"])))["words"]
+    voice = load_audio(rp(P["voice"]))
+    if P.get("outro"):                                   # концовка (сообщество, «+») озвучена отдельно — приклеиваем после паузы
+        o = P["outro"]; t_o = len(voice) / SR + o.get("gap", 0.2)
+        ov = load_audio(rp(o["voice"])); pad = np.zeros((int(t_o * SR) - len(voice), 2), np.float32)
+        voice = np.concatenate([voice, pad, ov])
+        words = words + [dict(w, start=w["start"] + t_o, end=w["end"] + t_o) for w in json.load(open(rp(o["words"])))["words"]]
+    ws = [w["start"] for w in words]; total = len(voice) / SR + P.get("tail", 0.8)
     def wt(i, lead=0.08): return total if i is None or i >= len(ws) else max(0.0, ws[i] - lead)
 
     # ---- куски: вставки по разметке, остальное — Ваня (наезды чередуются 1.0 / 1.12, как у Линецкого) ----
