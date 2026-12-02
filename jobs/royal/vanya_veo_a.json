@@ -1,0 +1,55 @@
+{
+ "out_dir": "samples/royal/vanya_veo",
+ "concurrency": 4,
+ "steps": [
+  {
+   "id": "sc_hard_start",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "2k",
+    "prompt": "Cinematic photorealistic vertical 9:16 film still. A tired grey-haired man about 60 sits at a small kitchen table late at night, a pile of paper bills and an old calculator in front of him, he rubs his forehead with one hand, worried. Warm dim lamp light, dark blue shadows, shallow depth of field, 35mm film look. Composition: the man and table in the upper two thirds, calmer darker area in the lower third. No text, no letters, no logos, no watermark."
+   }
+  },
+  {
+   "id": "sc_easy_start",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "2k",
+    "prompt": "Cinematic photorealistic vertical 9:16 film still. A relaxed young man about 20 in a hoodie sits on a sofa in a bright modern apartment, smiling and tapping his smartphone, soft morning sunlight from a big window, plants, calm happy mood, shallow depth of field, 35mm film look. Composition: the man in the upper two thirds, calmer area in the lower third. The phone screen is not readable. No text, no letters, no logos, no watermark."
+   }
+  },
+  {
+   "id": "sc_wallst_start",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "2k",
+    "prompt": "Cinematic photorealistic vertical 9:16 film still. Low-angle shot of the New York Stock Exchange building on Wall Street with its classical columns and a huge American flag, people in business clothes walking past, golden hour light, slight haze, 35mm film look. No readable text, no letters, no logos, no watermark."
+   }
+  },
+  {
+   "id": "par_a_v",
+   "model": "veo-3.1",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/vanya_mont/par_a.jpg",
+    "prompt": "Gentle animation of this storybook illustration, keep the exact painted style, characters and colours. The young man carefully presses the soil around the tiny sapling with his hands and smiles, leaves of the sapling tremble in a light breeze, clouds drift slowly, very slow push-in. Audio: birds, light breeze; no speech, no music. No text, no captions, no logos."
+   }
+  },
+  {
+   "id": "par_b_v",
+   "model": "veo-3.1",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/vanya_mont/par_b.jpg",
+    "prompt": "Gentle animation of this storybook illustration, keep the exact painted style, characters and colours. On the left the smiling old man under the big apple tree leans back in his chair and picks up a golden apple; on the right the tired neighbour digs with a small shovel next to his tiny sapling and wipes his forehead. Leaves sway in the evening breeze, a few apples fall softly, very slow push-in. Audio: evening birds, rustling leaves; no speech, no music. No text, no captions, no logos."
+   }
+  }
+ ]
+}
