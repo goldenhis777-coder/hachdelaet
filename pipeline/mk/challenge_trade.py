@@ -172,7 +172,7 @@ def overlay(im, t):
     if MK:
         q = min(1.0, max(0.0, (t - MK[0]) / 0.35)) * min(1.0, max(0.0, (MK[0] + MK[1] - t) / 0.4))
         if q > 0:
-            x0m, x1m, y0m, y1m = MK[2]
+            x0m, y0m, x1m, y1m = MK[2]
             d.rounded_rectangle((x0m, y0m, x1m, y1m), 14, outline=YEL + (int(255 * q),), width=7)
     if C.get("result", True) and C.get("panel", True) and t >= t_dep:
         q = min(1.0, (t - t_dep) / 0.25) * min(1.0, max(0.0, (t_dep + 2.4 - t) / 0.4))

@@ -71,6 +71,7 @@ def host(tag, voice, t0, t1, heygen=None, hoff=0.0, overlays=()):
         af = f"[1:a]{CHAIN}[a]"
     chain, last = vf, "v0"
     for i, (png, a0, a1) in enumerate(overlays):
+        a0 = max(0.0, a0)
         ins += ["-loop", "1", "-t", f"{d_:.3f}", "-i", png]; idx = (2 if not heygen else 1) + i
         chain += (f";[{idx}:v]format=rgba,fade=t=in:st={a0:.2f}:d=0.25:alpha=1,fade=t=out:st={max(a0, a1 - 0.3):.2f}:d=0.3:alpha=1[o{i}]"
                   f";[{last}][o{i}]overlay=0:0:enable='between(t,{a0:.2f},{a1:.2f})'[w{i}]"); last = f"w{i}"
@@ -94,7 +95,7 @@ seg = {"intro1": host("intro1", IV + "/voice.mp3", 0.0, i_doge, a.intro, hoff_i,
 # ---- финал: плашки итога по словам ----
 FV = f"{EP}/audio/groups/14"; fw = words(FV)
 def at(w, k=0): return [s for ww, s, e in fw if ww == w][k]
-fc = cards([(at("итог") - 0.1, at("минус") - 0.2, "12 СДЕЛОК: 4 ✓ · 8 ✗", "$1000 → $934,62"),
+fc = cards([(at("итог") - 0.1, at("минус") - 0.2, "12 СДЕЛОК: 4 В ПЛЮС, 8 В МИНУС", "$1000 → $934,62"),
             (at("минус"), at("кто") - 0.2, "−6,5 % ЗА СУТКИ", "$1000 → $934,62"),
             (at("первое"), at("второе") - 0.2, "«НЕ ПОШЛА — ВЫХОЖУ»", "5 сделок: −135 $ вместо −399 $"),
             (at("второе"), at("третье") - 0.2, "ОБЪЁМ ×30 И ×15 — ОБА В МИНУС", "Объём на пробое — не гарантия"),
@@ -112,7 +113,10 @@ order += [(f"Сделка №{n}: {names[n]}", f"{S}/t{n:02d}.mp4") for n in ran
 parts, t, chap = [], 0.0, []
 for i, (name, f) in enumerate(order):
     p = f"{TMP}/p{i:02d}.mp4"
-    run("ffmpeg", "-v", "error", "-y", "-i", f, "-vf", f"scale={W}:{H},setsar=1,fps={FPS}", "-af", "aresample=48000", *ENC, p)
+    sp_ = p + ".src.json"                                    # часть уже перекодирована из того же (не изменённого) файла — не повторяем
+    if not (os.path.exists(p) and os.path.exists(sp_) and json.load(open(sp_)) == f and os.path.getmtime(p) > os.path.getmtime(f)):
+        run("ffmpeg", "-v", "error", "-y", "-i", f, "-vf", f"scale={W}:{H},setsar=1,fps={FPS}", "-af", "aresample=48000", *ENC, p)
+        json.dump(f, open(sp_, "w"))
     if name: chap.append((t, name))
     t += dur(p); parts.append(p)
 open(f"{TMP}/list.txt", "w").write("".join(f"file '{p}'\n" for p in parts))
