@@ -1,0 +1,42 @@
+{
+ "out_dir": "samples/royal/vanya_916_mic",
+ "concurrency": 3,
+ "steps": [
+  {
+   "id": "m1_no_mic",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/vanya_host/vertical.jpg"
+    ],
+    "prompt": "Edit this photo. Keep everything else exactly the same: the same man, face, sunglasses, hair, sweater, pose, hands, chair, desk, the horizontal wooden slat wall, the glowing lamp on the left, the dark vignette at the edges, the same camera framing and lighting. Photorealistic. No text, no letters, no logos, no watermark. Remove the microphone and its stand completely; show his black knit sweater and the desk where the microphone was, as if it was never there. "
+   }
+  },
+  {
+   "id": "m2_mic_desk_right",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/vanya_host/vertical.jpg"
+    ],
+    "prompt": "Edit this photo. Keep everything else exactly the same: the same man, face, sunglasses, hair, sweater, pose, hands, chair, desk, the horizontal wooden slat wall, the glowing lamp on the left, the dark vignette at the edges, the same camera framing and lighting. Photorealistic. No text, no letters, no logos, no watermark. Move the microphone: remove it from the center and place a smaller black podcast microphone on a short desk stand at the far right corner of the desk, near the right edge of the frame, well away from his body, hands and face. Nothing in front of his chest. "
+   }
+  },
+  {
+   "id": "m3_mic_boom_right",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/vanya_host/vertical.jpg"
+    ],
+    "prompt": "Edit this photo. Keep everything else exactly the same: the same man, face, sunglasses, hair, sweater, pose, hands, chair, desk, the horizontal wooden slat wall, the glowing lamp on the left, the dark vignette at the edges, the same camera framing and lighting. Photorealistic. No text, no letters, no logos, no watermark. Move the microphone: remove it from the center; instead a black podcast microphone on a thin boom arm enters from the right edge of the frame at the height of his chest, about 30 cm to the side of his body, clearly separated from him, not covering his chest, arms, face or mouth. "
+   }
+  }
+ ]
+}
