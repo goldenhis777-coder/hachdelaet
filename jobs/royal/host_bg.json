@@ -1,0 +1,54 @@
+{
+ "out_dir": "samples/royal/host_bg",
+ "concurrency": 2,
+ "steps": [
+  {
+   "id": "bg1_night_desk",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/fin_host01/center.png"
+    ],
+    "prompt": "Edit the reference photo: keep the man EXACTLY the same — identical face, eyes, nose, short grey hair, grey stubble beard, age, expression (calm, friendly, mouth closed, looking straight into the camera), the same clothes (dark navy knit sweater over a light shirt collar), the same framing (centered, head and upper chest, head at the same size and position as in the reference) and the same podcast microphone on an arm in the lower right. Change ONLY the background and the lighting mood to: a trader's room at night: three monitors on a desk behind him showing green and red candlestick charts, cool blue-teal ambient light, city night lights through a big window. The background is slightly out of focus (shallow depth of field) so the man stays the clear subject; his face is well lit by a soft front key light, natural skin texture, photorealistic, 16:9, high detail. No text, no letters, no logos, no watermark."
+   }
+  },
+  {
+   "id": "bg2_day_loft",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/fin_host01/center.png"
+    ],
+    "prompt": "Edit the reference photo: keep the man EXACTLY the same — identical face, eyes, nose, short grey hair, grey stubble beard, age, expression (calm, friendly, mouth closed, looking straight into the camera), the same clothes (dark navy knit sweater over a light shirt collar), the same framing (centered, head and upper chest, head at the same size and position as in the reference) and the same podcast microphone on an arm in the lower right. Change ONLY the background and the lighting mood to: a bright modern loft office in the daytime: large windows with soft daylight, light walls, a few green plants, a monitor with a candlestick chart far behind him. The background is slightly out of focus (shallow depth of field) so the man stays the clear subject; his face is well lit by a soft front key light, natural skin texture, photorealistic, 16:9, high detail. No text, no letters, no logos, no watermark."
+   }
+  },
+  {
+   "id": "bg3_brand_yellow",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/fin_host01/center.png"
+    ],
+    "prompt": "Edit the reference photo: keep the man EXACTLY the same — identical face, eyes, nose, short grey hair, grey stubble beard, age, expression (calm, friendly, mouth closed, looking straight into the camera), the same clothes (dark navy knit sweater over a light shirt collar), the same framing (centered, head and upper chest, head at the same size and position as in the reference) and the same podcast microphone on an arm in the lower right. Change ONLY the background and the lighting mood to: a dark minimal studio with a warm yellow LED accent strip on the wall and a large wall screen with a candlestick chart, modern and clean, yellow and black color scheme. The background is slightly out of focus (shallow depth of field) so the man stays the clear subject; his face is well lit by a soft front key light, natural skin texture, photorealistic, 16:9, high detail. No text, no letters, no logos, no watermark."
+   }
+  },
+  {
+   "id": "bg4_home_office",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/fin_host01/center.png"
+    ],
+    "prompt": "Edit the reference photo: keep the man EXACTLY the same — identical face, eyes, nose, short grey hair, grey stubble beard, age, expression (calm, friendly, mouth closed, looking straight into the camera), the same clothes (dark navy knit sweater over a light shirt collar), the same framing (centered, head and upper chest, head at the same size and position as in the reference) and the same podcast microphone on an arm in the lower right. Change ONLY the background and the lighting mood to: a cozy home office: wooden bookshelf with books, a warm desk lamp, a laptop on the desk behind him with a candlestick chart, evening warm light. The background is slightly out of focus (shallow depth of field) so the man stays the clear subject; his face is well lit by a soft front key light, natural skin texture, photorealistic, 16:9, high detail. No text, no letters, no logos, no watermark."
+   }
+  }
+ ]
+}
