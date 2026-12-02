@@ -1,0 +1,71 @@
+{
+ "out_dir": "samples/royal/host_bg2",
+ "concurrency": 3,
+ "steps": [
+  {
+   "id": "n1_teal",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/host_bg/bg1_night_desk.jpg",
+     "samples/images/fin_host01/center.png"
+    ],
+    "prompt": "Use the first reference photo as the scene and the second as the identity reference. Keep the man EXACTLY the same person — identical face, eyes, nose, short grey hair, grey stubble beard, age — with a calm, friendly expression, mouth closed, looking straight into the camera, wearing the same dark navy knit sweater over a light shirt collar. REMOVE the podcast microphone and its arm completely — nothing in front of him. Camera slightly further back than the reference: a medium shot, his head about 30% of the frame height, upper body down to the mid-chest/waist visible, centered, his hands out of frame. Night trader's room: the same teal-blue mood as the reference, two monitors with green and red candlestick charts behind him, dim city lights through a big window. The room is DARKER than the reference — deep shadows, low ambient light, the background slightly out of focus — while his face stays clearly and softly lit by a front key light (natural skin texture). Photorealistic, 16:9, cinematic, high detail. No text, no letters, no logos, no watermark."
+   }
+  },
+  {
+   "id": "n2_three_mon",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/host_bg/bg1_night_desk.jpg",
+     "samples/images/fin_host01/center.png"
+    ],
+    "prompt": "Use the first reference photo as the scene and the second as the identity reference. Keep the man EXACTLY the same person — identical face, eyes, nose, short grey hair, grey stubble beard, age — with a calm, friendly expression, mouth closed, looking straight into the camera, wearing the same dark navy knit sweater over a light shirt collar. REMOVE the podcast microphone and its arm completely — nothing in front of him. Camera slightly further back than the reference: a medium shot, his head about 30% of the frame height, upper body down to the mid-chest/waist visible, centered, his hands out of frame. Night trader's room: three monitors with candlestick charts glowing behind him on a desk, the only light in the room comes from the screens, dark blue tones, city night bokeh in the window. The room is DARKER than the reference — deep shadows, low ambient light, the background slightly out of focus — while his face stays clearly and softly lit by a front key light (natural skin texture). Photorealistic, 16:9, cinematic, high detail. No text, no letters, no logos, no watermark."
+   }
+  },
+  {
+   "id": "n3_warm_lamp",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/host_bg/bg1_night_desk.jpg",
+     "samples/images/fin_host01/center.png"
+    ],
+    "prompt": "Use the first reference photo as the scene and the second as the identity reference. Keep the man EXACTLY the same person — identical face, eyes, nose, short grey hair, grey stubble beard, age — with a calm, friendly expression, mouth closed, looking straight into the camera, wearing the same dark navy knit sweater over a light shirt collar. REMOVE the podcast microphone and its arm completely — nothing in front of him. Camera slightly further back than the reference: a medium shot, his head about 30% of the frame height, upper body down to the mid-chest/waist visible, centered, his hands out of frame. Night trader's room: teal light from monitors with candlestick charts plus a small warm orange desk lamp on the side, dark room, city night bokeh in the window. The room is DARKER than the reference — deep shadows, low ambient light, the background slightly out of focus — while his face stays clearly and softly lit by a front key light (natural skin texture). Photorealistic, 16:9, cinematic, high detail. No text, no letters, no logos, no watermark."
+   }
+  },
+  {
+   "id": "n4_big_screen",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/host_bg/bg1_night_desk.jpg",
+     "samples/images/fin_host01/center.png"
+    ],
+    "prompt": "Use the first reference photo as the scene and the second as the identity reference. Keep the man EXACTLY the same person — identical face, eyes, nose, short grey hair, grey stubble beard, age — with a calm, friendly expression, mouth closed, looking straight into the camera, wearing the same dark navy knit sweater over a light shirt collar. REMOVE the podcast microphone and its arm completely — nothing in front of him. Camera slightly further back than the reference: a medium shot, his head about 30% of the frame height, upper body down to the mid-chest/waist visible, centered, his hands out of frame. Night trader's room: one large wide monitor with a candlestick chart behind him slightly to the side, a big dark window with distant city lights, very moody, blue-black tones. The room is DARKER than the reference — deep shadows, low ambient light, the background slightly out of focus — while his face stays clearly and softly lit by a front key light (natural skin texture). Photorealistic, 16:9, cinematic, high detail. No text, no letters, no logos, no watermark."
+   }
+  },
+  {
+   "id": "n5_desk",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/host_bg/bg1_night_desk.jpg",
+     "samples/images/fin_host01/center.png"
+    ],
+    "prompt": "Use the first reference photo as the scene and the second as the identity reference. Keep the man EXACTLY the same person — identical face, eyes, nose, short grey hair, grey stubble beard, age — with a calm, friendly expression, mouth closed, looking straight into the camera, wearing the same dark navy knit sweater over a light shirt collar. REMOVE the podcast microphone and its arm completely — nothing in front of him. Camera slightly further back than the reference: a medium shot, his head about 30% of the frame height, upper body down to the mid-chest/waist visible, centered, his hands out of frame. Night trader's room: he sits at a dark desk, a monitor with candlestick charts behind his shoulder, dark night room with soft teal rim light on his hair and shoulders, city lights far behind. The room is DARKER than the reference — deep shadows, low ambient light, the background slightly out of focus — while his face stays clearly and softly lit by a front key light (natural skin texture). Photorealistic, 16:9, cinematic, high detail. No text, no letters, no logos, no watermark."
+   }
+  }
+ ]
+}
