@@ -275,7 +275,8 @@ def position_box(R, e, sym=False, side="long"):
     a = np.asarray(Image.open(p).convert("RGB")).astype(int); r, g, b = a[..., 0], a[..., 1], a[..., 2]
     green = (g - r > 14) & (b - r > 8) & (g < 140); red = (r - g > 18) & (r - b > 6) & (r < 170)
     if side == "short": green, red = red, green                 # шорт: сверху стоп (красная), снизу тейк (зелёная)
-    skip = ((g > r + 40) & (g > 100)) | ((r > 150) & (r > g + 80)) | (r + g + b > 420)   # свечи внутри рамки, подписи, текст — не край
+    lit = r + g + b > 70                                        # не фон: свечи под рамкой, подписи, пунктир — не край (для каждой зоны своё)
+    skip_u, skip_d = lit & ~green, lit & ~red
     xe = int((e[0] - R.clip["x"]) * S); ye = int((e[1] - R.clip["y"]) * S); H, W = g.shape
     if not (0 <= xe < W - 80 * S and 12 * S <= ye < H - 12 * S): return None
     R.npos = getattr(R, "npos", 0) + 1
@@ -284,17 +285,17 @@ def position_box(R, e, sym=False, side="long"):
     for dx in range(6 * S, 90 * S, 4 * S):
         x = xe + dx
         if x >= W - 70 * S: break
-        col_g, col_r, col_s = green[:, x], red[:, x], skip[:, x]
+        col_g, col_r, col_su, col_sd = green[:, x], red[:, x], skip_u[:, x], skip_d[:, x]
         y = ye - 3 * S; miss = 0; top = None
         while y > 0 and miss < 6 * S:
             if col_g[y]: top = y; miss = 0
-            elif not col_s[y]: miss += 1
+            elif not col_su[y]: miss += 1
             y -= 1
         y = ye + 3 * S; miss = 0; bot = None            # под линией входа — подпись «Откр. поз…» (~30 px): начать с первой красной точки
         while y < min(H - 1, ye + 45 * S) and not col_r[y]: y += 1
         while y < H - 1 and miss < 6 * S:
             if col_r[y]: bot = y; miss = 0
-            elif not col_s[y]: miss += 1
+            elif not col_sd[y]: miss += 1
             y += 1
         if top is not None: tops.append(top)
         if bot is not None: bots.append(bot)
@@ -302,7 +303,7 @@ def position_box(R, e, sym=False, side="long"):
     top, bot = float(np.median(tops)), float(np.median(bots))
     if sym and bot - ye < 0.6 * (ye - top): bot = ye + (ye - top)   # только новая рамка (1:1 по умолчанию) — если низ «съела» подпись
     ym_g = int((top + ye) / 2)                             # середина зелёной зоны: там подписей нет (они у краёв и под входом)
-    row_g = green[ym_g - 2 * S: ym_g + 2 * S].any(0); row_s = skip[ym_g - 2 * S: ym_g + 2 * S].any(0)
+    row_g = green[ym_g - 2 * S: ym_g + 2 * S].any(0); row_s = skip_u[ym_g - 2 * S: ym_g + 2 * S].any(0)
     right, gap = None, 0                                   # правый край — конец сплошной полосы от входа (дырки до 6 px; свечи — не дырка)
     for x in range(xe + 2 * S, W - 70 * S):
         if row_g[x]: right, gap = x, 0
