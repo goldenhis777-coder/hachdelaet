@@ -435,6 +435,13 @@ def run_steps(R, page, fr, rows, it, M):
                         if "isActive" in (btn.get_attribute("class") or ""): break
                         bb = btn.bounding_box(); R.move((bb["x"] + bb["width"] * 0.4, bb["y"] + bb["height"] / 2), 0.5); R.click()
                         page.wait_for_timeout(400)
+                    if "isActive" not in (fr.query_selector(grp + " button").get_attribute("class") or ""):   # не включилась — через список
+                        ar = fr.query_selector(grp + ' button[class*="arrow"]'); bb = ar.bounding_box()
+                        R.move((bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2), 0.4); R.click(); page.wait_for_timeout(500)
+                        it2 = fr.query_selector('[data-name="LineToolRiskRewardLong"]' if side == "long" else '[data-name="LineToolRiskRewardShort"]')
+                        if it2:
+                            bb = it2.bounding_box(); R.move((bb["x"] + bb["width"] * 0.3, bb["y"] + bb["height"] / 2), 0.4); R.click(); page.wait_for_timeout(400)
+                        btn = fr.query_selector(grp + " button")
                     info.setdefault("active", []).append("isActive" in (btn.get_attribute("class") or ""))
                     R.move((xe, ye), st.get("sec", 0.8)); info["fe"] = R.n; R.click(); R.hold(0.25)
                     bx = position_box(R, (xe, ye), sym=True, side=side); info["box0"] = bx; info["tries"] = att + 1
