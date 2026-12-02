@@ -14,6 +14,12 @@
   anchors        [[слово, k, сдвиг, цель]] — цель: "step:N" (начало шага N записи), "pos.f0|fe|fs|ft|f1", "tgt", "tgt+N", "end"
   reveal         [[слово, k, сдвиг, свечей]] — сколько свечей после входа открыто к этому слову (между — по ступенькам)
   be_at, close_at, dep_at   [слово, k, сдвиг] — стоп в безубыток (панель), сделка закрыта (панель), счёт депозита (панель + звук)
+  time           плашка времени рядом с плашкой сделки («21:00 МСК»)
+  panel          false — без нижней панели и звука депозита (пример правил)
+  end_target     цель последнего кадра (по умолчанию конец записи), напр. "pos.f1" — хук без исхода
+  result         true (по умолчанию) — крупная подпись итога («+30,83 $») после счёта депозита
+  mark           {"at": [слово, k, сдвиг], "dur": с, "t": "YYYY-MM-DD HH:MM" UTC, "p": [низ, верх]} — жёлтая рамка вокруг свечи
+  Свечи после выхода (reveal > bars) — с плашкой «ПОСЛЕ ВЫХОДА».
 """
 import json, math, os, subprocess, sys
 import numpy as np
@@ -54,7 +60,7 @@ def target(s):
     raise ValueError(s)
 
 
-A = sorted([(0.0, 0)] + [(wt(w, k, o), target(g)) for w, k, o, g in C["anchors"]] + [(T, nrec - 1)])
+A = sorted([(0.0, 0)] + [(wt(w, k, o), target(g)) for w, k, o, g in C["anchors"]] + [(T, target(C.get("end_target", "end")))])
 fmap = []
 for (ta, fa), (tb, fb) in zip(A, A[1:]):                  # меньше кадров записи, чем речи — 1× и пауза; больше — ускорение
     ja, jb = int(round(ta * FPS)), int(round(tb * FPS)); m = max(1, jb - ja)
@@ -154,7 +160,30 @@ def overlay(im, t):
         f = F(40, 900); w = d.textlength(PILL, font=f) + 52; x, y = 96, 92 - 30 * (1 - ease_out(p))
         d.rounded_rectangle((x, y, x + w, y + 70), 35, fill=YEL + (int(255 * min(1, p * 2)),))
         d.text((x + w / 2, y + 35), PILL, font=f, fill=INK + (int(255 * min(1, p * 2)),), anchor="mm")
+        xt = x + w + 16
+        if C.get("time"):
+            tw = d.textlength(C["time"], font=F(34, 800)) + 40
+            d.rounded_rectangle((xt, y + 8, xt + tw, y + 62), 27, fill=(22, 24, 30, int(235 * min(1, p * 2))))
+            d.text((xt + tw / 2, y + 35), C["time"], font=F(34, 800), fill=(255, 255, 255, int(255 * min(1, p * 2))), anchor="mm"); xt += tw + 16
+        if bars_at(t) > tr["bars"]:
+            q = min(1.0, (t - next(tt for tt, b in RV if b > tr["bars"])) / 0.3); aw = d.textlength("ПОСЛЕ ВЫХОДА", font=F(34, 900)) + 40
+            d.rounded_rectangle((xt, y + 8, xt + aw, y + 62), 27, fill=(255, 255, 255, int(240 * q)))
+            d.text((xt + aw / 2, y + 35), "ПОСЛЕ ВЫХОДА", font=F(34, 900), fill=INK + (int(255 * q),), anchor="mm")
+    if MK:
+        q = min(1.0, max(0.0, (t - MK[0]) / 0.35)) * min(1.0, max(0.0, (MK[0] + MK[1] - t) / 0.4))
+        if q > 0:
+            x0m, x1m, y0m, y1m = MK[2]
+            d.rounded_rectangle((x0m, y0m, x1m, y1m), 14, outline=YEL + (int(255 * q),), width=7)
+    if C.get("result", True) and C.get("panel", True) and t >= t_dep:
+        q = min(1.0, (t - t_dep) / 0.25) * min(1.0, max(0.0, (t_dep + 2.4 - t) / 0.4))
+        if q > 0:
+            s_ = ("+" if tr["pnl"] >= 0 else "−") + num(abs(tr["pnl"]), 2) + " $"; fr_ = F(150, 900)
+            col = (8, 200, 150) if tr["pnl"] >= 0 else (242, 70, 80); cx, cy = W // 2, 440 - int(30 * (1 - ease_out(min(1.0, (t - t_dep) / 0.35))))
+            tw = d.textlength(s_, font=fr_)
+            d.rounded_rectangle((cx - tw / 2 - 50, cy - 105, cx + tw / 2 + 50, cy + 105), 40, fill=(255, 255, 255, int(235 * q)))
+            d.text((cx, cy), s_, font=fr_, fill=col + (int(255 * q),), anchor="mm")
     a = min(1.0, max(0.0, (t - 0.6) / 0.35))
+    if not C.get("panel", True): a = 0
     if a <= 0: im.alpha_composite(lay); return
     x0, x1, y0, y1 = 96, 1800, 884, 1024
     d.rounded_rectangle((x0, y0, x1, y1), 22, fill=(22, 24, 30, int(238 * a)), outline=(70, 74, 86, int(255 * a)), width=2)
@@ -181,8 +210,16 @@ def overlay(im, t):
     im.alpha_composite(lay)
 
 
+MK = None
+if C.get("mark"):                                                   # рамка вокруг свечи: цена → y по рамке позиции (тейк/стоп)
+    mk = C["mark"]; bx = pos["box"]; kk = (bx[1] - bx[0]) / (STOP - TAKE) if L else (bx[1] - bx[0]) / (TAKE - STOP)
+    y_of = lambda p_: (bx[0] + (p_ - (TAKE if L else STOP)) * kk) * KX
+    xm = (edge0 - ((t_in - ts_of(mk["t"])) / 300 - 0.5) * sp) * KX
+    MK = (wt(*mk["at"]), mk.get("dur", 4.0), (xm - 0.9 * sp * KX, min(y_of(mk["p"][1]), y_of(mk["p"][0])) - 22,
+                                              xm + 0.9 * sp * KX, max(y_of(mk["p"][1]), y_of(mk["p"][0])) + 22))
+TMP = f"/tmp/ct_{os.getpid()}"
 enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-                        "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "/tmp/ct_v.mp4"], stdin=subprocess.PIPE)
+                        "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", TMP + "_v.mp4"], stdin=subprocess.PIPE)
 for j, im in enumerate(E.r_tv(None, {}, 0, 0.0, n / FPS, {"rec": rid})):
     overlay(im, j / FPS); enc.stdin.write(im.convert("RGB").tobytes())
 enc.stdin.close(); enc.wait()
@@ -191,12 +228,14 @@ ev, seen = [], set()
 for j, f in enumerate(fmap):
     if f < len(cur) and cur[f][2] and (f == 0 or not cur[f - 1][2]) and f not in seen: seen.add(f); ev.append({"t": j / FPS, "k": "click"})
 ev.append({"t": j_of(pos["f1"] - 1) / FPS + 0.08, "k": "bloop"})
-ev.append({"t": t_dep, "k": "pik", "db": -2})
-for i in range(1, 13): ev.append({"t": t_dep + 0.05 + 0.9 * (1 - (1 - i / 12) ** (1 / 3)), "k": "tick"})
+if C.get("panel", True) and t_dep < T:
+    ev.append({"t": t_dep, "k": "pik", "db": -2})
+    for i in range(1, 13): ev.append({"t": t_dep + 0.05 + 0.9 * (1 - (1 - i / 12) ** (1 / 3)), "k": "tick"})
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", VD + "/voice.mp3", "-af", f"adelay={int(LEAD * 1000)},{CHAIN}", "-ar", "48000", "-ac", "1",
-                "/tmp/ct_voice.wav"], check=True)
-st = SX.render(ev, T); vo = SX._read_mono("/tmp/ct_voice.wav")[: len(st)]; st[: len(vo)] += vo[:, None] * 10 ** (-3 / 20)
-SX.write_wav("/tmp/ct_a.wav", st[: int(T * SX.SR)])
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "/tmp/ct_v.mp4", "-i", "/tmp/ct_a.wav", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+                TMP + "_voice.wav"], check=True)
+st = SX.render(ev, T); vo = SX._read_mono(TMP + "_voice.wav")[: len(st)]; st[: len(vo)] += vo[:, None] * 10 ** (-3 / 20)
+SX.write_wav(TMP + "_a.wav", st[: int(T * SX.SR)])
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", TMP + "_v.mp4", "-i", TMP + "_a.wav", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
                 "-shortest", "-movflags", "+faststart", OUT], check=True)
+[os.remove(TMP + x) for x in ("_v.mp4", "_a.wav", "_voice.wav") if os.path.exists(TMP + x)]
 print(OUT, f"{T:.1f} с; клики {len(seen)}; якоря", [(round(a, 2), b) for a, b in A])

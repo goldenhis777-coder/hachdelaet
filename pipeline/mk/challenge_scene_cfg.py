@@ -6,7 +6,15 @@
 «шорт/лонг» + цена — позиция; «стоп/стопик», «тейк» — перетаскивание; дальше — свечи открываются до слова выхода
 (последнее «тейк/стоп/выхожу/выход/забираю»); «плюс/минус» после выхода — счёт депозита; «безубыток» — Б/У в панели."""
 import json, os, sys
+from datetime import datetime, timezone
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); os.chdir(ROOT)
+sys.path.insert(0, ROOT + "/pipeline")
+from tv_scene import ts_of
+GOFF = 1                                               # группы озвучки: 00 хук, 01 «как я торгую», сделка n → группа n+1
+AFTER = {1: [("смотрите", 0, 1), ("дошла", 0, 2)],     # сценарий v2: свечи после выхода
+         2: [("смотрите", 0, 1), ("четверть", 0, 2), ("стопа", 1, 3)],
+         10: [("прошивает", 0, 1)]}
+MARK = {12: {"at": ["хвост", 0, -0.2], "dur": 5.0, "t": "2026-12-02 08:00", "p": [60437.8, 60682.3]}}
 norm = lambda w: w.strip(".,!?…—:;«»\"").lower()
 
 
@@ -15,7 +23,7 @@ def main():
     trades = {p["n"]: p for p in json.load(open(f"episodes/{ep}/trades_live.json"))["trades"]}
     job = {it["trade"]["n"]: it for it in json.load(open(f"jobs/tv_scene/{ep}_trades.json"))["items"]}
     for n, it in sorted(job.items()):
-        gdir = f"episodes/{ep}/audio/groups/{n - 1:02d}"
+        gdir = f"episodes/{ep}/audio/groups/{n + GOFF:02d}"
         if not os.path.exists(gdir + "/result.json"): print("нет озвучки", gdir); continue
         W = [(norm(x["word"]), x["start"]) for x in json.load(open(gdir + "/result.json"))["words"]]
         def first(ws, after=-1.0, k=0):
@@ -40,7 +48,13 @@ def main():
             st = first({"стоп", "стопик"}, after=side[1]); tk = first({"тейк"}, after=side[1])
             if st: A.append([st[0], occ(*st), -0.1, "pos.fs"])
             if tk and (not st or tk[1] > st[1]): A.append([tk[0], occ(*tk), -0.1, "pos.ft"])
-        ex = last({"тейк", "стоп", "выхожу", "выход", "забираю"})
+        EXW = {"тейк", "стоп", "выхожу", "выход", "забираю", "фиксирую"}
+        ex = None                                      # выход — последнее слово выхода перед первым «плюс/минус» после входа
+        if side:
+            for w, t in W:
+                if t > side[1] and w in EXW: ex = (w, t)
+                if t > side[1] and w in {"плюс", "минус"} and ex: break
+        if not ex: ex = last(EXW)
         t_set = side[1] + 2.5 if side else 3.0
         st = first({"стоп", "стопик"}, after=side[1]) if side else None
         tk = first({"тейк"}, after=side[1]) if side else None
@@ -64,7 +78,11 @@ def main():
                "trade": tr, "anchors": A, "reveal": R,
                "close_at": [ex[0], occ(*ex), 0.0] if ex else [W[-1][0], occ(*W[-1]), 0.0],
                "dep_at": [dep[0], occ(*dep), -0.1] if dep else ([ex[0], occ(*ex), 0.8] if ex else [W[-1][0], occ(*W[-1]), 0.0])}
-        if be: cfg["be_at"] = [be[0], occ(*be), 0.0]
+        if be and abs(trades[n]["stop_final"] - tr["entry"]) < 1e-9: cfg["be_at"] = [be[0], occ(*be), 0.0]   # Б/У — только если был
+        cfg["time"] = datetime.fromtimestamp(ts_of(tr["t_in"]) + 3 * 3600, timezone.utc).strftime("%H:%M") + " МСК"
+        for w_, k_, extra in AFTER.get(n, []):         # «смотрите, что дальше» — свечи после выхода
+            cfg["reveal"].append([w_, k_, 0.0, tr["bars"] + extra])
+        if n in MARK: cfg["mark"] = MARK[n]
         json.dump(cfg, open(f"episodes/{ep}/scenes/t{n:02d}.json", "w"), ensure_ascii=False, indent=1)
         print(f"t{n:02d}: якорей {len(A)}, раскрытие {len(R)} точек, выход «{ex[0] if ex else '-'}»")
 
