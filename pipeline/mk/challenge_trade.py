@@ -15,7 +15,8 @@
   reveal         [[слово, k, сдвиг, свечей]] — сколько свечей после входа открыто к этому слову (между — по ступенькам)
   be_at, close_at, dep_at   [слово, k, сдвиг] — стоп в безубыток (панель), сделка закрыта (панель), счёт депозита (панель + звук)
   time           плашка времени рядом с плашкой сделки («21:00 МСК»)
-  panel          false — без нижней панели и звука депозита (пример правил)
+  panel          false — без нижней панели и звука депозита
+  example        true — пример правил: панель есть, вместо депозита «ПРИМЕР», без итога и звука депозита
   end_target     цель последнего кадра (по умолчанию конец записи), напр. "pos.f1" — хук без исхода
   result         true (по умолчанию) — крупная подпись итога («+30,83 $») после счёта депозита
   mark           {"at": [слово, k, сдвиг], "dur": с, "t": "YYYY-MM-DD HH:MM" UTC, "p": [низ, верх]} — жёлтая рамка вокруг свечи
@@ -111,7 +112,9 @@ def unfuture_box(a, x0, x1, y0, y1):
     blue = (b > r + 60) & (b > g + 20); white = r + g + b > 560
     c = c | ((r + g + b > 100) & ~zone & ~blue & ~white)                          # прочее в будущем (пунктир входа→выхода рамки) — стереть
     reg[zg] = (2, 32, 26); reg[zr] = (47, 10, 13)                                  # выдаёт будущее: красим как обычную заливку
-    c = ndi.binary_opening(c, np.ones((4, 1), bool))                           # тонкие горизонтали (сетка в рамке) — не свечи
+    thin = c & ~ndi.binary_opening(c, np.ones((4, 1), bool))                  # тонкие по высоте: сетка/линии — или плоские свечи (доджи)
+    longh = ndi.binary_opening(thin, np.ones((1, max(9, int(2.5 * sp * KX))), bool))   # длинные горизонтали — сетка и линии, их оставляем
+    c = c & ~longh                                                             # короткие тонкие черточки — это свечи: стираем (раньше оставались следы)
     lab = ndi.binary_opening(c, np.ones((1, 70), bool))                       # подписи — широкие плашки: не трогать
     if lab.any(): c &= ~ndi.binary_dilation(lab | ndi.binary_closing(lab, np.ones((41, 1), bool)), np.ones((3, 9), bool))
     c = ndi.binary_dilation(c, np.ones((5, 7), bool))
@@ -174,7 +177,7 @@ def overlay(im, t):
         if q > 0:
             x0m, y0m, x1m, y1m = MK[2]
             d.rounded_rectangle((x0m, y0m, x1m, y1m), 14, outline=YEL + (int(255 * q),), width=7)
-    if C.get("result", True) and C.get("panel", True) and t >= t_dep:
+    if C.get("result", True) and C.get("panel", True) and not C.get("example") and t >= t_dep:
         q = min(1.0, (t - t_dep) / 0.25) * min(1.0, max(0.0, (t_dep + 2.4 - t) / 0.4))
         if q > 0:
             s_ = ("+" if tr["pnl"] >= 0 else "−") + num(abs(tr["pnl"]), 2) + " $"; fr_ = F(150, 900)
@@ -190,8 +193,8 @@ def overlay(im, t):
     A_ = lambda c: tuple(c[:3]) + (int(255 * a),)
     u = min(1.0, max(0.0, (t - t_dep) / 0.9)); dep = tr["dep_before"] + (tr["dep_after"] - tr["dep_before"]) * ease_out(u)
     hdr = F(24, 800); val = F(36, 900); grey = (140, 146, 160)
-    d.text((x1 - 36, y0 + 22), "ДЕПОЗИТ", font=hdr, fill=A_(grey), anchor="ra")
-    d.text((x1 - 36, y0 + 60), num(dep, 2) + " $", font=val, fill=A_((255, 255, 255)), anchor="ra")
+    d.text((x1 - 36, y0 + 22), "СЧЁТ" if C.get("example") else "ДЕПОЗИТ", font=hdr, fill=A_(grey), anchor="ra")
+    d.text((x1 - 36, y0 + 60), "ПРИМЕР" if C.get("example") else num(dep, 2) + " $", font=val, fill=A_(YEL if C.get("example") else (255, 255, 255)), anchor="ra")
     if t < t_open:
         d.text((x0 + 36, y0 + 22), "ПОЗИЦИИ", font=hdr, fill=A_(grey))
         d.text((x0 + 36, y0 + 60), "Открытых позиций нет — ждём пробой коридора", font=F(34, 700), fill=A_((200, 204, 214)))
@@ -228,7 +231,7 @@ ev, seen = [], set()
 for j, f in enumerate(fmap):
     if f < len(cur) and cur[f][2] and (f == 0 or not cur[f - 1][2]) and f not in seen: seen.add(f); ev.append({"t": j / FPS, "k": "click"})
 ev.append({"t": j_of(pos["f1"] - 1) / FPS + 0.08, "k": "bloop"})
-if C.get("panel", True) and t_dep < T:
+if C.get("panel", True) and not C.get("example") and t_dep < T:
     ev.append({"t": t_dep, "k": "pik", "db": -2})
     for i in range(1, 13): ev.append({"t": t_dep + 0.05 + 0.9 * (1 - (1 - i / 12) ** (1 / 3)), "k": "tick"})
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", VD + "/voice.mp3", "-af", f"adelay={int(LEAD * 1000)},{CHAIN}", "-ar", "48000", "-ac", "1",

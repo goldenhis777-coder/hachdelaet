@@ -19,7 +19,7 @@ i0, i1 = W.index("плечо"), W.index("трогаю"); span = W[i0:i1 + 1]
 occ = lambda i: W[:i].count(W[i])
 rev = [[W[i0 + j], occ(i0 + j), 0.0, max(1, round(demo["bars"] * (j + 1) / len(span)))] for j in range(len(span))]
 rules = {"rec": "samples/tv_scene/markets_04/demo2_sol_long_3011.mp4", "voice_dir": f"{G}/01", "lead": 0.4,
-         "pill": "ПРИМЕР · SOL · ЛОНГ ×10", "time": "30.11 · ДО ЗАХОДА", "trade": demo, "panel": False, "result": False,
+         "pill": "ПРИМЕР · SOL · ЛОНГ ×10", "time": "30.11 · ДО ЗАХОДА", "trade": demo, "example": True, "result": False,
          "anchors": [["монету", 0, -0.2, "step:1"], ["коридор", 0, -0.2, "step:2"], ["процентов", 0, 0.0, "step:3"],
                      ["закрывается", 0, -0.2, "step:4"], ["лонг", 0, -0.3, "pos.f0"], ["вниз", 0, 0.0, "pos.fe"],
                      ["стоп", 1, -0.1, "pos.fs"], ["тейк", 0, -0.1, "pos.ft"], ["сделка", 0, 0.0, "pos.f1"],
