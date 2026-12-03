@@ -1,0 +1,16 @@
+{
+ "montage": "episodes/vanya_05_knigi_deti/montage.json",
+ "out": "dyadya_vanya05.mp4",
+ "media": [
+  {
+   "branch": "media/heygen-vanya05",
+   "path": "heygen.mp4",
+   "to": "data/media/vanya05/heygen.mp4"
+  },
+  {
+   "branch": "media/royal-47103030072",
+   "path": "samples/royal/vanya_pack1/kid.mp4",
+   "to": "data/media/vanya05/kid.mp4"
+  }
+ ]
+}
