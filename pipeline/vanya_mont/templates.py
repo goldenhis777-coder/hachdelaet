@@ -11,7 +11,7 @@ from .kit import (W, H, C, F, col, ease, ease_back, seg, bg_dark, bg_light, grid
 HOST = "samples/images/vanya_host/vertical.jpg"
 HOST_GREEN = "samples/royal/vanya_mont/vanya_green.jpg"
 
-_NOT_SHOWN = {"sub", "key", "img", "fig", "host", "host_img", "cut", "zoom", "word_p", "blur", "club_p", "club_at", "xs", "ys", "vals", "curve", "dx", "word_y", "rot", "color", "ages", "active"}
+_NOT_SHOWN = {"sub", "key", "img", "fig", "host", "host_img", "cut", "zoom", "word_p", "blur", "club_p", "club_at", "stagger", "xs", "ys", "vals", "curve", "dx", "word_y", "rot", "color", "ages", "active"}
 def _shown(prm):
     """Весь крупный текст, который вставка показывает на экране."""
     out = []
@@ -311,6 +311,8 @@ def club_end(prm, p=1.0):
     prm = dict({"w1": "ПИШИ", "w2": "в комментарии", "code": "+", "l1": "ЗАКРЫТЫЙ КЛУБ", "l2": "В ТЕЛЕГРАМЕ", "badge": "TELEGRAM"}, **prm)
     im = blurred_host(); cp = prm.get("club_p", 0.35)
     k1, k2, k3 = (ease_back(seg(p, a, a + 0.12)) for a in (0.0, 0.06, 0.12))
+    if not prm.get("stagger"):          # владелец 03.12.2026: «в конце сразу давай весь текст красиво» — всё появляется разом
+        k1 = k2 = k3 = ease_back(seg(p, 0.0, 0.12)); cp = -0.1
     fa, fc = F("main", 170, "Black"), F("main", 330, "Black"); gap = 40
     wa = fa.getlength(prm["w1"]); bb = fc.getbbox(prm["code"]); wc = bb[2] - bb[0]; x0 = W / 2 - (wa + gap + wc) / 2
     if k1 > 0: im = text(im, (x0 + wa / 2, 0.55 * H), prm["w1"], F("main", int(170 * (0.6 + 0.4 * k1)), "Black"), "white", shadow=18, sa=230)
@@ -450,7 +452,8 @@ def sfx_events(name, t0, dur, after_host=True, prm=None):
     (у Линецкого каждый заход графики/сценки — «вжух»); слово в сценке — удар в момент появления слова."""
     ev = list(EVENTS.get(name, []))
     if name == "сценка" and prm and "word_p" in prm: ev = [(prm["word_p"], "thud")]
-    if name == "финал-клуб" and prm and "club_p" in prm: ev += [(prm["club_p"], "pop"), (prm["club_p"] + 0.1, "pop")]
+    if name == "финал-клуб" and prm and prm.get("stagger") and "club_p" in prm: ev += [(prm["club_p"], "pop"), (prm["club_p"] + 0.1, "pop")]
+    if name == "финал-клуб" and not (prm and prm.get("stagger")): ev = [(0.0, "pop"), (0.02, "thud")]
     ev = [(t0 + p * dur * 0.8, s) for p, s in ev]
     if name in FULL and not any(s == "whoosh" and abs(t - t0) < 0.05 for t, s in ev): ev.insert(0, (max(0, t0 - 0.12), "whoosh"))
     return ev

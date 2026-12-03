@@ -155,6 +155,8 @@ def mix_and_mux(a, P, voice, events, t_from, t_to, full):
                     "-af", "loudnorm=I=-14:TP=-1.2:LRA=11", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
                     "-t", f"{t_to - t_from:.3f}", a.out], check=True)
     os.remove(a.out + ".video.mp4"); os.remove(wav)
+    from pipeline.vanya_mont.strip_meta import strip_video                 # в ТГ и дальше — без метаданных (владелец 03.12.2026)
+    strip_video(a.out, a.out)
     json.dump(dict(segs=[(s["tpl"], round(s["t0"], 2), round(s["t1"], 2)) for s in full], sfx=[(round(t, 2), n) for t, n in events]),
               open(a.out + ".plan.json", "w"), ensure_ascii=False, indent=0)
     print(a.out)
