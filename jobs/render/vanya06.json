@@ -1,0 +1,16 @@
+{
+ "montage": "episodes/vanya_06_tri_knigi/montage.json",
+ "out": "dyadya_vanya06.mp4",
+ "media": [
+  {
+   "branch": "media/heygen-vanya06",
+   "path": "heygen.mp4",
+   "to": "data/media/vanya06/heygen.mp4"
+  },
+  {
+   "branch": "media/royal-47103030072",
+   "path": "samples/royal/vanya_pack1/read.mp4",
+   "to": "data/media/vanya06/read.mp4"
+  }
+ ]
+}
