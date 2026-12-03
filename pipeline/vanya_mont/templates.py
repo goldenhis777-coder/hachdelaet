@@ -55,8 +55,13 @@ def stat_card(prm, p=1.0):
         rrect(im, (cx - cw / 2, cy - ch / 2, cx + cw / 2, cy + ch / 2), 46, fill=(26, 26, 29), outline=(255, 255, 255, 34), width=2, shadow=30)
         if k > 0.9:
             im = text(im, (cx, cy - 225), prm["label"].upper(), F("main", 40, "Bold"), (225, 225, 228), spacing=5)
-            im = text(im, (cx, cy - 10), prm["value"], fit_font("main", "Black", prm["value"], 300, 620), "yellow")
-            im = text(im, (cx, cy + 215), prm["unit"].upper(), F("main", 66, "ExtraBold"), "white")
+            v = prm["value"]; f = fit_font("main", "Black", v, 300, 620)
+            if f.size < 120 and " " in v:                      # длинное название (книга, фильм) — в две строки, крупнее
+                ws = v.split(); cut = min(range(1, len(ws)), key=lambda k: abs(len(" ".join(ws[:k])) - len(" ".join(ws[k:]))))
+                l1, l2 = " ".join(ws[:cut]), " ".join(ws[cut:]); f = min((fit_font("main", "Black", s, 150, 620) for s in (l1, l2)), key=lambda x: x.size)
+                im = text(im, (cx, cy - 10 - f.size * 0.55), l1, f, "yellow"); im = text(im, (cx, cy - 10 + f.size * 0.55), l2, f, "yellow")
+            else: im = text(im, (cx, cy - 10), v, f, "yellow")
+            im = text(im, (cx, cy + 215), prm["unit"].upper(), fit_font("main", "ExtraBold", prm["unit"].upper(), 66, 960), "white")
     return _sub(im, prm, "dark")
 
 def line_chart(prm, p=1.0):

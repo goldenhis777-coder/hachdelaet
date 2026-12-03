@@ -1,0 +1,105 @@
+{
+ "out_dir": "samples/royal/vanya_pack1",
+ "concurrency": 5,
+ "steps": [
+  {
+   "id": "crash",
+   "model": "veo-3.1",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/vanya_pack1/v04_crash.jpg",
+    "prompt": "Slow push-in across the trading floor: traders grab their heads, one slams a phone down, red numbers keep flickering on the screens, papers fall. Audio: tense office murmur, phones ringing. Same place, people and lighting as in the image. Cinematic photorealistic shot. No speech, no music. No text, no captions, no logos."
+   }
+  },
+  {
+   "id": "phone",
+   "model": "veo-3.1",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/vanya_pack1/v04_phone.jpg",
+    "prompt": "The young man stares at the rising chart on his laptop, jumps up from the chair excitedly and raises a fist, screen light flickers on his face. Audio: quiet room, keyboard clicks, excited exhale. Same place, people and lighting as in the image. Cinematic photorealistic shot. No speech, no music. No text, no captions, no logos."
+   }
+  },
+  {
+   "id": "truck",
+   "model": "veo-3.1",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/vanya_pack1/v04_truck.jpg",
+    "prompt": "Slow dolly-in: the man looks at the single 100 dollar bill, puts it in his pocket, looks around the empty street and walks toward the camera with determination. Audio: quiet small-town street, wind, distant car. Same place, people and lighting as in the image. Cinematic photorealistic shot. No speech, no music. No text, no captions, no logos."
+   }
+  },
+  {
+   "id": "kid",
+   "model": "veo-3.1",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/vanya_pack1/v05_kid.jpg",
+    "prompt": "Gentle slow push-in: the father points at a picture in the book, the boy laughs and turns the page, then drops a coin into the pink piggy bank on the table. Audio: cozy room ambience, page turning, coin clink. Same place, people and lighting as in the image. Cinematic photorealistic shot. No speech, no music. No text, no captions, no logos."
+   }
+  },
+  {
+   "id": "read",
+   "model": "veo-3.1",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/vanya_pack1/v06_read.jpg",
+    "prompt": "Very slow push-in: the man turns a page, underlines a line with a pencil and writes a short note in his notebook, the desk lamp glows. Audio: quiet night room, page turning, pencil scratching. Same place, people and lighting as in the image. Cinematic photorealistic shot. No speech, no music. No text, no captions, no logos."
+   }
+  },
+  {
+   "id": "keys",
+   "model": "veo-3.1",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/vanya_pack1/v07_keys.jpg",
+    "prompt": "The hand slowly jingles the keys in front of the empty bright apartment, camera slowly pulls focus from the keys to the big windows with city view. Audio: keys jingling, quiet empty apartment echo. Same place, people and lighting as in the image. Cinematic photorealistic shot. No speech, no music. No text, no captions, no logos."
+   }
+  },
+  {
+   "id": "desk",
+   "model": "veo-3.1",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/vanya_pack1/v08_desk.jpg",
+    "prompt": "The young man writes a number in the notebook, taps the calculator, pauses to think and drops a coin into the jar, warm lamp light. Audio: calculator beeps, pen on paper, coin clink. Same place, people and lighting as in the image. Cinematic photorealistic shot. No speech, no music. No text, no captions, no logos."
+   }
+  },
+  {
+   "id": "hacker",
+   "model": "veo-3.1",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/vanya_pack1/v09_hacker.jpg",
+    "prompt": "Slow push-in from behind the hooded figure: code scrolls on the green monitors, the red price chart on the side screen keeps crashing down, the figure leans forward. Audio: computer fans hum, fast keyboard typing, low tense drone. Same place, people and lighting as in the image. Cinematic photorealistic shot. No speech, no music. No text, no captions, no logos."
+   }
+  },
+  {
+   "id": "flat",
+   "model": "veo-3.1",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/vanya_pack1/v10_flat.jpg",
+    "prompt": "The young couple slowly walks through the empty apartment looking around and talking to each other quietly, the agent opens a folder, daylight from big windows. Audio: footsteps echo in empty room, soft murmurs without words. Same place, people and lighting as in the image. Cinematic photorealistic shot. No speech, no music. No text, no captions, no logos."
+   }
+  }
+ ]
+}
