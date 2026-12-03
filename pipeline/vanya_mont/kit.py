@@ -199,11 +199,22 @@ def _nums(s):
     return out
 def _stems(s):
     return {w[:4] for w in _re.findall(r"[а-яёa-z]+", s.lower()) if len(w) >= 4 and w not in _STOP}
+_END = sorted("ями ами ях ах ям ам ей ов ой ом ий ый ая ое ые ую ю я ы и а у е о й ь".split(), key=len, reverse=True)
+def _roots(s):
+    """Корни без окончания («людям» и «людей» → «люд») — ловит повтор в другом падеже (№3: «ПО ЛЮДЯМ» + «обычных людей»)."""
+    out = set()
+    for w in _re.findall(r"[а-яё]+", s.lower()):
+        if len(w) < 4 or w in _STOP: continue
+        for e in _END:
+            if w.endswith(e) and len(w) - len(e) >= 3: w = w[:-len(e)]; break
+        out.add(w)
+    return out
 def repeats(sub_text, shown):
     """True, если субтитр повторяет то, что уже крупно на экране (слово или число) — такой субтитр не показываем."""
     if not sub_text: return False
     big = " ".join(shown)
     if _stems(sub_text) & _stems(big): return True
+    if _roots(sub_text) & _roots(big): return True
     toks = [w[:4] for w in _re.findall(r"[а-яёa-z]+", sub_text.lower()) if len(w) >= 3]
     bigt = {w[:4] for w in _re.findall(r"[а-яёa-z]+", big.lower()) if len(w) >= 3}
     if toks and all(t in bigt for t in toks): return True          # «в год» при крупном «в год»
