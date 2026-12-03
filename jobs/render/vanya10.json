@@ -1,0 +1,16 @@
+{
+ "montage": "episodes/vanya_10_pravilo5/montage.json",
+ "out": "dyadya_vanya10.mp4",
+ "media": [
+  {
+   "branch": "media/heygen-vanya10",
+   "path": "heygen.mp4",
+   "to": "data/media/vanya10/heygen.mp4"
+  },
+  {
+   "branch": "media/royal-47105233368",
+   "path": "samples/royal/vanya_pack1/flat.mp4",
+   "to": "data/media/vanya10/flat.mp4"
+  }
+ ]
+}
