@@ -1,0 +1,17 @@
+{
+ "out_dir": "samples/royal/vanya_pack1",
+ "concurrency": 1,
+ "steps": [
+  {
+   "id": "flat",
+   "model": "veo-3.1",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/vanya_pack1/v10_flat.jpg",
+    "prompt": "Slow smooth push-in through the empty bright apartment, the young couple walks to the big window and looks at the view, the agent stands by the door holding a folder, soft daylight. Audio: quiet room tone, soft footsteps. Same place, people and lighting as in the image. Cinematic photorealistic shot. No speech, no music. No text, no captions, no logos."
+   }
+  }
+ ]
+}
