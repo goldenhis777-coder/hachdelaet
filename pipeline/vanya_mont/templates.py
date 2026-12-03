@@ -11,7 +11,7 @@ from .kit import (W, H, C, F, col, ease, ease_back, seg, bg_dark, bg_light, grid
 HOST = "samples/images/vanya_host/vertical.jpg"
 HOST_GREEN = "samples/royal/vanya_mont/vanya_green.jpg"
 
-_NOT_SHOWN = {"sub", "key", "img", "fig", "host", "host_img", "cut", "zoom", "word_p", "blur", "xs", "ys", "vals", "curve", "dx", "word_y", "rot", "color", "ages", "active"}
+_NOT_SHOWN = {"sub", "key", "img", "fig", "host", "host_img", "cut", "zoom", "word_p", "blur", "club_p", "club_at", "xs", "ys", "vals", "curve", "dx", "word_y", "rot", "color", "ages", "active"}
 def _shown(prm):
     """Весь крупный текст, который вставка показывает на экране."""
     out = []
@@ -305,6 +305,28 @@ def community(prm, p=1.0):
         if k2 > 0.9: im = text(im, (W / 2, cy), lab, fb, "white")
     return _sub(im, prm, "dark")
 
+def club_end(prm, p=1.0):
+    """Концовка (правка партнёра 03.12.2026): на экране именно «ПИШИ +» крупно, «в комментарии» курсивом; на словах про клуб сверху
+    «ЗАКРЫТЫЙ КЛУБ / В ТЕЛЕГРАМЕ» (2-я строка жёлтая) + синяя плашка TELEGRAM. Фон — размытый кадр. prm: l1, l2, badge, club_p"""
+    prm = dict({"w1": "ПИШИ", "w2": "в комментарии", "code": "+", "l1": "ЗАКРЫТЫЙ КЛУБ", "l2": "В ТЕЛЕГРАМЕ", "badge": "TELEGRAM"}, **prm)
+    im = blurred_host(); cp = prm.get("club_p", 0.35)
+    k1, k2, k3 = (ease_back(seg(p, a, a + 0.12)) for a in (0.0, 0.06, 0.12))
+    fa, fc = F("main", 170, "Black"), F("main", 330, "Black"); gap = 40
+    wa = fa.getlength(prm["w1"]); bb = fc.getbbox(prm["code"]); wc = bb[2] - bb[0]; x0 = W / 2 - (wa + gap + wc) / 2
+    if k1 > 0: im = text(im, (x0 + wa / 2, 0.55 * H), prm["w1"], F("main", int(170 * (0.6 + 0.4 * k1)), "Black"), "white", shadow=18, sa=230)
+    if k2 > 0: im = text(im, (x0 + wa + gap + wc / 2, 0.545 * H), prm["code"], F("main", int(330 * (0.5 + 0.5 * k2)), "Black"), "yellow", shadow=18, sa=230)
+    if k3 > 0: im = text(im, (W / 2, 0.655 * H), prm["w2"], F("serif_it", int(86 * (0.6 + 0.4 * k3)), "Italic"), "white", shadow=16, sa=230)
+    kc = ease_back(seg(p, cp, cp + 0.15)); kb = ease_back(seg(p, cp + 0.1, cp + 0.25))
+    if kc > 0:
+        f1 = fit_font("cond", "Bold", prm["l1"], int(118 * (0.7 + 0.3 * kc)), 990); f2 = fit_font("cond", "Bold", prm["l2"], int(118 * (0.7 + 0.3 * kc)), 990)
+        im = text(im, (W / 2, 0.19 * H), prm["l1"], f1, "white", shadow=14, sa=220)
+        im = text(im, (W / 2, 0.19 * H + f1.size * 1.05), prm["l2"], f2, "yellow", shadow=14, sa=220)
+    if kb > 0:
+        fb = F("main", int(62 * (0.6 + 0.4 * kb)), "Black"); bw = fb.getlength(prm["badge"]) + 110 * kb; cy = 0.365 * H; bh = 124 * kb
+        rrect(im, (W / 2 - bw / 2, cy - bh / 2, W / 2 + bw / 2, cy + bh / 2), bh / 2, fill=(42, 171, 238), shadow=24)
+        if kb > 0.9: im = text(im, (W / 2, cy), prm["badge"], fb, "white")
+    return _sub(im, prm, "dark")
+
 def cta_comment(prm, p=1.0):
     """Финал как у КриптоБоша: поверх Вани стопкой «напиши / в комментариях / КОД» (жёлтый жирный, белый курсив, крупное
     число), субтитры идут дальше («и всё пришлю»). prm: l1, l2, code"""
@@ -399,7 +421,7 @@ def search(prm, p=1.0):
 # whoosh — вжух с басом (вход вставки на весь кадр, лента, фото влетает); pop — мягкий «поп» (появилась карточка/надпись);
 # boom — низкий бум (хук); thud — короткий низкий удар (столбики, слово-штамп); swish — лёгкий свист (рисуется линия/кривая/кольцо);
 # click — щелчок (курсор, кнопка). Звуков немного: по делу, не на каждое слово.
-FULL = {"сообщество", "лента", "карточка", "график", "зачёркнуто", "столбики", "карточки", "счётчик", "варианты", "возраст", "капитал", "притча", "сценка"}
+FULL = {"финал-клуб", "сообщество", "лента", "карточка", "график", "зачёркнуто", "столбики", "карточки", "счётчик", "варианты", "возраст", "капитал", "притча", "сценка"}
 EVENTS = {
     "лента": [(0.0, "whoosh")],
     "карточка": [(0.05, "pop")],
@@ -421,12 +443,14 @@ EVENTS = {
     "поиск": [(0.72, "click")],
     "финал-коммент": [(0.0, "pop"), (0.12, "pop"), (0.24, "thud")],
     "сообщество": [(0.0, "pop"), (0.17, "pop")],
+    "финал-клуб": [(0.0, "pop"), (0.06, "thud"), (0.12, "pop")],
 }
 def sfx_events(name, t0, dur, after_host=True, prm=None):
     """События звука для вставки name, стоящей с t0 длительностью dur: [(сек, звук)]. Вход вставки на весь кадр — whoosh
     (у Линецкого каждый заход графики/сценки — «вжух»); слово в сценке — удар в момент появления слова."""
     ev = list(EVENTS.get(name, []))
     if name == "сценка" and prm and "word_p" in prm: ev = [(prm["word_p"], "thud")]
+    if name == "финал-клуб" and prm and "club_p" in prm: ev += [(prm["club_p"], "pop"), (prm["club_p"] + 0.1, "pop")]
     ev = [(t0 + p * dur * 0.8, s) for p, s in ev]
     if name in FULL and not any(s == "whoosh" and abs(t - t0) < 0.05 for t, s in ev): ev.insert(0, (max(0, t0 - 0.12), "whoosh"))
     return ev
@@ -438,5 +462,5 @@ REGISTRY = {
     "притча": parable, "сценка": scene,
     # на Ване
     "ваня": host_plain, "хук-цифра": hook_digit, "хук-буквы": hook_letters, "пуш": push, "виджет": widget,
-    "ярлыки": tags, "поиск": search, "финал-коммент": cta_comment, "сообщество": community,
+    "ярлыки": tags, "поиск": search, "финал-коммент": cta_comment, "сообщество": community, "финал-клуб": club_end,
 }

@@ -72,6 +72,7 @@ def main():
         if "items" in prm and prm["items"] and isinstance(prm["items"][0], list): prm["items"] = [tuple(x) for x in prm["items"]]
         if "cards" in prm: prm["cards"] = [tuple(x) for x in prm["cards"]]
         if "word_at" in s: prm["word_p"] = max(0.0, (ws[s["word_at"]] - 0.05 - t0) / (0.8 * (t1 - t0)))
+        if "club_at" in s: prm["club_p"] = max(0.0, (ws[s["club_at"]] - 0.1 - t0) / (0.8 * (t1 - t0)))
         segs.append(dict(s, t0=t0, t1=t1, prm=prm))
     segs.sort(key=lambda s: s["t0"]); full = []; t = 0.0; zi = 0
     for s in segs:
