@@ -11,7 +11,7 @@ from .kit import (W, H, C, F, col, ease, ease_back, seg, bg_dark, bg_light, grid
 HOST = "samples/images/vanya_host/vertical.jpg"
 HOST_GREEN = "samples/royal/vanya_mont/vanya_green.jpg"
 
-_NOT_SHOWN = {"sub", "key", "img", "fig", "host", "host_img", "cut", "zoom", "word_p", "blur", "club_p", "club_at", "stagger", "xs", "ys", "vals", "curve", "dx", "word_y", "rot", "color", "ages", "active"}
+_NOT_SHOWN = {"sub", "key", "img", "fig", "num", "fmt", "ys2", "color2", "host", "host_img", "cut", "zoom", "word_p", "blur", "club_p", "club_at", "stagger", "xs", "ys", "vals", "curve", "dx", "word_y", "rot", "color", "ages", "active"}
 def _shown(prm):
     """Весь крупный текст, который вставка показывает на экране."""
     out = []
@@ -61,13 +61,20 @@ def stat_card(prm, p=1.0):
 
 def line_chart(prm, p=1.0):
     """Живой график + плашка-кнопка + слово сбоку (Линецкий №3, без персонажа).
-    prm: xs, ys (настоящие ряды/расчёт), xlab=[лев, прав], vlab=[нач, кон], button, word, color"""
+    prm: xs, ys (настоящие ряды/расчёт), xlab=[лев, прав], vlab=[нач, кон], button, word, color;
+    вторая линия (сравнение, №3): ys2, lab2 (подпись у её конца), color2; note — мелкая пометка в углу («схема», если ряд не данные)"""
     im = bg_dark(); box = (110, 420, 970, 1130); im = grid(im, (60, 340, 1020, 1210))
     xs, ys = prm["xs"], prm["ys"]; x0, y0, x1, y1 = box
-    mn, mx = min(ys), max(ys)
-    P = [(x0 + (x - xs[0]) / (xs[-1] - xs[0]) * (x1 - x0), y1 - (y - mn) / (mx - mn) * (y1 - y0)) for x, y in zip(xs, ys)]
+    allv = list(ys) + list(prm.get("ys2") or []); mn, mx = min(allv), max(allv)
+    pts = lambda vs: [(x0 + (x - xs[0]) / (xs[-1] - xs[0]) * (x1 - x0), y1 - (y - mn) / (mx - mn) * (y1 - y0)) for x, y in zip(xs, vs)]
+    P = pts(ys)
     q = ease(seg(p, 0, 0.6)); n = max(2, int(len(P) * q))
     c = prm.get("color", "red")
+    if prm.get("ys2"):
+        P2 = pts(prm["ys2"]); c2 = prm.get("color2", (150, 150, 158))
+        im = polyline(im, P2[:n], c2, width=6, glow=0, dot=9)
+        if q > 0.95: im = text(im, (P2[-1][0] - 20, P2[-1][1] - 52), prm["lab2"], F("main", 44, "ExtraBold"), c2, "rm", shadow=8)
+    if prm.get("note"): im = text(im, (x1 + 30, y0 - 50), prm["note"].upper(), F("main", 26, "Bold"), (120, 120, 126), "rm", spacing=4)
     im = polyline(im, P[:n], c, width=7, glow=10, dot=11)
     im = text(im, (x0 - 10, y1 + 70), prm["xlab"][0], F("main", 34, "Bold"), (190, 190, 195), "lm")
     im = text(im, (x1 + 10, y1 + 70), prm["xlab"][1], F("main", 34, "Bold"), (190, 190, 195), "rm")
@@ -134,7 +141,7 @@ def two_cards(prm, p=1.0):
         im = text(im, (cx, top + 805 + yo), side["unit"], F("main", 32, "SemiBold"), soft)
         for j, ln in enumerate(side["note"].split("\n")):
             im = text(im, (cx, top + 870 + j * 48 + yo), ln, F("hand", 50), ink)
-    kb = ease_back(seg(p, 0.6, 0.8))
+    kb = ease_back(seg(p, 0.6, 0.8)) if prm.get("badge") else 0      # бейдж необязателен (№3 «юбки»)
     if kb > 0:
         f = F("main", int(70 * kb), "Black"); w = f.getlength(prm["badge"]) + 60
         rrect(im, (W / 2 - w / 2, 660 - 62 * kb, W / 2 + w / 2, 660 + 62 * kb), 22, fill=(252, 252, 252), outline=(14, 14, 16), width=6, rot=8, shadow=14)
@@ -168,6 +175,28 @@ def counter(prm, p=1.0):
         fr = Image.open(os.path.join(ROOT, fig)).convert("RGBA")   # вырезанная фигурка (PNG с прозрачностью)
         fr = fr.crop(fr.getbbox()); s = 760 / fr.height; fr = fr.resize((int(fr.width * s), 760), Image.LANCZOS)
         im.alpha_composite(fr, (int(W - 110 - fr.width), 720))
+    return _sub(im, prm, "dark")
+
+def item_stat(prm, p=1.0):
+    """Предмет на чёрном + огромная цифра (Линецкий №11 без фигурки-человека; №3: помада «+11 %»).
+    prm: label (сверху), fig (вырезанный PNG), value (крупно жёлтым; число в нём досчитывается: num, fmt), unit (под цифрой)"""
+    im = bg_dark()
+    im = text(im, (W / 2, 0.15 * H), prm["label"].upper(), F("main", 46, "ExtraBold"), (225, 225, 228), spacing=4)
+    kf = ease_back(seg(p, 0.0, 0.35)); fig = prm.get("fig")
+    if kf > 0 and fig and os.path.exists(os.path.join(ROOT, fig)):
+        fr = Image.open(os.path.join(ROOT, fig)).convert("RGBA"); fr = fr.crop(fr.getbbox())
+        hh = 640 * (0.75 + 0.25 * kf) * (1.0 + 0.04 * p); s = hh / fr.height
+        fr = fr.resize((max(1, int(fr.width * s)), max(1, int(hh))), Image.LANCZOS)
+        glow = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(glow).ellipse((W / 2 - 330, 0.36 * H - 330, W / 2 + 330, 0.36 * H + 330), fill=(255, 190, 0, 46))
+        im.alpha_composite(glow.filter(ImageFilter.GaussianBlur(90)))
+        im.alpha_composite(fr, (int(W / 2 - fr.width / 2), int(0.36 * H - fr.height / 2)))
+    kv = ease_back(seg(p, 0.25, 0.5))
+    if kv > 0:
+        v = prm["value"]
+        if prm.get("num") is not None and p < 0.75: v = prm.get("fmt", "{}").format(round(prm["num"] * ease(seg(p, 0.25, 0.75))))
+        f = fit_font("main", "Black", prm["value"], int(250 * (0.7 + 0.3 * kv)), 960)
+        im = text(im, (W / 2, 0.66 * H), v, f, "yellow", shadow=14, sa=200)
+    if p > 0.5: im = text(im, (W / 2, 0.66 * H + 170), prm["unit"].upper(), F("main", 60, "ExtraBold"), "white")
     return _sub(im, prm, "dark")
 
 def options_light(prm, p=1.0):
@@ -423,7 +452,7 @@ def search(prm, p=1.0):
 # whoosh — вжух с басом (вход вставки на весь кадр, лента, фото влетает); pop — мягкий «поп» (появилась карточка/надпись);
 # boom — низкий бум (хук); thud — короткий низкий удар (столбики, слово-штамп); swish — лёгкий свист (рисуется линия/кривая/кольцо);
 # click — щелчок (курсор, кнопка). Звуков немного: по делу, не на каждое слово.
-FULL = {"финал-клуб", "сообщество", "лента", "карточка", "график", "зачёркнуто", "столбики", "карточки", "счётчик", "варианты", "возраст", "капитал", "притча", "сценка"}
+FULL = {"финал-клуб", "сообщество", "лента", "предмет", "карточка", "график", "зачёркнуто", "столбики", "карточки", "счётчик", "варианты", "возраст", "капитал", "притча", "сценка"}
 EVENTS = {
     "лента": [(0.0, "whoosh")],
     "карточка": [(0.05, "pop")],
@@ -432,6 +461,7 @@ EVENTS = {
     "столбики": [(0.1, "thud"), (0.3, "thud")],
     "карточки": [(0.06, "pop"), (0.21, "pop"), (0.36, "swish"), (0.61, "pop")],
     "счётчик": [(0.1, "swish"), (0.85, "pop")],
+    "предмет": [(0.02, "pop"), (0.3, "thud")],
     "варианты": [(0.02, "pop"), (0.26, "click")],
     "возраст": [(0.0, "swish")],
     "капитал": [(0.25, "swish"), (0.9, "pop")],
@@ -461,7 +491,7 @@ def sfx_events(name, t0, dur, after_host=True, prm=None):
 REGISTRY = {
     # вставки на весь кадр (без Вани)
     "лента": ribbon, "карточка": stat_card, "график": line_chart, "зачёркнуто": strike, "столбики": bars,
-    "карточки": two_cards, "счётчик": counter, "варианты": options_light, "возраст": age_bars, "капитал": capital_curve,
+    "карточки": two_cards, "счётчик": counter, "предмет": item_stat, "варианты": options_light, "возраст": age_bars, "капитал": capital_curve,
     "притча": parable, "сценка": scene,
     # на Ване
     "ваня": host_plain, "хук-цифра": hook_digit, "хук-буквы": hook_letters, "пуш": push, "виджет": widget,
