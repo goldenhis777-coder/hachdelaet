@@ -1,0 +1,42 @@
+{
+ "out_dir": "samples/royal/vanya03",
+ "concurrency": 4,
+ "steps": [
+  {
+   "id": "bar_tips_start",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "2k",
+    "prompt": "Cinematic photorealistic vertical 9:16 film still. An almost empty upscale night club bar after midnight: a long glossy bar counter with a glass tip jar holding only two or three coins in sharp focus in the foreground, empty bar stools, a lonely bartender far in the background slowly wiping a glass, moody red and purple neon light, haze, reflections on the counter, shallow depth of field, 35mm film look. Sad quiet mood, no customers. Composition: the tip jar in the upper two thirds, darker calmer area in the lower third. No text, no letters, no logos, no signs, no watermark."
+   }
+  },
+  {
+   "id": "lipstick_fig",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "2k",
+    "prompt": "Product photo: one open classic red lipstick in a shiny gold metal tube, standing upright, the cap lying next to it. Isolated on a perfectly flat pure black background (#000000), soft studio light, glossy highlights, the whole object visible with empty black space around it, centered. No text, no letters, no logos, no brand marks, no watermark."
+   }
+  },
+  {
+   "id": "skirts_start",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "2k",
+    "prompt": "Cinematic photorealistic vertical 9:16 film still. A stylish boutique shop window at night: three faceless white display mannequins standing in a row, wearing elegant dresses of the same red colour but different lengths: a short dress above the knee on the left, a knee-length dress in the middle, a floor-length gown on the right. Warm spotlights from above, dark street reflections on the glass, 35mm film look. Composition: mannequins in the upper two thirds, darker area below. No people, no text, no letters, no logos, no watermark."
+   }
+  },
+  {
+   "id": "taxi_start",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "2k",
+    "prompt": "Cinematic photorealistic vertical 9:16 film still, shot from the back seat of a taxi at night in a big city. A friendly middle-aged taxi driver with a short beard half-turns toward the passenger with a curious, excited face and holds up his smartphone; the phone screen glows orange with a rising price chart (no readable numbers or text). Blurred city lights and rain drops on the windows, warm dashboard light, 35mm film look. Composition: driver and phone in the upper two thirds. No text, no letters, no logos, no watermark."
+   }
+  }
+ ]
+}
