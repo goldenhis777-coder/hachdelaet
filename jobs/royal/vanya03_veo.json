@@ -1,0 +1,39 @@
+{
+ "out_dir": "samples/royal/vanya03",
+ "concurrency": 3,
+ "steps": [
+  {
+   "id": "bar_tips",
+   "model": "veo-3.1",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/vanya03/bar_tips_start.jpg",
+    "prompt": "Very slow push-in toward the glass tip jar on the bar counter. In the background the lonely bartender slowly wipes a glass and puts it down, neon lights flicker softly, light haze drifts. Nobody else comes in. Same place, person and lighting as in the image. Cinematic photorealistic shot, sad quiet mood. Audio: quiet empty bar ambience, faint muffled bass music from another room, a glass clinks; no speech. No text, no captions, no logos."
+   }
+  },
+  {
+   "id": "skirts",
+   "model": "veo-3.1",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/vanya03/skirts_start.jpg",
+    "prompt": "Slow smooth dolly-in toward the boutique shop window with the three mannequins in red dresses of different lengths, the shop spotlights glow, the hem of the long gown moves slightly in a draft, car lights pass and reflect on the glass and the wet street. Same place and lighting as in the image. Cinematic photorealistic shot. Audio: quiet night street, distant traffic, light rain; no speech, no music. No text, no captions, no logos."
+   }
+  },
+  {
+   "id": "taxi",
+   "model": "veo-3.1",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/vanya03/taxi_start.jpg",
+    "prompt": "The friendly taxi driver half-turned to the passenger excitedly taps his phone with the rising orange chart, shows it closer to the camera and nods with a big curious grin, as if asking whether to buy; city lights blur and rain drops slide on the windows. Same place, person and lighting as in the image. Cinematic photorealistic shot. Audio: rain on the car roof, quiet engine idle, city traffic; no speech, no music. No text, no captions, no logos."
+   }
+  }
+ ]
+}

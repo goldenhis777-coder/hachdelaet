@@ -41,7 +41,7 @@ def ribbon(prm, p=1.0):
     im = bg_dark(); k = ease(seg(p, 0, 0.5))
     band = Image.new("RGBA", (W + 600, 250), (0, 0, 0, 0))
     ImageDraw.Draw(band).rectangle((0, 0, W + 600, 250), fill=col("yellow"))
-    band = text(band, (band.width / 2, 128), prm["big"], F("main", 200, "Black"), "ink")
+    band = text(band, (band.width / 2, 128), prm["big"], fit_font("main", "Black", prm["big"], 200, W - 160), "ink")   # длинное слово ужимаем в кадр
     band = band.rotate(prm.get("rot", 7), expand=True, resample=Image.BICUBIC)
     x = int(-band.width + (W / 2 + band.width / 2) * k) if k < 1 else int(W / 2 - band.width / 2)
     im.alpha_composite(band, (x, int(0.17 * H - band.height / 2 + 60)))
@@ -73,13 +73,15 @@ def line_chart(prm, p=1.0):
     if prm.get("ys2"):
         P2 = pts(prm["ys2"]); c2 = prm.get("color2", (150, 150, 158))
         im = polyline(im, P2[:n], c2, width=6, glow=0, dot=9)
-        if q > 0.95: im = text(im, (P2[-1][0] - 20, P2[-1][1] - 52), prm["lab2"], F("main", 44, "ExtraBold"), c2, "rm", shadow=8)
+        if q > 0.95: im = text(im, (P2[0][0] + 10, P2[0][1] + 56), prm["lab2"], F("main", 44, "ExtraBold"), c2, "lm", shadow=8)   # под серой линией в начале
     if prm.get("note"): im = text(im, (x1 + 30, y0 - 50), prm["note"].upper(), F("main", 26, "Bold"), (120, 120, 126), "rm", spacing=4)
     im = polyline(im, P[:n], c, width=7, glow=10, dot=11)
     im = text(im, (x0 - 10, y1 + 70), prm["xlab"][0], F("main", 34, "Bold"), (190, 190, 195), "lm")
     im = text(im, (x1 + 10, y1 + 70), prm["xlab"][1], F("main", 34, "Bold"), (190, 190, 195), "rm")
     im = text(im, (P[0][0] + 10, P[0][1] - 50), prm["vlab"][0], F("main", 44, "ExtraBold"), "white", "lm", shadow=8)
-    if q > 0.95: im = text(im, (P[-1][0] - 34, P[-1][1] + 10), prm["vlab"][1], F("main", 60, "Black"), c, "rm", shadow=8)
+    if q > 0.95:
+        vx, vy = (P[len(P) // 2][0] - 40, P[len(P) // 2][1]) if prm.get("ys2") else (P[-1][0] - 34, P[-1][1] + 10)   # с 2 линиями — у обрыва
+        im = text(im, (vx, vy), prm["vlab"][1], F("main", 60, "Black"), c, "rm", shadow=8)
     if p > 0.55:
         fb = F("main", 50, "ExtraBold"); kb = ease_back(seg(p, 0.55, 0.75)); bw, bh = (fb.getlength(prm["button"].upper()) + 90) * kb, 108 * kb; bx, by = W / 2, y1 + 200
         rrect(im, (bx - bw / 2, by - bh / 2, bx + bw / 2, by + bh / 2), 22, fill=c, shadow=16)
