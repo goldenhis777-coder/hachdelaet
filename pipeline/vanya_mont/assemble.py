@@ -87,6 +87,15 @@ def main():
         s0 = ws[i0] - 0.04; end = words[min(i1, len(words)) - 1]["end"] + 0.5
         nxt = ws[P["subs"][k + 1][0]] - 0.04 if k + 1 < len(P["subs"]) else end
         subs.append((s0, min(nxt, end), text, key))
+    # ---- без обрывков (владелец 03.12: «в субтитрах лагает»): если во вставке скрыта больше половины фраз (повторяют крупный
+    # текст), убираем во вставке все субтитры — иначе мигают одиночные «в моде», «есть», «больше» ----
+    DEF = {"финал-клуб": ["ПИШИ", "в комментарии", "+", "ЗАКРЫТЫЙ КЛУБ", "В ТЕЛЕГРАМЕ", "TELEGRAM"], "финал-коммент": ["напиши", "в комментариях"]}
+    for s in full:
+        if s["tpl"] == "ваня" or s.get("no_subs"): continue
+        mine = [x for x in subs if s["t0"] - 0.1 <= x[0] < s["t1"] - 0.1]
+        shown = T._shown(s["prm"]) + DEF.get(s["tpl"], [])
+        hid = sum(1 for x in mine if T.repeats(x[2], shown))
+        if mine and hid * 2 > len(mine): s["no_subs"] = True
     def sub_at(t):
         for s0, s1, text, key in subs:
             if s0 <= t < s1: return text, key
