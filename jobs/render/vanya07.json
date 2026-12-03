@@ -1,0 +1,16 @@
+{
+ "montage": "episodes/vanya_07_arenda_ratio/montage.json",
+ "out": "dyadya_vanya07.mp4",
+ "media": [
+  {
+   "branch": "media/heygen-vanya07",
+   "path": "heygen.mp4",
+   "to": "data/media/vanya07/heygen.mp4"
+  },
+  {
+   "branch": "media/royal-47103030072",
+   "path": "samples/royal/vanya_pack1/keys.mp4",
+   "to": "data/media/vanya07/keys.mp4"
+  }
+ ]
+}

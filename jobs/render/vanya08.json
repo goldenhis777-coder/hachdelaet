@@ -1,0 +1,16 @@
+{
+ "montage": "episodes/vanya_08_bogatym/montage.json",
+ "out": "dyadya_vanya08.mp4",
+ "media": [
+  {
+   "branch": "media/heygen-vanya08",
+   "path": "heygen.mp4",
+   "to": "data/media/vanya08/heygen.mp4"
+  },
+  {
+   "branch": "media/royal-47103030072",
+   "path": "samples/royal/vanya_pack1/desk.mp4",
+   "to": "data/media/vanya08/desk.mp4"
+  }
+ ]
+}
