@@ -247,3 +247,9 @@
   нарезки чужих интервью, DTxnsLYDQJx — личная история про дочь + биржа, остальное — картинки/мемы/нарезки с YouTube). Выпуски:
   vanya_04_filmy, vanya_05_knigi_deti, vanya_06_tri_knigi, vanya_07_arenda_ratio, vanya_08_bogatym, vanya_09_krypto_hranenie,
   vanya_10_pravilo5 (DVEATITjbDG, правило 5 % Бена Феликса). 8-й — по решению владельца.
+- СБОРКА НА GITHUB (03.12): .github/workflows/render.yml — задания jobs/render/<slug>.json собираются параллельно (матрица, по
+  раннеру на ролик, ~8 мин на ролик, проверено на №3). HeyGen кладём в ветку media/heygen-<ep> (orphan, один файл), Veo — из
+  media/royal-*; в montage.json пути относительные data/media/<ep>/… Итог — ветка media/render-<slug>-<run>, уже без метаданных.
+  Пока идёт tts.yml/royal.yml — в main не пушить (их коммит результатов отклоняется, озвучку пришлось перезапускать).
+- Озвучки №4–10 готовы 03.12 (68,2 / 50,1 / 54,9 / 46,0 / 48,6 / 59,9 / 52,8 с), отправлены владельцу для HeyGen.
+

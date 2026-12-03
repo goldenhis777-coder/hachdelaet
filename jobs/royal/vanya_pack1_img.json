@@ -1,0 +1,96 @@
+{
+ "out_dir": "samples/royal/vanya_pack1",
+ "concurrency": 4,
+ "steps": [
+  {
+   "id": "v04_crash",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "2k",
+    "prompt": "Cinematic photorealistic vertical 9:16 film still. A chaotic bank trading floor during the 2008 financial crisis: stressed traders in shirts and ties holding their heads, red numbers glowing on many screens, papers on the floor, cold blue light, 35mm film look. Composition: subject in the upper two thirds, calmer darker area in the lower third. No text, no letters, no logos, no brand marks, no watermark."
+   }
+  },
+  {
+   "id": "v04_phone",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "2k",
+    "prompt": "Cinematic photorealistic vertical 9:16 film still. A young man in a hoodie in a dark bedroom at night, lit by his phone and a laptop showing a steep green rising stock chart (no readable text), excited face, energy drink can on the desk, 35mm film look. Composition: subject in the upper two thirds, calmer darker area in the lower third. No text, no letters, no logos, no brand marks, no watermark."
+   }
+  },
+  {
+   "id": "v04_truck",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "2k",
+    "prompt": "Cinematic photorealistic vertical 9:16 film still. A middle-aged man in a simple jacket stands next to an old pickup truck on an empty street of a small rust-belt American town in the morning, holding a single 100 dollar bill, determined look, 35mm film look. Composition: subject in the upper two thirds, calmer darker area in the lower third. No text, no letters, no logos, no brand marks, no watermark."
+   }
+  },
+  {
+   "id": "v05_kid",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "2k",
+    "prompt": "Cinematic photorealistic vertical 9:16 film still. A cozy evening living room: a 9-year-old boy and his father sit on a sofa reading a colourful children's book about money together, a pink piggy bank and a few coins on the table, warm lamp light, 35mm film look. Composition: subject in the upper two thirds, calmer darker area in the lower third. No text, no letters, no logos, no brand marks, no watermark."
+   }
+  },
+  {
+   "id": "v06_read",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "2k",
+    "prompt": "Cinematic photorealistic vertical 9:16 film still. A focused man in his thirties reads a thick book late at night in a dark home office with a single desk lamp, bookshelves behind, a notebook with handwritten notes next to him, 35mm film look. Composition: subject in the upper two thirds, calmer darker area in the lower third. No text, no letters, no logos, no brand marks, no watermark."
+   }
+  },
+  {
+   "id": "v07_keys",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "2k",
+    "prompt": "Cinematic photorealistic vertical 9:16 film still. A hand holding a set of new apartment keys in front of an empty bright modern apartment with large windows, city view, shallow depth of field, 35mm film look. Composition: subject in the upper two thirds, calmer darker area in the lower third. No text, no letters, no logos, no brand marks, no watermark."
+   }
+  },
+  {
+   "id": "v08_desk",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "2k",
+    "prompt": "Cinematic photorealistic vertical 9:16 film still. A young man at a kitchen table at night carefully writing a monthly budget in a notebook, a calculator, a laptop and a jar of coins nearby, serious but calm mood, warm lamp light, 35mm film look. Composition: subject in the upper two thirds, calmer darker area in the lower third. No text, no letters, no logos, no brand marks, no watermark."
+   }
+  },
+  {
+   "id": "v09_wallet_fig",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "2k",
+    "prompt": "Cinematic photorealistic vertical 9:16 film still. Product photo of a generic small black hardware crypto wallet device, the size of a USB flash drive, with a tiny screen and two buttons, no brand, held upright, isolated on a perfectly flat pure black background (#000000), soft studio light, the whole object visible with empty black space around it, centered. Composition: subject in the upper two thirds, calmer darker area in the lower third. No text, no letters, no logos, no brand marks, no watermark."
+   }
+  },
+  {
+   "id": "v09_hacker",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "2k",
+    "prompt": "Cinematic photorealistic vertical 9:16 film still. A dark room lit by multiple monitors with green code, a hooded figure from behind typing, an exchange-style price chart crashing in red on one screen (no readable text), tense mood, 35mm film look. Composition: subject in the upper two thirds, calmer darker area in the lower third. No text, no letters, no logos, no brand marks, no watermark."
+   }
+  },
+  {
+   "id": "v10_flat",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "2k",
+    "prompt": "Cinematic photorealistic vertical 9:16 film still. A young couple standing in an empty apartment they are viewing, looking around the living room with big windows, a real-estate agent holding a folder in the background, daylight, 35mm film look. Composition: subject in the upper two thirds, calmer darker area in the lower third. No text, no letters, no logos, no brand marks, no watermark."
+   }
+  }
+ ]
+}
