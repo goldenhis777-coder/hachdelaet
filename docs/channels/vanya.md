@@ -252,4 +252,9 @@
   media/royal-*; в montage.json пути относительные data/media/<ep>/… Итог — ветка media/render-<slug>-<run>, уже без метаданных.
   Пока идёт tts.yml/royal.yml — в main не пушить (их коммит результатов отклоняется, озвучку пришлось перезапускать).
 - Озвучки №4–10 готовы 03.12 (68,2 / 50,1 / 54,9 / 46,0 / 48,6 / 59,9 / 52,8 с), отправлены владельцу для HeyGen.
+- Пакет №4–10, вставки готовы 03.12: кадры samples/royal/vanya_pack1/, Veo — ветки media/royal-47103030072 + media/royal-47105233368
+  (flat). Разметка — episodes/vanya_*/montage.json (автосубтитры pipeline/vanya_mont/autosubs.py). Когда придёт HeyGen:
+  python3 pipeline/vanya_mont/ci_job.py episodes/<ep> <heygen.mp4> media/royal-47103030072,media/royal-47105233368 → push → render.yml.
+  ВАЖНО: после Veo-задания ставить "done": true сразу — иначе следующий royal-запуск перегенерирует клипы (03.12 так зря
+  перегенерились клипы №3).
 

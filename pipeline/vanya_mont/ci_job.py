@@ -29,9 +29,15 @@ def main():
         g("init", "-q"); g("checkout", "-q", "-b", br); g("add", "-f", "heygen.mp4")
         g("-c", "user.name=claude", "-c", "user.email=claude@local", "commit", "-qm", f"heygen {tag}"); g("remote", "add", "origin", url); g("push", "-q", "-f", "origin", br)
     media = [{"branch": br, "path": "heygen.mp4", "to": P["heygen"]}]
+    have = {}
+    for b in veo.split(","):                                           # несколько веток Veo через запятую — берём, где файл есть
+        subprocess.run(["git", "fetch", "-q", "origin", b], cwd=ROOT, check=True)
+        for f in subprocess.run(["git", "ls-tree", "-r", "--name-only", "FETCH_HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.split():
+            have.setdefault(os.path.basename(f), (b, f))
     for s in P["segs"]:
         if s.get("clip"):
-            media.append({"branch": veo, "path": "samples/royal/vanya_pack1/" + os.path.basename(s["clip"]), "to": s["clip"]})
+            b, f = have[os.path.basename(s["clip"])]
+            media.append({"branch": b, "path": f, "to": s["clip"]})
     job = {"montage": m, "out": f"dyadya_{tag}.mp4", "media": media}
     os.makedirs(os.path.join(ROOT, "jobs/render"), exist_ok=True)
     json.dump(job, open(os.path.join(ROOT, "jobs/render", tag + ".json"), "w"), ensure_ascii=False, indent=1)
