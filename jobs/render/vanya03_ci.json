@@ -1,0 +1,26 @@
+{
+ "montage": "episodes/vanya_03_indikatory/montage.json",
+ "out": "dyadya_vanya_03_ci.mp4",
+ "media": [
+  {
+   "branch": "media/heygen-vanya03",
+   "path": "heygen.mp4",
+   "to": "data/media/vanya03/heygen.mp4"
+  },
+  {
+   "branch": "media/royal-47084545380",
+   "path": "samples/royal/vanya03/bar_tips.mp4",
+   "to": "data/media/vanya03/bar_tips.mp4"
+  },
+  {
+   "branch": "media/royal-47084545380",
+   "path": "samples/royal/vanya03/skirts.mp4",
+   "to": "data/media/vanya03/skirts.mp4"
+  },
+  {
+   "branch": "media/royal-47084545380",
+   "path": "samples/royal/vanya03/taxi.mp4",
+   "to": "data/media/vanya03/taxi.mp4"
+  }
+ ]
+}

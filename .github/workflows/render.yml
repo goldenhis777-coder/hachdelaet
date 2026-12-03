@@ -1,0 +1,63 @@
+name: render
+# Сборка роликов «Дяди Вани» на раннерах GitHub — все задания параллельно (матрица), а не по очереди на одной машине.
+# Задание: jobs/render/<slug>.json
+#   {"montage": "episodes/<ep>/montage.json", "out": "<slug>.mp4",
+#    "media": [{"branch": "media/heygen-…", "path": "файл в ветке", "to": "локальный путь из montage.json"}, …],
+#    "done": true — больше не собирать}
+# Итог (уже без метаданных — assemble.py чистит сам) уходит в ветку media/render-<slug>-<run>; mp4 в git main не идут.
+on:
+  push:
+    paths: ["jobs/render/**"]
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.p.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import glob, json
+          js = [f for f in sorted(glob.glob("jobs/render/*.json")) if not json.load(open(f)).get("done")]
+          print("jobs=" + json.dumps(js))
+          PY
+  render:
+    needs: plan
+    if: needs.plan.outputs.jobs != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJson(needs.plan.outputs.jobs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null && pip install -q pillow numpy scipy
+      - name: Media from branches
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          j = json.load(open("${{ matrix.job }}"))
+          for m in j.get("media", []):
+              subprocess.run(["git", "fetch", "-q", "--depth", "1", "origin", m["branch"]], check=True)
+              os.makedirs(os.path.dirname(m["to"]) or ".", exist_ok=True)
+              with open(m["to"], "wb") as f: f.write(subprocess.run(["git", "show", "FETCH_HEAD:" + m["path"]], check=True, capture_output=True).stdout)
+              print("media:", m["to"], os.path.getsize(m["to"]))
+          PY
+      - name: Assemble
+        run: |
+          J="${{ matrix.job }}"; M=$(python3 -c "import json;print(json.load(open('$J'))['montage'])"); O=$(python3 -c "import json;print(json.load(open('$J'))['out'])")
+          mkdir -p out && python3 pipeline/vanya_mont/assemble.py "$M" "out/$O"
+          ls -la out
+      - name: Push result
+        run: |
+          J="${{ matrix.job }}"; S=$(basename "$J" .json); b="media/render-$S-${{ github.run_id }}"
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git checkout -q --orphan "$b"; git rm -rq --cached . >/dev/null
+          f=$(ls out/*.mp4 | grep -v '\.video\.mp4$'); git add -f $f && git commit -q -m "render $S" && git push -q origin "$b"
+          echo "::notice::$S → $b ($f)"

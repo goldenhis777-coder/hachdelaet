@@ -2,7 +2,7 @@
  "_": "Разметка монтажа №3 «По стриптизёршам видно кризис» (Дядя Ваня). w: [первое слово, слово следующего куска) по озвучке; всё, что не размечено, — Ваня. Концовка в общей озвучке (без outro).",
  "voice": "episodes/vanya_03_indikatory/audio/cut/voice.mp3",
  "words": "episodes/vanya_03_indikatory/audio/cut/result.json",
- "heygen": "/home/claude/w_ep3/heygen_cut.mp4",
+ "heygen": "data/media/vanya03/heygen.mp4",
  "host_offset": 0.8,
  "tail": 0.6,
  "segs": [
@@ -113,7 +113,7 @@
     41,
     55
    ],
-   "clip": "/home/claude/w_veo3/bar_tips.mp4",
+   "clip": "data/media/vanya03/bar_tips.mp4",
    "clip_t0": 0.4,
    "word_at": 48,
    "prm": {
@@ -188,7 +188,7 @@
     105,
     111
    ],
-   "clip": "/home/claude/w_veo3/skirts.mp4",
+   "clip": "data/media/vanya03/skirts.mp4",
    "clip_t0": 0.3,
    "word_at": 109,
    "prm": {
@@ -262,7 +262,7 @@
     166,
     175
    ],
-   "clip": "/home/claude/w_veo3/taxi.mp4",
+   "clip": "data/media/vanya03/taxi.mp4",
    "clip_t0": 0.4,
    "word_at": 172,
    "prm": {
