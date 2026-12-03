@@ -1,0 +1,26 @@
+{
+ "montage": "episodes/vanya_04_filmy/montage.json",
+ "out": "dyadya_vanya04.mp4",
+ "media": [
+  {
+   "branch": "media/heygen-vanya04",
+   "path": "heygen.mp4",
+   "to": "data/media/vanya04/heygen.mp4"
+  },
+  {
+   "branch": "media/royal-47103030072",
+   "path": "samples/royal/vanya_pack1/crash.mp4",
+   "to": "data/media/vanya04/crash.mp4"
+  },
+  {
+   "branch": "media/royal-47103030072",
+   "path": "samples/royal/vanya_pack1/phone.mp4",
+   "to": "data/media/vanya04/phone.mp4"
+  },
+  {
+   "branch": "media/royal-47103030072",
+   "path": "samples/royal/vanya_pack1/truck.mp4",
+   "to": "data/media/vanya04/truck.mp4"
+  }
+ ]
+}
