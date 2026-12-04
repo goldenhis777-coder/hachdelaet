@@ -97,19 +97,22 @@ _STOP = {"a", "an", "the", "of", "on", "in", "into", "with", "and", "dark", "moo
          "closeup", "shot", "slow", "motion", "view", "his", "her", "at", "to", "from", "for", "by"}
 
 
-def get_slow(url, tries=3):
-    """Mixkit режет частые запросы — пауза между ними и повтор с ожиданием."""
+def get_slow(url, tries=4):
+    """Mixkit режет частые запросы (429) — пауза между запросами, при 429 ждём Retry-After или 45–90 с."""
     import time
+    time.sleep(1.5)
     for k in range(tries):
-        time.sleep(0.8 + 2.5 * k)
         try:
             return get(url).decode("utf-8", "ignore")
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 return None
-            print(f"::warning::mixkit {e.code} {url}")
+            wait = int(e.headers.get("Retry-After") or 0) or 45 * (k + 1)
+            print(f"::warning::mixkit {e.code} {url} — жду {wait} с")
+            time.sleep(min(wait, 120))
         except Exception as e:
             print(f"::warning::mixkit {type(e).__name__} {url}")
+            time.sleep(5)
     return None
 
 
