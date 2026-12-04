@@ -266,7 +266,13 @@ def pick(job, out):
                 except Exception as e:
                     print("miss", u, type(e).__name__)
             if os.path.exists(dst):
-                picked[f"{item['id']}"] = {**c, "file": os.path.basename(dst)}
+                # облегчить: первые 15 с, до 1920 по ширине, без звука — иначе GitHub не примет файлы >100 МБ
+                tmp = dst + ".tmp.mp4"
+                subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", dst, "-t", "15", "-vf", "scale='min(1920,iw)':-2",
+                                "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-pix_fmt", "yuv420p", "-an", tmp])
+                if os.path.exists(tmp) and os.path.getsize(tmp) > 10000:
+                    os.replace(tmp, dst)
+                picked.setdefault(item["id"], {})[key] = {**c, "file": os.path.basename(dst)}
                 print(f"::notice::{dst} ({os.path.getsize(dst) // 1024} КБ)")
     json.dump(picked, open(f"{out}/picked.json", "w"), ensure_ascii=False, indent=1)
 
