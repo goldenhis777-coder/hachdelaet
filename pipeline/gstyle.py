@@ -486,15 +486,6 @@ class Edit:
         else:
             f = broll if (s[0] == "broll" and broll is not None) else self._host_frame(host_wide, s[3] if s[0] == "host" else "wide")
             g = grade(f, sat=0.92 if s[0] == "broll" else 0.9)
-        # вспышка-переход: 2 кадра пересвета, затем 3 кадра «садится» экспозиция
-        for tf in self.flashes:
-            k = round((t - tf) * FPS)
-            if k == -1:
-                g = g * 0.35 + FLASH * 0.65
-            elif k == 0:
-                g = g * 0.1 + FLASH * 0.9
-            elif 1 <= k <= 3:
-                g = g * [1.55, 1.3, 1.12][k - 1]
         img = Image.fromarray(g.clip(0, 255).astype(np.uint8)).convert("RGBA")
         sh = [o for o in self.ovs if not getattr(o, "full", False) and o.t0 <= t < o.t1 and getattr(o, "shade", None)]
         for o in sh:   # притемнение фона под графикой (книжный шкаф), появляется вместе с ней
@@ -506,7 +497,17 @@ class Edit:
             for pc in o.pieces(t):
                 if pc:
                     img.alpha_composite(pc[0], (max(0, pc[1]), max(0, pc[2])))
-        return np.array(img.convert("RGB"))
+        g = np.array(img.convert("RGB")).astype(np.float32)
+        # вспышка-переход (поверх всего, и графики тоже): 2 кадра пересвета, затем 3 кадра «садится» экспозиция
+        for tf in self.flashes:
+            k = round((t - tf) * FPS)
+            if k == -1:
+                g = g * 0.35 + FLASH * 0.65
+            elif k == 0:
+                g = g * 0.1 + FLASH * 0.9
+            elif 1 <= k <= 3:
+                g = g * [1.55, 1.3, 1.12][k - 1]
+        return g.clip(0, 255).astype(np.uint8)
 
     def still(self, t, path):
         Image.fromarray(self.frames([t])[0]).save(path, quality=90)
