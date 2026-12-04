@@ -1449,9 +1449,9 @@
     "picture_paused": false
    },
    {
-    "api_name": "gpt-image-2",
-    "model_id": "gpt-image-2",
-    "display_name": "GPT Image 2",
+    "api_name": "gpt-image-2.6-sunburst",
+    "model_id": "gpt-image-2.6-sunburst",
+    "display_name": "GPT Image 2.6 Sunburst",
     "maker": "OpenAI",
     "family": null,
     "media_type": "image",
@@ -1502,9 +1502,9 @@
     "picture_paused": false
    },
    {
-    "api_name": "gpt-image-2",
-    "model_id": "gpt-image-2-4k",
-    "display_name": "GPT Image 2 4K",
+    "api_name": "gpt-image-2.6-sunburst",
+    "model_id": "gpt-image-2.6-sunburst-4k",
+    "display_name": "GPT Image 2.6 Sunburst 4K",
     "maker": "OpenAI",
     "family": null,
     "media_type": "image",
@@ -1555,9 +1555,9 @@
     "picture_paused": false
    },
    {
-    "api_name": "gpt-image-2.5",
-    "model_id": "gpt-image-2.5",
-    "display_name": "GPT Image 2.5",
+    "api_name": "gpt-image-2.6-flare",
+    "model_id": "gpt-image-2.6-flare",
+    "display_name": "GPT Image 2.6 Flare",
     "maker": "OpenAI",
     "family": null,
     "media_type": "image",
@@ -1608,9 +1608,9 @@
     "picture_paused": false
    },
    {
-    "api_name": "gpt-image-2.5",
-    "model_id": "gpt-image-2.5-4k",
-    "display_name": "GPT Image 2.5 4K",
+    "api_name": "gpt-image-2.6-flare",
+    "model_id": "gpt-image-2.6-flare-4k",
+    "display_name": "GPT Image 2.6 Flare 4K",
     "maker": "OpenAI",
     "family": null,
     "media_type": "image",
@@ -3394,28 +3394,28 @@
     "resolution": "2k"
    },
    {
-    "model": "gpt-image-2",
+    "model": "gpt-image-2.6-sunburst",
     "cost_usd_cents": 3,
     "cost_usd": "$0.03",
     "media_type": "image",
     "resolution": "auto"
    },
    {
-    "model": "gpt-image-2",
+    "model": "gpt-image-2.6-sunburst",
     "cost_usd_cents": 6,
     "cost_usd": "$0.06",
     "media_type": "image",
     "resolution": "4k"
    },
    {
-    "model": "gpt-image-2.5",
+    "model": "gpt-image-2.6-flare",
     "cost_usd_cents": 3,
     "cost_usd": "$0.03",
     "media_type": "image",
     "resolution": "auto"
    },
    {
-    "model": "gpt-image-2.5",
+    "model": "gpt-image-2.6-flare",
     "cost_usd_cents": 6,
     "cost_usd": "$0.06",
     "media_type": "image",
