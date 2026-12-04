@@ -1,0 +1,45 @@
+{
+ "out_dir": "samples/royal/bobr_host_169",
+ "concurrency": 3,
+ "steps": [
+  {
+   "id": "h1_hands_folded",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/vanya_host/center.jpg",
+     "samples/images/vanya_host/vertical.jpg"
+    ],
+    "prompt": "Keep this exact man and his identity from the reference photos: the same face, thick wavy dark-brown hair swept up and back, thin neat mustache and short pointed goatee with light stubble, the same olive-green tinted rectangular metal-frame aviator sunglasses (light tint, his eyes visible through the lenses), the same black chunky ribbed crew-neck knit sweater, the same calm sly confident character. New photo, horizontal 16:9 frame. He sits UPRIGHT and straight at a wooden table, exactly in the horizontal center of the frame, back straight, shoulders level and relaxed, body square to the camera, not leaning forward, not slouching, head straight (not tilted), looking straight into the camera lens, calm confident expression with a subtle half-smile, lips closed. His forearms rest on the table, hands loosely folded together in front of him at the center. Medium shot from the waist up, head in the upper third, some space above the head. Background: a dark cozy home office / library at night. On the right side, a tall dark-wood bookcase full of books with colorful spines, softly out of focus. On the left, a low bookshelf with a row of books and on it a glowing red-orange mushroom-shaped table lamp that casts a warm orange glow on the dark brown wall behind him; a soft diagonal beam of warm light on the wall. In the foreground, the edge of a light warm oak wooden table runs across the bottom of the frame. Real camera photo, 35mm lens, shallow depth of field, background softly blurred, moody warm low-key lighting with a soft key light on his face, natural skin texture, realistic hair and knit. Photorealistic, not an illustration, no plastic AI skin. No microphone in front of him. No text, no letters, no logos, no watermark."
+   }
+  },
+  {
+   "id": "h2_hands_apart",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/vanya_host/center.jpg",
+     "samples/images/vanya_host/vertical.jpg"
+    ],
+    "prompt": "Keep this exact man and his identity from the reference photos: the same face, thick wavy dark-brown hair swept up and back, thin neat mustache and short pointed goatee with light stubble, the same olive-green tinted rectangular metal-frame aviator sunglasses (light tint, his eyes visible through the lenses), the same black chunky ribbed crew-neck knit sweater, the same calm sly confident character. New photo, horizontal 16:9 frame. He sits UPRIGHT and straight at a wooden table, exactly in the horizontal center of the frame, back straight, shoulders level and relaxed, body square to the camera, not leaning forward, not slouching, head straight (not tilted), looking straight into the camera lens, calm confident expression with a subtle half-smile, lips closed. His forearms rest calmly on the table, hands relaxed and slightly apart, palms down. Medium shot from the waist up, head in the upper third, some space above the head. Background: a dark cozy home office / library at night. On the right side, a tall dark-wood bookcase full of books with colorful spines, softly out of focus. On the left, a low bookshelf with a row of books and on it a glowing red-orange mushroom-shaped table lamp that casts a warm orange glow on the dark brown wall behind him; a soft diagonal beam of warm light on the wall. In the foreground, the edge of a light warm oak wooden table runs across the bottom of the frame. Real camera photo, 35mm lens, shallow depth of field, background softly blurred, moody warm low-key lighting with a soft key light on his face, natural skin texture, realistic hair and knit. Photorealistic, not an illustration, no plastic AI skin. No microphone in front of him. No text, no letters, no logos, no watermark."
+   }
+  },
+  {
+   "id": "h3_wider",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/vanya_host/center.jpg",
+     "samples/images/vanya_host/vertical.jpg"
+    ],
+    "prompt": "Keep this exact man and his identity from the reference photos: the same face, thick wavy dark-brown hair swept up and back, thin neat mustache and short pointed goatee with light stubble, the same olive-green tinted rectangular metal-frame aviator sunglasses (light tint, his eyes visible through the lenses), the same black chunky ribbed crew-neck knit sweater, the same calm sly confident character. New photo, horizontal 16:9 frame. He sits UPRIGHT and straight at a wooden table, exactly in the horizontal center of the frame, back straight, shoulders level and relaxed, body square to the camera, not leaning forward, not slouching, head straight (not tilted), looking straight into the camera lens, calm confident expression with a subtle half-smile, lips closed. His hands rest calmly on the table, loosely folded. Slightly wider medium shot: more of the room visible on both sides, head in the upper third. Background: a dark cozy home office / library at night. On the right side, a tall dark-wood bookcase full of books with colorful spines, softly out of focus. On the left, a low bookshelf with a row of books and on it a glowing red-orange mushroom-shaped table lamp that casts a warm orange glow on the dark brown wall behind him; a soft diagonal beam of warm light on the wall. In the foreground, the edge of a light warm oak wooden table runs across the bottom of the frame. Real camera photo, 35mm lens, shallow depth of field, background softly blurred, moody warm low-key lighting with a soft key light on his face, natural skin texture, realistic hair and knit. Photorealistic, not an illustration, no plastic AI skin. No microphone in front of him. No text, no letters, no logos, no watermark."
+   }
+  }
+ ]
+}
