@@ -160,17 +160,21 @@ def run_groups(ep_dir, lines, ov, settings, tid):
     """voice.json: "groups": [[первая, последняя реплика], ...] — каждая группа (глава) озвучивается одним заказом.
     Результат: audio/groups/NN/{voice.mp3, result.json, meta.json}; на реплики делит pipeline/group_mix.py."""
     root = os.path.join(ep_dir, "audio", "groups"); os.makedirs(root, exist_ok=True)
-    keep, pending = set(), []
+    keep, pending, done = set(), [], []
+    max_inflight = int(ov.get("max_inflight", 2))   # у Lumean лимит одновременных заказов — больше 2 сразу не ставим
     for gi, (a, b) in enumerate(ov["groups"]):
         text = " ".join(l[2:].strip() for l in lines[a:b + 1])
         d = os.path.join(root, f"{gi:02d}"); keep.add(os.path.basename(d))
         h = hashlib.sha256((text + json.dumps(settings, sort_keys=True)).encode()).hexdigest()
         mp = os.path.join(d, "meta.json")
         if os.path.exists(mp) and json.load(open(mp)).get("hash") == h: continue
+        while len(pending) >= max_inflight:              # дождаться готовности старого заказа, потом ставить новый
+            item = pending.pop(0); item = item + (wait(item[2]),); done.append(item)
         _, o = call("POST", "/orders", {"template_id": tid, "input_text": text, "name": f"{os.path.basename(ep_dir)}-g{gi:02d}"})
         pending.append((d, h, o["data"]["id"], text, a, b)); print("order group", gi, o["data"]["id"], flush=True)
-    for d, h, oid, text, a, b in pending:
-        r = wait(oid); os.makedirs(d, exist_ok=True)
+    done += [p + (wait(p[2]),) for p in pending]
+    for d, h, oid, text, a, b, r in done:
+        os.makedirs(d, exist_ok=True)
         res = r.get("result") or {}
         for p in (res.get("files") or []): download(p, os.path.join(d, "voice" + os.path.splitext(p)[1]))
         for p in (res.get("service_files") or []):
