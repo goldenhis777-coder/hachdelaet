@@ -31,7 +31,7 @@ jobs:
         if: always()
         run: |
           git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
-          git add samples/broll 2>/dev/null && git commit -q -m "broll: кандидаты" || echo nothing
+          git add samples/broll data/ext/mixkit_licenses.json 2>/dev/null; git commit -q -m "broll: кандидаты" || echo nothing
           git pull -q --rebase && git push -q
       - name: Push clips to a branch (mp4 в .gitignore)
         if: always()

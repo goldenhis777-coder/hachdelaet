@@ -1,8 +1,9 @@
 """Подбор b-roll со стоков под фразы сценария (Pexels, Pixabay, Mixkit) — для монтажа в стиле образца.
 
 jobs/broll/<name>.json:
-  {"out": "samples/broll/<name>", "per_query": 3, "max_per_item": 9,
+  {"out": "samples/broll/<name>", "per_query": 3, "max_per_item": 9, "sources": ["pexels", "pixabay", "mixkit"],
    "items": [{"id": "h01", "phrase": "фраза сценария", "queries": ["hand putting cash into envelope", "..."],
+              "mixkit": ["money", "envelope"],   # необязательно: теги Mixkit (иначе — из слов запросов)
               "pick": "pexels:123456"}]}
 
 Без "pick" — поиск: для каждой фразы собирает кандидатов (по каждому запросу — по per_query с каждого стока),
@@ -23,6 +24,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -89,42 +91,66 @@ def pixabay(q, n):
     return out
 
 
-_mixkit_lic = {}
+MIXKIT_CACHE = "data/ext/mixkit_licenses.json"
+_mixkit_lic = json.load(open(MIXKIT_CACHE)) if os.path.exists(MIXKIT_CACHE) else {}
+_STOP = {"a", "an", "the", "of", "on", "in", "into", "with", "and", "dark", "moody", "cinematic", "night", "close", "up",
+         "closeup", "shot", "slow", "motion", "view", "his", "her", "at", "to", "from", "for", "by"}
 
 
-def mixkit(q, n):
-    """Mixkit без API: страница поиска по тегу. Берём только клипы с Free License."""
-    words = [w for w in re.sub(r"[^a-z0-9 ]", " ", q.lower()).split() if w not in {"a", "an", "the", "of", "on", "in", "into", "with", "and", "dark"}]
+def get_slow(url, tries=3):
+    """Mixkit режет частые запросы — пауза между ними и повтор с ожиданием."""
+    import time
+    for k in range(tries):
+        time.sleep(0.8 + 2.5 * k)
+        try:
+            return get(url).decode("utf-8", "ignore")
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+            print(f"::warning::mixkit {e.code} {url}")
+        except Exception as e:
+            print(f"::warning::mixkit {type(e).__name__} {url}")
+    return None
+
+
+def mixkit_tags(q):
+    w = [x for x in re.sub(r"[^a-z0-9 ]", " ", q.lower()).split() if x not in _STOP]
+    return list(dict.fromkeys(["-".join(w[:3]), "-".join(w[:2])] + ["-".join(w[i:i + 2]) for i in range(1, len(w) - 1)] + w))
+
+
+def mixkit(q, n, tags=None):
+    """Mixkit без API: страницы тегов /free-stock-video/<тег>/. Берём только клипы с Mixkit Stock Video Free License
+    (клипы с Mixkit Restricted License — только для личного, в монетизированный ролик нельзя). Лицензии кэшируются."""
     out, seen = [], set()
-    for slug in dict.fromkeys(["-".join(words[:2])] + words[:3]):
+    for slug in (tags or mixkit_tags(q)):
         if not slug or len(out) >= n:
             continue
-        try:
-            page = get(f"https://mixkit.co/free-stock-video/{slug}/").decode("utf-8", "ignore")
-        except Exception:
+        page = get_slow(f"https://mixkit.co/free-stock-video/{slug}/")
+        if not page:
             continue
         for m in re.finditer(r'href="(/free-stock-video/[a-z0-9-]+-(\d+)/)"', page):
             path, vid = m.group(1), m.group(2)
             if vid in seen:
                 continue
             seen.add(vid)
-            lic = _mixkit_lic.get(vid)
-            if lic is None:
-                try:
-                    item = get("https://mixkit.co" + path).decode("utf-8", "ignore")
-                    lic = "restricted" if re.search(r"Restricted\s+License", item, re.I) else "free"
-                    t = re.search(r"<title>(.*?)</title>", item, re.S)
-                    _mixkit_lic[vid + ":t"] = html.unescape(t.group(1).split("|")[0].strip()) if t else ""
-                except Exception:
-                    lic = "unknown"
-                _mixkit_lic[vid] = lic
-            if lic != "free":
+            info = _mixkit_lic.get(vid)
+            if info is None:
+                item = get_slow("https://mixkit.co" + path)
+                if item is None:
+                    continue
+                lic = "free" if re.search(r"Stock Video Free License", item) and not re.search(r"Mixkit Restricted License", item) else "restricted"
+                t = re.search(r"<title>(.*?)</title>", item, re.S)
+                info = {"lic": lic, "title": html.unescape(t.group(1).split("|")[0].strip()) if t else ""}
+                _mixkit_lic[vid] = info
+                os.makedirs(os.path.dirname(MIXKIT_CACHE), exist_ok=True)
+                json.dump(_mixkit_lic, open(MIXKIT_CACHE, "w"), ensure_ascii=False, indent=0)
+            if info["lic"] != "free":
                 continue
             base = f"https://assets.mixkit.co/videos/{vid}/{vid}"
             out.append({"src": "mixkit", "vid": vid, "page": "https://mixkit.co" + path, "dur": None,
                         "w": None, "h": None, "preview": base + "-360.mp4", "hd": base + "-1080.mp4",
-                        "hd_alt": [base + "-720.mp4"], "author": "Mixkit", "license": "Mixkit Free License",
-                        "title": _mixkit_lic.get(vid + ":t", "")})
+                        "hd_alt": [base + "-720.mp4"], "author": "Mixkit", "license": "Mixkit Stock Video Free License",
+                        "title": info.get("title", ""), "tag": slug})
             if len(out) >= n:
                 break
     return out
@@ -177,8 +203,10 @@ def search(job, out):
         cands, seen = [], set()
         for q in item["queries"]:
             for s in srcs:
+                if s == "mixkit" and item.get("mixkit") and q != item["queries"][0]:
+                    continue  # свои теги Mixkit задаются один раз на фразу
                 try:
-                    res = SOURCES[s](q, per_q)
+                    res = mixkit(q, per_q * 2, item.get("mixkit")) if s == "mixkit" else SOURCES[s](q, per_q)
                 except Exception as e:
                     print(f"::warning::{s} «{q}»: {type(e).__name__} {e}")
                     res = []
@@ -194,7 +222,12 @@ def search(job, out):
             for c in cands:
                 p = f"{td}/{c['src']}_{c['vid']}.mp4"
                 try:
-                    open(p, "wb").write(get(c["preview"], timeout=60))
+                    for u in [c["preview"]] + c.get("hd_alt", []):
+                        try:
+                            open(p, "wb").write(get(u, timeout=60))
+                            break
+                        except Exception:
+                            continue
                     dur, ims = probe_frames(p)
                     c["dur"] = c.get("dur") or round(dur, 1)
                     c["_frames"] = ims
