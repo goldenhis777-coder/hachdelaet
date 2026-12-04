@@ -18,7 +18,12 @@ def call(method, path, body=None, query=None, retries=6):
     if query:
         url += "?" + urllib.parse.urlencode({k: v for k, v in query.items() if v is not None})
     data = json.dumps(body).encode() if body is not None else None
-    for attempt in range(retries):
+    busy_until = time.time() + 25 * 60   # «concurrency_limit_exceeded» — ждём, пока освободятся прошлые заказы, до 25 мин
+    attempt = -1
+    while True:
+        attempt += 1
+        if attempt >= retries:
+            break
         req = urllib.request.Request(url, data=data, method=method, headers={
             "X-API-KEY": _key(), "Accept": "application/json",
             "Content-Type": "application/json", "X-Locale": "ru", "X-Timezone": "Europe/London"})
@@ -36,6 +41,8 @@ def call(method, path, body=None, query=None, retries=6):
                 if reason in ("ip_banned", "token_quota_exceeded"):
                     raise ApiError(f"429 {reason}: {payload}")
                 wait = int(e.headers.get("Retry-After") or 10)
+                if reason == "concurrency_limit_exceeded" and time.time() < busy_until:
+                    attempt -= 1   # не тратим попытки, пока заказы впереди доделываются
                 print(f"429 ({reason}), waiting {wait}s"); time.sleep(min(wait, 120)); continue
             if e.code in (502, 503, 504) and attempt < retries - 1:
                 time.sleep(10 * (attempt + 1)); continue
