@@ -1,0 +1,3 @@
+{"text_file": "episodes/bobr_test_5veshchey/dialogue.txt", "out": "episodes/bobr_test_5veshchey/audio/free",
+ "gemini_voices": ["Charon", "Orus"], "edge_voices": ["ru-RU-DmitryNeural"],
+ "style": "Прочитай по-русски спокойным уверенным мужским голосом, как автор YouTube-канала про деньги разговаривает со зрителем: живо, по-человечески, с лёгкой иронией, без дикторского пафоса, в естественном темпе, с паузами на тире."}
