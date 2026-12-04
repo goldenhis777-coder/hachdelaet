@@ -1,0 +1,117 @@
+{
+ "out": "samples/broll/bobr_test_5veshchey",
+ "per_query": 3,
+ "max_per_item": 9,
+ "why": "проба монтажа «5 вещей» (первые 2 мин), 04.12.2026",
+ "items": [
+  {
+   "id": "b01",
+   "phrase": "Купить машину поновее, чтобы во дворе заметили?",
+   "queries": [
+    "luxury car night city",
+    "new sports car parked",
+    "car driving at night"
+   ],
+   "mixkit": [
+    "luxury-car",
+    "sports-car",
+    "car"
+   ]
+  },
+  {
+   "id": "b02",
+   "phrase": "Часы, которые видно из-под рукава?",
+   "queries": [
+    "luxury watch on wrist",
+    "man adjusting wrist watch suit"
+   ],
+   "mixkit": [
+    "watch",
+    "wristwatch",
+    "luxury"
+   ]
+  },
+  {
+   "id": "b03",
+   "phrase": "Слетать туда, где коктейль стоит как ваш обед за неделю?",
+   "queries": [
+    "cocktail at beach resort",
+    "tropical pool cocktail",
+    "luxury resort ocean"
+   ],
+   "mixkit": [
+    "cocktail",
+    "beach",
+    "resort"
+   ]
+  },
+  {
+   "id": "b04",
+   "phrase": "В голове у людей начинается такой цирк",
+   "queries": [
+    "shopping bags spending money",
+    "credit card shopping mall"
+   ],
+   "mixkit": [
+    "shopping",
+    "shopping-bags",
+    "credit-card"
+   ]
+  },
+  {
+   "id": "b05",
+   "phrase": "Знакомые говорят: ты как-то не так живёшь",
+   "queries": [
+    "friends talking at dinner table",
+    "people discussing at restaurant"
+   ],
+   "mixkit": [
+    "friends",
+    "dinner",
+    "restaurant"
+   ]
+  },
+  {
+   "id": "b06",
+   "phrase": "Не тратишь. Экономишь там, где можно не экономить.",
+   "queries": [
+    "counting coins hand",
+    "piggy bank coins",
+    "saving money wallet"
+   ],
+   "mixkit": [
+    "coins",
+    "piggy-bank",
+    "wallet"
+   ]
+  },
+  {
+   "id": "b07",
+   "phrase": "Одни строят, считают, пробуют, ошибаются и пробуют снова",
+   "queries": [
+    "entrepreneur working late laptop night",
+    "team brainstorming whiteboard",
+    "man writing plan notebook"
+   ],
+   "mixkit": [
+    "entrepreneur",
+    "laptop",
+    "whiteboard"
+   ]
+  },
+  {
+   "id": "b08",
+   "phrase": "А другие живут от пятницы до пятницы",
+   "queries": [
+    "bored office worker",
+    "man lying on couch watching tv",
+    "tired worker clock"
+   ],
+   "mixkit": [
+    "bored",
+    "couch",
+    "office"
+   ]
+  }
+ ]
+}
