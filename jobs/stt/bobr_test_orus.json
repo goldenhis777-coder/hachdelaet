@@ -1,2 +1,2 @@
 {"lang": "ru", "model": "large-v3",
- "files": [{"in": "episodes/bobr_test_5veshchey/audio/free/gemini_Orus.mp3", "out": "episodes/bobr_test_5veshchey/audio/free/orus_words"}]}
+ "files": [{"in": "episodes/bobr_test_5veshchey/audio/free/gemini_Orus.mp3", "out": "samples/stt/bobr_test_orus"}]}
