@@ -1,0 +1,41 @@
+name: broll
+# Подбор b-roll со стоков (Pexels, Pixabay, Mixkit) под фразы сценария: jobs/broll/*.json → samples/broll/<name>/
+# (листы кандидатов sheet_<id>.jpg + candidates.json; выбранные клипы — в ветку media/broll-<run>). См. pipeline/broll.py.
+on:
+  push:
+    paths: ["jobs/broll/**"]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: broll, cancel-in-progress: false }
+jobs:
+  broll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          which ffmpeg || (sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y ffmpeg >/dev/null)
+          python3 -m pip install -q pillow
+          [ -n "$PEXELS_API_KEY" ] && echo "Pexels: ключ есть" || echo "::warning::нет PEXELS_API_KEY — Pexels пропускается"
+          [ -n "$PIXABAY_API_KEY" ] && echo "Pixabay: ключ есть" || echo "::warning::нет PIXABAY_API_KEY — Pixabay пропускается"
+        env:
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+      - name: Search / pick
+        env:
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+        run: python3 pipeline/broll.py jobs/broll/*.json
+      - name: Commit sheets
+        if: always()
+        run: |
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add samples/broll 2>/dev/null && git commit -q -m "broll: кандидаты" || echo nothing
+          git pull -q --rebase && git push -q
+      - name: Push clips to a branch (mp4 в .gitignore)
+        if: always()
+        run: |
+          shopt -s globstar nullglob; f=(samples/broll/**/clips/*.mp4); [ ${#f[@]} -gt 0 ] || exit 0
+          b=media/broll-${{ github.run_id }}; git checkout -q --orphan "$b"; git rm -rq --cached . >/dev/null; git add -f "${f[@]}"; git commit -q -m "broll clips"
+          git push -q origin "$b"; echo "::notice::clips → $b (${#f[@]} шт.)"

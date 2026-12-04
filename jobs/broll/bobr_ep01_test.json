@@ -1,0 +1,16 @@
+{"out": "samples/broll/bobr_ep01_test", "per_query": 3, "max_per_item": 8,
+ "why": "проба подбора b-roll для «Год жизни» (глава 0), 04.12.2026",
+ "items": [
+  {"id": "h01", "phrase": "Понедельник, девять сорок утра. Телефон вибрирует: «Зайди ко мне в десять».",
+   "queries": ["phone vibrating on desk", "smartphone notification office morning", "man looking at phone worried"]},
+  {"id": "h02", "phrase": "Ты идёшь по коридору и уже всё понимаешь.",
+   "queries": ["man walking office corridor", "walking hallway office back view"]},
+  {"id": "h03", "phrase": "Сокращение. Ничего личного.",
+   "queries": ["office worker packing box", "fired employee leaving office", "empty office desk"]},
+  {"id": "h04", "phrase": "Сколько я продержусь? Месяц? Две недели?",
+   "queries": ["calendar pages", "worried man night", "clock ticking"]},
+  {"id": "h05", "phrase": "До первого платежа по кредитке?",
+   "queries": ["credit card payment", "paying with credit card", "bills on table"]},
+  {"id": "h06", "phrase": "Денег на счету — на пару недель.",
+   "queries": ["counting money hands", "empty wallet", "banknotes on table"]}
+ ]}
