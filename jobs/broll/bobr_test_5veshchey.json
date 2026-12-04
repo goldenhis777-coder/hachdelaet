@@ -16,6 +16,11 @@
     "luxury-car",
     "sports-car",
     "car"
+   ],
+   "pick": [
+    "mixkit:74",
+    "mixkit:53",
+    "mixkit:65"
    ]
   },
   {
@@ -29,6 +34,10 @@
     "watch",
     "wristwatch",
     "luxury"
+   ],
+   "pick": [
+    "mixkit:3672",
+    "mixkit:39779"
    ]
   },
   {
@@ -43,6 +52,10 @@
     "cocktail",
     "beach",
     "resort"
+   ],
+   "pick": [
+    "mixkit:4416",
+    "mixkit:40478"
    ]
   },
   {
@@ -69,6 +82,9 @@
     "friends",
     "dinner",
     "restaurant"
+   ],
+   "pick": [
+    "mixkit:41813"
    ]
   },
   {
@@ -83,6 +99,9 @@
     "coins",
     "piggy-bank",
     "wallet"
+   ],
+   "pick": [
+    "mixkit:18263"
    ]
   },
   {
@@ -97,6 +116,11 @@
     "entrepreneur",
     "laptop",
     "whiteboard"
+   ],
+   "pick": [
+    "mixkit:41198",
+    "mixkit:42641",
+    "mixkit:42666"
    ]
   },
   {
@@ -111,6 +135,10 @@
     "bored",
     "couch",
     "office"
+   ],
+   "pick": [
+    "mixkit:4607",
+    "mixkit:4548"
    ]
   }
  ]
