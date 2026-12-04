@@ -83,8 +83,8 @@ def text_img(text, f, fill=CREAM, spacing=0, shadow=True):
 
 def label_img(text):
     """Маленькая подпись капсом с разрядкой и тире впереди: «— КТО РЯДОМ»."""
-    f = font("Medium", 17)
-    t = text_img(text.upper(), f, DIM, spacing=3.2, shadow=False)
+    f = font("Medium", 20)
+    t = text_img(text.upper(), f, DIM, spacing=3.4, shadow=False)
     im = Image.new("RGBA", (t.width + 46, t.height), (0, 0, 0, 0))
     ImageDraw.Draw(im).line([(2, t.height // 2 + 1), (34, t.height // 2 + 1)], fill=DIM, width=2)
     im.alpha_composite(t, (42, 0))
@@ -163,7 +163,7 @@ class Counter(Overlay):
 class List(Overlay):
     """Список с подписью: пункты появляются на словах; strike — время зачёркивания; check — галочка."""
 
-    def __init__(self, t0, t1, label, items, x=1240, y=200, size=32, panel=False, check=True, gap=56):
+    def __init__(self, t0, t1, label, items, x=1240, y=200, size=38, panel=False, check=True, gap=62):
         self.t0, self.t1, self.items, self.x, self.y, self.size, self.panel, self.check, self.gap = t0, t1, items, x, y, size, panel, check, gap
         self.lab = label_img(label) if label else None
         self.sfx = []
@@ -221,7 +221,7 @@ class Quote(Overlay):
 class Card(Overlay):
     """Стеклянная карточка: подпись + строки (строка: (текст, время, жирная?))."""
 
-    def __init__(self, t0, t1, label, rows, x=1230, y=260, w=560, size=34):
+    def __init__(self, t0, t1, label, rows, x=1230, y=260, w=560, size=38):
         self.t0, self.t1, self.label, self.rows, self.x, self.y, self.w, self.size = t0, t1, label, rows, x, y, w, size
         self.sfx = []
 
@@ -367,7 +367,7 @@ class Reader:
         vf = f"scale={self.w}:{self.h}:force_original_aspect_ratio=increase,crop={self.w}:{self.h},fps={FPS}"
         cmd = ["ffmpeg", "-v", "error", "-ss", f"{start:.3f}", "-i", path] + (["-t", f"{dur:.3f}"] if dur else []) + \
               ["-vf", vf, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
-        self.p = subprocess.Popen(cmd, stdout=subprocess.PIPE)
+        self.p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
         self.last = np.zeros((self.h, self.w, 3), np.float32)
 
     def next(self):
@@ -389,15 +389,15 @@ def crop_close(f, fx=0.5, fy=0.33, z=1.55, place=(0.40, 0.36)):
 
 # ---------- монтаж ----------
 class Edit:
-    def __init__(self, audio, host, words=None, face=(0.5, 0.33)):
-        self.audio, self.hostsrc, self.face = audio, host, face
+    def __init__(self, audio, host, words=None, face=(0.5, 0.33), words_offset=0.0):
+        self.audio, self.hostsrc, self.face, self.woff = audio, host, face, words_offset
         self.dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", audio],
                                         capture_output=True, text=True).stdout)
         self.segs, self.ovs, self.flashes, self.sfx = [], [], [], []
         self.words = []
         if words and os.path.exists(words):
             for s in json.load(open(words))["segments"]:
-                self.words += s["words"]
+                self.words += [{**x, "s": x["s"] + words_offset, "e": x["e"] + words_offset} for x in s["words"]]
 
     def w(self, word, k=1, end=False):
         """Время k-го вхождения слова (начало слова, по расшифровке)."""
@@ -409,6 +409,23 @@ class Edit:
                 if n == k:
                     return x["e"] if end else x["s"]
         raise KeyError(f"нет слова «{word}» №{k}")
+
+    def after(self, word, t, end=False):
+        """Первое вхождение слова, начинающееся не раньше t."""
+        key = word.lower().strip(",.!?«»—:")
+        for x in self.words:
+            if x["s"] >= t - 0.05 and x["w"].lower().strip(",.!?«»—:…").startswith(key):
+                return x["e"] if end else x["s"]
+        raise KeyError(f"нет слова «{word}» после {t:.2f}")
+
+    def seq(self, t, words):
+        """Времена слов фразы подряд, начиная с t."""
+        out = []
+        for wd in words:
+            t = self.after(wd, t)
+            out.append(t)
+            t += 0.01
+        return out
 
     def host(self, t0, t1, angle="wide"):
         self.segs.append(("host", t0, t1, angle))
