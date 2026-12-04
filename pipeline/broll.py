@@ -96,7 +96,7 @@ def mixkit(q, n):
     """Mixkit без API: страница поиска по тегу. Берём только клипы с Free License."""
     words = [w for w in re.sub(r"[^a-z0-9 ]", " ", q.lower()).split() if w not in {"a", "an", "the", "of", "on", "in", "into", "with", "and", "dark"}]
     out, seen = [], set()
-    for slug in ["-".join(words[:2]), words[0] if words else ""]:
+    for slug in dict.fromkeys(["-".join(words[:2])] + words[:3]):
         if not slug or len(out) >= n:
             continue
         try:
