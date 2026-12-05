@@ -95,8 +95,8 @@ nm = G.Card(w("бобер"), t_tg, "автор канала", [("Бобр с У�
 nm.shade = (1100, 240, 1900, 560)
 ed.add(nm)
 ed.host(t_tg, t_first, "wide")
-tg = G.TGCard(t_tg, t_first, os.path.join(ROOT, "assets/bobr_tg_avatar.png"), "Бобр с Уолл-стрит", "6 622 подписчика",
-              ["Помогаю разобраться в крипте", "и экономике без скама.", "Бесплатный ВИП — @bobrwall"], w("ссылка"), x=1200, y=140)
+tg = G.TGCard(t_tg, t_first, os.path.join(ROOT, "assets/vanya_tg_avatar.png"), "Дядя Ваня", "закрытый клуб",
+              ["Финансовая грамотность", "для обычных людей."], w("ссылка"), x=1200, y=140)
 tg.shade = (1120, 90, 1900, 760)
 ed.add(tg)
 

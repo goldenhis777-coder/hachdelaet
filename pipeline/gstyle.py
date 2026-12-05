@@ -278,8 +278,12 @@ class BankCard(Overlay):
         return out
 
 
+TG_DEFAULT = dict(avatar=os.path.join(ROOT, "assets", "vanya_tg_avatar.png"), name="Дядя Ваня", subs="закрытый клуб",
+                  desc=["Финансовая грамотность", "для обычных людей."])   # утверждено владельцем 05.12.2026
+
+
 class TGCard(Overlay):
-    """Карточка Telegram-канала для ТГ-байта (стекло справа)."""
+    """Карточка Telegram-канала для ТГ-байта (стекло справа). Текст по умолчанию — TG_DEFAULT."""
 
     def __init__(self, t0, t1, avatar, name, subs, desc, link_t, x=1150, y=170):
         self.t0, self.t1, self.av, self.name, self.subs, self.desc, self.link_t, self.x, self.y = t0, t1, avatar, name, subs, desc, link_t, x, y
