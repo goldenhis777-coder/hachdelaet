@@ -290,7 +290,7 @@ class TGCard(Overlay):
         self.sfx = [("click", t0, 0.0), ("glint", link_t, 0.0)]
 
     def pieces(self, t):
-        w, h = 640, 470
+        w, h = 640, 306 + 40 * len(self.desc) + 26
         c = glass(w, h, r=24, a=175)
         av = Image.open(self.av).convert("RGBA").resize((150, 150))
         m = Image.new("L", (150, 150), 0)
@@ -301,10 +301,11 @@ class TGCard(Overlay):
         d.text(((w - tw) / 2, 200), self.name, font=font("SemiBold", 34), fill=CREAM)
         sw = font("Regular", 24).getlength(self.subs)
         d.text(((w - sw) / 2, 248), self.subs, font=font("Regular", 24), fill=DIM)
-        y = 306
-        for line in self.desc:
-            d.text((40, y), line, font=font("Regular", 25), fill=CREAM)
-            y += 36
+        y = 300
+        for line in self.desc:                      # описание — по центру, как название
+            lw = font("Regular", 28).getlength(line)
+            d.text(((w - lw) / 2, y), line, font=font("Regular", 28), fill=CREAM)
+            y += 40
         out = [Piece(c, self.x, self.y, self.t0, dur=0.4, rise=24).at(t)]
         link = text_img("↓  ссылка — первой строкой в описании", font("Medium", 28), GOLD)
         out.append(Piece(link, self.x + 22, self.y + h + 22, self.link_t).at(t))
