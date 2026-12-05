@@ -1,0 +1,36 @@
+name: sep
+# Разделение звука на голос и всё остальное (Demucs) — для разбора музыки и звуковых эффектов в роликах-образцах.
+# jobs/sep/<name>.json {"in": "...mp3", "model": "htdemucs"} → ветка media/sep-<run>: <name>_vocals.flac, <name>_rest.flac
+on:
+  push:
+    paths: ["jobs/sep/**"]
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  sep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          which ffmpeg || (sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y ffmpeg >/dev/null)
+          python3 -m pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          python3 -m pip install -q demucs soundfile
+      - name: Separate
+        run: |
+          mkdir -p out
+          for j in jobs/sep/*.json; do
+            n=$(basename "$j" .json); in=$(python3 -c "import json;print(json.load(open('$j'))['in'])"); m=$(python3 -c "import json;print(json.load(open('$j')).get('model','htdemucs'))")
+            python3 -m demucs -n "$m" --two-stems vocals -j 4 -o sep "$in"
+            d=$(ls -d sep/$m/*/ | head -1)
+            ffmpeg -v error -y -i "$d/vocals.wav" out/${n}_vocals.flac
+            ffmpeg -v error -y -i "$d/no_vocals.wav" out/${n}_rest.flac
+            rm -rf sep
+          done
+          ls -la out
+      - name: Push stems to a branch
+        run: |
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          b=media/sep-${{ github.run_id }}; git checkout -q --orphan "$b"; git rm -rq --cached . >/dev/null; git add -f out/*.flac; git commit -q -m "sep stems"
+          git push -q origin "$b"; echo "::notice::stems → $b"
