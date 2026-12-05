@@ -18,7 +18,10 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 W, H, FPS = 1920, 1080, 30
-SFX_GAIN = 8   # общая громкость звуков появления, дБ (владелец 05.12.2026: «чтобы когда что-то появляется — был звук, как у конкурента»)
+# Звуки — как у образца №1 (разбор 05.12.2026 по разделённому звуку, docs/channels/bobr_refs.md «Звуковые эффекты»):
+# виды и их громкость относительно голоса (пик кадра 12 мс к медиане громких кадров речи) — assets/fx/sfx_bobr/levels.json.
+SFX_COMP = 2.0      # поправка: при разделении часть энергии эффекта уходит в «тянущуюся» часть — у образца на ~2 дБ громче замера
+MUSIC_LU = -23.0    # музыка-подложка на 23 LU тише голоса (у образца: голос −14,3 LUFS, музыка −37,3 LUFS)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FD = os.path.join(ROOT, "assets", "fonts")
 CREAM, DIM, GOLD, RED, INK = (253, 247, 241), (176, 170, 160), (232, 205, 146), (232, 84, 76), (14, 16, 15)
@@ -140,7 +143,11 @@ class Counter(Overlay):
     def __init__(self, t0, t1, v0, v1, caption="", label="", x=1180, y=230, roll=0.9, suffix="", size=118, color=GOLD, after=None):
         self.t0, self.t1, self.v0, self.v1, self.caption, self.label = t0, t1, v0, v1, caption, label
         self.x, self.y, self.roll, self.suffix, self.size, self.color, self.after = x, y, roll, suffix, size, color, after
-        self.sfx = [("appear", t0, -13)] + [("tick", t0 + 0.04 + k * 0.065, -15 - k * 0.5) for k in range(int(roll / 0.065))]
+        # у образца: пока число крутится — тиканье ~20 раз в секунду; падение в ноль — низкий удар (громче обычного, +5 дБ)
+        self.sfx = [("tick", t0 + 0.03 + k * 0.05, (k % 3) * -1.0) for k in range(int(roll / 0.05))]
+        if after:
+            self.sfx.append(("thud", after[0], 5.0))
+            self.sfx += [("tick", after[0] + 0.05 + k * 0.05, -1.0) for k in range(12)]
         self.lab = label_img(label) if label else None
         self.cap = text_img(caption, font("Regular", 34)) if caption else None
 
@@ -167,12 +174,8 @@ class List(Overlay):
     def __init__(self, t0, t1, label, items, x=1240, y=200, size=38, panel=False, check=True, gap=62):
         self.t0, self.t1, self.items, self.x, self.y, self.size, self.panel, self.check, self.gap = t0, t1, items, x, y, size, panel, check, gap
         self.lab = label_img(label) if label else None
-        self.sfx = [("appear", t0, -13)]
-        for it in items:
-            if abs(it[1] - t0) > 0.12:
-                self.sfx.append(("item", it[1], -10))
-            if len(it) > 2 and it[2] is not None:
-                self.sfx.append(("strike", it[2], -5))
+        # у образца: обычные надписи и списки без звука; пункты с галочкой — короткий «блик» на каждом
+        self.sfx = [("glint", it[1], 0.0) for it in items] if check else []
 
     def pieces(self, t):
         out = []
@@ -208,12 +211,7 @@ class Quote(Overlay):
 
     def __init__(self, t0, t1, lines, times, bold=(), x=1150, y=330, size=54):
         self.t0, self.t1, self.lines, self.times, self.bold, self.x, self.y, self.size = t0, t1, lines, times, set(bold), x, y, size
-        self.sfx = [("appear", times[0], -13)]
-        k = 0
-        for line in lines[:-1]:
-            k += len(line.split())
-            if k < len(times):
-                self.sfx.append(("item", times[k], -11))
+        self.sfx = []   # у образца цитаты по словам — без звука
 
     def pieces(self, t):
         out, k = [], 0
@@ -234,7 +232,7 @@ class Card(Overlay):
 
     def __init__(self, t0, t1, label, rows, x=1230, y=260, w=560, size=38):
         self.t0, self.t1, self.label, self.rows, self.x, self.y, self.w, self.size = t0, t1, label, rows, x, y, w, size
-        self.sfx = [("appear", t0, -12)] + [("item", r[1], -10) for r in rows if r[1] - t0 > 0.12]
+        self.sfx = [("click", t0, 0.0)]   # у образца карточка-виджет («Win a MacBook») появляется со щелчком
 
     def pieces(self, t):
         h = 80 + len(self.rows) * int(self.size * 1.55)
@@ -252,9 +250,8 @@ class BankCard(Overlay):
 
     def __init__(self, t0, t1, v1, query="", t_query=None, x=560, y=700, bank="ЛИЧНЫЙ СЧЁТ"):
         self.t0, self.t1, self.v1, self.query, self.tq, self.x, self.y, self.bank = t0, t1, v1, query, t_query, x, y, bank
-        self.sfx = [("appear", t0, -12)] + [("tick", t0 + 0.25 + k * 0.07, -16 - k * 0.5) for k in range(15)]
-        if t_query is not None:
-            self.sfx += [("key", t_query + i * 0.045, -14) for i in range(len(query)) if query[i] != " "]
+        # у образца: карточка/чек выезжает — «удар со шлейфом», сумма крутится — тиканье
+        self.sfx = [("impact", t0, 0.0)] + [("tick", t0 + 0.25 + k * 0.05, (k % 3) * -1.0) for k in range(21)]
 
     def pieces(self, t):
         w, h = 800, 250
@@ -286,7 +283,7 @@ class TGCard(Overlay):
 
     def __init__(self, t0, t1, avatar, name, subs, desc, link_t, x=1150, y=170):
         self.t0, self.t1, self.av, self.name, self.subs, self.desc, self.link_t, self.x, self.y = t0, t1, avatar, name, subs, desc, link_t, x, y
-        self.sfx = [("appear", t0, -12), ("item", link_t, -9)]
+        self.sfx = [("click", t0, 0.0), ("glint", link_t, 0.0)]
 
     def pieces(self, t):
         w, h = 640, 470
@@ -316,7 +313,8 @@ class Chapter(Overlay):
 
     def __init__(self, t0, t1, n, total, title, names):
         self.t0, self.t1, self.n, self.total, self.title, self.names = t0, t1, n, total, title, names
-        self.sfx = [("whoosh", t0 - 0.33, -12), ("thud", t0 + 0.12, -10), ("item", t0 + 0.6, -15)]
+        # у образца: доска главы появляется — «удар со шлейфом», фишка встаёт на клетку — стук и низкий удар
+        self.sfx = [("impact", t0, 0.0), ("knock", t0 + 0.55, 0.0), ("thud", t0 + 0.6, 0.0)]
 
     def frame(self, t):
         bg = np.zeros((H, W, 3), np.float32)
@@ -445,10 +443,11 @@ class Edit:
 
     def broll(self, t0, t1, clip, src_in=0.0, flash_in=False, flash_out=False):
         self.segs.append(("broll", t0, t1, (clip, src_in)))
-        for on, tf in ((flash_in, t0), (flash_out, t1)):
+        for i, (on, tf) in enumerate(((flash_in, t0), (flash_out, t1))):
             if on:
                 self.flashes.append(tf)
-                self.sfx.append(("whoosh", tf - 0.36, -11))   # вжух под вспышку: пик — на склейке
+                if i == 0:
+                    self.sfx.append(("glint", tf, 0.0))   # у образца на входе в нарезку — короткий «блик» (0:23, 0:44)
 
     def add(self, ov):
         self.ovs.append(ov)
@@ -590,18 +589,33 @@ class Edit:
             k = int(sr * 0.25)
             env = np.convolve(env, np.ones(k) / k, "same")
             duck = 1 - 0.45 * np.clip(env / (env.max() * 0.25 + 1e-6), 0, 1)
-            mix += m * (10 ** (music_db / 20)) * duck[:, None]
+            md = m * duck[:, None]
+            # громкость подложки — как у образца: на MUSIC_LU тише голоса по LUFS
+            g = lufs(voice[:n], sr) + MUSIC_LU - lufs(md, sr)
+            mix += md * (10 ** (g / 20))
+        lv = json.load(open(os.path.join(ROOT, "assets", "fx", "sfx_bobr", "levels.json")))
+        fr = int(0.012 * sr)
+        vm = voice[:, 0]
+        k = len(vm) // fr
+        vdb = 10 * np.log10((vm[:k * fr].reshape(k, fr) ** 2).mean(1) + 1e-12)
+        vref = float(np.median(vdb[vdb > np.percentile(vdb, 60)]))   # уровень голоса — как мерили у образца
+        cache = {}
         for name, t, db in self.sfx:
             p = os.path.join(ROOT, "assets", "fx", "sfx_bobr", f"{name}.wav")
-            if not os.path.exists(p):
-                p = os.path.join(ROOT, "assets", "fx", "sfx", f"{name}.mp3")
-            if not os.path.exists(p) or t >= t_end or t < 0:
+            if not os.path.exists(p) or t >= t_end or t < 0 or name not in lv:
                 continue
-            s = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-ac", "2", "-ar", str(sr), "-f", "f32le", "-"],
-                                             capture_output=True).stdout, np.float32).reshape(-1, 2)
+            if name not in cache:
+                s = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-ac", "2", "-ar", str(sr), "-f", "f32le", "-"],
+                                                 capture_output=True).stdout, np.float32).reshape(-1, 2)
+                m0 = s[:, 0]
+                kk = max(1, len(m0) // fr)
+                peak = 10 * np.log10(max(((m0[:kk * fr].reshape(kk, fr) ** 2).mean(1)).max(), 1e-12))
+                cache[name] = (s, peak)
+            s, peak = cache[name]
+            g = vref + lv[name] + SFX_COMP + db - peak        # пик звука = уровень голоса + громкость вида у образца
             a = int(t * sr)
             b = min(n, a + len(s))
-            mix[a:b] += s[:b - a] * (10 ** ((db + SFX_GAIN) / 20))
+            mix[a:b] += s[:b - a] * (10 ** (g / 20))
         tmp = out + ".raw.wav"
         import wave
         with wave.open(tmp, "wb") as wv:
@@ -611,6 +625,22 @@ class Edit:
             wv.writeframes((mix.clip(-1, 1) * 32767).astype(np.int16).tobytes())
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", str(sr), out], check=True)
         os.remove(tmp)
+
+
+def lufs(x, sr):
+    """Интегральная громкость (LUFS) через ffmpeg ebur128."""
+    import tempfile
+    import wave as _w
+    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f:
+        p = f.name
+    x2 = x if x.ndim == 2 else np.stack([x, x], -1)
+    with _w.open(p, "wb") as w:
+        w.setnchannels(2); w.setsampwidth(2); w.setframerate(sr)
+        w.writeframes((np.clip(x2, -1, 1) * 32767).astype(np.int16).tobytes())
+    r = subprocess.run(["ffmpeg", "-v", "info", "-i", p, "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
+    os.remove(p)
+    v = [l for l in r.splitlines() if l.strip().startswith("I:")]
+    return float(v[-1].split()[1]) if v else -70.0
 
 
 def ambient_bed(dur, sr=48000, bpm=60, seed=3):
