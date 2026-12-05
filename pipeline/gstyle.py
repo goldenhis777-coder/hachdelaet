@@ -18,6 +18,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 W, H, FPS = 1920, 1080, 30
+SFX_GAIN = 8   # общая громкость звуков появления, дБ (владелец 05.12.2026: «чтобы когда что-то появляется — был звук, как у конкурента»)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FD = os.path.join(ROOT, "assets", "fonts")
 CREAM, DIM, GOLD, RED, INK = (253, 247, 241), (176, 170, 160), (232, 205, 146), (232, 84, 76), (14, 16, 15)
@@ -139,7 +140,7 @@ class Counter(Overlay):
     def __init__(self, t0, t1, v0, v1, caption="", label="", x=1180, y=230, roll=0.9, suffix="", size=118, color=GOLD, after=None):
         self.t0, self.t1, self.v0, self.v1, self.caption, self.label = t0, t1, v0, v1, caption, label
         self.x, self.y, self.roll, self.suffix, self.size, self.color, self.after = x, y, roll, suffix, size, color, after
-        self.sfx = [("tick", t0 + 0.05, -26)]
+        self.sfx = [("appear", t0, -13)] + [("tick", t0 + 0.04 + k * 0.065, -15 - k * 0.5) for k in range(int(roll / 0.065))]
         self.lab = label_img(label) if label else None
         self.cap = text_img(caption, font("Regular", 34)) if caption else None
 
@@ -166,7 +167,12 @@ class List(Overlay):
     def __init__(self, t0, t1, label, items, x=1240, y=200, size=38, panel=False, check=True, gap=62):
         self.t0, self.t1, self.items, self.x, self.y, self.size, self.panel, self.check, self.gap = t0, t1, items, x, y, size, panel, check, gap
         self.lab = label_img(label) if label else None
-        self.sfx = []
+        self.sfx = [("appear", t0, -13)]
+        for it in items:
+            if abs(it[1] - t0) > 0.12:
+                self.sfx.append(("item", it[1], -10))
+            if len(it) > 2 and it[2] is not None:
+                self.sfx.append(("strike", it[2], -5))
 
     def pieces(self, t):
         out = []
@@ -202,7 +208,12 @@ class Quote(Overlay):
 
     def __init__(self, t0, t1, lines, times, bold=(), x=1150, y=330, size=54):
         self.t0, self.t1, self.lines, self.times, self.bold, self.x, self.y, self.size = t0, t1, lines, times, set(bold), x, y, size
-        self.sfx = []
+        self.sfx = [("appear", times[0], -13)]
+        k = 0
+        for line in lines[:-1]:
+            k += len(line.split())
+            if k < len(times):
+                self.sfx.append(("item", times[k], -11))
 
     def pieces(self, t):
         out, k = [], 0
@@ -223,7 +234,7 @@ class Card(Overlay):
 
     def __init__(self, t0, t1, label, rows, x=1230, y=260, w=560, size=38):
         self.t0, self.t1, self.label, self.rows, self.x, self.y, self.w, self.size = t0, t1, label, rows, x, y, w, size
-        self.sfx = []
+        self.sfx = [("appear", t0, -12)] + [("item", r[1], -10) for r in rows if r[1] - t0 > 0.12]
 
     def pieces(self, t):
         h = 80 + len(self.rows) * int(self.size * 1.55)
@@ -241,7 +252,9 @@ class BankCard(Overlay):
 
     def __init__(self, t0, t1, v1, query="", t_query=None, x=560, y=700, bank="ЛИЧНЫЙ СЧЁТ"):
         self.t0, self.t1, self.v1, self.query, self.tq, self.x, self.y, self.bank = t0, t1, v1, query, t_query, x, y, bank
-        self.sfx = [("tick", t0 + 0.25, -24)]
+        self.sfx = [("appear", t0, -12)] + [("tick", t0 + 0.25 + k * 0.07, -16 - k * 0.5) for k in range(15)]
+        if t_query is not None:
+            self.sfx += [("key", t_query + i * 0.045, -14) for i in range(len(query)) if query[i] != " "]
 
     def pieces(self, t):
         w, h = 800, 250
@@ -273,7 +286,7 @@ class TGCard(Overlay):
 
     def __init__(self, t0, t1, avatar, name, subs, desc, link_t, x=1150, y=170):
         self.t0, self.t1, self.av, self.name, self.subs, self.desc, self.link_t, self.x, self.y = t0, t1, avatar, name, subs, desc, link_t, x, y
-        self.sfx = [("click", t0, -24), ("click", link_t, -26)]
+        self.sfx = [("appear", t0, -12), ("item", link_t, -9)]
 
     def pieces(self, t):
         w, h = 640, 470
@@ -303,7 +316,7 @@ class Chapter(Overlay):
 
     def __init__(self, t0, t1, n, total, title, names):
         self.t0, self.t1, self.n, self.total, self.title, self.names = t0, t1, n, total, title, names
-        self.sfx = [("thud", t0 + 0.15, -20)]
+        self.sfx = [("whoosh", t0 - 0.33, -12), ("thud", t0 + 0.12, -10), ("item", t0 + 0.6, -15)]
 
     def frame(self, t):
         bg = np.zeros((H, W, 3), np.float32)
@@ -432,10 +445,10 @@ class Edit:
 
     def broll(self, t0, t1, clip, src_in=0.0, flash_in=False, flash_out=False):
         self.segs.append(("broll", t0, t1, (clip, src_in)))
-        if flash_in:
-            self.flashes.append(t0)
-        if flash_out:
-            self.flashes.append(t1)
+        for on, tf in ((flash_in, t0), (flash_out, t1)):
+            if on:
+                self.flashes.append(tf)
+                self.sfx.append(("whoosh", tf - 0.36, -11))   # вжух под вспышку: пик — на склейке
 
     def add(self, ov):
         self.ovs.append(ov)
@@ -555,6 +568,14 @@ class Edit:
         os.remove(tmpv)
         os.remove(out + ".audio.wav")
 
+    def remix(self, video, out, music=True, music_db=-24):
+        """Только пересобрать звук (картинка та же): video — прошлый рендер этого же монтажа."""
+        wav = out + ".audio.wav"
+        self._mix(wav, self.dur, music, music_db)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+                        "-c:a", "aac", "-b:a", "256k", "-shortest", "-map_metadata", "-1", out], check=True)
+        os.remove(wav)
+
     def _mix(self, out, t_end, music, music_db):
         sr = 48000
         voice = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", self.audio, "-ac", "2", "-ar", str(sr), "-f", "f32le", "-"],
@@ -571,14 +592,16 @@ class Edit:
             duck = 1 - 0.45 * np.clip(env / (env.max() * 0.25 + 1e-6), 0, 1)
             mix += m * (10 ** (music_db / 20)) * duck[:, None]
         for name, t, db in self.sfx:
-            p = os.path.join(ROOT, "assets", "fx", "sfx", f"{name}.mp3")
-            if not os.path.exists(p) or t >= t_end:
+            p = os.path.join(ROOT, "assets", "fx", "sfx_bobr", f"{name}.wav")
+            if not os.path.exists(p):
+                p = os.path.join(ROOT, "assets", "fx", "sfx", f"{name}.mp3")
+            if not os.path.exists(p) or t >= t_end or t < 0:
                 continue
             s = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-ac", "2", "-ar", str(sr), "-f", "f32le", "-"],
                                              capture_output=True).stdout, np.float32).reshape(-1, 2)
             a = int(t * sr)
             b = min(n, a + len(s))
-            mix[a:b] += s[:b - a] * (10 ** (db / 20))
+            mix[a:b] += s[:b - a] * (10 ** ((db + SFX_GAIN) / 20))
         tmp = out + ".raw.wav"
         import wave
         with wave.open(tmp, "wb") as wv:

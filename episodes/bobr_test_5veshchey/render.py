@@ -141,3 +141,5 @@ if __name__ == "__main__":
         ed.still(float(sys.argv[2]), sys.argv[3])
     elif cmd == "render":
         ed.render(sys.argv[2])
+    elif cmd == "remix":            # remix старый.mp4 новый.mp4 — только звук
+        ed.remix(sys.argv[2], sys.argv[3])
