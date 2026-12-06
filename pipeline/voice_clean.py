@@ -80,6 +80,31 @@ def quiet_point(db, win, t0, t1, thr):
     return (a + int(np.argmin(seg))) * win
 
 
+def squeeze_silence(y, thr, keep_gap, max_gap, win=0.02):
+    """Второй проход по громкости: любая тишина длиннее keep_gap сжимается до max_gap (вырезаем середину, края с кроссфейдом)."""
+    db, _ = envelope_db(y, SR, win)
+    quiet = db < thr
+    keep = np.ones(len(y), bool)
+    i, n, squeezed = 0, len(quiet), 0.0
+    while i < n:
+        if not quiet[i]:
+            i += 1
+            continue
+        j = i
+        while j < n and quiet[j]:
+            j += 1
+        dur = (j - i) * win
+        if dur > keep_gap:
+            half = max_gap / 2
+            c0, c1 = int((i * win + half) * SR), int((j * win - half) * SR)
+            if c1 > c0:
+                keep[c0:c1] = False
+                squeezed += (c1 - c0) / SR
+        i = j
+    # кроссфейд не нужен: режем внутри тишины
+    return y[keep], squeezed
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--audio", required=True)
@@ -90,6 +115,7 @@ def main():
     ap.add_argument("--keep-gap", type=float, default=0.55, help="паузы короче этого не трогаем")
     ap.add_argument("--phrase-gap", type=float, default=0.45, help="пауза, по которой режем на фразы")
     ap.add_argument("--min-match", type=float, default=0.6, help="доля слов фразы, совпавших со сценарием")
+    ap.add_argument("--breath-db", type=float, default=20, help="порог «тишины» для сжатия пауз: дБ над шумом (вдохи тоже сжимаются)")
     ap.add_argument("--max-back", type=int, default=120, help="на сколько слов сценария назад может уйти перезапуск")
     a = ap.parse_args()
 
@@ -222,6 +248,7 @@ def main():
             seg[-fade:] *= ramp[::-1]
         out.append(seg)
     y = np.concatenate(out)
+    y, squeezed = squeeze_silence(y, floor + a.breath_db, a.keep_gap, a.max_gap)  # тишина и вдохи
     wav = a.out + ".wav"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-",
                     "-c:a", "pcm_s24le", wav], input=y.astype(np.float32).tobytes(), check=True)
@@ -260,6 +287,7 @@ def main():
         for t0, t1, why, text in cuts:
             f.write(f"- {tc(t0)}–{tc(t1)} · {why} · «{text}»\n")
         cut_sec = sum(c[1] - c[0] for c in cuts)
+        f.write(f"\nВторой проход по громкости дополнительно сжал паузы на {squeezed:.0f} с.\n")
         f.write(f"\n## Паузы: все длиннее {a.keep_gap} с сокращены до ≤{a.max_gap} с — убрано ≈{dur_in - dur_out - cut_sec:.0f} с тишины\n")
         f.write(f"\n## Проверить на слух — громкие участки, выкинутые вместе с паузами: {len(suspects)}\n\n")
         for g0, g1, sec in suspects:
