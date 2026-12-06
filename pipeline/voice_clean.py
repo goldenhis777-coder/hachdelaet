@@ -80,10 +80,13 @@ def quiet_point(db, win, t0, t1, thr):
     return (a + int(np.argmin(seg))) * win
 
 
-def squeeze_silence(y, thr, keep_gap, max_gap, win=0.02):
+def squeeze_silence(y, thr, keep_gap, max_gap, win=0.02, protect=(), thr_strict=None):
     """Второй проход по громкости: любая тишина длиннее keep_gap сжимается до max_gap (вырезаем середину, края с кроссфейдом)."""
     db, _ = envelope_db(y, SR, win)
     quiet = db < thr
+    for p0, p1 in protect:  # внутри слов «тишина» — только настоящая тишина (тихо сказанное слово — не пауза)
+        i0, i1 = max(0, int(p0 / win)), int(p1 / win) + 1
+        quiet[i0:i1] = db[i0:i1] < (thr_strict if thr_strict is not None else thr - 8)
     keep = np.ones(len(y), bool)
     i, n, squeezed = 0, len(quiet), 0.0
     while i < n:
@@ -103,6 +106,18 @@ def squeeze_silence(y, thr, keep_gap, max_gap, win=0.02):
         i = j
     # кроссфейд не нужен: режем внутри тишины
     return y[keep], squeezed
+
+
+def speech_end(db, win, t1, limit, thr, hold=0.15):
+    """Где реально кончилась речь после t1: первая тишина длиной ≥hold; рез — через 60 мс после её начала."""
+    a, b = int(t1 / win), min(int(limit / win), len(db) - 1)
+    need = max(1, int(hold / win))
+    run = 0
+    for i in range(a, b + 1):
+        run = run + 1 if db[i] < thr else 0
+        if run >= need:
+            return (i - run + 1) * win + 0.06
+    return limit
 
 
 def main():
@@ -228,11 +243,13 @@ def main():
         prev_end = pieces[n - 1][1] if n else 0.0
         next_start = pieces[n + 1][0] if n + 1 < len(pieces) else total
         s = quiet_point(db, win, max(prev_end, t0 - 0.35), t0 - 0.02, thr)
-        e = quiet_point(db, win, t1 + 0.04, min(next_start, t1 + 0.45), thr)
+        e = speech_end(db, win, t1, min(next_start, t1 + 0.9), thr)
         bounds.append((max(0.0, s), min(total, e)))
     # длинные паузы: внутри границ куска тишина не длиннее max_gap с каждой стороны стыка
     out, fade = [], int(0.012 * SR)
     used = []
+    protect = []  # интервалы слов в выходной шкале — их сжатие пауз не трогает
+    pos_out = 0.0
     removed_pause = 0.0
     for n, (s, e) in enumerate(bounds):
         seg = x[int(s * SR):int(e * SR)].copy()
@@ -241,6 +258,11 @@ def main():
         tail = max(0.0, e - pieces[n][1] - a.max_gap / 2)
         seg = seg[int(lead * SR): len(seg) - int(tail * SR)]
         used.append((s + lead, e - tail))
+        a0 = s + lead
+        for w in keep_words:
+            if a0 - 0.05 <= w["s"] <= e - tail:
+                protect.append((pos_out + w["s"] - a0 - 0.06, pos_out + min(w["e"], e - tail) - a0 + 0.12))
+        pos_out += (e - tail) - a0
         removed_pause += lead + tail
         if len(seg) > 2 * fade:
             ramp = np.linspace(0, 1, fade, dtype=np.float32)
@@ -248,7 +270,7 @@ def main():
             seg[-fade:] *= ramp[::-1]
         out.append(seg)
     y = np.concatenate(out)
-    y, squeezed = squeeze_silence(y, floor + a.breath_db, a.keep_gap, a.max_gap)  # тишина и вдохи
+    y, squeezed = squeeze_silence(y, floor + a.breath_db, a.keep_gap, a.max_gap, protect=protect, thr_strict=floor + 10)  # тишина и вдохи, но не слова
     wav = a.out + ".wav"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-",
                     "-c:a", "pcm_s24le", wav], input=y.astype(np.float32).tobytes(), check=True)
