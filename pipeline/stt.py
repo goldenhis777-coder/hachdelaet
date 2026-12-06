@@ -28,10 +28,11 @@ def load_audio(src):
     return np.frombuffer(raw, np.float32)
 
 
-def run_file(model, src, out, lang):
-    segs, info = model.transcribe(
-        load_audio(src), language=lang, beam_size=5, word_timestamps=True,
-        vad_filter=True, vad_parameters={"min_silence_duration_ms": 400})
+def run_file(model, src, out, lang, opts=None):
+    kw = dict(language=lang, beam_size=5, word_timestamps=True,
+              vad_filter=True, vad_parameters={"min_silence_duration_ms": 400})
+    kw.update(opts or {})  # job "opts": напр. condition_on_previous_text=false — дословно, с дублями и оговорками
+    segs, info = model.transcribe(load_audio(src), **kw)
     rows = []
     for s in segs:
         rows.append({
@@ -63,7 +64,7 @@ def main(paths):
                 continue
             if name not in models:
                 models[name] = WhisperModel(name, device="cpu", compute_type="int8")
-            run_file(models[name], f["in"], f["out"], job.get("lang"))
+            run_file(models[name], f["in"], f["out"], job.get("lang"), job.get("opts"))
 
 
 if __name__ == "__main__":
