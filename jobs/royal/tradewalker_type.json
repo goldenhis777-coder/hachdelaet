@@ -37,6 +37,54 @@
     "resolution": "2k",
     "prompt": "Photorealistic photo of a fictional young Eastern European man, 25-27 years old, handsome model-like look: thick dark-brown wavy messy hair with a tousled fringe falling onto the forehead, fit athletic muscular build with broad shoulders and strong arms, calm slightly sleepy relaxed gaze. His face: heart-shaped face with a narrower chin, large light-brown eyes with long lashes, thick slightly curved eyebrows, small straight nose, wide mouth, faint stubble on the upper lip and chin. Calm neutral expression, lips closed, no smile, looking straight into the camera lens. Plain black fitted crew-neck t-shirt with no logo. Horizontal 16:9 frame, medium shot from the waist up: he sits upright at a desk in the horizontal center, forearms on the desk, some space above the head, room visible around him. Background: a dark room with a floor-to-ceiling window showing a night city skyline, subtle blue and purple accents, a laptop with a glowing candlestick chart on the desk. Real camera photo, 35mm lens, moderate depth of field, natural skin texture, cinematic. No text, no logos, no watermark."
    }
+  },
+  {
+   "id": "t1_cap",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tradewalker_type/t1_nocap.jpg"
+    ],
+    "prompt": "Keep this exact man, his identity, face, hair, eyes, facial hair, black t-shirt, pose, framing and the whole room and lighting from the reference photo unchanged. Only add a black baseball cap, worn straight forward, with an orange Bitcoin symbol (the B with two vertical lines) embroidered on the front; his wavy hair sticks out naturally from under the cap at the sides and back. Calm neutral expression, lips closed, looking into the camera. 16:9, real camera photo. No text, no letters other than the Bitcoin symbol on the cap, no other logos, no watermark."
+   }
+  },
+  {
+   "id": "t2_cap",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tradewalker_type/t2_nocap.jpg"
+    ],
+    "prompt": "Keep this exact man, his identity, face, hair, eyes, facial hair, black t-shirt, pose, framing and the whole room and lighting from the reference photo unchanged. Only add a black baseball cap, worn straight forward, with an orange Bitcoin symbol (the B with two vertical lines) embroidered on the front; his wavy hair sticks out naturally from under the cap at the sides and back. Calm neutral expression, lips closed, looking into the camera. 16:9, real camera photo. No text, no letters other than the Bitcoin symbol on the cap, no other logos, no watermark."
+   }
+  },
+  {
+   "id": "t3_cap",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tradewalker_type/t3_nocap.jpg"
+    ],
+    "prompt": "Keep this exact man, his identity, face, hair, eyes, facial hair, black t-shirt, pose, framing and the whole room and lighting from the reference photo unchanged. Only add a black baseball cap, worn straight forward, with an orange Bitcoin symbol (the B with two vertical lines) embroidered on the front; his wavy hair sticks out naturally from under the cap at the sides and back. Calm neutral expression, lips closed, looking into the camera. 16:9, real camera photo. No text, no letters other than the Bitcoin symbol on the cap, no other logos, no watermark."
+   }
+  },
+  {
+   "id": "t4_cap",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tradewalker_type/t4_nocap.jpg"
+    ],
+    "prompt": "Keep this exact man, his identity, face, hair, eyes, facial hair, black t-shirt, pose, framing and the whole room and lighting from the reference photo unchanged. Only add a black baseball cap, worn straight forward, with an orange Bitcoin symbol (the B with two vertical lines) embroidered on the front; his wavy hair sticks out naturally from under the cap at the sides and back. Calm neutral expression, lips closed, looking into the camera. 16:9, real camera photo. No text, no letters other than the Bitcoin symbol on the cap, no other logos, no watermark."
+   }
   }
  ]
 }
