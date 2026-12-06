@@ -392,6 +392,20 @@ class Reader:
             self.last = np.frombuffer(b, np.uint8).reshape(self.h, self.w, 3).astype(np.float32)
         return self.last
 
+    def close(self):
+        """Закрыть ffmpeg: иначе процесс висит на полном канале и держит память декодера."""
+        try:
+            self.p.stdout.close()
+            self.p.kill()
+            self.p.wait(timeout=5)
+        except Exception:
+            pass
+
+    def one(self):
+        f = self.next()
+        self.close()
+        return f
+
 
 def crop_close(f, fx=0.5, fy=0.33, z=1.55, place=(0.40, 0.36)):
     """Второй ракурс из того же кадра: приближение z, лицо (fx,fy) ставится в точку place кадра."""
@@ -485,14 +499,14 @@ class Edit:
                 l, tp = (im.width - W) // 2, (im.height - H) // 2
                 self._still = np.array(im.crop((l, tp, l + W, tp + H))).astype(np.float32)
             return self._still
-        return Reader(self.hostsrc, start=t, dur=0.2).next()
+        return Reader(self.hostsrc, start=t, dur=0.2).one()
 
     def _broll_at(self, t):
         s = self._seg(t)
         if s[0] != "broll":
             return None
         clip, src_in = s[3]
-        return Reader(clip, start=src_in + (t - s[1]), dur=0.2).next()
+        return Reader(clip, start=src_in + (t - s[1]), dur=0.2).one()
 
     def _compose(self, t, host_wide, broll):
         s = self._seg(t)
@@ -530,14 +544,15 @@ class Edit:
         Image.fromarray(self.frames([t])[0]).save(path, quality=90)
 
     def sheet(self, ts, path, cols=4, tw=480):
-        fr = self.frames(ts)
         th = tw * H // W
-        rows = (len(fr) + cols - 1) // cols
+        rows = (len(ts) + cols - 1) // cols
         sh = Image.new("RGB", (cols * (tw + 6) + 6, rows * (th + 30) + 6), (18, 18, 18))
         d = ImageDraw.Draw(sh)
-        for i, (t, f) in enumerate(zip(ts, fr)):
+        for i, t in enumerate(ts):   # по одному кадру — память не копится (у песочницы мало ОЗУ)
+            f = self._compose(t, self._host_at(t), self._broll_at(t))
             x, y = 6 + (i % cols) * (tw + 6), 6 + (i // cols) * (th + 30)
             sh.paste(Image.fromarray(f).resize((tw, th)), (x, y))
+            del f
             d.text((x + 4, y + th + 4), f"{int(t // 60)}:{t % 60:05.2f}", font=font("Medium", 18), fill=GOLD)
         sh.save(path, quality=86)
 
@@ -560,6 +575,8 @@ class Edit:
             bf = None
             if s[0] == "broll":
                 if br_seg is not s:
+                    if br:
+                        br.close()
                     br, br_seg = Reader(s[3][0], start=s[3][1], dur=s[2] - s[1] + 0.2), s
                 bf = br.next()
             enc.stdin.write(self._compose(t, hw, bf).tobytes())
@@ -567,6 +584,9 @@ class Edit:
                 print(f"  {t:5.1f} / {t_end:.1f} с", flush=True)
         enc.stdin.close()
         enc.wait()
+        for r in (br, hr):
+            if r:
+                r.close()
         self._mix(out + ".audio.wav", t_end, music, music_db)
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmpv, "-i", out + ".audio.wav", "-map", "0:v", "-map", "1:a",
                         "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-shortest", "-map_metadata", "-1", out], check=True)
