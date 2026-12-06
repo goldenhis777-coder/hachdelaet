@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Скачать большое видео по ссылке (прямой mp4 или страница HeyGen Share), разрезать (без пережатия) на куски < 95 МБ для ветки.
 
-    python3 pipeline/fetch_media.py jobs/fetch/<name>.json
+    python3 pipeline/fetch_media.py jobs/bigvideo/<name>.json
 job: {"url": "...", "out": "media/<name>.mp4"[, "reencode": true, "crf": 16, "height": 1080]} — по умолчанию оригинал без пережатия
 Ссылки — только те, что дал владелец; ключей не нужно.
 """
