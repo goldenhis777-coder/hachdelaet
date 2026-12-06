@@ -28,6 +28,60 @@
     "resolution": "2k",
     "prompt": "Photorealistic portrait photo of a fictional Slavic man, 26 years old. Oval face, defined jaw, short dark brown slightly messy hair, three-day stubble, thick straight expressive eyebrows raised a little as if mid-thought, grey-brown eyes, straight nose, medium lips with a slight lopsided smirk, mouth closed. Dark grey hoodie. Evening apartment by a large window with blurred city lights, a laptop with a candlestick chart glowing in front of him, warm orange and teal light. Front-facing, looking straight into the camera, head and shoulders centered, 85mm lens, shallow depth of field, natural skin texture, cinematic. 16:9 landscape. No text, no logos, no watermark."
    }
+  },
+  {
+   "id": "v4_blond",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "Photorealistic portrait of a fictional Slavic man, 26 years old, light ash-blond short hair neatly pushed back, light blond stubble, light grey-blue eyes, straight light eyebrows, friendly open face with soft cheekbones, easy warm smile with closed lips. Light grey crew-neck sweatshirt. Bright modern apartment in daylight, a desk with a monitor showing a candlestick chart blurred behind him, soft window light. Front-facing, looking straight into the camera, head and shoulders centered, mouth closed, 85mm lens, shallow depth of field, natural skin texture, real camera photo, cinematic. 16:9 landscape. No text, no logos, no watermark."
+   }
+  },
+  {
+   "id": "v5_glasses",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "Photorealistic portrait of a fictional Slavic man, 29 years old, short dark brown hair with a side part, neat short beard, thin black round-rectangular glasses, hazel eyes, thick eyebrows, smart and slightly ironic expression, subtle smirk with closed lips. Dark navy henley shirt. Cozy home office at night with books and two blurred monitors with candlestick charts, warm desk lamp and cool monitor glow. Front-facing, looking straight into the camera, head and shoulders centered, mouth closed, 85mm lens, shallow depth of field, natural skin texture, real camera photo, cinematic. 16:9 landscape. No text, no logos, no watermark."
+   }
+  },
+  {
+   "id": "v6_buzz",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "Photorealistic portrait of a fictional Slavic man, 27 years old, very short buzz-cut dark hair, sharp cheekbones, clean defined jaw, light stubble, dark brown eyes, thick straight eyebrows, energetic confident look with a slight grin, lips closed. Black zip-up track jacket. Dark room lit by green and red light from trading monitors behind him, moody and dynamic. Front-facing, looking straight into the camera, head and shoulders centered, mouth closed, 85mm lens, shallow depth of field, natural skin texture, real camera photo, cinematic. 16:9 landscape. No text, no logos, no watermark."
+   }
+  },
+  {
+   "id": "v7_curly",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "Photorealistic portrait of a fictional Slavic man, 25 years old, thick dark curly hair of medium length, light stubble, warm brown eyes, expressive slightly raised eyebrows, lively cheerful face, playful half-smile with closed lips. Oversized dark green sweatshirt. Loft room with brick wall, string lights and a blurred laptop with a candlestick chart, warm evening light. Front-facing, looking straight into the camera, head and shoulders centered, mouth closed, 85mm lens, shallow depth of field, natural skin texture, real camera photo, cinematic. 16:9 landscape. No text, no logos, no watermark."
+   }
+  },
+  {
+   "id": "v8_rugged",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "Photorealistic portrait of a fictional Slavic man, 30 years old, medium-length dark brown hair swept back, short full beard well groomed, grey-green eyes, thick eyebrows, calm self-assured experienced look, slight smile with closed lips. Black t-shirt under a dark brown leather jacket. Dim studio with a large monitor showing a candlestick chart, warm orange key light and teal rim light. Front-facing, looking straight into the camera, head and shoulders centered, mouth closed, 85mm lens, shallow depth of field, natural skin texture, real camera photo, cinematic. 16:9 landscape. No text, no logos, no watermark."
+   }
+  },
+  {
+   "id": "v9_fresh",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "Photorealistic portrait of a fictional Slavic man, 28 years old, short chestnut-brown hair with a modern fade and textured fringe, clean-shaven, light brown eyes, straight eyebrows, a few freckles, bright friendly face, confident smile with closed lips. White oxford shirt with an unbuttoned collar under a dark grey blazer, no tie. Modern glass office at evening, blurred city lights and a trading screen behind him. Front-facing, looking straight into the camera, head and shoulders centered, mouth closed, 85mm lens, shallow depth of field, natural skin texture, real camera photo, cinematic. 16:9 landscape. No text, no logos, no watermark."
+   }
   }
  ]
 }
