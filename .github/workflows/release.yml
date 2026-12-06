@@ -1,0 +1,26 @@
+name: release
+# Готовое видео одним файлом в релиз GitHub (до 2 ГБ, без пережатия): куски из ветки media/* → склейка → проверка sha256 → релиз.
+on:
+  push:
+    paths: ["jobs/release/**"]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: release, cancel-in-progress: false }
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and publish
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          for f in jobs/release/*.json; do
+            tag=$(jq -r .tag "$f"); gh release view "$tag" >/dev/null 2>&1 && { echo "skip $tag"; continue; }
+            br=$(jq -r .branch "$f"); pre=$(jq -r .prefix "$f"); name=$(jq -r .name "$f"); sha=$(jq -r .sha256 "$f")
+            git fetch -q --depth 1 origin "$br" && mkdir -p /tmp/r && git --work-tree=/tmp/r checkout FETCH_HEAD -- . 
+            cat $(ls /tmp/r/$pre* | sort) > "/tmp/$name"; rm -rf /tmp/r
+            echo "$sha  /tmp/$name" | sha256sum -c -
+            gh release create "$tag" "/tmp/$name" --title "$(jq -r .title "$f")" --notes "$(jq -r .notes "$f")" --prerelease
+            echo "::notice::$(gh release view "$tag" --json url -q .url)"
+          done
