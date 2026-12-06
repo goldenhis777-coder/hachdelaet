@@ -1,0 +1,33 @@
+{
+ "out_dir": "samples/royal/tradewalker_face",
+ "concurrency": 3,
+ "steps": [
+  {
+   "id": "v1_desk",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "Photorealistic portrait photo of a fictional Slavic man, 27 years old. Oval face with a defined but not heavy jaw, short dark brown hair with a slightly messy textured top and shorter sides, three-day stubble (no full beard), thick straight expressive eyebrows, grey-brown eyes slightly squinting with faint smile lines, straight nose, medium lips with a subtle confident lopsided smirk, mouth closed. Fit average build, dark charcoal hoodie. He sits at a home trading desk in the evening, behind him blurred monitors with green and red candlestick charts, teal monitor glow plus warm orange lamp light. Front-facing, looking straight into the camera, head and shoulders centered, 85mm lens, shallow depth of field, natural skin texture, cinematic. 16:9 landscape. No text, no logos, no watermark."
+   }
+  },
+  {
+   "id": "v2_studio",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "Photorealistic portrait photo of a fictional Slavic man, 28 years old. Oval face with a clean defined jaw, short dark brown textured crop hair, light three-day stubble, thick straight expressive eyebrows, grey-brown eyes with faint smile lines, straight nose, medium lips, calm confident half-smile, mouth closed. Black t-shirt under an open dark olive overshirt. Small modern studio with dark wall, soft key light from the left, subtle teal rim light, a blurred monitor with a candlestick chart at the edge of the frame. Front-facing, looking straight into the camera, head and shoulders centered, 85mm lens, shallow depth of field, natural skin texture, cinematic. 16:9 landscape. No text, no logos, no watermark."
+   }
+  },
+  {
+   "id": "v3_city",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "Photorealistic portrait photo of a fictional Slavic man, 26 years old. Oval face, defined jaw, short dark brown slightly messy hair, three-day stubble, thick straight expressive eyebrows raised a little as if mid-thought, grey-brown eyes, straight nose, medium lips with a slight lopsided smirk, mouth closed. Dark grey hoodie. Evening apartment by a large window with blurred city lights, a laptop with a candlestick chart glowing in front of him, warm orange and teal light. Front-facing, looking straight into the camera, head and shoulders centered, 85mm lens, shallow depth of field, natural skin texture, cinematic. 16:9 landscape. No text, no logos, no watermark."
+   }
+  }
+ ]
+}
