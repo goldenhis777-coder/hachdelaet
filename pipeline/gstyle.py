@@ -547,7 +547,8 @@ class Edit:
         n = int(t_end * FPS)
         tmpv = out + ".video.mp4"
         enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
-                                "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", tmpv],
+                                "-i", "-", "-c:v", "libx264", "-preset", os.environ.get("GSTYLE_PRESET", "medium"), "-crf", os.environ.get("GSTYLE_CRF", "14"),
+                                "-pix_fmt", "yuv420p", "-movflags", "+faststart", tmpv],
                                stdin=subprocess.PIPE)
         still = self.hostsrc.lower().endswith((".jpg", ".png", ".jpeg"))
         hr = None if still else Reader(self.hostsrc)
