@@ -1,0 +1,42 @@
+{
+ "out_dir": "samples/royal/tradewalker_bg",
+ "concurrency": 3,
+ "steps": [
+  {
+   "id": "bg1_loft",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tradewalker_cap/face9_cap.jpg"
+    ],
+    "prompt": "Keep this exact man and his identity from the reference photo: the same face, facial features, eyes, eyebrows, nose, jaw, light stubble and skin, the same black baseball cap with the orange Bitcoin symbol on the front, the same black zip-up track jacket. Calm, relaxed, neutral expression, lips closed, no smile, looking straight into the camera lens. New photo, horizontal 16:9 frame. The camera is further away than in the reference: medium-wide shot, he sits upright at a desk in the horizontal center of the frame, visible from the waist up with his forearms resting on the desk, plenty of space around him so the room is clearly visible. Background: a modern loft studio with a dark concrete wall, a large wall-mounted TV screen showing a candlestick chart, a tall green plant and a warm floor lamp, evening light with soft teal accents. Real camera photo, 35mm lens, moderate depth of field, natural skin texture, cinematic. No text, no letters other than the Bitcoin symbol on the cap, no other logos, no watermark."
+   }
+  },
+  {
+   "id": "bg2_office",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tradewalker_cap/face9_cap.jpg"
+    ],
+    "prompt": "Keep this exact man and his identity from the reference photo: the same face, facial features, eyes, eyebrows, nose, jaw, light stubble and skin, the same black baseball cap with the orange Bitcoin symbol on the front, the same black zip-up track jacket. Calm, relaxed, neutral expression, lips closed, no smile, looking straight into the camera lens. New photo, horizontal 16:9 frame. The camera is further away than in the reference: medium-wide shot, he sits upright at a desk in the horizontal center of the frame, visible from the waist up with his forearms resting on the desk, plenty of space around him so the room is clearly visible. Background: a cozy dark home office with wooden shelves of books and small plants, a warm desk lamp, a single monitor with a candlestick chart at the side of the desk, warm amber light. Real camera photo, 35mm lens, moderate depth of field, natural skin texture, cinematic. No text, no letters other than the Bitcoin symbol on the cap, no other logos, no watermark."
+   }
+  },
+  {
+   "id": "bg3_night",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tradewalker_cap/face9_cap.jpg"
+    ],
+    "prompt": "Keep this exact man and his identity from the reference photo: the same face, facial features, eyes, eyebrows, nose, jaw, light stubble and skin, the same black baseball cap with the orange Bitcoin symbol on the front, the same black zip-up track jacket. Calm, relaxed, neutral expression, lips closed, no smile, looking straight into the camera lens. New photo, horizontal 16:9 frame. The camera is further away than in the reference: medium-wide shot, he sits upright at a desk in the horizontal center of the frame, visible from the waist up with his forearms resting on the desk, plenty of space around him so the room is clearly visible. Background: a dark room with a huge floor-to-ceiling window behind him showing a night city skyline with lights, purple and blue neon accents, a laptop with a glowing candlestick chart on the desk in front of him. Real camera photo, 35mm lens, moderate depth of field, natural skin texture, cinematic. No text, no letters other than the Bitcoin symbol on the cap, no other logos, no watermark."
+   }
+  }
+ ]
+}
