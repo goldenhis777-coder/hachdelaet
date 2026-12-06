@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Скачать большое видео по ссылке (прямой mp4 или страница HeyGen Share), сжать и разрезать на куски < 95 МБ для ветки.
+"""Скачать большое видео по ссылке (прямой mp4 или страница HeyGen Share), разрезать (без пережатия) на куски < 95 МБ для ветки.
 
     python3 pipeline/fetch_media.py jobs/fetch/<name>.json
-job: {"url": "...", "out": "media/<name>.mp4", "crf": 19, "height": 1080}
+job: {"url": "...", "out": "media/<name>.mp4"[, "reencode": true, "crf": 16, "height": 1080]} — по умолчанию оригинал без пережатия
 Ссылки — только те, что дал владелец; ключей не нужно.
 """
 import json, os, re, subprocess, sys, urllib.request
@@ -53,11 +53,14 @@ def main(jf):
     subprocess.run(["curl", "-L", "--fail", "--retry", "3", "-A", UA["User-Agent"], "-o", "/tmp/src.mp4", src], check=True)
     subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration,size:stream=width,height,r_frame_rate,codec_name",
                     "-of", "compact", "/tmp/src.mp4"], check=True)
-    h = job.get("height", 1080)
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "/tmp/src.mp4", "-vf", f"scale=-2:'min({h},ih)'",
-                    "-c:v", "libx264", "-preset", "slow", "-crf", str(job.get("crf", 19)), "-pix_fmt", "yuv420p",
-                    "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out], check=True)
-    print("сжато:", os.path.getsize(out) // 2**20, "МБ")
+    if job.get("reencode"):  # по умолчанию — НЕ пережимаем: оригинал байт в байт, без потери качества
+        h = job.get("height", 1080)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "/tmp/src.mp4", "-vf", f"scale=-2:'min({h},ih)'",
+                        "-c:v", "libx264", "-preset", "slow", "-crf", str(job.get("crf", 16)), "-pix_fmt", "yuv420p",
+                        "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out], check=True)
+    else:
+        os.replace("/tmp/src.mp4", out)
+    print("файл:", os.path.getsize(out) // 2**20, "МБ")
     subprocess.run(["split", "-b", "95m", "-d", "-a", "2", out, out + ".part"], check=True)
     os.remove(out)
     open(out + ".done", "w").write(src)
