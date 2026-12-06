@@ -1,0 +1,3 @@
+{"lang": "ru", "model": "large-v3",
+ "opts": {"condition_on_previous_text": false},
+ "files": [{"in": "episodes/bobr_7veshchey/audio/voice_clean.mp3", "out": "samples/stt/bobr_7veshchey_voice_clean"}]}

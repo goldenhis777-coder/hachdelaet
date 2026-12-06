@@ -1,0 +1,481 @@
+{
+ "out": "samples/broll/bobr_7veshchey",
+ "per_query": 3,
+ "max_per_item": 9,
+ "why": "«7 вещей» — инсерты по теме каждой фразы (стиль Gadzhi), 06.12.2026",
+ "items": [
+  {
+   "id": "b01",
+   "phrase": "Первые деньги… сумма, которая впервые остаётся",
+   "queries": [
+    "counting money banknotes hands",
+    "salary notification phone"
+   ],
+   "mixkit": [
+    "money",
+    "cash",
+    "counting-money"
+   ]
+  },
+  {
+   "id": "b04",
+   "phrase": "Телевизор на полстены",
+   "queries": [
+    "big tv living room",
+    "man watching tv couch"
+   ],
+   "mixkit": [
+    "television",
+    "tv",
+    "living-room"
+   ]
+  },
+  {
+   "id": "b05",
+   "phrase": "сериалы вы всё равно смотрите с телефона",
+   "queries": [
+    "watching video on smartphone in bed"
+   ],
+   "mixkit": [
+    "smartphone",
+    "phone",
+    "bed"
+   ]
+  },
+  {
+   "id": "b06",
+   "phrase": "Отпуск — тоже мимо",
+   "queries": [
+    "airport departure board",
+    "suitcase travel airport"
+   ],
+   "mixkit": [
+    "airport",
+    "travel",
+    "suitcase"
+   ]
+  },
+  {
+   "id": "b07",
+   "phrase": "запас денег на жизнь — на три месяца",
+   "queries": [
+    "piggy bank coins",
+    "saving money jar"
+   ],
+   "mixkit": [
+    "piggy-bank",
+    "savings",
+    "coins"
+   ]
+  },
+  {
+   "id": "b08",
+   "phrase": "любая поломка — машины, зуба, ноутбука",
+   "queries": [
+    "car broken down roadside",
+    "cracked laptop screen"
+   ],
+   "mixkit": [
+    "broken",
+    "car",
+    "laptop"
+   ]
+  },
+  {
+   "id": "b09",
+   "phrase": "не на карте, с которой платите за продукты",
+   "queries": [
+    "paying by card supermarket checkout"
+   ],
+   "mixkit": [
+    "supermarket",
+    "credit-card",
+    "payment"
+   ]
+  },
+  {
+   "id": "b10",
+   "phrase": "накопительный счёт или вклад",
+   "queries": [
+    "bank building facade",
+    "banking app on phone"
+   ],
+   "mixkit": [
+    "bank",
+    "finance"
+   ]
+  },
+  {
+   "id": "b11",
+   "phrase": "инфляция всё съест",
+   "queries": [
+    "supermarket prices shopping cart",
+    "grocery receipt"
+   ],
+   "mixkit": [
+    "grocery",
+    "shopping-cart"
+   ]
+  },
+  {
+   "id": "b12",
+   "phrase": "подушку трогаем, только когда сломалось",
+   "queries": [
+    "plumber fixing pipe",
+    "repairing broken appliance"
+   ],
+   "mixkit": [
+    "repair",
+    "plumber",
+    "tools"
+   ]
+  },
+  {
+   "id": "b13",
+   "phrase": "закрыть дорогие долги, и в первую очередь кредитку",
+   "queries": [
+    "credit card closeup hand",
+    "cutting credit card scissors"
+   ],
+   "mixkit": [
+    "credit-card",
+    "card"
+   ]
+  },
+  {
+   "id": "b14",
+   "phrase": "две с половиной тысячи каждый месяц уходят банку",
+   "queries": [
+    "online payment phone bank",
+    "bank office interior"
+   ],
+   "mixkit": [
+    "bank",
+    "payment",
+    "online-payment"
+   ]
+  },
+  {
+   "id": "b15",
+   "phrase": "вы вносите минимальный платёж",
+   "queries": [
+    "stressed man paying bills",
+    "bills on kitchen table"
+   ],
+   "mixkit": [
+    "bills",
+    "stress",
+    "worried"
+   ]
+  },
+  {
+   "id": "b16",
+   "phrase": "Третий пункт — зубы",
+   "queries": [
+    "dentist office patient",
+    "dental checkup"
+   ],
+   "mixkit": [
+    "dentist",
+    "dental"
+   ]
+  },
+  {
+   "id": "b17",
+   "phrase": "каналы, коронка, удаление и имплант",
+   "queries": [
+    "dentist drill closeup",
+    "dental implant model"
+   ],
+   "mixkit": [
+    "dental",
+    "dentist",
+    "teeth"
+   ]
+  },
+  {
+   "id": "b18",
+   "phrase": "очередь в государственной поликлинике",
+   "queries": [
+    "hospital waiting room people"
+   ],
+   "mixkit": [
+    "hospital",
+    "waiting-room",
+    "clinic"
+   ]
+  },
+  {
+   "id": "b19",
+   "phrase": "осмотр и чистка раз в полгода",
+   "queries": [
+    "teeth cleaning dental hygienist",
+    "toothbrush brushing teeth"
+   ],
+   "mixkit": [
+    "toothbrush",
+    "teeth",
+    "smile"
+   ]
+  },
+  {
+   "id": "b20",
+   "phrase": "лопнул шланг у стиральной машины",
+   "queries": [
+    "washing machine water leak",
+    "water leaking on floor"
+   ],
+   "mixkit": [
+    "washing-machine",
+    "water",
+    "leak"
+   ]
+  },
+  {
+   "id": "b21",
+   "phrase": "соседи со свежим ремонтом: потолок, ламинат, кухня",
+   "queries": [
+    "water damage ceiling",
+    "modern kitchen interior"
+   ],
+   "mixkit": [
+    "kitchen",
+    "apartment",
+    "interior"
+   ]
+  },
+  {
+   "id": "b22",
+   "phrase": "полис от залива",
+   "queries": [
+    "signing insurance document",
+    "signing contract pen"
+   ],
+   "mixkit": [
+    "contract",
+    "signing",
+    "document"
+   ]
+  },
+  {
+   "id": "b23",
+   "phrase": "теория сапог",
+   "queries": [
+    "leather boots walking snow",
+    "boots closeup"
+   ],
+   "mixkit": [
+    "boots",
+    "snow",
+    "winter"
+   ]
+  },
+  {
+   "id": "b24",
+   "phrase": "дешёвые разваливаются за сезон",
+   "queries": [
+    "worn out old shoes",
+    "walking in puddle rain shoes"
+   ],
+   "mixkit": [
+    "rain",
+    "puddle",
+    "shoes"
+   ]
+  },
+  {
+   "id": "b25",
+   "phrase": "обувь, куртка, рабочий ноутбук, сковородка",
+   "queries": [
+    "cooking frying pan kitchen",
+    "working on laptop at home"
+   ],
+   "mixkit": [
+    "cooking",
+    "laptop",
+    "frying-pan"
+   ]
+  },
+  {
+   "id": "b26",
+   "phrase": "ищите отзывы тех, кто носит третий год",
+   "queries": [
+    "reading reviews on phone",
+    "scrolling online store phone"
+   ],
+   "mixkit": [
+    "phone",
+    "scrolling",
+    "online-shopping"
+   ]
+  },
+  {
+   "id": "b27",
+   "phrase": "курс покупают как обещание",
+   "queries": [
+    "online course laptop studying",
+    "student watching webinar"
+   ],
+   "mixkit": [
+    "studying",
+    "online-class",
+    "education"
+   ]
+  },
+  {
+   "id": "b28",
+   "phrase": "без опыта никто не берёт",
+   "queries": [
+    "job interview office",
+    "rejected job interview"
+   ],
+   "mixkit": [
+    "interview",
+    "job-interview",
+    "office"
+   ]
+  },
+  {
+   "id": "b29",
+   "phrase": "откройте вакансии в своей же сфере",
+   "queries": [
+    "job search website laptop",
+    "scrolling job listings"
+   ],
+   "mixkit": [
+    "job",
+    "laptop",
+    "search"
+   ]
+  },
+  {
+   "id": "b30",
+   "phrase": "прибавка десять тысяч в месяц",
+   "queries": [
+    "handshake promotion office",
+    "business handshake"
+   ],
+   "mixkit": [
+    "handshake",
+    "promotion",
+    "business"
+   ]
+  },
+  {
+   "id": "b31",
+   "phrase": "индивидуальный инвестиционный счёт",
+   "queries": [
+    "stock market app phone",
+    "investment chart screen"
+   ],
+   "mixkit": [
+    "stock-market",
+    "trading",
+    "investment"
+   ]
+  },
+  {
+   "id": "b32",
+   "phrase": "государство возвращает тринадцать процентов",
+   "queries": [
+    "tax documents calculator",
+    "filling tax form"
+   ],
+   "mixkit": [
+    "calculator",
+    "taxes",
+    "documents"
+   ]
+  },
+  {
+   "id": "b33",
+   "phrase": "облигации, в том числе государственные",
+   "queries": [
+    "financial documents desk",
+    "financial report charts"
+   ],
+   "mixkit": [
+    "finance",
+    "documents",
+    "report"
+   ]
+  },
+  {
+   "id": "b34",
+   "phrase": "а если обанкротится брокер",
+   "queries": [
+    "falling stock chart red",
+    "stock exchange screens"
+   ],
+   "mixkit": [
+    "stock-market",
+    "crisis",
+    "chart"
+   ]
+  },
+  {
+   "id": "b35",
+   "phrase": "купили на эмоциях",
+   "queries": [
+    "shopping bags mall",
+    "online shopping cart checkout"
+   ],
+   "mixkit": [
+    "shopping",
+    "shopping-bags",
+    "mall"
+   ]
+  },
+  {
+   "id": "b36",
+   "phrase": "двадцать семь процентов — о поездках",
+   "queries": [
+    "airplane window clouds",
+    "travel resort pool"
+   ],
+   "mixkit": [
+    "airplane",
+    "travel",
+    "beach"
+   ]
+  },
+  {
+   "id": "b37",
+   "phrase": "по кредиткам жалеют об одежде и технике",
+   "queries": [
+    "electronics store tv wall",
+    "clothes store rack"
+   ],
+   "mixkit": [
+    "electronics",
+    "clothing-store",
+    "store"
+   ]
+  },
+  {
+   "id": "b39",
+   "phrase": "деньги перестанут исчезать",
+   "queries": [
+    "stack of coins growing",
+    "putting money in savings"
+   ],
+   "mixkit": [
+    "coins",
+    "money",
+    "savings"
+   ]
+  },
+  {
+   "id": "b40",
+   "phrase": "напишите в комментариях",
+   "queries": [
+    "typing comment on phone",
+    "typing on smartphone"
+   ],
+   "mixkit": [
+    "typing",
+    "smartphone"
+   ]
+  }
+ ]
+}
