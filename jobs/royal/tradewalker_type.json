@@ -1,0 +1,42 @@
+{
+ "out_dir": "samples/royal/tradewalker_type",
+ "concurrency": 4,
+ "steps": [
+  {
+   "id": "t1_nocap",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "Photorealistic photo of a fictional young Eastern European man, 25-27 years old, handsome model-like look: thick dark-brown wavy messy hair with a tousled fringe falling onto the forehead, fit athletic muscular build with broad shoulders and strong arms, calm slightly sleepy relaxed gaze. His face: wider face with prominent cheekbones, dark brown eyes, thick straight dark eyebrows set low, short slightly wide nose, full lips, light stubble. Calm neutral expression, lips closed, no smile, looking straight into the camera lens. Plain black fitted crew-neck t-shirt with no logo. Horizontal 16:9 frame, medium shot from the waist up: he sits upright at a desk in the horizontal center, forearms on the desk, some space above the head, room visible around him. Background: a dark home trading setup at night, two monitors with green and red candlestick charts, teal monitor glow and a warm desk lamp. Real camera photo, 35mm lens, moderate depth of field, natural skin texture, cinematic. No text, no logos, no watermark."
+   }
+  },
+  {
+   "id": "t2_nocap",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "Photorealistic photo of a fictional young Eastern European man, 25-27 years old, handsome model-like look: thick dark-brown wavy messy hair with a tousled fringe falling onto the forehead, fit athletic muscular build with broad shoulders and strong arms, calm slightly sleepy relaxed gaze. His face: oval face with soft rounded jaw, grey-blue eyes, gently arched eyebrows, slightly upturned nose, medium lips, clean-shaven, a small mole on one cheek. Calm neutral expression, lips closed, no smile, looking straight into the camera lens. Plain black fitted crew-neck t-shirt with no logo. Horizontal 16:9 frame, medium shot from the waist up: he sits upright at a desk in the horizontal center, forearms on the desk, some space above the head, room visible around him. Background: a modern loft with a dark concrete wall, a large wall-mounted screen with a candlestick chart, a tall plant, warm floor lamp, evening light. Real camera photo, 35mm lens, moderate depth of field, natural skin texture, cinematic. No text, no logos, no watermark."
+   }
+  },
+  {
+   "id": "t3_nocap",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "Photorealistic photo of a fictional young Eastern European man, 25-27 years old, handsome model-like look: thick dark-brown wavy messy hair with a tousled fringe falling onto the forehead, fit athletic muscular build with broad shoulders and strong arms, calm slightly sleepy relaxed gaze. His face: square face with a strong wide chin and a dimple in it, deep-set green eyes, heavy brow ridge, straight broad nose, thin lips, short dark beard. Calm neutral expression, lips closed, no smile, looking straight into the camera lens. Plain black fitted crew-neck t-shirt with no logo. Horizontal 16:9 frame, medium shot from the waist up: he sits upright at a desk in the horizontal center, forearms on the desk, some space above the head, room visible around him. Background: a cozy dark home office with wooden bookshelves and small plants, warm desk lamp, one monitor with a candlestick chart at the side. Real camera photo, 35mm lens, moderate depth of field, natural skin texture, cinematic. No text, no logos, no watermark."
+   }
+  },
+  {
+   "id": "t4_nocap",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "Photorealistic photo of a fictional young Eastern European man, 25-27 years old, handsome model-like look: thick dark-brown wavy messy hair with a tousled fringe falling onto the forehead, fit athletic muscular build with broad shoulders and strong arms, calm slightly sleepy relaxed gaze. His face: heart-shaped face with a narrower chin, large light-brown eyes with long lashes, thick slightly curved eyebrows, small straight nose, wide mouth, faint stubble on the upper lip and chin. Calm neutral expression, lips closed, no smile, looking straight into the camera lens. Plain black fitted crew-neck t-shirt with no logo. Horizontal 16:9 frame, medium shot from the waist up: he sits upright at a desk in the horizontal center, forearms on the desk, some space above the head, room visible around him. Background: a dark room with a floor-to-ceiling window showing a night city skyline, subtle blue and purple accents, a laptop with a glowing candlestick chart on the desk. Real camera photo, 35mm lens, moderate depth of field, natural skin texture, cinematic. No text, no logos, no watermark."
+   }
+  }
+ ]
+}
