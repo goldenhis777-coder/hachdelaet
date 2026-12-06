@@ -1,0 +1,102 @@
+{
+ "out_dir": "samples/royal/tradewalker_friend",
+ "concurrency": 4,
+ "steps": [
+  {
+   "id": "fa_cap",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/tradewalker_ref/friend.jpg"
+    ],
+    "prompt": "Use the man in the reference photo as the basis: keep his overall look and identity type — thick dark brown wavy messy hair with a fringe falling on the forehead, light hazel-green eyes, straight nose, defined jaw and chin, calm slightly sleepy gaze, athletic muscular build. Change his face only slightly so he is a close but not identical variation: hair a little shorter and neater, eyebrows slightly thicker, otherwise very close. He wears a black baseball cap, worn straight forward, with an orange Bitcoin symbol (the B with two vertical lines) embroidered on the front; some wavy hair sticks out from under the cap at the sides and back. Calm, relaxed, neutral expression, lips closed, no smile, looking straight into the camera lens. He wears a plain black fitted crew-neck t-shirt with no logo. New photo, horizontal 16:9 frame, medium shot from the waist up: he sits upright at a desk in the horizontal center of the frame, forearms on the desk, some space above the head, room visible around him. Background: a dark home trading setup at night, two monitors with green and red candlestick charts behind him, teal monitor glow and a warm desk lamp. Real camera photo, 35mm lens, moderate depth of field, natural skin texture, cinematic. No text, no letters other than the Bitcoin symbol on the cap, no other logos (no Under Armour), no watermark."
+   }
+  },
+  {
+   "id": "fa_nocap",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/tradewalker_ref/friend.jpg"
+    ],
+    "prompt": "Use the man in the reference photo as the basis: keep his overall look and identity type — thick dark brown wavy messy hair with a fringe falling on the forehead, light hazel-green eyes, straight nose, defined jaw and chin, calm slightly sleepy gaze, athletic muscular build. Change his face only slightly so he is a close but not identical variation: hair a little shorter and neater, eyebrows slightly thicker, otherwise very close. No hat, his wavy hair fully visible. Calm, relaxed, neutral expression, lips closed, no smile, looking straight into the camera lens. He wears a plain black fitted crew-neck t-shirt with no logo. New photo, horizontal 16:9 frame, medium shot from the waist up: he sits upright at a desk in the horizontal center of the frame, forearms on the desk, some space above the head, room visible around him. Background: a dark home trading setup at night, two monitors with green and red candlestick charts behind him, teal monitor glow and a warm desk lamp. Real camera photo, 35mm lens, moderate depth of field, natural skin texture, cinematic. No text, no letters other than the Bitcoin symbol on the cap, no other logos (no Under Armour), no watermark."
+   }
+  },
+  {
+   "id": "fb_cap",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/tradewalker_ref/friend.jpg"
+    ],
+    "prompt": "Use the man in the reference photo as the basis: keep his overall look and identity type — thick dark brown wavy messy hair with a fringe falling on the forehead, light hazel-green eyes, straight nose, defined jaw and chin, calm slightly sleepy gaze, athletic muscular build. Change his face only slightly so he is a close but not identical variation: light three-day stubble on the jaw, face a touch broader, otherwise very close. He wears a black baseball cap, worn straight forward, with an orange Bitcoin symbol (the B with two vertical lines) embroidered on the front; some wavy hair sticks out from under the cap at the sides and back. Calm, relaxed, neutral expression, lips closed, no smile, looking straight into the camera lens. He wears a plain black fitted crew-neck t-shirt with no logo. New photo, horizontal 16:9 frame, medium shot from the waist up: he sits upright at a desk in the horizontal center of the frame, forearms on the desk, some space above the head, room visible around him. Background: a modern loft with a dark concrete wall, a large wall-mounted screen with a candlestick chart, a tall plant, warm floor lamp, evening light. Real camera photo, 35mm lens, moderate depth of field, natural skin texture, cinematic. No text, no letters other than the Bitcoin symbol on the cap, no other logos (no Under Armour), no watermark."
+   }
+  },
+  {
+   "id": "fb_nocap",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/tradewalker_ref/friend.jpg"
+    ],
+    "prompt": "Use the man in the reference photo as the basis: keep his overall look and identity type — thick dark brown wavy messy hair with a fringe falling on the forehead, light hazel-green eyes, straight nose, defined jaw and chin, calm slightly sleepy gaze, athletic muscular build. Change his face only slightly so he is a close but not identical variation: light three-day stubble on the jaw, face a touch broader, otherwise very close. No hat, his wavy hair fully visible. Calm, relaxed, neutral expression, lips closed, no smile, looking straight into the camera lens. He wears a plain black fitted crew-neck t-shirt with no logo. New photo, horizontal 16:9 frame, medium shot from the waist up: he sits upright at a desk in the horizontal center of the frame, forearms on the desk, some space above the head, room visible around him. Background: a modern loft with a dark concrete wall, a large wall-mounted screen with a candlestick chart, a tall plant, warm floor lamp, evening light. Real camera photo, 35mm lens, moderate depth of field, natural skin texture, cinematic. No text, no letters other than the Bitcoin symbol on the cap, no other logos (no Under Armour), no watermark."
+   }
+  },
+  {
+   "id": "fc_cap",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/tradewalker_ref/friend.jpg"
+    ],
+    "prompt": "Use the man in the reference photo as the basis: keep his overall look and identity type — thick dark brown wavy messy hair with a fringe falling on the forehead, light hazel-green eyes, straight nose, defined jaw and chin, calm slightly sleepy gaze, athletic muscular build. Change his face only slightly so he is a close but not identical variation: hair slightly longer and wavier, eyes a shade darker, slightly fuller lips, otherwise very close. He wears a black baseball cap, worn straight forward, with an orange Bitcoin symbol (the B with two vertical lines) embroidered on the front; some wavy hair sticks out from under the cap at the sides and back. Calm, relaxed, neutral expression, lips closed, no smile, looking straight into the camera lens. He wears a plain black fitted crew-neck t-shirt with no logo. New photo, horizontal 16:9 frame, medium shot from the waist up: he sits upright at a desk in the horizontal center of the frame, forearms on the desk, some space above the head, room visible around him. Background: a cozy dark home office with wooden bookshelves and small plants, warm desk lamp, one monitor with a candlestick chart at the side. Real camera photo, 35mm lens, moderate depth of field, natural skin texture, cinematic. No text, no letters other than the Bitcoin symbol on the cap, no other logos (no Under Armour), no watermark."
+   }
+  },
+  {
+   "id": "fc_nocap",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/tradewalker_ref/friend.jpg"
+    ],
+    "prompt": "Use the man in the reference photo as the basis: keep his overall look and identity type — thick dark brown wavy messy hair with a fringe falling on the forehead, light hazel-green eyes, straight nose, defined jaw and chin, calm slightly sleepy gaze, athletic muscular build. Change his face only slightly so he is a close but not identical variation: hair slightly longer and wavier, eyes a shade darker, slightly fuller lips, otherwise very close. No hat, his wavy hair fully visible. Calm, relaxed, neutral expression, lips closed, no smile, looking straight into the camera lens. He wears a plain black fitted crew-neck t-shirt with no logo. New photo, horizontal 16:9 frame, medium shot from the waist up: he sits upright at a desk in the horizontal center of the frame, forearms on the desk, some space above the head, room visible around him. Background: a cozy dark home office with wooden bookshelves and small plants, warm desk lamp, one monitor with a candlestick chart at the side. Real camera photo, 35mm lens, moderate depth of field, natural skin texture, cinematic. No text, no letters other than the Bitcoin symbol on the cap, no other logos (no Under Armour), no watermark."
+   }
+  },
+  {
+   "id": "fd_cap",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/tradewalker_ref/friend.jpg"
+    ],
+    "prompt": "Use the man in the reference photo as the basis: keep his overall look and identity type — thick dark brown wavy messy hair with a fringe falling on the forehead, light hazel-green eyes, straight nose, defined jaw and chin, calm slightly sleepy gaze, athletic muscular build. Change his face only slightly so he is a close but not identical variation: slightly sharper cheekbones and a slightly narrower nose, clean-shaven, otherwise very close. He wears a black baseball cap, worn straight forward, with an orange Bitcoin symbol (the B with two vertical lines) embroidered on the front; some wavy hair sticks out from under the cap at the sides and back. Calm, relaxed, neutral expression, lips closed, no smile, looking straight into the camera lens. He wears a plain black fitted crew-neck t-shirt with no logo. New photo, horizontal 16:9 frame, medium shot from the waist up: he sits upright at a desk in the horizontal center of the frame, forearms on the desk, some space above the head, room visible around him. Background: a dark room with a floor-to-ceiling window showing a night city skyline, subtle blue and purple accents, a laptop with a glowing candlestick chart on the desk. Real camera photo, 35mm lens, moderate depth of field, natural skin texture, cinematic. No text, no letters other than the Bitcoin symbol on the cap, no other logos (no Under Armour), no watermark."
+   }
+  },
+  {
+   "id": "fd_nocap",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/tradewalker_ref/friend.jpg"
+    ],
+    "prompt": "Use the man in the reference photo as the basis: keep his overall look and identity type — thick dark brown wavy messy hair with a fringe falling on the forehead, light hazel-green eyes, straight nose, defined jaw and chin, calm slightly sleepy gaze, athletic muscular build. Change his face only slightly so he is a close but not identical variation: slightly sharper cheekbones and a slightly narrower nose, clean-shaven, otherwise very close. No hat, his wavy hair fully visible. Calm, relaxed, neutral expression, lips closed, no smile, looking straight into the camera lens. He wears a plain black fitted crew-neck t-shirt with no logo. New photo, horizontal 16:9 frame, medium shot from the waist up: he sits upright at a desk in the horizontal center of the frame, forearms on the desk, some space above the head, room visible around him. Background: a dark room with a floor-to-ceiling window showing a night city skyline, subtle blue and purple accents, a laptop with a glowing candlestick chart on the desk. Real camera photo, 35mm lens, moderate depth of field, natural skin texture, cinematic. No text, no letters other than the Bitcoin symbol on the cap, no other logos (no Under Armour), no watermark."
+   }
+  }
+ ]
+}
