@@ -15,6 +15,10 @@
     "money",
     "cash",
     "counting-money"
+   ],
+   "pick": [
+    "mixkit:18304",
+    "mixkit:18297"
    ]
   },
   {
@@ -28,6 +32,9 @@
     "television",
     "tv",
     "living-room"
+   ],
+   "pick": [
+    "mixkit:26092"
    ]
   },
   {
@@ -40,6 +47,10 @@
     "smartphone",
     "phone",
     "bed"
+   ],
+   "pick": [
+    "mixkit:4915",
+    "mixkit:144"
    ]
   },
   {
@@ -53,6 +64,10 @@
     "airport",
     "travel",
     "suitcase"
+   ],
+   "pick": [
+    "mixkit:4642",
+    "mixkit:3298"
    ]
   },
   {
@@ -79,6 +94,9 @@
     "broken",
     "car",
     "laptop"
+   ],
+   "pick": [
+    "mixkit:4701"
    ]
   },
   {
@@ -91,6 +109,9 @@
     "supermarket",
     "credit-card",
     "payment"
+   ],
+   "pick": [
+    "mixkit:40174"
    ]
   },
   {
@@ -103,6 +124,10 @@
    "mixkit": [
     "bank",
     "finance"
+   ],
+   "pick": [
+    "mixkit:4169",
+    "mixkit:4533"
    ]
   },
   {
@@ -128,6 +153,9 @@
     "repair",
     "plumber",
     "tools"
+   ],
+   "pick": [
+    "mixkit:41929"
    ]
   },
   {
@@ -140,6 +168,9 @@
    "mixkit": [
     "credit-card",
     "card"
+   ],
+   "pick": [
+    "mixkit:18264"
    ]
   },
   {
@@ -153,6 +184,9 @@
     "bank",
     "payment",
     "online-payment"
+   ],
+   "pick": [
+    "mixkit:5024"
    ]
   },
   {
@@ -166,6 +200,9 @@
     "bills",
     "stress",
     "worried"
+   ],
+   "pick": [
+    "mixkit:18299"
    ]
   },
   {
@@ -178,6 +215,10 @@
    "mixkit": [
     "dentist",
     "dental"
+   ],
+   "pick": [
+    "mixkit:4774",
+    "mixkit:12139"
    ]
   },
   {
@@ -191,6 +232,10 @@
     "dental",
     "dentist",
     "teeth"
+   ],
+   "pick": [
+    "mixkit:12140",
+    "mixkit:12150"
    ]
   },
   {
@@ -203,6 +248,9 @@
     "hospital",
     "waiting-room",
     "clinic"
+   ],
+   "pick": [
+    "mixkit:4745"
    ]
   },
   {
@@ -229,6 +277,9 @@
     "washing-machine",
     "water",
     "leak"
+   ],
+   "pick": [
+    "mixkit:12143"
    ]
   },
   {
@@ -242,6 +293,9 @@
     "kitchen",
     "apartment",
     "interior"
+   ],
+   "pick": [
+    "mixkit:43033"
    ]
   },
   {
@@ -255,6 +309,9 @@
     "contract",
     "signing",
     "document"
+   ],
+   "pick": [
+    "mixkit:241"
    ]
   },
   {
@@ -268,6 +325,10 @@
     "boots",
     "snow",
     "winter"
+   ],
+   "pick": [
+    "mixkit:2753",
+    "mixkit:3340"
    ]
   },
   {
@@ -281,6 +342,10 @@
     "rain",
     "puddle",
     "shoes"
+   ],
+   "pick": [
+    "mixkit:4331",
+    "mixkit:18312"
    ]
   },
   {
@@ -294,6 +359,9 @@
     "cooking",
     "laptop",
     "frying-pan"
+   ],
+   "pick": [
+    "mixkit:3806"
    ]
   },
   {
@@ -307,6 +375,9 @@
     "phone",
     "scrolling",
     "online-shopping"
+   ],
+   "pick": [
+    "mixkit:41165"
    ]
   },
   {
@@ -320,6 +391,10 @@
     "studying",
     "online-class",
     "education"
+   ],
+   "pick": [
+    "mixkit:4761",
+    "mixkit:28321"
    ]
   },
   {
@@ -333,6 +408,10 @@
     "interview",
     "job-interview",
     "office"
+   ],
+   "pick": [
+    "mixkit:52197",
+    "mixkit:4813"
    ]
   },
   {
@@ -346,6 +425,9 @@
     "job",
     "laptop",
     "search"
+   ],
+   "pick": [
+    "mixkit:39854"
    ]
   },
   {
@@ -359,6 +441,9 @@
     "handshake",
     "promotion",
     "business"
+   ],
+   "pick": [
+    "mixkit:30005"
    ]
   },
   {
@@ -372,6 +457,10 @@
     "stock-market",
     "trading",
     "investment"
+   ],
+   "pick": [
+    "mixkit:42665",
+    "mixkit:41201"
    ]
   },
   {
@@ -385,6 +474,9 @@
     "calculator",
     "taxes",
     "documents"
+   ],
+   "pick": [
+    "mixkit:50130"
    ]
   },
   {
@@ -398,6 +490,9 @@
     "finance",
     "documents",
     "report"
+   ],
+   "pick": [
+    "mixkit:4811"
    ]
   },
   {
@@ -411,6 +506,9 @@
     "stock-market",
     "crisis",
     "chart"
+   ],
+   "pick": [
+    "mixkit:308"
    ]
   },
   {
@@ -424,6 +522,10 @@
     "shopping",
     "shopping-bags",
     "mall"
+   ],
+   "pick": [
+    "mixkit:992",
+    "mixkit:4437"
    ]
   },
   {
@@ -437,6 +539,10 @@
     "airplane",
     "travel",
     "beach"
+   ],
+   "pick": [
+    "mixkit:4368",
+    "mixkit:3099"
    ]
   },
   {
@@ -463,6 +569,9 @@
     "coins",
     "money",
     "savings"
+   ],
+   "pick": [
+    "mixkit:18263"
    ]
   },
   {
@@ -475,6 +584,9 @@
    "mixkit": [
     "typing",
     "smartphone"
+   ],
+   "pick": [
+    "mixkit:1781"
    ]
   }
  ]
