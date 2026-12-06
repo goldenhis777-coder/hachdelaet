@@ -1,0 +1,30 @@
+{
+ "out_dir": "samples/royal/tradewalker_cap",
+ "concurrency": 2,
+ "steps": [
+  {
+   "id": "face3_cap",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/tradewalker_ref/face3.jpg"
+    ],
+    "prompt": "Keep this exact man and his identity from the reference photo: the same face, facial features, eyes, eyebrows, nose, jaw, stubble and skin. New photo, horizontal 16:9 frame. He wears a black baseball cap, worn straight forward, with an orange Bitcoin symbol (the B with two vertical lines) embroidered on the front panel; the cap covers the top of his hair. Calm, relaxed, neutral expression, serious but friendly, lips closed, no smile, no smirk, eyebrows relaxed, looking straight into the camera lens. The camera is further away than in the reference: medium shot from the waist up, he sits upright at the desk in the horizontal center of the frame, shoulders level, some space above the cap, more of the room visible around him. Same clothes as in the reference (dark grey hoodie), same evening apartment by a large window with blurred city lights, a laptop with a candlestick chart on the desk in front of him, warm orange and teal light. Real camera photo, 50mm lens, shallow depth of field, natural skin texture, cinematic. No text, no letters other than the Bitcoin symbol on the cap, no other logos, no watermark."
+   }
+  },
+  {
+   "id": "face9_cap",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tradewalker_face/v6_buzz.jpg"
+    ],
+    "prompt": "Keep this exact man and his identity from the reference photo: the same face, facial features, eyes, eyebrows, nose, jaw, stubble and skin. New photo, horizontal 16:9 frame. He wears a black baseball cap, worn straight forward, with an orange Bitcoin symbol (the B with two vertical lines) embroidered on the front panel; the cap covers the top of his hair. Calm, relaxed, neutral expression, serious but friendly, lips closed, no smile, no smirk, eyebrows relaxed, looking straight into the camera lens. The camera is further away than in the reference: medium shot from the waist up, he sits upright at the desk in the horizontal center of the frame, shoulders level, some space above the cap, more of the room visible around him. Same clothes as in the reference (black zip-up track jacket), same dark room lit by green and red light from several trading monitors with candlestick charts behind him. Real camera photo, 50mm lens, shallow depth of field, natural skin texture, cinematic. No text, no letters other than the Bitcoin symbol on the cap, no other logos, no watermark."
+   }
+  }
+ ]
+}
