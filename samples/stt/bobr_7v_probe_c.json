@@ -1,0 +1,22 @@
+{
+ "src": "samples/stt/bobr_7v_probe_c.mp3",
+ "language": "ru",
+ "lang_prob": 1,
+ "duration": 7.8,
+ "segments": [
+  {
+   "start": 0.0,
+   "end": 2.1,
+   "text": "Погнали.",
+   "no_speech": 0.23,
+   "words": [
+    {
+     "w": "Погнали.",
+     "s": 0.0,
+     "e": 2.1,
+     "p": 0.79
+    }
+   ]
+  }
+ ]
+}
