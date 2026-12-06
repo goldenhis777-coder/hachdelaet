@@ -1,0 +1,4 @@
+{"lang": "ru", "model": "large-v3",
+ "opts": {"condition_on_previous_text": false, "vad_filter": false},
+ "files": [{"in": "samples/stt/bobr_7v_patch_a.mp3", "out": "samples/stt/bobr_7v_patch_a"},
+           {"in": "samples/stt/bobr_7v_patch_b.mp3", "out": "samples/stt/bobr_7v_patch_b"}]}
