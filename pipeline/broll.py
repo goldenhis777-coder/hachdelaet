@@ -177,6 +177,14 @@ def probe_frames(path, k=3):
     return dur, ims
 
 
+def green_share(im):
+    """Доля «хромакейного» зелёного в кадре (зелёный фон за объектом)."""
+    sm = im.resize((96, 54))
+    px = list(sm.getdata())
+    g = sum(1 for r, gg, b in px if gg > 120 and gg > 1.35 * r and gg > 1.35 * b)
+    return g / len(px)
+
+
 def sheet(item, cands, out_path):
     W, H = 360, 203
     rows = max(1, len(cands))
@@ -237,6 +245,11 @@ def search(job, out):
                     c["bright"] = sum(sum(im.convert("L").getdata()) / (im.width * im.height) for im in ims) / max(1, len(ims))
                 except Exception as e:
                     print(f"::warning::превью {c['src']}:{c['vid']}: {type(e).__name__}")
+                    c["_frames"] = []
+            # правило владельца 06.12.2026: футажи на зелёном фоне (хромакей) не берём вообще
+            for c in cands:
+                if c["_frames"] and max(green_share(im) for im in c["_frames"]) > 0.25:
+                    print(f"::notice::{item['id']}: {c['src']}:{c['vid']} — зелёный фон, выкинут")
                     c["_frames"] = []
             cands = [c for c in cands if c["_frames"]]
             sheet(item, cands, sp)
