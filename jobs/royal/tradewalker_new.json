@@ -1,0 +1,42 @@
+{
+ "out_dir": "samples/royal/tradewalker_new",
+ "concurrency": 4,
+ "steps": [
+  {
+   "id": "n1_nocap",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "Photorealistic photo of a fictional Eastern European man, 27 years old: medium-length light-brown hair with a loose wave pushed back off the forehead, wide square face, strong wide jaw, short trimmed light beard, deep-set grey-blue eyes, straight thick eyebrows, slightly wide nose, thin lips. Calm, relaxed, neutral expression, lips closed, no smile, looking straight into the camera lens. Plain black fitted crew-neck t-shirt with no logo, athletic build. Horizontal 16:9 frame, medium shot from the waist up: he sits upright at a desk in the horizontal center, forearms on the desk, some space above the head, room visible around him. Background: a dark home trading setup at night, two monitors with green and red candlestick charts, teal monitor glow and a warm desk lamp. Real camera photo, 35mm lens, moderate depth of field, natural skin texture, cinematic. No text, no logos, no watermark."
+   }
+  },
+  {
+   "id": "n2_nocap",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "Photorealistic photo of a fictional Eastern European man, 28 years old: dark black hair in a short textured crop with a low fade, round soft face, full cheeks, dark brown almond-shaped eyes, arched eyebrows, short rounded nose, full lips, light stubble. Calm, relaxed, neutral expression, lips closed, no smile, looking straight into the camera lens. Plain black fitted crew-neck t-shirt with no logo, athletic build. Horizontal 16:9 frame, medium shot from the waist up: he sits upright at a desk in the horizontal center, forearms on the desk, some space above the head, room visible around him. Background: a modern loft with a dark concrete wall, a large wall-mounted screen with a candlestick chart, a tall plant, warm floor lamp, evening light. Real camera photo, 35mm lens, moderate depth of field, natural skin texture, cinematic. No text, no logos, no watermark."
+   }
+  },
+  {
+   "id": "n3_nocap",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "Photorealistic photo of a fictional Eastern European man, 26 years old: auburn reddish-brown hair, medium length, wavy, parted in the middle, long narrow face, high forehead, light green eyes, light freckles, thin straight eyebrows, long slightly aquiline nose, clean-shaven. Calm, relaxed, neutral expression, lips closed, no smile, looking straight into the camera lens. Plain black fitted crew-neck t-shirt with no logo, athletic build. Horizontal 16:9 frame, medium shot from the waist up: he sits upright at a desk in the horizontal center, forearms on the desk, some space above the head, room visible around him. Background: a cozy dark home office with wooden bookshelves and small plants, warm desk lamp, one monitor with a candlestick chart at the side. Real camera photo, 35mm lens, moderate depth of field, natural skin texture, cinematic. No text, no logos, no watermark."
+   }
+  },
+  {
+   "id": "n4_nocap",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "prompt": "Photorealistic photo of a fictional Eastern European man, 29 years old: dark-blond curly hair, short on the sides and curly on top, heart-shaped face with a narrow pointed chin, large blue eyes, low thick eyebrows, small straight nose, wide mouth, light mustache and stubble. Calm, relaxed, neutral expression, lips closed, no smile, looking straight into the camera lens. Plain black fitted crew-neck t-shirt with no logo, athletic build. Horizontal 16:9 frame, medium shot from the waist up: he sits upright at a desk in the horizontal center, forearms on the desk, some space above the head, room visible around him. Background: a dark room with a floor-to-ceiling window showing a night city skyline, subtle blue and purple accents, a laptop with a glowing candlestick chart on the desk. Real camera photo, 35mm lens, moderate depth of field, natural skin texture, cinematic. No text, no logos, no watermark."
+   }
+  }
+ ]
+}
