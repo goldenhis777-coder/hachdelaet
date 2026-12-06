@@ -1,44 +1,24 @@
 name: fetch
+# Большое видео по ссылке владельца (HeyGen Share / прямой mp4) → сжатие → куски по 95 МБ в ветку media/fetch-<run>.
 on:
   push:
     paths: ["jobs/fetch/**"]
   workflow_dispatch:
 permissions: { contents: write }
+concurrency: { group: fetch, cancel-in-progress: false }
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - name: Download public assets (без ключей; первый рабочий URL из списка)
+      - name: Tools
+        run: which ffmpeg || (sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y ffmpeg >/dev/null)
+      - name: Fetch
+        run: python3 pipeline/fetch_media.py jobs/fetch/*.json
+      - name: Push parts to a branch
         run: |
-          python3 - <<'PY'
-          import glob, json, os, urllib.request, time
-          def get(u):
-              r = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=15); b = r.read()
-              if len(b) < 500: raise ValueError("tiny")
-              return b
-          for jf in sorted(glob.glob("jobs/fetch/*.json")):
-              job = json.load(open(jf)); good = None          # шаблон URL, который сработал первым, пробуем сначала для остальных
-              for f in job["files"]:
-                  if glob.glob(os.path.splitext(f["out"])[0] + ".*"): continue
-                  os.makedirs(os.path.dirname(f["out"]), exist_ok=True)
-                  urls = f["urls"]
-                  if good is not None and "keys" in f: urls = [good.format(**f["keys"])] + urls
-                  t_file = time.time()
-                  for u in urls[: job.get("max_tries", 40)]:
-                      if time.time() - t_file > 90: print("::warning::долго, пропуск:", f["out"]); break
-                      t = time.time()
-                      try: b = get(u)
-                      except Exception as e: print("miss", u, type(e).__name__, f"{time.time() - t:.1f}s"); continue
-                      out = os.path.splitext(f["out"])[0] + (f.get("ext") or os.path.splitext(u)[1]); open(out, "wb").write(b)
-                      print(f"::notice::{out} ← {u} ({len(b)//1024} КБ)")
-                      if "template" in f and good is None: good = f["template"][f["urls"].index(u)] if u in f["urls"] else None
-                      break
-                  else: print("::warning::не скачалось:", f["out"])
-          PY
-      - name: Commit
-        run: |
+          shopt -s globstar nullglob; f=(media/**/*.part*); [ ${#f[@]} -gt 0 ] || exit 0
           git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
-          git add -A assets/fx assets/fonts data/ext && git commit -q -m "fetch: assets" || echo nothing
-          git pull -q --rebase && git push -q
+          b=media/fetch-${{ github.run_id }}; git checkout -q --orphan "$b"; git rm -rq --cached . >/dev/null; git add -f "${f[@]}"; git commit -q -m "fetch parts"
+          git push -q origin "$b"; echo "::notice::ветка $b"
