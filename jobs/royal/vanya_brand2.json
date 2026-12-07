@@ -170,6 +170,58 @@
     ],
     "prompt": "Square-crop-ready channel avatar. Image 1 is the composition to copy exactly: head and shoulders, the face looks almost straight into the camera with only a very slight turn, shoulders turned slightly the same way as in image 1, calm slight smile, black shirt with open collar. Image 2 is the man to show: keep his face, dark wavy hair, tinted green rectangular metal sunglasses, short beard and mustache exactly as in image 2, and his near-frontal pose from image 2. Wide 16:9 frame: the man is in the exact horizontal center; the top of his hair almost touches the top edge; his chin is at about two thirds of the frame height; his shoulders reach the bottom edge. Background: plain light grey studio backdrop, almost white right behind the head, softly darker grey towards the left and right edges, like image 1. NO oval, NO vignette frame, NO dark corners, no text. Photorealistic, sharp, soft even studio light."
    }
+  },
+  {
+   "id": "avatar_real_nb1",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/vanya_brand2/kokorev_avatar.jpg",
+     "samples/royal/vanya_brand2/host_face_real.jpg"
+    ],
+    "prompt": "Image 2 is the ONLY person to show: copy his face EXACTLY and keep it 100% recognizable as the same man — the same narrow face shape, the same nose, eyes, eyebrows and mouth, the same thin short beard and mustache, the same dark wavy swept-back hair, the same green-tinted metal AVIATOR sunglasses with the double bridge. Do not invent a new face, do not change the glasses. Image 1 is only the photo layout to copy: round channel avatar, head and shoulders, the face looks almost straight into the camera with only a very slight turn, shoulders turned slightly the same way as in image 1, calm slight smile, black shirt with an open collar, plain light grey studio background, almost white right behind the head and softly darker grey towards the edges. Wide 16:9 frame: the man is in the exact horizontal center; the top of his hair almost touches the top edge; his chin is at about two thirds of the frame height; his shoulders reach the bottom edge. NO oval, NO vignette frame, NO dark corners, no text. Photorealistic, sharp, soft even studio light."
+   }
+  },
+  {
+   "id": "avatar_real_nb2",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/vanya_brand2/kokorev_avatar.jpg",
+     "samples/royal/vanya_brand2/host_face_real.jpg"
+    ],
+    "prompt": "Image 2 is the ONLY person to show: copy his face EXACTLY and keep it 100% recognizable as the same man — the same narrow face shape, the same nose, eyes, eyebrows and mouth, the same thin short beard and mustache, the same dark wavy swept-back hair, the same green-tinted metal AVIATOR sunglasses with the double bridge. Do not invent a new face, do not change the glasses. Image 1 is only the photo layout to copy: round channel avatar, head and shoulders, the face looks almost straight into the camera with only a very slight turn, shoulders turned slightly the same way as in image 1, calm slight smile, black shirt with an open collar, plain light grey studio background, almost white right behind the head and softly darker grey towards the edges. Wide 16:9 frame: the man is in the exact horizontal center; the top of his hair almost touches the top edge; his chin is at about two thirds of the frame height; his shoulders reach the bottom edge. NO oval, NO vignette frame, NO dark corners, no text. Photorealistic, sharp, soft even studio light."
+   }
+  },
+  {
+   "id": "avatar_real_nb3",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/vanya_brand2/kokorev_avatar.jpg",
+     "samples/royal/vanya_brand2/host_face_real.jpg"
+    ],
+    "prompt": "Image 2 is the ONLY person to show: copy his face EXACTLY and keep it 100% recognizable as the same man — the same narrow face shape, the same nose, eyes, eyebrows and mouth, the same thin short beard and mustache, the same dark wavy swept-back hair, the same green-tinted metal AVIATOR sunglasses with the double bridge. Do not invent a new face, do not change the glasses. Image 1 is only the photo layout to copy: round channel avatar, head and shoulders, the face looks almost straight into the camera with only a very slight turn, shoulders turned slightly the same way as in image 1, calm slight smile, black shirt with an open collar, plain light grey studio background, almost white right behind the head and softly darker grey towards the edges. Wide 16:9 frame: the man is in the exact horizontal center; the top of his hair almost touches the top edge; his chin is at about two thirds of the frame height; his shoulders reach the bottom edge. NO oval, NO vignette frame, NO dark corners, no text. Photorealistic, sharp, soft even studio light."
+   }
+  },
+  {
+   "id": "avatar_real_sd1",
+   "model": "seedream-4.6",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/vanya_brand2/kokorev_avatar.jpg",
+     "samples/royal/vanya_brand2/host_face_real.jpg"
+    ],
+    "prompt": "Image 2 is the ONLY person to show: copy his face EXACTLY and keep it 100% recognizable as the same man — the same narrow face shape, the same nose, eyes, eyebrows and mouth, the same thin short beard and mustache, the same dark wavy swept-back hair, the same green-tinted metal AVIATOR sunglasses with the double bridge. Do not invent a new face, do not change the glasses. Image 1 is only the photo layout to copy: round channel avatar, head and shoulders, the face looks almost straight into the camera with only a very slight turn, shoulders turned slightly the same way as in image 1, calm slight smile, black shirt with an open collar, plain light grey studio background, almost white right behind the head and softly darker grey towards the edges. Wide 16:9 frame: the man is in the exact horizontal center; the top of his hair almost touches the top edge; his chin is at about two thirds of the frame height; his shoulders reach the bottom edge. NO oval, NO vignette frame, NO dark corners, no text. Photorealistic, sharp, soft even studio light."
+   }
   }
  ]
 }
