@@ -1,0 +1,45 @@
+{
+ "out_dir": "samples/royal/bobr7_cover",
+ "concurrency": 3,
+ "steps": [
+  {
+   "id": "v1",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/bobr7_cover/src.jpg",
+     "samples/royal/bobr7_cover/pose_ref.jpg"
+    ],
+    "prompt": "Edit the FIRST image only. Keep absolutely everything in the first image identical and in the same place: the man, his face, expression, hair, sunglasses, black knit sweater, the white foldable phone in the hand on the left, the background, the lighting, the red word «БЕДНЫЙ» and the white word «БОГАТЫЙ», the framing and colors. Make only these two changes:\n1) THE GOLD WATCH. Right now the gold watch is worn on the wrist of the hand on the left. Take it off the wrist: the wrist becomes bare, just the sleeve cuff of the black sweater. Instead the same hand now HOLDS the same gold watch in its fingers, exactly like the man in the SECOND reference image holds his gold watch: the watch is pinched by its gold bracelet between the thumb and fingers, the watch face turned toward the camera, clearly visible, in front of the lower part of the phone, the bracelet hanging naturally. The hand still holds the white foldable phone as before. The watch must look the same gold watch with gold bracelet and gold dial, realistic size, natural grip, correct fingers (five fingers, no extra hands).\n2) THE PASSPORT on the right. Keep the same dark-blue passport in the same hand, same size, angle and position. Redesign only its cover: in the upper-middle part of the cover put the British Union Jack flag (red, white and blue, correct proportions), printed flat on the cover like an emblem; below the flag only one word in gold capital letters: PASSPORT. Nothing else on the cover — no coat of arms, no other words, no other symbols.\nDo not change anything else. Same photo, same resolution feel, photorealistic, natural skin and hands. The second image is only a reference for HOW the watch is held — do not copy anything else from it (not the man, not the suit, not the wallet, not the background)."
+   }
+  },
+  {
+   "id": "v2",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/bobr7_cover/src.jpg",
+     "samples/royal/bobr7_cover/pose_ref.jpg"
+    ],
+    "prompt": "Edit the FIRST image only. Keep absolutely everything in the first image identical and in the same place: the man, his face, expression, hair, sunglasses, black knit sweater, the white foldable phone in the hand on the left, the background, the lighting, the red word «БЕДНЫЙ» and the white word «БОГАТЫЙ», the framing and colors. Make only these two changes:\n1) THE GOLD WATCH. Right now the gold watch is worn on the wrist of the hand on the left. Take it off the wrist: the wrist becomes bare, just the sleeve cuff of the black sweater. Instead the same hand now HOLDS the same gold watch in its fingers, exactly like the man in the SECOND reference image holds his gold watch: the watch is pinched by its gold bracelet between the thumb and fingers, the watch face turned toward the camera, clearly visible, in front of the lower part of the phone, the bracelet hanging naturally. The hand still holds the white foldable phone as before. The watch must look the same gold watch with gold bracelet and gold dial, realistic size, natural grip, correct fingers (five fingers, no extra hands).\n2) THE PASSPORT on the right. Keep the same dark-blue passport in the same hand, same size, angle and position. Redesign only its cover: in the upper-middle part of the cover put the British Union Jack flag (red, white and blue, correct proportions), printed flat on the cover like an emblem; below the flag only one word in gold capital letters: PASSPORT. Nothing else on the cover — no coat of arms, no other words, no other symbols.\nDo not change anything else. Same photo, same resolution feel, photorealistic, natural skin and hands. The second image is only a reference for HOW the watch is held — do not copy anything else from it (not the man, not the suit, not the wallet, not the background). The watch is held fairly close to the camera, large and prominent like in the reference."
+   }
+  },
+  {
+   "id": "v3",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/bobr7_cover/src.jpg",
+     "samples/royal/bobr7_cover/pose_ref.jpg"
+    ],
+    "prompt": "Edit the FIRST image only. Keep absolutely everything in the first image identical and in the same place: the man, his face, expression, hair, sunglasses, black knit sweater, the white foldable phone in the hand on the left, the background, the lighting, the red word «БЕДНЫЙ» and the white word «БОГАТЫЙ», the framing and colors. Make only these two changes:\n1) THE GOLD WATCH. Right now the gold watch is worn on the wrist of the hand on the left. Take it off the wrist: the wrist becomes bare, just the sleeve cuff of the black sweater. Instead the same hand now HOLDS the same gold watch in its fingers, exactly like the man in the SECOND reference image holds his gold watch: the watch is pinched by its gold bracelet between the thumb and fingers, the watch face turned toward the camera, clearly visible, in front of the lower part of the phone, the bracelet hanging naturally. The hand still holds the white foldable phone as before. The watch must look the same gold watch with gold bracelet and gold dial, realistic size, natural grip, correct fingers (five fingers, no extra hands).\n2) THE PASSPORT on the right. Keep the same dark-blue passport in the same hand, same size, angle and position. Redesign only its cover: in the upper-middle part of the cover put the British Union Jack flag (red, white and blue, correct proportions), printed flat on the cover like an emblem; below the flag only one word in gold capital letters: PASSPORT. Nothing else on the cover — no coat of arms, no other words, no other symbols.\nDo not change anything else. Same photo, same resolution feel, photorealistic, natural skin and hands. The second image is only a reference for HOW the watch is held — do not copy anything else from it (not the man, not the suit, not the wallet, not the background). The fingers grip the bracelet at the top of the watch so the round dial hangs below the fingers, facing the camera."
+   }
+  }
+ ]
+}
