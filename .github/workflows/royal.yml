@@ -25,7 +25,15 @@ jobs:
         run: |
           git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
           git add samples/royal 2>/dev/null && git commit -m "royal results" || echo nothing
-          git pull --rebase && git push
+          for i in 1 2 3 4 5 6; do git pull --rebase && git push && break; echo "push retry $i"; sleep $((i*10)); done
+      - name: Save results as run artifact (запасной путь, если push не прошёл)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: royal-results
+          path: samples/royal
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Push videos to a branch (mp4 в .gitignore)
         if: always()
         run: |
