@@ -118,6 +118,58 @@
     ],
     "prompt": "Recreate the channel avatar photo from image 1 EXACTLY, only replacing the person with the man from image 2 (same face, same dark wavy hair, same tinted green aviator sunglasses, same short beard and mustache). Copy the pose of image 1 precisely: the FACE looks almost straight into the camera (only a very slight turn of the head), the shoulders and body are turned slightly, in the same direction as in image 1. Same framing as image 1: head and shoulders, the head fills the upper half of the frame, shoulders reach the bottom edge. Same black shirt with open collar, same light grey-white studio background with darker grey edges, same soft lighting, same calm slight smile. No text. Photorealistic, sharp."
    }
+  },
+  {
+   "id": "avatar_sq_nb1",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/vanya_brand2/kokorev_avatar.jpg",
+     "samples/royal/vanya_brand2/avatar_sd3.jpg"
+    ],
+    "prompt": "Square-crop-ready channel avatar. Image 1 is the composition to copy exactly: head and shoulders, the face looks almost straight into the camera with only a very slight turn, shoulders turned slightly the same way as in image 1, calm slight smile, black shirt with open collar. Image 2 is the man to show: keep his face, dark wavy hair, tinted green rectangular metal sunglasses, short beard and mustache exactly as in image 2, and his near-frontal pose from image 2. Wide 16:9 frame: the man is in the exact horizontal center; the top of his hair almost touches the top edge; his chin is at about two thirds of the frame height; his shoulders reach the bottom edge. Background: plain light grey studio backdrop, almost white right behind the head, softly darker grey towards the left and right edges, like image 1. NO oval, NO vignette frame, NO dark corners, no text. Photorealistic, sharp, soft even studio light."
+   }
+  },
+  {
+   "id": "avatar_sq_nb2",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/vanya_brand2/kokorev_avatar.jpg",
+     "samples/royal/vanya_brand2/avatar_sd3.jpg"
+    ],
+    "prompt": "Square-crop-ready channel avatar. Image 1 is the composition to copy exactly: head and shoulders, the face looks almost straight into the camera with only a very slight turn, shoulders turned slightly the same way as in image 1, calm slight smile, black shirt with open collar. Image 2 is the man to show: keep his face, dark wavy hair, tinted green rectangular metal sunglasses, short beard and mustache exactly as in image 2, and his near-frontal pose from image 2. Wide 16:9 frame: the man is in the exact horizontal center; the top of his hair almost touches the top edge; his chin is at about two thirds of the frame height; his shoulders reach the bottom edge. Background: plain light grey studio backdrop, almost white right behind the head, softly darker grey towards the left and right edges, like image 1. NO oval, NO vignette frame, NO dark corners, no text. Photorealistic, sharp, soft even studio light."
+   }
+  },
+  {
+   "id": "avatar_sq_sd1",
+   "model": "seedream-4.6",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/vanya_brand2/kokorev_avatar.jpg",
+     "samples/royal/vanya_brand2/avatar_sd3.jpg"
+    ],
+    "prompt": "Square-crop-ready channel avatar. Image 1 is the composition to copy exactly: head and shoulders, the face looks almost straight into the camera with only a very slight turn, shoulders turned slightly the same way as in image 1, calm slight smile, black shirt with open collar. Image 2 is the man to show: keep his face, dark wavy hair, tinted green rectangular metal sunglasses, short beard and mustache exactly as in image 2, and his near-frontal pose from image 2. Wide 16:9 frame: the man is in the exact horizontal center; the top of his hair almost touches the top edge; his chin is at about two thirds of the frame height; his shoulders reach the bottom edge. Background: plain light grey studio backdrop, almost white right behind the head, softly darker grey towards the left and right edges, like image 1. NO oval, NO vignette frame, NO dark corners, no text. Photorealistic, sharp, soft even studio light."
+   }
+  },
+  {
+   "id": "avatar_sq_sd2",
+   "model": "seedream-4.6",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/vanya_brand2/kokorev_avatar.jpg",
+     "samples/royal/vanya_brand2/avatar_sd3.jpg"
+    ],
+    "prompt": "Square-crop-ready channel avatar. Image 1 is the composition to copy exactly: head and shoulders, the face looks almost straight into the camera with only a very slight turn, shoulders turned slightly the same way as in image 1, calm slight smile, black shirt with open collar. Image 2 is the man to show: keep his face, dark wavy hair, tinted green rectangular metal sunglasses, short beard and mustache exactly as in image 2, and his near-frontal pose from image 2. Wide 16:9 frame: the man is in the exact horizontal center; the top of his hair almost touches the top edge; his chin is at about two thirds of the frame height; his shoulders reach the bottom edge. Background: plain light grey studio backdrop, almost white right behind the head, softly darker grey towards the left and right edges, like image 1. NO oval, NO vignette frame, NO dark corners, no text. Photorealistic, sharp, soft even studio light."
+   }
   }
  ]
 }
