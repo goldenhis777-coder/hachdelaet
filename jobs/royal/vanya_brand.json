@@ -1,0 +1,58 @@
+{
+ "out_dir": "samples/royal/vanya_brand",
+ "concurrency": 4,
+ "steps": [
+  {
+   "id": "ava1",
+   "model": "seedream-4.6",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/vanya_brand/host.jpg",
+     "samples/royal/vanya_brand/avatar_pose_ref.jpg"
+    ],
+    "prompt": "Professional studio headshot: head and shoulders, body turned slightly to his right, face toward the camera, calm confident slight smile, like the pose in image 2. Centered, head fills the upper middle of the frame. The person is the man from image 1 (exactly the same face, same dark wavy hair, same tinted green aviator sunglasses, same short beard and mustache), wearing a plain black shirt. Background: clean light-grey studio backdrop, brighter, almost white right behind him, smooth gradient to soft grey at the edges, no objects. Soft even studio light, sharp focus, photorealistic, high detail, natural skin. No text, no logos. Image 2 is only a reference for pose, framing, lighting and background - do not copy that man."
+   }
+  },
+  {
+   "id": "ava2",
+   "model": "seedream-4.6",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/vanya_brand/host.jpg",
+     "samples/royal/vanya_brand/avatar_pose_ref.jpg"
+    ],
+    "prompt": "Professional studio portrait: head and shoulders, shoulders slightly angled, looking straight into the camera, friendly confident half-smile. Centered. The person is the man from image 1 (exactly the same face, same dark wavy hair, same tinted green aviator sunglasses, same short beard and mustache), wearing a plain black shirt. Background: clean light-grey studio backdrop, brighter, almost white right behind him, smooth gradient to soft grey at the edges, no objects. Soft even studio light, sharp focus, photorealistic, high detail, natural skin. No text, no logos. Image 2 is only a reference for pose, framing, lighting and background - do not copy that man."
+   }
+  },
+  {
+   "id": "ban1",
+   "model": "seedream-4.6",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/vanya_brand/host.jpg",
+     "samples/royal/vanya_brand/avatar_pose_ref.jpg"
+    ],
+    "prompt": "Professional studio portrait for a channel banner: waist-up, body turned slightly to his right, face toward the camera, confident slight smile, arms relaxed down. The man is in the center with empty background around him. The person is the man from image 1 (exactly the same face, same dark wavy hair, same tinted green aviator sunglasses, same short beard and mustache), wearing a plain black shirt. Background: clean light-grey studio backdrop, brighter, almost white right behind him, smooth gradient to soft grey at the edges, no objects. Soft even studio light, sharp focus, photorealistic, high detail, natural skin. No text, no logos. Image 2 is only a reference for pose, framing, lighting and background - do not copy that man."
+   }
+  },
+  {
+   "id": "ban2",
+   "model": "seedream-4.6",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/vanya_brand/host.jpg",
+     "samples/royal/vanya_brand/avatar_pose_ref.jpg"
+    ],
+    "prompt": "Professional studio portrait for a channel banner: chest-up, three-quarter angle, looking into the camera, calm confident expression. Centered, empty background around. The person is the man from image 1 (exactly the same face, same dark wavy hair, same tinted green aviator sunglasses, same short beard and mustache), wearing a plain black shirt. Background: clean light-grey studio backdrop, brighter, almost white right behind him, smooth gradient to soft grey at the edges, no objects. Soft even studio light, sharp focus, photorealistic, high detail, natural skin. No text, no logos. Image 2 is only a reference for pose, framing, lighting and background - do not copy that man."
+   }
+  }
+ ]
+}
