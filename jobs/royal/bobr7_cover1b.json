@@ -1,0 +1,48 @@
+{
+ "out_dir": "samples/royal/bobr7_cover1b",
+ "concurrency": 3,
+ "steps": [
+  {
+   "id": "v1",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/bobr7_cover2/base.jpg",
+     "samples/royal/bobr7_cover2/band_ref.jpg",
+     "samples/royal/bobr7_cover2/passport_ref.jpg"
+    ],
+    "prompt": "Edit the FIRST image only. Keep absolutely everything in the first image identical and in the same place: the man, his face, expression, hair, sunglasses, black knit sweater, the white foldable phone and the gold watch held in the hand on the left (exactly as they are now), the background, the lighting, the red word «БЕДНЫЙ» and the white word «БОГАТЫЙ», the framing, the colors. Make only these two changes, both on the RIGHT side of the image:\n1) THE BLACK FITNESS BAND. Right now a black fitness band is worn on the right wrist. Take it off the wrist (the wrist becomes bare, just skin and the sweater cuff). Instead the right hand HOLDS this black band together with the passport, exactly like in the SECOND reference image: the black textured fabric strap is looped over the fingers on the front of the hand, the small black sensor module on the band is clearly visible in front of the fingers, the band and the passport held together in the same grip. Plain matte black band, no readable logo or text on it. Natural realistic fingers, five fingers, correct anatomy.\n2) THE PASSPORT COVER. Keep the same dark-blue passport, same size, angle and position in the right hand. Replace the Union Jack flag with the classic design of the British passport cover from the THIRD reference image: at the top the gold capital words BRITISH PASSPORT, in the middle the gold embossed royal coat of arms (lion and unicorn holding the shield, crown on top), and at the bottom the gold word PASSPORT. Gold foil printing on the dark-blue cover, nothing else on the cover. The fingers of the right hand may slightly overlap the lower edge of the cover but the word PASSPORT at the bottom should stay readable.\nDo not change anything else. Photorealistic, sharp, high detail, natural skin and hands. The second and third images are only references for the band grip and for the passport cover design — do not copy anything else from them."
+   }
+  },
+  {
+   "id": "v2",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/bobr7_cover2/base.jpg",
+     "samples/royal/bobr7_cover2/band_ref.jpg",
+     "samples/royal/bobr7_cover2/passport_ref.jpg"
+    ],
+    "prompt": "Edit the FIRST image only. Keep absolutely everything in the first image identical and in the same place: the man, his face, expression, hair, sunglasses, black knit sweater, the white foldable phone and the gold watch held in the hand on the left (exactly as they are now), the background, the lighting, the red word «БЕДНЫЙ» and the white word «БОГАТЫЙ», the framing, the colors. Make only these two changes, both on the RIGHT side of the image:\n1) THE BLACK FITNESS BAND. Right now a black fitness band is worn on the right wrist. Take it off the wrist (the wrist becomes bare, just skin and the sweater cuff). Instead the right hand HOLDS this black band together with the passport, exactly like in the SECOND reference image: the black textured fabric strap is looped over the fingers on the front of the hand, the small black sensor module on the band is clearly visible in front of the fingers, the band and the passport held together in the same grip. Plain matte black band, no readable logo or text on it. Natural realistic fingers, five fingers, correct anatomy.\n2) THE PASSPORT COVER. Keep the same dark-blue passport, same size, angle and position in the right hand. Replace the Union Jack flag with the classic design of the British passport cover from the THIRD reference image: at the top the gold capital words BRITISH PASSPORT, in the middle the gold embossed royal coat of arms (lion and unicorn holding the shield, crown on top), and at the bottom the gold word PASSPORT. Gold foil printing on the dark-blue cover, nothing else on the cover. The fingers of the right hand may slightly overlap the lower edge of the cover but the word PASSPORT at the bottom should stay readable.\nDo not change anything else. Photorealistic, sharp, high detail, natural skin and hands. The second and third images are only references for the band grip and for the passport cover design — do not copy anything else from them. Keep the hand position exactly as in the first image; only add the band looped over the four fingers."
+   }
+  },
+  {
+   "id": "v3",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/bobr7_cover2/base.jpg",
+     "samples/royal/bobr7_cover2/band_ref.jpg",
+     "samples/royal/bobr7_cover2/passport_ref.jpg"
+    ],
+    "prompt": "Edit the FIRST image only. Keep absolutely everything in the first image identical and in the same place: the man, his face, expression, hair, sunglasses, black knit sweater, the white foldable phone and the gold watch held in the hand on the left (exactly as they are now), the background, the lighting, the red word «БЕДНЫЙ» and the white word «БОГАТЫЙ», the framing, the colors. Make only these two changes, both on the RIGHT side of the image:\n1) THE BLACK FITNESS BAND. Right now a black fitness band is worn on the right wrist. Take it off the wrist (the wrist becomes bare, just skin and the sweater cuff). Instead the right hand HOLDS this black band together with the passport, exactly like in the SECOND reference image: the black textured fabric strap is looped over the fingers on the front of the hand, the small black sensor module on the band is clearly visible in front of the fingers, the band and the passport held together in the same grip. Plain matte black band, no readable logo or text on it. Natural realistic fingers, five fingers, correct anatomy.\n2) THE PASSPORT COVER. Keep the same dark-blue passport, same size, angle and position in the right hand. Replace the Union Jack flag with the classic design of the British passport cover from the THIRD reference image: at the top the gold capital words BRITISH PASSPORT, in the middle the gold embossed royal coat of arms (lion and unicorn holding the shield, crown on top), and at the bottom the gold word PASSPORT. Gold foil printing on the dark-blue cover, nothing else on the cover. The fingers of the right hand may slightly overlap the lower edge of the cover but the word PASSPORT at the bottom should stay readable.\nDo not change anything else. Photorealistic, sharp, high detail, natural skin and hands. The second and third images are only references for the band grip and for the passport cover design — do not copy anything else from them. The band crosses the fingers horizontally at the middle of the fingers, sensor module facing the camera."
+   }
+  }
+ ]
+}
