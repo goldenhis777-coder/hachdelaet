@@ -53,6 +53,32 @@
     ],
     "prompt": "Recreate the round channel avatar from image 1 EXACTLY: the same light grey-white studio background with the same soft gradient, the same framing (head and shoulders, the same size of the head in the frame), the same pose and slight turn of the body, the same lighting, the same black shirt. Only change the person: replace the man with the man from image 2 (same face, same dark wavy hair, same tinted green aviator sunglasses, same short beard and mustache). Keep everything else identical. No text. Photorealistic, sharp."
    }
+  },
+  {
+   "id": "banner_nb2",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/vanya_brand2/kokorev_banner.jpg",
+     "samples/royal/vanya_brand2/host_studio.jpg"
+    ],
+    "prompt": "Recreate the YouTube channel banner from image 1 EXACTLY: the same light-grey textured background with the thin white geometric line network on the left and the thin curved lines on the right, the same lighting and bright area behind the man, the same layout and proportions, the same very bold condensed dark font with the same 3D shading and drop shadow for the big name, the same small letter-spaced font for the line under it. Only two changes: 1) replace the man with the man from image 2 (same face, same dark wavy hair, same tinted green aviator sunglasses, same short beard and mustache), in exactly the same pose, framing, crop, turn of the body, black shirt and position as the man in image 1; 2) replace the texts: the big name becomes ДЯДЯ ВАНЯ and the small line under it becomes ДЕНЬГИ ПО-ПРОСТОМУ. Exact Russian spelling, all caps, NO quotation marks, no other characters, nothing else written. Format 16:9: the whole design (name, small line and the man) sits in a horizontal band across the vertical middle of the image, about one third of the height, exactly like image 1; above and below that band the same background just continues seamlessly, empty - no card, no frame, no border, no shadow edge around the band. Photorealistic man, crisp text."
+   }
+  },
+  {
+   "id": "banner_nb3",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/vanya_brand2/kokorev_banner.jpg",
+     "samples/royal/vanya_brand2/host_studio.jpg"
+    ],
+    "prompt": "Recreate the YouTube channel banner from image 1 EXACTLY: the same light-grey textured background with the thin white geometric line network on the left and the thin curved lines on the right, the same lighting and bright area behind the man, the same layout and proportions, the same very bold condensed dark font with the same 3D shading and drop shadow for the big name, the same small letter-spaced font for the line under it. Only two changes: 1) replace the man with the man from image 2 (same face, same dark wavy hair, same tinted green aviator sunglasses, same short beard and mustache), in exactly the same pose, framing, crop, turn of the body, black shirt and position as the man in image 1; 2) replace the texts: the big name becomes ДЯДЯ ВАНЯ and the small line under it becomes ДЕНЬГИ ПО-ПРОСТОМУ. Exact Russian spelling, all caps, NO quotation marks, no other characters, nothing else written. Format 16:9: the whole design (name, small line and the man) sits in a horizontal band across the vertical middle of the image, about one third of the height, exactly like image 1; above and below that band the same background just continues seamlessly, empty - no card, no frame, no border, no shadow edge around the band. Photorealistic man, crisp text."
+   }
   }
  ]
 }
