@@ -142,27 +142,34 @@ def banner(portrait, out, title="ДЯДЯ ВАНЯ", sub="ДЕНЬГИ ПО-ПР
     print(out, "надпись x", int(tx), "–", int(tx + tw), "· ведущий x", person_left, "–", x + bb[2])
 
 
-def avatar(portrait, out):
+def avatar(portrait, out, side=800):
+    """Аватарка 800×800 как у образца: ведущий по плечи на светлом студийном фоне, голова ≈ половина круга."""
     por = Image.open(portrait).convert("RGB")
     m = person_mask(por)
-    bx = m.getbbox()
-    # лицо по центру: квадрат от макушки, сторона ≈ 1,25 ширины плеч сверху
     a = np.asarray(m) > 128
-    top = bx[1]
-    rows = a[top:top + int(por.height * 0.5)].sum(1)
-    side = int(min(por.width, por.height) * 0.78)
-    cx = int((bx[0] + bx[2]) / 2)
-    x0 = max(0, min(por.width - side, cx - side // 2))
-    y0 = max(0, min(por.height - side, top - int(side * 0.12)))
-    sq = por.crop((x0, y0, x0 + side, y0 + side)).resize((800, 800), Image.LANCZOS)
-    sq.save(out, quality=95, subsampling=0)
-    # превью в круге
-    circ = Image.new("L", (800, 800), 0)
-    ImageDraw.Draw(circ).ellipse((0, 0, 799, 799), fill=255)
-    pv = Image.new("RGB", (800, 800), (15, 15, 15))
-    pv.paste(sq, (0, 0), circ)
+    bb = m.getbbox()
+    top = bb[1]
+    # ширина головы: самая широкая строка в верхних 30 % силуэта
+    rows = [a[y].nonzero()[0] for y in range(top, top + int((bb[3] - top) * 0.30))]
+    head_w = max((r[-1] - r[0]) for r in rows if len(r)) if rows else por.width * 0.4
+    head_cx = int(np.mean([(r[0] + r[-1]) / 2 for r in rows if len(r)]))
+    S = int(head_w / 0.40)                                # голова ≈ 40 % ширины кадра → в круге смотрится как у образца
+    y0 = top - int(S * 0.13)
+    x0 = head_cx - S // 2
+    # светлый студийный фон на весь квадрат (собственный фон портрета не используем — края не видно)
+    yy, xx = np.mgrid[0:S, 0:S].astype(np.float32)
+    d = np.sqrt(((xx - S * 0.5) / S) ** 2 + ((yy - S * 0.38) / S) ** 2)
+    v = np.clip(246 - 120 * d ** 1.5, 170, 250)
+    canvas = Image.fromarray(np.stack([v, v, v + 1], -1).astype(np.uint8), "RGB")
+    canvas.paste(por, (-x0, -y0), m)
+    canvas = canvas.resize((side, side), Image.LANCZOS)
+    canvas.save(out, quality=95, subsampling=0)
+    circ = Image.new("L", (side, side), 0)
+    ImageDraw.Draw(circ).ellipse((0, 0, side - 1, side - 1), fill=255)
+    pv = Image.new("RGB", (side, side), (15, 15, 15))
+    pv.paste(canvas, (0, 0), circ)
     pv.save(out.rsplit(".", 1)[0] + "_circle_preview.jpg", quality=90)
-    print(out)
+    print(out, "голова", head_w, "кадр", S)
 
 
 if __name__ == "__main__":
