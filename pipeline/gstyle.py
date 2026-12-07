@@ -589,7 +589,7 @@ class Edit:
                 r.close()
         self._mix(out + ".audio.wav", t_end, music, music_db)
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmpv, "-i", out + ".audio.wav", "-map", "0:v", "-map", "1:a",
-                        "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-shortest", "-map_metadata", "-1", out], check=True)
+                        "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-shortest", "-map_metadata", "-1", "-map_chapters", "-1", "-fflags", "+bitexact", "-flags:v", "+bitexact", "-flags:a", "+bitexact", "-bsf:v", "filter_units=remove_types=6", "-metadata:s", "handler_name=", "-metadata:s", "vendor_id=", out]  # без метаданных (правило владельца 07.12.2026), check=True)
         os.remove(tmpv)
         os.remove(out + ".audio.wav")
 
@@ -598,7 +598,7 @@ class Edit:
         wav = out + ".audio.wav"
         self._mix(wav, self.dur, music, music_db)
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
-                        "-c:a", "aac", "-b:a", "256k", "-shortest", "-map_metadata", "-1", out], check=True)
+                        "-c:a", "aac", "-b:a", "256k", "-shortest", "-map_metadata", "-1", "-map_chapters", "-1", "-fflags", "+bitexact", "-flags:v", "+bitexact", "-flags:a", "+bitexact", "-bsf:v", "filter_units=remove_types=6", "-metadata:s", "handler_name=", "-metadata:s", "vendor_id=", out]  # без метаданных (правило владельца 07.12.2026), check=True)
         os.remove(wav)
 
     def _mix(self, out, t_end, music, music_db):
