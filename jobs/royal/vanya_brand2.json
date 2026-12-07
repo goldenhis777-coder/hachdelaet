@@ -79,6 +79,45 @@
     ],
     "prompt": "Recreate the YouTube channel banner from image 1 EXACTLY: the same light-grey textured background with the thin white geometric line network on the left and the thin curved lines on the right, the same lighting and bright area behind the man, the same layout and proportions, the same very bold condensed dark font with the same 3D shading and drop shadow for the big name, the same small letter-spaced font for the line under it. Only two changes: 1) replace the man with the man from image 2 (same face, same dark wavy hair, same tinted green aviator sunglasses, same short beard and mustache), in exactly the same pose, framing, crop, turn of the body, black shirt and position as the man in image 1; 2) replace the texts: the big name becomes ДЯДЯ ВАНЯ and the small line under it becomes ДЕНЬГИ ПО-ПРОСТОМУ. Exact Russian spelling, all caps, NO quotation marks, no other characters, nothing else written. Format 16:9: the whole design (name, small line and the man) sits in a horizontal band across the vertical middle of the image, about one third of the height, exactly like image 1; above and below that band the same background just continues seamlessly, empty - no card, no frame, no border, no shadow edge around the band. Photorealistic man, crisp text."
    }
+  },
+  {
+   "id": "avatar_nb2",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/vanya_brand2/kokorev_avatar.jpg",
+     "samples/royal/vanya_brand2/host_studio.jpg"
+    ],
+    "prompt": "Recreate the channel avatar photo from image 1 EXACTLY, only replacing the person with the man from image 2 (same face, same dark wavy hair, same tinted green aviator sunglasses, same short beard and mustache). Copy the pose of image 1 precisely: the FACE looks almost straight into the camera (only a very slight turn of the head), the shoulders and body are turned slightly, in the same direction as in image 1. Same framing as image 1: head and shoulders, the head fills the upper half of the frame, shoulders reach the bottom edge. Same black shirt with open collar, same light grey-white studio background with darker grey edges, same soft lighting, same calm slight smile. No text. Photorealistic, sharp."
+   }
+  },
+  {
+   "id": "avatar_sd2",
+   "model": "seedream-4.6",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/vanya_brand2/kokorev_avatar.jpg",
+     "samples/royal/vanya_brand2/host_studio.jpg"
+    ],
+    "prompt": "Recreate the channel avatar photo from image 1 EXACTLY, only replacing the person with the man from image 2 (same face, same dark wavy hair, same tinted green aviator sunglasses, same short beard and mustache). Copy the pose of image 1 precisely: the FACE looks almost straight into the camera (only a very slight turn of the head), the shoulders and body are turned slightly, in the same direction as in image 1. Same framing as image 1: head and shoulders, the head fills the upper half of the frame, shoulders reach the bottom edge. Same black shirt with open collar, same light grey-white studio background with darker grey edges, same soft lighting, same calm slight smile. No text. Photorealistic, sharp."
+   }
+  },
+  {
+   "id": "avatar_sd3",
+   "model": "seedream-4.6",
+   "input": {
+    "aspect_ratio": "portrait",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/vanya_brand2/kokorev_avatar.jpg",
+     "samples/royal/vanya_brand2/host_studio.jpg"
+    ],
+    "prompt": "Recreate the channel avatar photo from image 1 EXACTLY, only replacing the person with the man from image 2 (same face, same dark wavy hair, same tinted green aviator sunglasses, same short beard and mustache). Copy the pose of image 1 precisely: the FACE looks almost straight into the camera (only a very slight turn of the head), the shoulders and body are turned slightly, in the same direction as in image 1. Same framing as image 1: head and shoulders, the head fills the upper half of the frame, shoulders reach the bottom edge. Same black shirt with open collar, same light grey-white studio background with darker grey edges, same soft lighting, same calm slight smile. No text. Photorealistic, sharp."
+   }
   }
  ]
 }
