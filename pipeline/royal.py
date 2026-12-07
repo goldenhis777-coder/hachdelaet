@@ -55,6 +55,22 @@ def data_uri(path):
     return f"data:{mt};base64," + base64.b64encode(open(path, "rb").read()).decode()
 
 
+def out_url(o):
+    if isinstance(o, str):
+        return o if o.startswith("http") else None
+    if isinstance(o, dict):
+        for k in ("url", "image_url", "video_url"):
+            if isinstance(o.get(k), str) and o[k].startswith("http"): return o[k]
+        for v in o.values():
+            u = out_url(v)
+            if u: return u
+    if isinstance(o, list):
+        for v in o:
+            u = out_url(v)
+            if u: return u
+    return None
+
+
 def one(step, out_dir):
     inp = dict(step["input"])
     for k_file, k_url in (("start_image_file", "start_image_url"), ("end_image_file", "end_image_url")):
@@ -68,7 +84,9 @@ def one(step, out_dir):
         time.sleep(poll)
         s = call("GET", f"/jobs/{jid}")
         if s["status"] == "succeeded":
-            url = s["output"]["url"]; ext = os.path.splitext(url.split("?")[0])[1] or ".bin"
+            url = out_url(s.get("output"))   # у моделей разный формат: url / urls / images[{url}]
+            if not url: raise RuntimeError(f"нет ссылки в ответе: {json.dumps(s.get('output'), ensure_ascii=False)[:300]}")
+            ext = os.path.splitext(url.split("?")[0])[1] or ".bin"
             req = urllib.request.Request(url, headers={"User-Agent": UA})
             with urllib.request.urlopen(req, timeout=300) as f: blob = f.read()
             dst = os.path.join(out_dir, step["id"] + ext); open(dst, "wb").write(blob)
