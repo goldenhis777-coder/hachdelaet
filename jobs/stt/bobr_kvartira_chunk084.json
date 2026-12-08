@@ -1,0 +1,3 @@
+{"lang": "ru", "model": "large-v3",
+ "opts": {"condition_on_previous_text": false, "vad_filter": false},
+ "files": [{"in": "episodes/bobr_kvartira/audio/chunk_084.m4a", "out": "samples/stt/bobr_kvartira_chunk084"}]}
