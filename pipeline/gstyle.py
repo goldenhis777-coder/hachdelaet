@@ -38,7 +38,7 @@ def ease(x):
 
 
 def fmt_num(v, dec=0):
-    s = f"{v:,.{dec}f}".replace(",", " ")
+    s = f"{v:,.{dec}f}".replace(",", " ").replace(".", ",")   # 18,7 — запятая, как принято в России
     return s
 
 
@@ -140,8 +140,10 @@ class Overlay:
 class Counter(Overlay):
     """Крупное число, которое «докручивается» (как счётчик), + подпись. money=True — золото и ₽."""
 
-    def __init__(self, t0, t1, v0, v1, caption="", label="", x=1180, y=230, roll=0.9, suffix="", size=118, color=GOLD, after=None):
+    def __init__(self, t0, t1, v0, v1, caption="", label="", x=1180, y=230, roll=0.9, suffix="", size=118, color=GOLD, after=None, dec=None):
         self.t0, self.t1, self.v0, self.v1, self.caption, self.label = t0, t1, v0, v1, caption, label
+        # знаков после запятой: по умолчанию — как у конечного значения (18,7 → 1), целые — 0
+        self.dec = dec if dec is not None else (0 if float(v1).is_integer() else len(f"{v1}".split(".")[1][:2]))
         self.x, self.y, self.roll, self.suffix, self.size, self.color, self.after = x, y, roll, suffix, size, color, after
         # у образца: пока число крутится — тиканье ~20 раз в секунду; падение в ноль — низкий удар (громче обычного, +5 дБ)
         self.sfx = [("tick", t0 + 0.03 + k * 0.05, (k % 3) * -1.0) for k in range(int(roll / 0.05))]
@@ -161,7 +163,7 @@ class Counter(Overlay):
             q = ease((t - self.after[0]) / 0.7)
             v = self.v1 + (self.after[1] - self.v1) * q
         col = self.after[2] if (self.after and t >= self.after[0] and len(self.after) > 2) else self.color
-        num = text_img(fmt_num(v) + self.suffix, font("Light", self.size), col)
+        num = text_img(fmt_num(v, self.dec) + self.suffix, font("Light", self.size), col)
         out.append(Piece(num, self.x, self.y, self.t0).at(t))
         if self.cap:
             out.append(Piece(self.cap, self.x + 6, self.y + int(self.size * 1.18), self.t0 + 0.15).at(t))
@@ -345,8 +347,12 @@ class Chapter(Overlay):
             a[..., 3] = (a[..., 3] * ease((t - self.t0 - 0.06 * i) / 0.4)).astype(np.uint8)
             im.alpha_composite(Image.fromarray(a), (x, 640 + int((1 - p) * 30)))
         lab = label_img(f"{self.prefix} {self.n:02d} — из {self.total:02d}")
-        tt = text_img(self.title, font("Light", 92))
-        for pc in [Piece(lab, x0, 330, self.t0 + 0.1), Piece(tt, x0 - 4, 372, self.t0 + 0.2, dur=0.45, rise=24)]:
+        fs = 92                                     # длинное название — уменьшаем, чтобы влезло в кадр
+        while fs > 50 and font("Light", fs).getlength(self.title) > W - max(x0, 120) - 80:
+            fs -= 4
+        tx = x0 if font("Light", fs).getlength(self.title) <= W - x0 - 80 else 120
+        tt = text_img(self.title, font("Light", fs))
+        for pc in [Piece(lab, tx, 330, self.t0 + 0.1), Piece(tt, tx - 4, 372, self.t0 + 0.2, dur=0.45, rise=24)]:
             r = pc.at(t)
             if r:
                 im.alpha_composite(r[0], (r[1], r[2]))
