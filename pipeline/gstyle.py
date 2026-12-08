@@ -359,7 +359,7 @@ class Chapter(Overlay):
         return np.array(im.convert("RGB")).astype(np.float32)
 
 
-def footer_img(parts, size=24, spacing=3.0, slant=0.22, stretch=1.28, bar=62):
+def footer_img(parts, size=20, spacing=2.6, slant=0.22, stretch=1.28, bar=62):
     """Постоянная подпись внизу на весь ролик — как у образца (рилс «TELEGRAM – @…»): чёрная полоса по низу кадра,
     по центру — широкий жирный курсив капсом с разрядкой; parts — [(текст, цвет)]. Возвращает картинку W×bar."""
     f = ImageFont.truetype(os.path.join(FD, "Montserrat-VF.ttf"), size)
