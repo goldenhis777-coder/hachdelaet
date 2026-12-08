@@ -31,6 +31,9 @@
     "apartment",
     "building",
     "window"
+   ],
+   "pick": [
+    "mixkit:254"
    ]
   },
   {
@@ -43,6 +46,9 @@
    "mixkit": [
     "coffee",
     "cafe"
+   ],
+   "pick": [
+    "mixkit:41865"
    ]
   },
   {
@@ -80,6 +86,9 @@
     "building",
     "architecture",
     "apartment"
+   ],
+   "pick": [
+    "mixkit:4339"
    ]
   },
   {
@@ -92,6 +101,9 @@
    "mixkit": [
     "news",
     "newspaper"
+   ],
+   "pick": [
+    "mixkit:41190"
    ]
   },
   {
@@ -105,6 +117,10 @@
     "business",
     "supermarket",
     "cashier"
+   ],
+   "pick": [
+    "mixkit:4809",
+    "mixkit:18302"
    ]
   },
   {
@@ -117,6 +133,9 @@
    "mixkit": [
     "wallet",
     "fridge"
+   ],
+   "pick": [
+    "mixkit:28321"
    ]
   },
   {
@@ -129,6 +148,9 @@
    "mixkit": [
     "elderly",
     "old-man"
+   ],
+   "pick": [
+    "mixkit:4764"
    ]
   },
   {
@@ -141,6 +163,9 @@
    "mixkit": [
     "running",
     "chart"
+   ],
+   "pick": [
+    "mixkit:608"
    ]
   },
   {
@@ -153,6 +178,9 @@
    "mixkit": [
     "skyscraper",
     "city-night"
+   ],
+   "pick": [
+    "mixkit:2034"
    ]
   },
   {
@@ -166,6 +194,9 @@
     "contract",
     "signature",
     "bank"
+   ],
+   "pick": [
+    "mixkit:241"
    ]
   },
   {
@@ -178,6 +209,10 @@
    "mixkit": [
     "coins",
     "money"
+   ],
+   "pick": [
+    "mixkit:18296",
+    "mixkit:18261"
    ]
   },
   {
@@ -202,6 +237,9 @@
    "mixkit": [
     "family",
     "kids"
+   ],
+   "pick": [
+    "mixkit:39767"
    ]
   },
   {
@@ -214,6 +252,9 @@
    "mixkit": [
     "construction",
     "crane"
+   ],
+   "pick": [
+    "mixkit:2010"
    ]
   },
   {
@@ -226,6 +267,9 @@
    "mixkit": [
     "construction",
     "worker"
+   ],
+   "pick": [
+    "mixkit:4010"
    ]
   },
   {
@@ -238,6 +282,9 @@
    "mixkit": [
     "stress",
     "worried"
+   ],
+   "pick": [
+    "mixkit:25595"
    ]
   },
   {
@@ -250,6 +297,9 @@
    "mixkit": [
     "clock",
     "time"
+   ],
+   "pick": [
+    "mixkit:28893"
    ]
   },
   {
@@ -263,6 +313,9 @@
     "keys",
     "moving",
     "boxes"
+   ],
+   "pick": [
+    "mixkit:12118"
    ]
   },
   {
@@ -275,6 +328,9 @@
    "mixkit": [
     "keys",
     "cash"
+   ],
+   "pick": [
+    "mixkit:18249"
    ]
   },
   {
@@ -287,6 +343,9 @@
    "mixkit": [
     "cash",
     "envelope"
+   ],
+   "pick": [
+    "mixkit:18305"
    ]
   },
   {
@@ -299,6 +358,9 @@
    "mixkit": [
     "supermarket",
     "shopping"
+   ],
+   "pick": [
+    "mixkit:40176"
    ]
   },
   {
@@ -324,6 +386,9 @@
    "mixkit": [
     "chart",
     "dice"
+   ],
+   "pick": [
+    "mixkit:42665"
    ]
   },
   {
@@ -336,6 +401,9 @@
    "mixkit": [
     "lottery",
     "roulette"
+   ],
+   "pick": [
+    "mixkit:18307"
    ]
   },
   {
@@ -360,6 +428,9 @@
    "mixkit": [
     "apartment",
     "interior"
+   ],
+   "pick": [
+    "mixkit:3112"
    ]
   },
   {
@@ -372,6 +443,9 @@
    "mixkit": [
     "smartphone",
     "phone"
+   ],
+   "pick": [
+    "mixkit:4915"
    ]
   },
   {
@@ -384,6 +458,9 @@
    "mixkit": [
     "smartphone",
     "unboxing"
+   ],
+   "pick": [
+    "mixkit:41174"
    ]
   },
   {
@@ -396,6 +473,9 @@
    "mixkit": [
     "real-estate",
     "sale"
+   ],
+   "pick": [
+    "mixkit:4854"
    ]
   },
   {
@@ -408,6 +488,9 @@
    "mixkit": [
     "handshake",
     "meeting"
+   ],
+   "pick": [
+    "mixkit:30016"
    ]
   },
   {
@@ -420,6 +503,9 @@
    "mixkit": [
     "office",
     "success"
+   ],
+   "pick": [
+    "mixkit:42664"
    ]
   },
   {
@@ -432,6 +518,9 @@
    "mixkit": [
     "couple",
     "home"
+   ],
+   "pick": [
+    "mixkit:939"
    ]
   },
   {
@@ -445,6 +534,9 @@
     "keys",
     "new-home",
     "home"
+   ],
+   "pick": [
+    "mixkit:4029"
    ]
   }
  ]
