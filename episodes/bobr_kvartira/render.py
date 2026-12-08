@@ -363,10 +363,9 @@ sh(G.Quote(t_seych + 0.2, t_e3 - 0.05, ["Аренда — способ", "под
 
 # ================= ОШИБКА 3 — ДЕНЬГИ НА КАРТЕ =================
 t_chel = T("человек решает", t_e3)
-ed.add(G.Chapter(t_e3, t_chel, 3, 3, "«Подожду» — с деньгами на карте", MISTAKES, prefix="Ошибка"))
+ed.add(G.Chapter(min(t_e3, JOIN - 0.5), t_chel, 3, 3, "«Подожду» — с деньгами на карте", MISTAKES, prefix="Ошибка"))
 t_zh = T("ждать можно", t_chel)
 br(t_chel, t_zh - 0.05, P("k23"), 1.0, fin=True, fout=True)
-assert t_chel - 0.2 < JOIN < t_zh + 0.2 or True
 t_6p = T("6", t_zh)
 t_den = T("деньги которые просто", t_6p)
 t_zhn = T("ждать нужно так", t_den)
@@ -554,4 +553,5 @@ if __name__ == "__main__":
         ed.render(sys.argv[2], t_end=float(sys.argv[3]) if len(sys.argv) > 3 else None)
     elif cmd == "plan":
         print(f"инсертов {len(B)}, оверлеев {len(ed.ovs)}, ведущий {sum(1 for s in ed.segs if s[0] == 'host')} кусков, длина {END:.1f}")
-        print("стык HeyGen закрыт инсертом:", any(x[0] <= JOIN - 0.3 and x[1] >= JOIN + 0.3 for x in B))
+        print("стык HeyGen закрыт:", any(x[0] <= JOIN - 0.3 and x[1] >= JOIN + 0.3 for x in B) or
+              any(getattr(o, "full", False) and o.t0 <= JOIN - 0.3 and o.t1 >= JOIN + 0.3 for o in ed.ovs))
