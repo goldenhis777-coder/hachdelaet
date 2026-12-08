@@ -2,7 +2,7 @@
 
 python3 episodes/bobr_kvartira/render.py plan | sheet out.jpg [шаг] | still 12.5 out.jpg | render out.mp4 [t_end]
 HEYGEN — видео ведущего в шкале записи голоса (две части HeyGen склеены в паузе 456,9 с; до прихода HeyGen —
-заглушка из фото + голоса). Разметка слов — words_voice.json (шкала записи). CLIPS — клипы из ветки media/broll-*.
+заглушка из фото + голоса). Разметка слов — words.json (шкала записи). CLIPS — клипы из ветки media/broll-*.
 """
 import os
 import re
@@ -17,7 +17,7 @@ HEY = os.environ.get("HEYGEN", "/home/claude/mk/placeholder.mp4")
 CL = os.environ.get("CLIPS", "/home/claude/mk/br/samples/broll/bobr_kvartira/clips")
 JOIN = 456.9          # стык двух частей HeyGen — обязательно под инсертом
 
-ed = G.Edit(HEY, HEY, words=os.path.join(HERE, "words_voice.json"), face=(0.5, 0.27))
+ed = G.Edit(HEY, HEY, words=os.path.join(HERE, "words.json"), face=(0.5, 0.27))
 END = ed.dur
 
 
