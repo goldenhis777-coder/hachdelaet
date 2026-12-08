@@ -316,8 +316,8 @@ class Chapter(Overlay):
     """Карточка пункта на весь кадр: «ПУНКТ 01 — ИЗ 05» + название, ряд из N ячеек, текущая загорается."""
     full = True
 
-    def __init__(self, t0, t1, n, total, title, names):
-        self.t0, self.t1, self.n, self.total, self.title, self.names = t0, t1, n, total, title, names
+    def __init__(self, t0, t1, n, total, title, names, prefix="Пункт"):
+        self.t0, self.t1, self.n, self.total, self.title, self.names, self.prefix = t0, t1, n, total, title, names, prefix
         # у образца: доска главы появляется — «удар со шлейфом», фишка встаёт на клетку — стук и низкий удар
         self.sfx = [("impact", t0, 0.0), ("knock", t0 + 0.55, 0.0), ("thud", t0 + 0.6, 0.0)]
 
@@ -344,7 +344,7 @@ class Chapter(Overlay):
             a = np.array(cell)
             a[..., 3] = (a[..., 3] * ease((t - self.t0 - 0.06 * i) / 0.4)).astype(np.uint8)
             im.alpha_composite(Image.fromarray(a), (x, 640 + int((1 - p) * 30)))
-        lab = label_img(f"Пункт {self.n:02d} — из {self.total:02d}")
+        lab = label_img(f"{self.prefix} {self.n:02d} — из {self.total:02d}")
         tt = text_img(self.title, font("Light", 92))
         for pc in [Piece(lab, x0, 330, self.t0 + 0.1), Piece(tt, x0 - 4, 372, self.t0 + 0.2, dur=0.45, rise=24)]:
             r = pc.at(t)
