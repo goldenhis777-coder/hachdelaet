@@ -67,7 +67,7 @@ PICK = {"k02": ["k02__mixkit_254"], "k03": ["k03__mixkit_41865"], "k06": ["k06__
 
 
 def P(k, i=0):
-    v = PICK.get(k)
+    v = [x for x in PICK.get(k, []) if os.path.exists(c(x))]   # не скачанные (нет на стоке под этот запрос) — пропускаем
     if not v:
         return None
     return v[i % len(v)]
