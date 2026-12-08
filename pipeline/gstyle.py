@@ -359,29 +359,30 @@ class Chapter(Overlay):
         return np.array(im.convert("RGB")).astype(np.float32)
 
 
-def footer_img(parts, size=30, spacing=2.6, slant=0.2):
-    """Постоянная подпись внизу на весь ролик (как у образца): капс, жирный курсив, разрядка; parts — [(текст, цвет)]."""
-    f = ImageFont.truetype(os.path.join(FD, "Montserrat-Black.ttf"), size)
+def footer_img(parts, size=24, spacing=3.0, slant=0.22, stretch=1.28, bar=62):
+    """Постоянная подпись внизу на весь ролик — как у образца (рилс «TELEGRAM – @…»): чёрная полоса по низу кадра,
+    по центру — широкий жирный курсив капсом с разрядкой; parts — [(текст, цвет)]. Возвращает картинку W×bar."""
+    f = ImageFont.truetype(os.path.join(FD, "Montserrat-VF.ttf"), size)
+    f.set_variation_by_axes([800])                       # ExtraBold
     w = int(sum(sum(f.getlength(ch) + spacing for ch in t) for t, _ in parts)) + 40
-    h = int(size * 1.6) + 20
+    h = int(size * 1.6) + 12
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     x = 20
     for t, col in parts:
         for ch in t:
-            d.text((x, 10), ch, font=f, fill=col + (255,))
+            d.text((x, 6), ch, font=f, fill=col + (255,))
             x += f.getlength(ch) + spacing
-    # курсив — наклон вправо
-    im = im.transform((w + int(h * slant), h), Image.AFFINE, (1, slant, -h * slant, 0, 1, 0), resample=Image.BICUBIC)
-    sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    sh.putalpha(im.getchannel("A").filter(ImageFilter.GaussianBlur(5)).point(lambda v: int(v * 0.85)))
-    out = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    out.alpha_composite(sh, (0, 2))
-    out.alpha_composite(im)
+    im = im.resize((int(w * stretch), h), Image.LANCZOS)                       # растянуть по ширине — «широкий» шрифт
+    w2 = im.width
+    im = im.transform((w2 + int(h * slant), h), Image.AFFINE, (1, slant, -h * slant, 0, 1, 0), resample=Image.BICUBIC)
+    out = Image.new("RGBA", (W, bar), (0, 0, 0, 255))
+    out.alpha_composite(im, ((W - im.width) // 2, (bar - h) // 2 + 1))
     return out
 
 
-FOOTER_YELLOW = (255, 214, 10)
+FOOTER_WHITE = (236, 236, 236)
+FOOTER_YELLOW = (226, 234, 110)     # бледно-жёлтый, как «@INSTARDING» у образца
 
 
 # ---------- грейд ----------
@@ -561,7 +562,7 @@ class Edit:
                     img.alpha_composite(pc[0], (max(0, pc[1]), max(0, pc[2])))
         if getattr(self, "footer", None) is not None:      # постоянная подпись внизу — на весь ролик
             fi = self.footer
-            img.alpha_composite(fi, ((W - fi.width) // 2, H - fi.height - 34))
+            img.alpha_composite(fi, (0, H - fi.height))
         g = np.array(img.convert("RGB")).astype(np.float32)
         # вспышка-переход (поверх всего, и графики тоже): 2 кадра пересвета, затем 3 кадра «садится» экспозиция
         for tf in self.flashes:
