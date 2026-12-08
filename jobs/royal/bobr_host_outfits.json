@@ -1,0 +1,54 @@
+{
+ "out_dir": "samples/royal/bobr_host_outfits",
+ "concurrency": 4,
+ "steps": [
+  {
+   "id": "host_navy_shirt",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/bobr_host/center.jpg"
+    ],
+    "prompt": "Edit this photo. Change ONLY the man's clothes: he now wears a dark navy blue button-up shirt with the collar open, sleeves slightly rolled up. Everything else must stay EXACTLY the same, pixel-for-pixel where possible: the same face and expression, the same hair, the same green-tinted metal aviator sunglasses, the same beard, the same pose with hands folded on the desk, the same position and size in the frame, the same dark library office, the same bookshelves on the right, the same red-orange mushroom lamp on the left, the same warm light beam on the wall, the same light wooden desk, the same lighting, colours and camera framing. The clothes must look real and natural, fitting his body and the warm lighting. No text."
+   }
+  },
+  {
+   "id": "host_grey_knit",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/bobr_host/center.jpg"
+    ],
+    "prompt": "Edit this photo. Change ONLY the man's clothes: he now wears a mid-grey fine-knit crew-neck sweater. Everything else must stay EXACTLY the same, pixel-for-pixel where possible: the same face and expression, the same hair, the same green-tinted metal aviator sunglasses, the same beard, the same pose with hands folded on the desk, the same position and size in the frame, the same dark library office, the same bookshelves on the right, the same red-orange mushroom lamp on the left, the same warm light beam on the wall, the same light wooden desk, the same lighting, colours and camera framing. The clothes must look real and natural, fitting his body and the warm lighting. No text."
+   }
+  },
+  {
+   "id": "host_blazer_tee",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/bobr_host/center.jpg"
+    ],
+    "prompt": "Edit this photo. Change ONLY the man's clothes: he now wears a plain white crew-neck T-shirt under an unbuttoned dark charcoal blazer. Everything else must stay EXACTLY the same, pixel-for-pixel where possible: the same face and expression, the same hair, the same green-tinted metal aviator sunglasses, the same beard, the same pose with hands folded on the desk, the same position and size in the frame, the same dark library office, the same bookshelves on the right, the same red-orange mushroom lamp on the left, the same warm light beam on the wall, the same light wooden desk, the same lighting, colours and camera framing. The clothes must look real and natural, fitting his body and the warm lighting. No text."
+   }
+  },
+  {
+   "id": "host_olive_overshirt",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/bobr_host/center.jpg"
+    ],
+    "prompt": "Edit this photo. Change ONLY the man's clothes: he now wears a dark olive-green overshirt (shirt-jacket) over a black crew-neck T-shirt. Everything else must stay EXACTLY the same, pixel-for-pixel where possible: the same face and expression, the same hair, the same green-tinted metal aviator sunglasses, the same beard, the same pose with hands folded on the desk, the same position and size in the frame, the same dark library office, the same bookshelves on the right, the same red-orange mushroom lamp on the left, the same warm light beam on the wall, the same light wooden desk, the same lighting, colours and camera framing. The clothes must look real and natural, fitting his body and the warm lighting. No text."
+   }
+  }
+ ]
+}

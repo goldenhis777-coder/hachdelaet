@@ -9,3 +9,5 @@
    acompressor=threshold=-34dB:ratio=3:attack=8:release=120:knee=4, volume=22.8dB,
    alimiter=limit=0.75:attack=3:release=60:level=false`
 3. Итог: −18 LUFS, пик −1,2 dBFS, LRA 3,2 LU; обе части по громкости одинаковы; метаданные удалены.
+
+Владелец 08.12.2026: «все четко берем эту запись» — дубли и паузы НЕ вырезаем, в HeyGen идёт эта обработанная запись как есть.
