@@ -359,6 +359,31 @@ class Chapter(Overlay):
         return np.array(im.convert("RGB")).astype(np.float32)
 
 
+def footer_img(parts, size=30, spacing=2.6, slant=0.2):
+    """Постоянная подпись внизу на весь ролик (как у образца): капс, жирный курсив, разрядка; parts — [(текст, цвет)]."""
+    f = ImageFont.truetype(os.path.join(FD, "Montserrat-Black.ttf"), size)
+    w = int(sum(sum(f.getlength(ch) + spacing for ch in t) for t, _ in parts)) + 40
+    h = int(size * 1.6) + 20
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    x = 20
+    for t, col in parts:
+        for ch in t:
+            d.text((x, 10), ch, font=f, fill=col + (255,))
+            x += f.getlength(ch) + spacing
+    # курсив — наклон вправо
+    im = im.transform((w + int(h * slant), h), Image.AFFINE, (1, slant, -h * slant, 0, 1, 0), resample=Image.BICUBIC)
+    sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    sh.putalpha(im.getchannel("A").filter(ImageFilter.GaussianBlur(5)).point(lambda v: int(v * 0.85)))
+    out = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    out.alpha_composite(sh, (0, 2))
+    out.alpha_composite(im)
+    return out
+
+
+FOOTER_YELLOW = (255, 214, 10)
+
+
 # ---------- грейд ----------
 def _curve(pts):
     xs, ys = zip(*pts)
@@ -534,6 +559,9 @@ class Edit:
             for pc in o.pieces(t):
                 if pc:
                     img.alpha_composite(pc[0], (max(0, pc[1]), max(0, pc[2])))
+        if getattr(self, "footer", None) is not None:      # постоянная подпись внизу — на весь ролик
+            fi = self.footer
+            img.alpha_composite(fi, ((W - fi.width) // 2, H - fi.height - 34))
         g = np.array(img.convert("RGB")).astype(np.float32)
         # вспышка-переход (поверх всего, и графики тоже): 2 кадра пересвета, затем 3 кадра «садится» экспозиция
         for tf in self.flashes:
