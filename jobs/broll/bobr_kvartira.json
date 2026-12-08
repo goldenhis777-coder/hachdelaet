@@ -1,0 +1,451 @@
+{
+ "out": "samples/broll/bobr_kvartira",
+ "per_query": 3,
+ "max_per_item": 9,
+ "sources": [
+  "mixkit"
+ ],
+ "why": "«Квартира» — инсерты по фразам (стиль Gadzhi), 08.12.2026",
+ "items": [
+  {
+   "id": "k01",
+   "phrase": "каждый месяц отдаёте банку сто четыре тысячи",
+   "queries": [
+    "paying bills laptop",
+    "bank card payment"
+   ],
+   "mixkit": [
+    "bank",
+    "payment",
+    "credit-card"
+   ]
+  },
+  {
+   "id": "k02",
+   "phrase": "никогда не купите квартиру",
+   "queries": [
+    "apartment building facade",
+    "looking out window apartment"
+   ],
+   "mixkit": [
+    "apartment",
+    "building",
+    "window"
+   ]
+  },
+  {
+   "id": "k03",
+   "phrase": "много тратите на кофе",
+   "queries": [
+    "coffee cup cafe",
+    "barista making coffee"
+   ],
+   "mixkit": [
+    "coffee",
+    "cafe"
+   ]
+  },
+  {
+   "id": "k04",
+   "phrase": "правила игры поменялись",
+   "queries": [
+    "chess board pieces",
+    "city skyline timelapse"
+   ],
+   "mixkit": [
+    "chess",
+    "city"
+   ]
+  },
+  {
+   "id": "k05",
+   "phrase": "платёж — треть дохода",
+   "queries": [
+    "calculator hands",
+    "counting money"
+   ],
+   "mixkit": [
+    "calculator",
+    "money"
+   ]
+  },
+  {
+   "id": "k06",
+   "phrase": "средняя квартира в новостройке",
+   "queries": [
+    "new residential building",
+    "modern apartment complex"
+   ],
+   "mixkit": [
+    "building",
+    "architecture",
+    "apartment"
+   ]
+  },
+  {
+   "id": "k07",
+   "phrase": "средняя зарплата в новостях",
+   "queries": [
+    "news studio tv",
+    "newspaper reading"
+   ],
+   "mixkit": [
+    "news",
+    "newspaper"
+   ]
+  },
+  {
+   "id": "k08",
+   "phrase": "директор и продавщица",
+   "queries": [
+    "businessman office",
+    "cashier supermarket"
+   ],
+   "mixkit": [
+    "business",
+    "supermarket",
+    "cashier"
+   ]
+  },
+  {
+   "id": "k09",
+   "phrase": "откладывать всю зарплату, не есть",
+   "queries": [
+    "empty wallet",
+    "empty fridge"
+   ],
+   "mixkit": [
+    "wallet",
+    "fridge"
+   ]
+  },
+  {
+   "id": "k10",
+   "phrase": "начали в двадцать пять — заехали к пенсии",
+   "queries": [
+    "old man window",
+    "elderly couple"
+   ],
+   "mixkit": [
+    "elderly",
+    "old-man"
+   ]
+  },
+  {
+   "id": "k11",
+   "phrase": "квартиры убежали быстрее",
+   "queries": [
+    "running man city",
+    "price chart rising"
+   ],
+   "mixkit": [
+    "running",
+    "chart"
+   ]
+  },
+  {
+   "id": "k12",
+   "phrase": "Москва — отдельная планета",
+   "queries": [
+    "moscow city aerial",
+    "skyscrapers night city"
+   ],
+   "mixkit": [
+    "skyscraper",
+    "city-night"
+   ]
+  },
+  {
+   "id": "k13",
+   "phrase": "ипотека, ставка",
+   "queries": [
+    "signing contract pen",
+    "bank office"
+   ],
+   "mixkit": [
+    "contract",
+    "signature",
+    "bank"
+   ]
+  },
+  {
+   "id": "k14",
+   "phrase": "на проценты уходит почти весь платёж",
+   "queries": [
+    "money burning",
+    "coins falling"
+   ],
+   "mixkit": [
+    "coins",
+    "money"
+   ]
+  },
+  {
+   "id": "k15",
+   "phrase": "ключевая ставка Центробанка",
+   "queries": [
+    "bank building columns",
+    "stock market screen"
+   ],
+   "mixkit": [
+    "bank",
+    "stock-market"
+   ]
+  },
+  {
+   "id": "k16",
+   "phrase": "семейная ипотека, дети",
+   "queries": [
+    "family with children home",
+    "parents kids playing"
+   ],
+   "mixkit": [
+    "family",
+    "kids"
+   ]
+  },
+  {
+   "id": "k17",
+   "phrase": "строить стали меньше",
+   "queries": [
+    "construction crane",
+    "construction site"
+   ],
+   "mixkit": [
+    "construction",
+    "crane"
+   ]
+  },
+  {
+   "id": "k18",
+   "phrase": "стройматериалы подорожали",
+   "queries": [
+    "construction workers",
+    "bricks cement"
+   ],
+   "mixkit": [
+    "construction",
+    "worker"
+   ]
+  },
+  {
+   "id": "k19",
+   "phrase": "беру сейчас, пока не подорожало — паника",
+   "queries": [
+    "stressed man phone",
+    "man worried laptop"
+   ],
+   "mixkit": [
+    "stress",
+    "worried"
+   ]
+  },
+  {
+   "id": "k20",
+   "phrase": "кредит на двадцать пять лет",
+   "queries": [
+    "clock ticking",
+    "calendar pages"
+   ],
+   "mixkit": [
+    "clock",
+    "time"
+   ]
+  },
+  {
+   "id": "k21",
+   "phrase": "аренда, снимать квартиру",
+   "queries": [
+    "moving boxes apartment",
+    "handing keys"
+   ],
+   "mixkit": [
+    "keys",
+    "moving",
+    "boxes"
+   ]
+  },
+  {
+   "id": "k22",
+   "phrase": "чужому дяде",
+   "queries": [
+    "landlord handing keys",
+    "man counting cash"
+   ],
+   "mixkit": [
+    "keys",
+    "cash"
+   ]
+  },
+  {
+   "id": "k23",
+   "phrase": "деньги наличкой в шкафу, на карте",
+   "queries": [
+    "cash in drawer",
+    "money in envelope"
+   ],
+   "mixkit": [
+    "cash",
+    "envelope"
+   ]
+  },
+  {
+   "id": "k24",
+   "phrase": "инфляция, цены выросли",
+   "queries": [
+    "supermarket prices",
+    "shopping cart grocery"
+   ],
+   "mixkit": [
+    "supermarket",
+    "shopping"
+   ]
+  },
+  {
+   "id": "k25",
+   "phrase": "вклад под тринадцать процентов",
+   "queries": [
+    "piggy bank coins",
+    "savings jar coins"
+   ],
+   "mixkit": [
+    "piggy-bank",
+    "savings",
+    "coins"
+   ]
+  },
+  {
+   "id": "k26",
+   "phrase": "цены рухнут или нет",
+   "queries": [
+    "stock chart falling",
+    "dice rolling"
+   ],
+   "mixkit": [
+    "chart",
+    "dice"
+   ]
+  },
+  {
+   "id": "k27",
+   "phrase": "лотерея",
+   "queries": [
+    "lottery ticket",
+    "roulette casino"
+   ],
+   "mixkit": [
+    "lottery",
+    "roulette"
+   ]
+  },
+  {
+   "id": "k28",
+   "phrase": "цель — первый взнос",
+   "queries": [
+    "target darts",
+    "writing goals notebook"
+   ],
+   "mixkit": [
+    "target",
+    "notebook"
+   ]
+  },
+  {
+   "id": "k29",
+   "phrase": "вторичка дешевле",
+   "queries": [
+    "old apartment building",
+    "apartment interior"
+   ],
+   "mixkit": [
+    "apartment",
+    "interior"
+   ]
+  },
+  {
+   "id": "k30",
+   "phrase": "автоперевод в день зарплаты, отдельный счёт",
+   "queries": [
+    "phone banking app",
+    "smartphone payment"
+   ],
+   "mixkit": [
+    "smartphone",
+    "phone"
+   ]
+  },
+  {
+   "id": "k31",
+   "phrase": "новый телефон",
+   "queries": [
+    "new smartphone unboxing",
+    "phone store"
+   ],
+   "mixkit": [
+    "smartphone",
+    "unboxing"
+   ]
+  },
+  {
+   "id": "k32",
+   "phrase": "застройщики дают скидки",
+   "queries": [
+    "real estate agent showing apartment",
+    "sale sign"
+   ],
+   "mixkit": [
+    "real-estate",
+    "sale"
+   ]
+  },
+  {
+   "id": "k33",
+   "phrase": "торговаться",
+   "queries": [
+    "handshake deal",
+    "negotiation business meeting"
+   ],
+   "mixkit": [
+    "handshake",
+    "meeting"
+   ]
+  },
+  {
+   "id": "k34",
+   "phrase": "прибавка к зарплате",
+   "queries": [
+    "salary raise office",
+    "happy man laptop"
+   ],
+   "mixkit": [
+    "office",
+    "success"
+   ]
+  },
+  {
+   "id": "k35",
+   "phrase": "работают двое",
+   "queries": [
+    "couple planning finances",
+    "couple laptop kitchen"
+   ],
+   "mixkit": [
+    "couple",
+    "home"
+   ]
+  },
+  {
+   "id": "k36",
+   "phrase": "ключи от квартиры, своя квартира",
+   "queries": [
+    "keys new home",
+    "couple new apartment"
+   ],
+   "mixkit": [
+    "keys",
+    "new-home",
+    "home"
+   ]
+  }
+ ]
+}

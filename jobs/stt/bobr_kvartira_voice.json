@@ -1,0 +1,1 @@
+{"lang": "ru", "model": "large-v3", "opts": {"condition_on_previous_text": false}, "files": [{"in": "episodes/bobr_kvartira/audio/voice.m4a", "out": "samples/stt/bobr_kvartira_voice"}]}
