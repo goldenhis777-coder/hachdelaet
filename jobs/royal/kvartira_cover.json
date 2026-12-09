@@ -1,0 +1,71 @@
+{
+ "out_dir": "samples/royal/kvartira_cover",
+ "concurrency": 5,
+ "steps": [
+  {
+   "id": "cover_txt1",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "4k",
+    "reference_image_files": [
+     "samples/royal/kvartira_cover/owner_cover.jpg",
+     "samples/images/bobr_host/kvartira_navy_shirt.jpg"
+    ],
+    "prompt": "Edit image 1 (a YouTube thumbnail). Keep the composition, the man's face, his hair, his green-tinted metal aviator sunglasses, his stern expression and his position on the right, and keep the modern brick-and-wood apartment building in the middle exactly as it is. Make these changes only: 1) Replace his black knit sweater with the dark navy blue button-up shirt with an open collar from image 2 — same fabric, colour and collar, fitted naturally to his body and lit by the warm orange light. 2) Remove the red falling chart arrows and grid lines in the lower left completely; fill that area with the building's surroundings and a soft dark background. 3) Much less fire: no flames at the bottom or around the building; keep only a subtle warm orange-red glow, some floating embers and soft smoke in the dark background behind the man and the building, so the scene is moody, cinematic and premium rather than burning. Strong contrast, crisp sharp details, professional YouTube thumbnail quality. 4) Replace the English text at the top with Russian text in exactly the same style and place: first line «ВЫ НЕ» in huge bold white sans-serif capitals on a black plate, second line «ВИНОВАТЫ» in huge bold black capitals on a bright yellow plate. Spell it exactly: ВЫ НЕ / ВИНОВАТЫ. No other text."
+   }
+  },
+  {
+   "id": "cover_txt2",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "4k",
+    "reference_image_files": [
+     "samples/royal/kvartira_cover/owner_cover.jpg",
+     "samples/images/bobr_host/kvartira_navy_shirt.jpg"
+    ],
+    "prompt": "Edit image 1 (a YouTube thumbnail). Keep the composition, the man's face, his hair, his green-tinted metal aviator sunglasses, his stern expression and his position on the right, and keep the modern brick-and-wood apartment building in the middle exactly as it is. Make these changes only: 1) Replace his black knit sweater with the dark navy blue button-up shirt with an open collar from image 2 — same fabric, colour and collar, fitted naturally to his body and lit by the warm orange light. 2) Remove the red falling chart arrows and grid lines in the lower left completely; fill that area with the building's surroundings and a soft dark background. 3) Much less fire: no flames at the bottom or around the building; keep only a subtle warm orange-red glow, some floating embers and soft smoke in the dark background behind the man and the building, so the scene is moody, cinematic and premium rather than burning. Strong contrast, crisp sharp details, professional YouTube thumbnail quality. 4) Replace the English text at the top with Russian text in exactly the same style and place: first line «ВЫ НЕ» in huge bold white sans-serif capitals on a black plate, second line «ВИНОВАТЫ» in huge bold black capitals on a bright yellow plate. Spell it exactly: ВЫ НЕ / ВИНОВАТЫ. No other text."
+   }
+  },
+  {
+   "id": "cover_clean1",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "4k",
+    "reference_image_files": [
+     "samples/royal/kvartira_cover/owner_cover.jpg",
+     "samples/images/bobr_host/kvartira_navy_shirt.jpg"
+    ],
+    "prompt": "Edit image 1 (a YouTube thumbnail). Keep the composition, the man's face, his hair, his green-tinted metal aviator sunglasses, his stern expression and his position on the right, and keep the modern brick-and-wood apartment building in the middle exactly as it is. Make these changes only: 1) Replace his black knit sweater with the dark navy blue button-up shirt with an open collar from image 2 — same fabric, colour and collar, fitted naturally to his body and lit by the warm orange light. 2) Remove the red falling chart arrows and grid lines in the lower left completely; fill that area with the building's surroundings and a soft dark background. 3) Much less fire: no flames at the bottom or around the building; keep only a subtle warm orange-red glow, some floating embers and soft smoke in the dark background behind the man and the building, so the scene is moody, cinematic and premium rather than burning. Strong contrast, crisp sharp details, professional YouTube thumbnail quality. 4) Remove all the English text and both text plates at the top entirely; leave that upper-left area as clean dark smoky background (it will get new text later). No text, no letters, no logos anywhere."
+   }
+  },
+  {
+   "id": "cover_clean2",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "4k",
+    "reference_image_files": [
+     "samples/royal/kvartira_cover/owner_cover.jpg",
+     "samples/images/bobr_host/kvartira_navy_shirt.jpg"
+    ],
+    "prompt": "Edit image 1 (a YouTube thumbnail). Keep the composition, the man's face, his hair, his green-tinted metal aviator sunglasses, his stern expression and his position on the right, and keep the modern brick-and-wood apartment building in the middle exactly as it is. Make these changes only: 1) Replace his black knit sweater with the dark navy blue button-up shirt with an open collar from image 2 — same fabric, colour and collar, fitted naturally to his body and lit by the warm orange light. 2) Remove the red falling chart arrows and grid lines in the lower left completely; fill that area with the building's surroundings and a soft dark background. 3) Much less fire: no flames at the bottom or around the building; keep only a subtle warm orange-red glow, some floating embers and soft smoke in the dark background behind the man and the building, so the scene is moody, cinematic and premium rather than burning. Strong contrast, crisp sharp details, professional YouTube thumbnail quality. 4) Remove all the English text and both text plates at the top entirely; leave that upper-left area as clean dark smoky background (it will get new text later). No text, no letters, no logos anywhere."
+   }
+  },
+  {
+   "id": "cover_sd_txt",
+   "model": "seedream-4.6",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/kvartira_cover/owner_cover.jpg",
+     "samples/images/bobr_host/kvartira_navy_shirt.jpg"
+    ],
+    "prompt": "Edit image 1 (a YouTube thumbnail). Keep the composition, the man's face, his hair, his green-tinted metal aviator sunglasses, his stern expression and his position on the right, and keep the modern brick-and-wood apartment building in the middle exactly as it is. Make these changes only: 1) Replace his black knit sweater with the dark navy blue button-up shirt with an open collar from image 2 — same fabric, colour and collar, fitted naturally to his body and lit by the warm orange light. 2) Remove the red falling chart arrows and grid lines in the lower left completely; fill that area with the building's surroundings and a soft dark background. 3) Much less fire: no flames at the bottom or around the building; keep only a subtle warm orange-red glow, some floating embers and soft smoke in the dark background behind the man and the building, so the scene is moody, cinematic and premium rather than burning. Strong contrast, crisp sharp details, professional YouTube thumbnail quality. 4) Replace the English text at the top with Russian text in exactly the same style and place: first line «ВЫ НЕ» in huge bold white sans-serif capitals on a black plate, second line «ВИНОВАТЫ» in huge bold black capitals on a bright yellow plate. Spell it exactly: ВЫ НЕ / ВИНОВАТЫ. No other text."
+   }
+  }
+ ]
+}
