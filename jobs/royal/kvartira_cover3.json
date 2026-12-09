@@ -1,0 +1,42 @@
+{
+ "out_dir": "samples/royal/kvartira_cover",
+ "concurrency": 3,
+ "steps": [
+  {
+   "id": "v3_bigchain_1",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/kvartira_cover/ref_both_a.jpg"
+    ],
+    "prompt": "Edit image 1 (a YouTube thumbnail background). Keep everything exactly as it is — the same man pointing at the camera, his face, sunglasses, navy shirt, the same building, sky, glow and colours; keep the upper-left dark sky empty for text later; no text, no letters. Change only this: make the chain and padlock HUGE and dominant: thick heavy steel chains wrapped diagonally across the whole lower half of the building's front (crossing the ground and first floors in a big X), with one oversized chunky steel padlock hanging in the middle of the X, about as tall as a whole floor of the building, shiny metal catching the warm orange light, clearly readable at a glance even on a tiny phone screen. Photorealistic, crisp."
+   }
+  },
+  {
+   "id": "v3_bigchain_2",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/kvartira_cover/ref_both_a.jpg"
+    ],
+    "prompt": "Edit image 1 (a YouTube thumbnail background). Keep everything exactly as it is — the same man pointing at the camera, his face, sunglasses, navy shirt, the same building, sky, glow and colours; keep the upper-left dark sky empty for text later; no text, no letters. Change only this: make the chain and padlock HUGE and dominant: thick heavy steel chains wrapped diagonally across the whole lower half of the building's front (crossing the ground and first floors in a big X), with one oversized chunky steel padlock hanging in the middle of the X, about as tall as a whole floor of the building, shiny metal catching the warm orange light, clearly readable at a glance even on a tiny phone screen. Photorealistic, crisp."
+   }
+  },
+  {
+   "id": "v3_bigchain_3",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/kvartira_cover/ref_both_a.jpg"
+    ],
+    "prompt": "Edit image 1 (a YouTube thumbnail background). Keep everything exactly as it is — the same man pointing at the camera, his face, sunglasses, navy shirt, the same building, sky, glow and colours; keep the upper-left dark sky empty for text later; no text, no letters. Change only this: make the chain and padlock HUGE and dominant: thick heavy steel chains wrapped diagonally across the whole lower half of the building's front (crossing the ground and first floors in a big X), with one oversized chunky steel padlock hanging in the middle of the X, about as tall as a whole floor of the building, shiny metal catching the warm orange light, clearly readable at a glance even on a tiny phone screen. Photorealistic, crisp."
+   }
+  }
+ ]
+}
