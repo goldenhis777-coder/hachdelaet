@@ -1,0 +1,128 @@
+{
+ "out": "samples/broll/tw01",
+ "per_query": 3,
+ "max_per_item": 6,
+ "why": "Трейд Воркер №1 (проба монтажа 09.12.2026): перебивки-эмоции вместо кадров из фильмов (стиль COIN 22, лицензионные стоки)",
+ "items": [
+  {
+   "id": "b01",
+   "phrase": "ФРС сегодня вечером",
+   "queries": [
+    "federal reserve building",
+    "trader watching monitors night"
+   ],
+   "mixkit": [
+    "stock-market",
+    "finance"
+   ]
+  },
+  {
+   "id": "b02",
+   "phrase": "отчёты Nvidia",
+   "queries": [
+    "computer chip macro",
+    "graphics card closeup"
+   ],
+   "mixkit": [
+    "technology",
+    "computer"
+   ]
+  },
+  {
+   "id": "b03",
+   "phrase": "кричит, что нужно понижать ставку",
+   "queries": [
+    "man shouting angry",
+    "politician speech podium"
+   ],
+   "mixkit": [
+    "angry",
+    "speech"
+   ]
+  },
+  {
+   "id": "b04",
+   "phrase": "на рынке будут вертолёты",
+   "queries": [
+    "stock chart volatile screen",
+    "trader stressed monitors"
+   ],
+   "mixkit": [
+    "stock-market",
+    "stress"
+   ]
+  },
+  {
+   "id": "b05",
+   "phrase": "обезопасьте их стопами",
+   "queries": [
+    "hand clicking mouse trading",
+    "laptop trading chart close"
+   ],
+   "mixkit": [
+    "laptop",
+    "computer"
+   ]
+  },
+  {
+   "id": "b06",
+   "phrase": "пошла паника, экстремальный страх",
+   "queries": [
+    "stressed man hands on head",
+    "worried businessman"
+   ],
+   "mixkit": [
+    "stress",
+    "worried"
+   ]
+  },
+  {
+   "id": "b07",
+   "phrase": "огромные ликвидации",
+   "queries": [
+    "red stock chart falling",
+    "money burning"
+   ],
+   "mixkit": [
+    "money",
+    "fire"
+   ]
+  },
+  {
+   "id": "b08",
+   "phrase": "собрались дядьки, давали заявления",
+   "queries": [
+    "business meeting conference table",
+    "press conference microphones"
+   ],
+   "mixkit": [
+    "meeting",
+    "business"
+   ]
+  },
+  {
+   "id": "b09",
+   "phrase": "нейросети нашли дыры в шифровании",
+   "queries": [
+    "hacker code screen",
+    "artificial intelligence neural network"
+   ],
+   "mixkit": [
+    "hacker",
+    "code"
+   ]
+  },
+  {
+   "id": "b10",
+   "phrase": "набирать позицию в лонг",
+   "queries": [
+    "bitcoin coin closeup",
+    "trader buying laptop night"
+   ],
+   "mixkit": [
+    "bitcoin",
+    "crypto"
+   ]
+  }
+ ]
+}
