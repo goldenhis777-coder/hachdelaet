@@ -11,6 +11,7 @@ First-time setup: `docs/SETUP.md`.
 - «Бобр с Уолл-стрит» (long 16:9 YouTube, бобр + лесные звери) → `docs/channels/bobr.md`; риг и персонажи — `bobr/`.
 - Канал о рынках «Рынки» (long 16:9, ведущий Седой в HeyGen, графики TradingView) → `docs/channels/markets.md`. СНОВА ОСНОВНОЙ с 29.11.2026 (владелец вернул формат на Седого; пауза 28.11 отменена).
 - «Дядя Ваня» (вертикальные рилс 9:16 о крипте, ведущий Дядя Ваня) → `docs/channels/vanya.md` (с 01.12.2026). Решения из чата Дяди Вани в паспорт Седого не пишем.
+- «Трейд Воркер» (long 16:9 о крипте, ведущий — владелец в HeyGen, графики — его запись TradingView; стиль из COIN 22 + «Ленивый инвестор») → `docs/channels/tradeworker.md` (с 09.12.2026). Решения из этого чата в другие паспорта не пишем.
 - `docs/channel.md` is the older Shorts channel's file; a new channel gets a new `docs/channels/<name>.md`.
 
 ## Keep the repo in sync with the chat (owner's standing rule)
