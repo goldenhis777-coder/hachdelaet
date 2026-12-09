@@ -1,6 +1,7 @@
 """Скриншоты настоящих новостей с сайтов для вставок в монтаж (запускается в GitHub Actions, Playwright + Chromium).
     python3 pipeline/news_shot.py                  # все jobs/news/*.json: пункты без готового PNG
-job: {"out_dir": "samples/news/<name>", "items": [{"id": "trump", "url": "...", "highlight": ["фраза из заголовка"]}]}
+job: {"out_dir": "samples/news/<name>", "items": [{"id": "trump", "url": "...", "highlight": ["фраза из заголовка"], "full": true}]}
+«full»: true — статья целиком до конца текста (а не 6–8 первых абзацев).
 На выходе <id>.png (верх страницы: шапка с логотипом, заголовок, лид; масштаб 2×) и <id>.json:
 прямоугольники заголовка, лида, логотипа и фраз для жёлтого маркера (в пикселях PNG)."""
 import glob, json, os, sys, time
@@ -34,7 +35,9 @@ JS_PREP = r"""
 """
 
 JS_MEASURE = r"""
-(phrases) => {
+(arg) => {
+  const phrases = Array.isArray(arg) ? arg : (arg.phrases || []);
+  const FULL = !Array.isArray(arg) && !!arg.full;   // «вся статья до конца» (Трейд Воркер, владелец 09.12.2026)
   const R = r => ({x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height});
   const vis = el => { const r = el.getBoundingClientRect(); return r.width > 50 && r.height > 10; };
   let h1 = [...document.querySelectorAll('h1')].filter(vis)[0];
@@ -45,11 +48,11 @@ JS_MEASURE = r"""
     const hr = h1.getBoundingClientRect(), y0 = hr.bottom;
     const inCol = r => Math.abs(r.left - hr.left) < 160 && r.width > 250;
     const ps = [...document.querySelectorAll('p, [class*=lead], [class*=subtitle], [class*=anons], [class*=announce]')]
-      .filter(p => { const r = p.getBoundingClientRect(); return vis(p) && inCol(r) && r.top >= y0 - 5 && r.top < y0 + 3200 && (p.innerText || '').trim().length > 60; })
+      .filter(p => { const r = p.getBoundingClientRect(); return vis(p) && inCol(r) && r.top >= y0 - 5 && r.top < y0 + (FULL ? 12000 : 3200) && (p.innerText || '').trim().length > 60; })
       .filter((p, i, a) => !a.some(q => q !== p && q.contains(p)))
       .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
     if (ps.length) out.lede = R(ps[0].getBoundingClientRect());
-    paraEls = ps.slice(0, 8); out.paras = paraEls.map(p => R(p.getBoundingClientRect()));   // 6–8 абзацев: новость ВСЕГДА листается вниз (владелец 29.11.2026)
+    paraEls = ps.slice(0, FULL ? 60 : 8); out.paras = paraEls.map(p => R(p.getBoundingClientRect()));   // 6–8 абзацев: новость ВСЕГДА листается вниз (владелец 29.11.2026)
     // дата/время публикации рядом с заголовком
     const ds = [...document.querySelectorAll('time, [datetime], [itemprop=datePublished], [class*=date], [class*=time], [class*=publish]')]
       .filter(e => { const r = e.getBoundingClientRect(); const t = (e.innerText || '').trim();
@@ -95,13 +98,14 @@ def shoot(page, item, out_dir):
     page.goto(item["url"], wait_until="domcontentloaded", timeout=60000)
     page.wait_for_timeout(3500)
     page.evaluate(JS_PREP); page.wait_for_timeout(800); page.evaluate(JS_PREP)
-    m = page.evaluate(JS_MEASURE, item.get("highlight", []))
+    arg = {"phrases": item.get("highlight", []), "full": bool(item.get("full"))}
+    m = page.evaluate(JS_MEASURE, arg)
     if not m["h1"]: raise RuntimeError("не нашёл заголовок")
     ends = [m["h1"]["y"] + m["h1"]["h"]] + [p["y"] + p["h"] for p in (m.get("paras") or [])]
-    H = int(min(max(ends) + 160, 5200))
+    H = int(min(max(ends) + 160, 12000 if item.get("full") else 5200))
     page.set_viewport_size({"width": VIEW["width"], "height": max(VIEW["height"], H)})
     page.evaluate("window.scrollTo(0, 0)"); page.wait_for_timeout(600); page.evaluate(JS_PREP)
-    m = page.evaluate(JS_MEASURE, item.get("highlight", []))           # пересчёт после смены размера окна
+    m = page.evaluate(JS_MEASURE, arg)           # пересчёт после смены размера окна
     png = os.path.join(out_dir, item["id"] + ".png")
     page.screenshot(path=png, clip={"x": 0, "y": 0, "width": VIEW["width"], "height": H})
     sc = lambda r: None if r is None else {k: (v * SCALE if isinstance(v, (int, float)) else v) for k, v in r.items()}

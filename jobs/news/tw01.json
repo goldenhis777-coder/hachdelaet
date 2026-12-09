@@ -1,0 +1,14 @@
+{"out_dir": "samples/news/tw01",
+ "why": "Трейд Воркер №1 (проба монтажа 09.12.2026): новости, о которых говорит владелец в первых 4 минутах; статья целиком, маркер по нужным фразам",
+ "items": [
+  {"id": "nvidia", "full": true, "url": "https://profile.ru/news/abroad/nvidia-ne-smogla-predstavit-otchetnost-v-srok-1931451/",
+   "highlight": ["Nvidia не смогла представить отчетность в срок", "требуется дополнительное время для подачи квартального финансового отчета", "по 9 декабря", "существенных недостатков"]},
+  {"id": "trump", "full": true, "url": "https://profile.ru/news/abroad/tramp-prizval-sushhestvenno-snizit-stavku-frs-a999-1931975/",
+   "highlight": ["Трамп призвал существенно снизить ставку ФРС", "провести масштабное снижение процентной ставки", "должно быть значительным, а не символическим"]},
+  {"id": "ai_crash", "full": true, "url": "https://www.rbc.ru/crypto/news/6b15718296bd1e34d0151c29",
+   "highlight": ["ИИ обвалил биткоин до минимума почти за три года", "нейросети нашли уязвимости в некоторых алгоритмах шифрования", "рухнул на треть", "Индекс страха и жадности крипторынка опустился"]},
+  {"id": "anthropic_forbes", "full": true, "url": "https://forbes.ua/ru/news/rozrobniki-kriptovaliut-priskoriuiut-perexid-na-postkvantovii-zaxist-shho-vidomo-pro-zagrozu-vid-si-07122026-44343",
+   "highlight": ["Разработчики криптовалют ускоряют переход на постквантовую защиту", "не представляют непосредственной угрозы", "курс восстановился"]},
+  {"id": "anthropic_mentoday", "full": true, "url": "https://www.mentoday.ru/life/news/06-12-2026/ii-modeli-openai-i-anthropic-nashli-slabye-mesta-v-shifrovanii-interneta-iz-za-etogo-padaet-bitcoin-no-ugrozy-net/",
+   "highlight": ["но угрозы нет", "обнаружили уязвимости в математических алгоритмах", "проблемы существовали давно"]}
+ ]}
