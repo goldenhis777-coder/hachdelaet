@@ -7,7 +7,7 @@
    "model": "nano-banana-pro",
    "input": {
     "aspect_ratio": "landscape",
-    "resolution": "4k",
+    "resolution": "2k",
     "reference_image_files": [
      "samples/royal/kvartira_cover/owner_cover.jpg",
      "samples/images/bobr_host/kvartira_navy_shirt.jpg"
@@ -20,7 +20,7 @@
    "model": "nano-banana-pro",
    "input": {
     "aspect_ratio": "landscape",
-    "resolution": "4k",
+    "resolution": "2k",
     "reference_image_files": [
      "samples/royal/kvartira_cover/owner_cover.jpg",
      "samples/images/bobr_host/kvartira_navy_shirt.jpg"
@@ -33,7 +33,7 @@
    "model": "nano-banana-pro",
    "input": {
     "aspect_ratio": "landscape",
-    "resolution": "4k",
+    "resolution": "2k",
     "reference_image_files": [
      "samples/royal/kvartira_cover/owner_cover.jpg",
      "samples/images/bobr_host/kvartira_navy_shirt.jpg"
@@ -46,7 +46,7 @@
    "model": "nano-banana-pro",
    "input": {
     "aspect_ratio": "landscape",
-    "resolution": "4k",
+    "resolution": "2k",
     "reference_image_files": [
      "samples/royal/kvartira_cover/owner_cover.jpg",
      "samples/images/bobr_host/kvartira_navy_shirt.jpg"
