@@ -1,0 +1,4 @@
+{"lang": "ru", "model": "large-v3",
+ "opts": {"condition_on_previous_text": false, "vad_filter": false},
+ "why": "Трейд Воркер №1 (проба монтажа 09.12.2026): первые 5 минут записи владельца 2026-12-09_14-21-13.mp4 — слова со временем для монтажа",
+ "files": [{"in": "samples/stt/tw01_voice_0_300.mp3", "out": "samples/stt/tw01_voice_0_300"}]}
