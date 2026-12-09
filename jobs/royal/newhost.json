@@ -1,0 +1,45 @@
+{
+ "out_dir": "samples/royal/newhost",
+ "concurrency": 3,
+ "steps": [
+  {
+   "id": "nh_tee_1",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/newhost/our_scene.jpg",
+     "samples/royal/newhost/new_person.jpg"
+    ],
+    "prompt": "Image 1 is the exact photo to reproduce: the same dark library office, the same bookshelves on the right, the same red-orange mushroom lamp on the left, the same warm light beam on the wall, the same light wooden desk, the same camera angle, framing, lens, lighting and colours, and the same pose — seated at the desk, centered, hands folded on the desk, looking into the camera. Replace the man in image 1 with the man from image 2: his exact face, facial features, eyes, eyebrows, nose, lips, jawline, skin, short dark swept hair and athletic build must be 100% recognizable as the man in image 2. He wears his plain black crew-neck T-shirt from image 2. No sunglasses. Calm, confident, slightly serious expression. Photorealistic, sharp, natural skin, no text."
+   }
+  },
+  {
+   "id": "nh_tee_2",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/newhost/our_scene.jpg",
+     "samples/royal/newhost/new_person.jpg"
+    ],
+    "prompt": "Image 1 is the exact photo to reproduce: the same dark library office, the same bookshelves on the right, the same red-orange mushroom lamp on the left, the same warm light beam on the wall, the same light wooden desk, the same camera angle, framing, lens, lighting and colours, and the same pose — seated at the desk, centered, hands folded on the desk, looking into the camera. Replace the man in image 1 with the man from image 2: his exact face, facial features, eyes, eyebrows, nose, lips, jawline, skin, short dark swept hair and athletic build must be 100% recognizable as the man in image 2. He wears his plain black crew-neck T-shirt from image 2. No sunglasses. Calm, confident, slightly serious expression. Photorealistic, sharp, natural skin, no text."
+   }
+  },
+  {
+   "id": "nh_shirt_1",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/newhost/our_scene.jpg",
+     "samples/royal/newhost/new_person.jpg"
+    ],
+    "prompt": "Image 1 is the exact photo to reproduce: the same dark library office, the same bookshelves on the right, the same red-orange mushroom lamp on the left, the same warm light beam on the wall, the same light wooden desk, the same camera angle, framing, lens, lighting and colours, and the same pose — seated at the desk, centered, hands folded on the desk, looking into the camera. Replace the man in image 1 with the man from image 2: his exact face, facial features, eyes, eyebrows, nose, lips, jawline, skin, short dark swept hair and athletic build must be 100% recognizable as the man in image 2. He wears the dark navy blue open-collar button-up shirt from image 1. No sunglasses. Calm, confident, slightly serious expression. Photorealistic, sharp, natural skin, no text."
+   }
+  }
+ ]
+}
