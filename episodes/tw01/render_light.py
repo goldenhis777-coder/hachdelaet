@@ -18,7 +18,7 @@ FPS = 60                       # как в записи владельца
 WD, SRC, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 END = float(sys.argv[sys.argv.index("--to") + 1]) if "--to" in sys.argv else 238.30
 
-INTRO_END, MORPH = 66.41, 0.7  # вход в ролик: ведущий на весь экран до «…чтобы вы уловили мои мысли»
+INTRO_END, MORPH = 10.0, 0.7   # ВО ВСЕХ РОЛИКАХ: ведущий на весь экран ~10 с (до «…к ней вернёмся чуть позже.» 9.88 с), дальше квадрат
 PIP = 320                      # квадрат ведущего
 PX, PY = 36, H - PIP - 36
 
@@ -53,7 +53,16 @@ def news(id_, t0, t1):
     d = os.path.join(ROOT, "samples", "news", "tw01")
     m = json.load(open(os.path.join(d, id_ + ".json")))
     col = E.news_column(os.path.join(d, id_ + ".png"), m, os.path.join(WD, f"news_{id_}"))
-    return E.News(t0, t1, col["plain"], col["marked"], col["marks"])
+    # статью сдвигаем вправо (поле слева цветом страницы), чтобы квадрат ведущего слева снизу не закрывал текст
+    out = []
+    for k in ("plain", "marked"):
+        im = Image.open(col[k]).convert("RGB")
+        P = round(im.width * 0.25)
+        pad = Image.new("RGB", (im.width + P, im.height), im.getpixel((2, im.height // 2)))
+        pad.paste(im, (P, 0))
+        fn = col[k].replace(".png", "_pad.png"); pad.save(fn); out.append(fn)
+    marks = [(x + P, y, w, h) for x, y, w, h in col["marks"]]
+    return E.News(t0, t1, out[0], out[1], marks)
 
 
 class FearGreed:
@@ -102,11 +111,9 @@ class FearGreed:
 INSERTS = [
     (107.90, 118.11, "ai"),            # «нейронки нашли огромные дыры … связано со всем интернетом»
     (123.75, 129.30, "fg"),            # «индекс страха и жадности был два»
-    (141.80, 152.00, "anthropic"),     # «Anthropic выступила, что … ничего не ломалось»
 ]
 OBJ = {"ai": news("ai_crash", 107.90, 118.11),
-       "fg": FearGreed(123.75, 129.30, os.path.join(ROOT, "samples", "news", "tw01", "fear_greed_cmc_card.png")),
-       "anthropic": news("anthropic_mentoday", 141.80, 152.00)}
+       "fg": FearGreed(123.75, 129.30, os.path.join(ROOT, "samples", "news", "tw01", "fear_greed_cmc_card.png"))}
 # приближения — только в самых нужных местах (доли кадра записи 2560×1440)
 ZOOMS = [
     (168.40, 182.30, 1.55, 0.44, 0.52),   # «огромный кластер поддержки» — зона у текущей цены
