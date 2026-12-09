@@ -1,5 +1,5 @@
 """Надпись обложки «Квартира»: «ВЫ НЕ ВИНОВАТЫ» — белым, в одну строку, шрифт как на первой обложке
-(«БЕДНЫЙ / БОГАТЫЙ»: узкий жирный гротеск, белый с лёгким серым градиентом вниз, мягкая тень), чуть курсивом.
+(«БЕДНЫЙ / БОГАТЫЙ»: узкий жирный гротеск, белый с лёгким серым градиентом вниз, мягкая тень), без курсива (владелец 08.12.2026: «обратно не курсивным»).
 
 python3 cover_text.py фон.jpg выход.jpg [высота_букв_доля=0.15] [наклон=0.12]
 """
@@ -50,7 +50,7 @@ def text_layer(W, H, cap_frac=0.15, slant=0.12, maxw=0.58):
     return out, pad
 
 
-def main(src, dst, cap_frac=0.15, slant=0.12):
+def main(src, dst, cap_frac=0.15, slant=0.0):
     bg = Image.open(src).convert("RGB")
     W, H = bg.size
     lay, pad = text_layer(W, H, cap_frac, slant)
@@ -64,4 +64,4 @@ def main(src, dst, cap_frac=0.15, slant=0.12):
 
 if __name__ == "__main__":
     a = sys.argv
-    main(a[1], a[2], float(a[3]) if len(a) > 3 else 0.15, float(a[4]) if len(a) > 4 else 0.12)
+    main(a[1], a[2], float(a[3]) if len(a) > 3 else 0.15, float(a[4]) if len(a) > 4 else 0.0)

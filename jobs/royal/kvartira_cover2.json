@@ -1,0 +1,66 @@
+{
+ "out_dir": "samples/royal/kvartira_cover",
+ "concurrency": 5,
+ "steps": [
+  {
+   "id": "v2_both_a",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/kvartira_cover/cover_clean2.jpg"
+    ],
+    "prompt": "Edit image 1 (a YouTube thumbnail background). Keep everything else exactly as it is: the same man, his face, hair, green-tinted aviator sunglasses, stern look, dark navy shirt, his position on the right; the same apartment building, the same dark smoky sky with warm orange glow and embers, the same colours and light. Keep the empty dark sky in the upper left free (text goes there later). No text, no letters, no logos. Photorealistic, crisp, premium YouTube thumbnail quality. Change only this: put a heavy, thick, shiny steel chain wrapped across the building's glass front entrance door with a big chunky steel padlock hanging on it, clearly visible and large enough to read on a small phone screen, lit by the warm light. Also: the man raises his right hand and points his index finger straight at the camera (at the viewer), the hand in the lower part of the frame in front of his chest, slightly foreshortened toward the lens, natural anatomy with five fingers, sharp focus. "
+   }
+  },
+  {
+   "id": "v2_both_b",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/kvartira_cover/cover_clean2.jpg"
+    ],
+    "prompt": "Edit image 1 (a YouTube thumbnail background). Keep everything else exactly as it is: the same man, his face, hair, green-tinted aviator sunglasses, stern look, dark navy shirt, his position on the right; the same apartment building, the same dark smoky sky with warm orange glow and embers, the same colours and light. Keep the empty dark sky in the upper left free (text goes there later). No text, no letters, no logos. Photorealistic, crisp, premium YouTube thumbnail quality. Change only this: put a heavy, thick, shiny steel chain wrapped across the building's glass front entrance door with a big chunky steel padlock hanging on it, clearly visible and large enough to read on a small phone screen, lit by the warm light. Also: the man raises his right hand and points his index finger straight at the camera (at the viewer), the hand in the lower part of the frame in front of his chest, slightly foreshortened toward the lens, natural anatomy with five fingers, sharp focus. "
+   }
+  },
+  {
+   "id": "v2_chain",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/kvartira_cover/cover_clean2.jpg"
+    ],
+    "prompt": "Edit image 1 (a YouTube thumbnail background). Keep everything else exactly as it is: the same man, his face, hair, green-tinted aviator sunglasses, stern look, dark navy shirt, his position on the right; the same apartment building, the same dark smoky sky with warm orange glow and embers, the same colours and light. Keep the empty dark sky in the upper left free (text goes there later). No text, no letters, no logos. Photorealistic, crisp, premium YouTube thumbnail quality. Change only this: put a heavy, thick, shiny steel chain wrapped across the building's glass front entrance door with a big chunky steel padlock hanging on it, clearly visible and large enough to read on a small phone screen, lit by the warm light. "
+   }
+  },
+  {
+   "id": "v2_point",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/kvartira_cover/cover_clean2.jpg"
+    ],
+    "prompt": "Edit image 1 (a YouTube thumbnail background). Keep everything else exactly as it is: the same man, his face, hair, green-tinted aviator sunglasses, stern look, dark navy shirt, his position on the right; the same apartment building, the same dark smoky sky with warm orange glow and embers, the same colours and light. Keep the empty dark sky in the upper left free (text goes there later). No text, no letters, no logos. Photorealistic, crisp, premium YouTube thumbnail quality. Change only this: the man raises his right hand and points his index finger straight at the camera (at the viewer), the hand in the lower part of the frame in front of his chest, slightly foreshortened toward the lens, natural anatomy with five fingers, sharp focus. "
+   }
+  },
+  {
+   "id": "v2_both_c1",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/kvartira_cover/cover_clean1.jpg"
+    ],
+    "prompt": "Edit image 1 (a YouTube thumbnail background). Keep everything else exactly as it is: the same man, his face, hair, green-tinted aviator sunglasses, stern look, dark navy shirt, his position on the right; the same apartment building, the same dark smoky sky with warm orange glow and embers, the same colours and light. Keep the empty dark sky in the upper left free (text goes there later). No text, no letters, no logos. Photorealistic, crisp, premium YouTube thumbnail quality. Change only this: put a heavy, thick, shiny steel chain wrapped across the building's glass front entrance door with a big chunky steel padlock hanging on it, clearly visible and large enough to read on a small phone screen, lit by the warm light. Also: the man raises his right hand and points his index finger straight at the camera (at the viewer), the hand in the lower part of the frame in front of his chest, slightly foreshortened toward the lens, natural anatomy with five fingers, sharp focus. "
+   }
+  }
+ ]
+}
