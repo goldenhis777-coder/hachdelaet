@@ -1,0 +1,4 @@
+{"lang": "ru", "model": "large-v3",
+ "opts": {"condition_on_previous_text": false, "vad_filter": false},
+ "why": "Трейд Воркер: голосовые владельца 09.12.2026 08:22 — замечания к пробе монтажа №1",
+ "files": [{"in": "samples/stt/tw01_owner_note1.mp3", "out": "samples/stt/tw01_owner_note1"},{"in": "samples/stt/tw01_owner_note2.mp3", "out": "samples/stt/tw01_owner_note2"},{"in": "samples/stt/tw01_owner_note3.mp3", "out": "samples/stt/tw01_owner_note3"},{"in": "samples/stt/tw01_owner_note4.mp3", "out": "samples/stt/tw01_owner_note4"}]}
