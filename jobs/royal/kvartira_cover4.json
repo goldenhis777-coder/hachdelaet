@@ -1,0 +1,58 @@
+{
+ "out_dir": "samples/royal/kvartira_cover",
+ "concurrency": 4,
+ "steps": [
+  {
+   "id": "v4_keys_1",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/kvartira_cover/ref_bigchain_2.jpg",
+     "samples/royal/kvartira_cover/ref_clean2.jpg"
+    ],
+    "prompt": "Image 1 is the scene to keep EXACTLY: the same apartment building with the same big steel chains and padlock across it, the same dark smoky sky with warm orange glow and embers, the same framing, colours and light; keep the upper-left sky free of anything (text goes there later); no text, no letters. Image 2 shows the man as he must look: put back exactly his face, expression, head angle, hair, green-tinted aviator sunglasses, dark navy open-collar shirt, and his calm stern pose from image 2 — in the same place on the right as in image 1. He does NOT point at the camera; remove the pointing hand completely. He holds a bunch of shiny new apartment keys on a metal key ring up in one hand in front of his chest, keys dangling and clearly visible, natural hand with five fingers, the hand in the lower part of the frame. Photorealistic, crisp, premium YouTube thumbnail quality."
+   }
+  },
+  {
+   "id": "v4_keys_2",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/kvartira_cover/ref_bigchain_2.jpg",
+     "samples/royal/kvartira_cover/ref_clean2.jpg"
+    ],
+    "prompt": "Image 1 is the scene to keep EXACTLY: the same apartment building with the same big steel chains and padlock across it, the same dark smoky sky with warm orange glow and embers, the same framing, colours and light; keep the upper-left sky free of anything (text goes there later); no text, no letters. Image 2 shows the man as he must look: put back exactly his face, expression, head angle, hair, green-tinted aviator sunglasses, dark navy open-collar shirt, and his calm stern pose from image 2 — in the same place on the right as in image 1. He does NOT point at the camera; remove the pointing hand completely. He holds a bunch of shiny new apartment keys on a metal key ring up in one hand in front of his chest, keys dangling and clearly visible, natural hand with five fingers, the hand in the lower part of the frame. Photorealistic, crisp, premium YouTube thumbnail quality."
+   }
+  },
+  {
+   "id": "v4_nokeys_1",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/kvartira_cover/ref_bigchain_2.jpg",
+     "samples/royal/kvartira_cover/ref_clean2.jpg"
+    ],
+    "prompt": "Image 1 is the scene to keep EXACTLY: the same apartment building with the same big steel chains and padlock across it, the same dark smoky sky with warm orange glow and embers, the same framing, colours and light; keep the upper-left sky free of anything (text goes there later); no text, no letters. Image 2 shows the man as he must look: put back exactly his face, expression, head angle, hair, green-tinted aviator sunglasses, dark navy open-collar shirt, and his calm stern pose from image 2 — in the same place on the right as in image 1. He does NOT point at the camera; remove the pointing hand completely. Both of his hands are out of the frame, exactly like in image 2 — no hands visible. Photorealistic, crisp, premium YouTube thumbnail quality."
+   }
+  },
+  {
+   "id": "v4_nokeys_2",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/kvartira_cover/ref_bigchain_2.jpg",
+     "samples/royal/kvartira_cover/ref_clean2.jpg"
+    ],
+    "prompt": "Image 1 is the scene to keep EXACTLY: the same apartment building with the same big steel chains and padlock across it, the same dark smoky sky with warm orange glow and embers, the same framing, colours and light; keep the upper-left sky free of anything (text goes there later); no text, no letters. Image 2 shows the man as he must look: put back exactly his face, expression, head angle, hair, green-tinted aviator sunglasses, dark navy open-collar shirt, and his calm stern pose from image 2 — in the same place on the right as in image 1. He does NOT point at the camera; remove the pointing hand completely. Both of his hands are out of the frame, exactly like in image 2 — no hands visible. Photorealistic, crisp, premium YouTube thumbnail quality."
+   }
+  }
+ ]
+}

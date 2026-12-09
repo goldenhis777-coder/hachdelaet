@@ -50,12 +50,12 @@ def text_layer(W, H, cap_frac=0.15, slant=0.12, maxw=0.58):
     return out, pad
 
 
-def main(src, dst, cap_frac=0.15, slant=0.0):
+def main(src, dst, cap_frac=0.15, slant=0.0, y_center=None):
     bg = Image.open(src).convert("RGB")
     W, H = bg.size
     lay, pad = text_layer(W, H, cap_frac, slant)
     x = int(W * 0.035) - pad // 2          # слева над домом, не залезая на голову ведущего справа
-    y = int(H * 0.05) - pad
+    y = int(H * 0.05) - pad if y_center is None else int(H * y_center) - lay.height // 2   # y_center — центр строки (доля высоты)
     img = bg.convert("RGBA")
     img.alpha_composite(lay, (max(0, x), max(0, y)))
     out = img.convert("RGB")
@@ -64,4 +64,5 @@ def main(src, dst, cap_frac=0.15, slant=0.0):
 
 if __name__ == "__main__":
     a = sys.argv
-    main(a[1], a[2], float(a[3]) if len(a) > 3 else 0.15, float(a[4]) if len(a) > 4 else 0.0)
+    main(a[1], a[2], float(a[3]) if len(a) > 3 else 0.15, float(a[4]) if len(a) > 4 else 0.0,
+         float(a[5]) if len(a) > 5 else None)
