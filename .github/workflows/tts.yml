@@ -14,6 +14,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 50 }
       - name: Check key
         if: ${{ inputs.check }}
         env:
@@ -26,6 +27,13 @@ jobs:
           LUMEAN_API_KEY: ${{ secrets.LUMEAN_API_KEY }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: |
+          # только эпизоды, изменённые этим пушем (чужие недоозвученные эпизоды не трогаем и не платим за них)
+          if [ "${{ github.event_name }}" = "push" ]; then
+            git fetch -q --depth=50 origin main || true
+            export TTS_EPISODES="$(git diff --name-only ${{ github.event.before }} ${{ github.sha }} 2>/dev/null | grep '^episodes/' | cut -d/ -f2 | sort -u | tr '\n' ' ')"
+            [ -n "$TTS_EPISODES" ] || export TTS_EPISODES="__none__"
+            echo "episodes: $TTS_EPISODES"
+          fi
           python3 pipeline/tts.py 2>&1 | tee tts.log; rc=${PIPESTATUS[0]}
           if [ $rc -ne 0 ]; then tail -n 6 tts.log | tr '\n' ' ' | cut -c1-900 | sed 's/^/::error::TTS: /'; echo; fi
           tail -n 3 tts.log | tr '\n' ' ' | cut -c1-600 | sed 's/^/::notice::TTS: /'; echo
@@ -36,4 +44,4 @@ jobs:
           mkdir -p out && mv tts.log out/tts_log.txt || true
           git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
           git add -A episodes config && git commit -m "tts results" || echo "nothing"
-          git pull --rebase && git push
+          for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((RANDOM % 10 + 5)); done

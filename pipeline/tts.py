@@ -210,8 +210,10 @@ def run_groups_eleven(ep_dir, lines, ov, settings):
         if x not in keep: shutil.rmtree(os.path.join(root, x))
 
 
+ONLY = set(os.environ.get("TTS_EPISODES", "").split())          # пуст — все эпизоды (ручной запуск)
 for ep in sorted(glob.glob("episodes/*/")):
     ep = ep.rstrip("/")
+    if ONLY and os.path.basename(ep) not in ONLY: continue
     if os.path.exists(os.path.join(ep, "audio", "LOCKED")): continue      # готовые ролики не переозвучиваем
     if os.path.exists(os.path.join(ep, "dialogue.txt")): run_dialogue(ep)
     elif os.path.exists(os.path.join(ep, "voiceover.txt")): run(ep)
