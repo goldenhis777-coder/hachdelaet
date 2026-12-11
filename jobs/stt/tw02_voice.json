@@ -1,0 +1,4 @@
+{"lang": "ru", "model": "large-v3",
+ "opts": {"condition_on_previous_text": false, "vad_filter": false},
+ "why": "Трейд Воркер №2: вся запись владельца 2026-12-11_17-44-18.mp4 (12:07) — слова со временем, чтобы найти места для приближений и новостей",
+ "files": [{"in": "samples/stt/tw02_voice.mp3", "out": "samples/stt/tw02_voice"}]}
