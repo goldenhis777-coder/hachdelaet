@@ -1,5 +1,5 @@
 """Проверка ключа ElevenLabs (секрет ELEVENLABS_API_KEY) и список СВОИХ голосов аккаунта (клоны и т. п.).
-Ключ не печатается и никуда не пишется. Результат: jobs/eleven_check/result.json + строки ::notice:: в логе Actions.
+Ключ не печатается и никуда не пишется. Результат — строки ::notice:: в логе Actions (gh run view --log); в репо не коммитится.
 Запуск: workflow eleven_check.yml (push в jobs/eleven_check/request.json или вручную)."""
 import json
 import os
