@@ -22,7 +22,7 @@ jobs:
         run: |
           git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
           git add samples/tv_live 2>/dev/null && git commit -q -m "tv_live: курсор и журнал записи" || echo nothing
-          git pull -q --rebase && git push -q
+          for i in 1 2 3 4 5 6; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((i*5 + RANDOM % 7)); done
       - name: Push videos to a branch (mp4 в .gitignore)
         if: always()
         run: |

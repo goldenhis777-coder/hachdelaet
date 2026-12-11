@@ -14,4 +14,4 @@ jobs:
       - run: |
           git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
           git add data/markets && git commit -m "ohlc data" || echo nothing
-          git pull --rebase && git push
+          for i in 1 2 3 4 5 6; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((i*5 + RANDOM % 7)); done
