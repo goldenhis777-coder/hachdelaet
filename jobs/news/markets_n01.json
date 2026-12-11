@@ -1,28 +1,115 @@
-{"out_dir": "samples/news/markets_n01",
+{
+ "out_dir": "samples/news/markets_n01",
  "why": "Рынки №1 нового формата «КТО ВЗЛОМАЛ БИТКОИН?» — статьи под слова Макса (beats.json); маркер по фразам",
  "items": [
-  {"id": "nsa", "full": true, "url": "https://forklog.com/news/anb-prizvalo-uskorit-perehod-na-postkvantovuyu-kriptografiyu-posle-otkrytij-ii-kompanij",
-   "highlight": ["АНБ призвало ускорить переход на постквантовую криптографию", "раскрыли правительству результаты исследований", "не создают непосредственной и масштабной угрозы"]},
-  {"id": "joint", "full": true, "url": "https://www.mentoday.ru/life/news/06-12-2026/ii-modeli-openai-i-anthropic-nashli-slabye-mesta-v-shifrovanii-interneta-iz-za-etogo-padaet-bitcoin-no-ugrozy-net/",
-   "highlight": ["нашли слабые места в шифровании интернета", "когда тестировали еще не выпущенные модели", "проблемы существовали давно", "сообщили об открытиях властям США", "не создают немедленной угрозы", "в первой половине 2027 года"]},
-  {"id": "papers", "full": true, "url": "https://techora.ru/news/anb-ssha-i-vosem-it-gigantov-2026-12-04",
-   "highlight": ["четыре математические работы", "подготовленные с помощью экспериментальных моделей Claude"]},
-  {"id": "cuban", "url": "https://theblock.co/news/markets/2026-12-03-mark-cuban-says-bitcoin-crypto-lost-their-way-449720",
-   "highlight": ["BTC and most of crypto have lost their way"]},
-  {"id": "losses", "url": "https://www.mitrade.com/insights/news/live-news/article-3-2298034-20261206",
-   "highlight": ["Bitcoin Realized Losses Hit $5 Billion in a Single Day", "$4 billion"]},
-  {"id": "stanchart", "url": "https://theblock.co/news/markets/2026-12-04-standard-chartered-bitcoin-price-targets-revised-ai-quantum-risks-450663",
-   "highlight": ["from $100,000 to $60,000"]},
-  {"id": "exposed", "full": true, "url": "https://www.altcoinbuzz.io/bitcoin-quantum-exposed-supply-address-reuse",
-   "highlight": ["7.12 million BTC, or 35.4% of issued supply", "72.9% of the exposed total"]},
-  {"id": "devs", "full": true, "url": "https://forklog.com/en/bitcoin-developers-to-draft-post-quantum-security-proposals-by-january-2027/",
-   "highlight": ["top priority", "by the end of January 2027"]},
-  {"id": "consortium", "full": true, "url": "https://techora.ru/news/soglasovanie-kvantovoy-zashchity-bitcoin-zaymet-nedeli-2026-12-09",
-   "highlight": ["Консорциум по безопасности Bitcoin поддержал план", "BlackRock, Coinbase и Strategy"]},
-  {"id": "accum", "full": true, "url": "https://ru.beincrypto.com/bitcoin-accumulation-addresses-largest-inflows-2022/",
-   "highlight": ["Адреса накопления получили 85 000 биткоинов за 30 дней", "крупнейший месячный приток с декабря 2022 года"]},
-  {"id": "etf", "url": "https://beincrypto.com/bitcoin-etf-comeback-tax-calendar/",
-   "highlight": ["Bitcoin ETFs Win Back $632M", "Fidelity taking $639M"]},
-  {"id": "fed", "full": true, "url": "https://kurs.com.ua/ru/novost/1491916-frs-ssha-pidvishila-procentnu-stavku-vsuperech-zaklikam-trampa",
-   "highlight": ["повысила базовую процентную ставку на 25 базисных пунктов", "до диапазона 4-4,25% годовых", "вопреки"]}
- ]}
+  {
+   "id": "nsa",
+   "full": true,
+   "url": "https://forklog.com/news/anb-prizvalo-uskorit-perehod-na-postkvantovuyu-kriptografiyu-posle-otkrytij-ii-kompanij",
+   "highlight": [
+    "АНБ призвало ускорить переход на постквантовую криптографию",
+    "раскрыли правительству результаты исследований",
+    "не создают непосредственной и масштабной угрозы"
+   ]
+  },
+  {
+   "id": "joint",
+   "full": true,
+   "url": "https://www.mentoday.ru/life/news/06-12-2026/ii-modeli-openai-i-anthropic-nashli-slabye-mesta-v-shifrovanii-interneta-iz-za-etogo-padaet-bitcoin-no-ugrozy-net/",
+   "highlight": [
+    "нашли слабые места в шифровании интернета",
+    "когда тестировали еще не выпущенные модели",
+    "проблемы существовали давно",
+    "сообщили об открытиях властям США",
+    "не создают немедленной угрозы",
+    "в первой половине 2027 года"
+   ]
+  },
+  {
+   "id": "papers",
+   "full": true,
+   "url": "https://techora.ru/news/anb-ssha-i-vosem-it-gigantov-2026-12-04",
+   "highlight": [
+    "четыре математические работы",
+    "подготовленные с помощью экспериментальных моделей Claude"
+   ]
+  },
+  {
+   "id": "cuban",
+   "url": "https://theblock.co/news/markets/2026-12-03-mark-cuban-says-bitcoin-crypto-lost-their-way-449720",
+   "highlight": [
+    "BTC and most of crypto have lost their way"
+   ]
+  },
+  {
+   "id": "losses",
+   "url": "https://www.mitrade.com/insights/news/live-news/article-3-2298034-20261206",
+   "highlight": [
+    "Bitcoin Realized Losses Hit $5 Billion in a Single Day",
+    "$4 billion"
+   ]
+  },
+  {
+   "id": "stanchart",
+   "url": "https://bitcoinmagazine.com/news/standard-chartered-bitcoin-forecast-60000",
+   "highlight": [
+    "Standard Chartered Slashes Bitcoin Forecast to $60,000",
+    "down from its previous call of $100,000"
+   ]
+  },
+  {
+   "id": "exposed",
+   "full": true,
+   "url": "https://www.altcoinbuzz.io/bitcoin-quantum-exposed-supply-address-reuse",
+   "highlight": [
+    "7.12 million BTC, or 35.4% of issued supply",
+    "72.9% of the exposed total"
+   ]
+  },
+  {
+   "id": "devs",
+   "full": true,
+   "url": "https://forklog.com/en/bitcoin-developers-to-draft-post-quantum-security-proposals-by-january-2027/",
+   "highlight": [
+    "top priority",
+    "by the end of January 2027"
+   ]
+  },
+  {
+   "id": "consortium",
+   "full": true,
+   "url": "https://techora.ru/news/soglasovanie-kvantovoy-zashchity-bitcoin-zaymet-nedeli-2026-12-09",
+   "highlight": [
+    "Консорциум по безопасности Bitcoin поддержал план",
+    "BlackRock, Coinbase и Strategy"
+   ]
+  },
+  {
+   "id": "accum",
+   "full": true,
+   "url": "https://ru.beincrypto.com/bitcoin-accumulation-addresses-largest-inflows-2022/",
+   "highlight": [
+    "Адреса накопления получили 85 000 биткоинов за 30 дней",
+    "крупнейший месячный приток с декабря 2022 года"
+   ]
+  },
+  {
+   "id": "etf",
+   "url": "https://www.cryptopolitan.com/bitcoin-etf-buyers-return-632m-november/",
+   "highlight": [
+    "Bitcoin ETF buyers return with $632M",
+    "About $632 million combined"
+   ]
+  },
+  {
+   "id": "fed",
+   "full": true,
+   "url": "https://kurs.com.ua/ru/novost/1491916-frs-ssha-pidvishila-procentnu-stavku-vsuperech-zaklikam-trampa",
+   "highlight": [
+    "повысила базовую процентную ставку на 25 базисных пунктов",
+    "до диапазона 4-4,25% годовых",
+    "вопреки"
+   ]
+  }
+ ]
+}
