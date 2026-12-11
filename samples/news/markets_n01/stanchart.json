@@ -1,0 +1,104 @@
+{
+ "url": "https://bitcoinmagazine.com/news/standard-chartered-bitcoin-forecast-60000",
+ "title": "Standard Chartered Slashes Bitcoin Forecast to $60,000 on Quantum Fears",
+ "h1": {
+  "x": 372,
+  "y": 850.875,
+  "w": 1392,
+  "h": 273.5625
+ },
+ "lede": {
+  "x": 372,
+  "y": 2451.4375,
+  "w": 1392,
+  "h": 156.5625
+ },
+ "logo": {
+  "x": 0,
+  "y": 0,
+  "w": 2880,
+  "h": 9662.4375
+ },
+ "date": {
+  "x": 690,
+  "y": 1162.4375,
+  "w": 206,
+  "h": 62
+ },
+ "date_text": "December 4, 2026",
+ "paras": [
+  {
+   "x": 372,
+   "y": 2451.4375,
+   "w": 1392,
+   "h": 156.5625
+  },
+  {
+   "x": 372,
+   "y": 2660,
+   "w": 1392,
+   "h": 208.75
+  },
+  {
+   "x": 372,
+   "y": 2920.75,
+   "w": 1392,
+   "h": 156.5625
+  },
+  {
+   "x": 372,
+   "y": 3253.3125,
+   "w": 1392,
+   "h": 156.5625
+  },
+  {
+   "x": 372,
+   "y": 3461.875,
+   "w": 1392,
+   "h": 156.5625
+  },
+  {
+   "x": 372,
+   "y": 3670.4375,
+   "w": 1392,
+   "h": 208.75
+  },
+  {
+   "x": 372,
+   "y": 3931.1875,
+   "w": 1392,
+   "h": 208.75
+  },
+  {
+   "x": 372,
+   "y": 4191.9375,
+   "w": 1392,
+   "h": 156.5625
+  }
+ ],
+ "marks": [
+  {
+   "phrase": "Standard Chartered Slashes Bitcoin Forecast to $60,000",
+   "x": 372,
+   "y": 848.875,
+   "w": 1300,
+   "h": 92
+  },
+  {
+   "phrase": "Standard Chartered Slashes Bitcoin Forecast to $60,000",
+   "x": 372,
+   "y": 940.0625,
+   "w": 762,
+   "h": 92
+  },
+  {
+   "phrase": "down from its previous call of $100,000",
+   "x": 810,
+   "y": 2561.8125,
+   "w": 542,
+   "h": 38
+  }
+ ],
+ "scale": 2,
+ "height_css": 2334
+}

@@ -1,0 +1,106 @@
+{
+ "url": "https://theblock.co/news/markets/2026-12-03-mark-cuban-says-bitcoin-crypto-lost-their-way-449720",
+ "title": "Mark Cuban says 'BTC and most of crypto have lost their way,' calls smart contracts a bust",
+ "h1": {
+  "x": 240,
+  "y": 427.96875,
+  "w": 552,
+  "h": 800
+ },
+ "lede": {
+  "x": 240,
+  "y": 1251.96875,
+  "w": 552,
+  "h": 252.03125
+ },
+ "logo": {
+  "x": 48,
+  "y": 25.1875,
+  "w": 350.78125,
+  "h": 53.59375
+ },
+ "date": null,
+ "date_text": null,
+ "paras": [
+  {
+   "x": 240,
+   "y": 1251.96875,
+   "w": 552,
+   "h": 252.03125
+  },
+  {
+   "x": 240,
+   "y": 3002.15625,
+   "w": 552,
+   "h": 585.0
+  },
+  {
+   "x": 240,
+   "y": 3619.15625,
+   "w": 552,
+   "h": 409.5
+  },
+  {
+   "x": 240,
+   "y": 4060.65625,
+   "w": 552,
+   "h": 585.0
+  },
+  {
+   "x": 240,
+   "y": 4677.65625,
+   "w": 552,
+   "h": 760.5
+  },
+  {
+   "x": 240,
+   "y": 6110.125,
+   "w": 552,
+   "h": 468
+  },
+  {
+   "x": 240,
+   "y": 6610.125,
+   "w": 552,
+   "h": 409.5
+  },
+  {
+   "x": 240,
+   "y": 7051.625,
+   "w": 552,
+   "h": 877.5
+  }
+ ],
+ "marks": [
+  {
+   "phrase": "BTC and most of crypto have lost their way",
+   "x": 441.15625,
+   "y": 525.96875,
+   "w": 316.09375,
+   "h": 102
+  },
+  {
+   "phrase": "BTC and most of crypto have lost their way",
+   "x": 240,
+   "y": 625.96875,
+   "w": 538.125,
+   "h": 102
+  },
+  {
+   "phrase": "BTC and most of crypto have lost their way",
+   "x": 240,
+   "y": 725.96875,
+   "w": 520.96875,
+   "h": 102
+  },
+  {
+   "phrase": "BTC and most of crypto have lost their way",
+   "x": 240,
+   "y": 825.96875,
+   "w": 142.59375,
+   "h": 102
+  }
+ ],
+ "scale": 2,
+ "height_css": 4124
+}
