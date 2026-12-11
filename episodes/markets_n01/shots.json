@@ -1,0 +1,319 @@
+{
+ "0": {
+  "type": "x_post",
+  "name": "Elon Musk",
+  "handle": "@elonmusk",
+  "text": "Ur btc is safe (for now)",
+  "date": "3 дек. 2026",
+  "mark": "(for now)"
+ },
+ "15": {
+  "type": "x_post",
+  "name": "Elon Musk",
+  "handle": "@elonmusk",
+  "text": "Ur btc is safe (for now)",
+  "date": "3 дек. 2026",
+  "mark": "(for now)"
+ },
+ "2": {
+  "rec": "b02_hook41",
+  "fallback": {
+   "type": "big",
+   "num": "41 000 $",
+   "caption": "биткоин 5 декабря — минимум почти за два года",
+   "source": "Kraken, 05.12.2026"
+  }
+ },
+ "3": {
+  "id": "losses",
+  "marks": [
+   "Bitcoin Realized Losses Hit $5 Billion in a Single Day"
+  ]
+ },
+ "4": {
+  "id": "cuban",
+  "marks": [
+   "BTC and most of crypto have lost their way"
+  ]
+ },
+ "5": {
+  "id": "joint",
+  "marks": [
+   "нашли слабые места в шифровании интернета"
+  ]
+ },
+ "11": {
+  "id": "nsa",
+  "marks": [
+   "АНБ призвало ускорить переход на постквантовую криптографию",
+   "раскрыли правительству результаты исследований"
+  ]
+ },
+ "13": {
+  "id": "nsa",
+  "marks": [
+   "не создают непосредственной и масштабной угрозы"
+  ]
+ },
+ "14": {
+  "rec": "b14_d3",
+  "label": "−10 % ЗА ДЕНЬ",
+  "fallback": {
+   "type": "big",
+   "num": "−10 %",
+   "caption": "биткоин 3 декабря",
+   "source": "Kraken, 03.12.2026",
+   "color": [
+    235,
+    50,
+    45
+   ]
+  }
+ },
+ "16": {
+  "id": "cuban",
+  "marks": [
+   "BTC and most of crypto have lost their way"
+  ]
+ },
+ "18": {
+  "id": "stanchart",
+  "marks": [
+   "Standard Chartered Slashes Bitcoin Forecast to $60,000",
+   "down from its previous call of $100,000"
+  ]
+ },
+ "19": {
+  "id": "losses",
+  "marks": [
+   "$4 billion",
+   "Bitcoin Realized Losses Hit $5 Billion in a Single Day"
+  ]
+ },
+ "21": {
+  "rec": "b21_d5",
+  "label": "−26 % ЗА НЕДЕЛЮ",
+  "fallback": {
+   "type": "big",
+   "num": "41 000 $",
+   "caption": "5 декабря, утро · −26 % за неделю",
+   "source": "Kraken, 05.12.2026",
+   "color": [
+    235,
+    50,
+    45
+   ]
+  }
+ },
+ "22": {
+  "type": "big",
+  "num": "12 млн BTC",
+  "caption": "стоят дешевле, чем за них заплатили",
+  "source": "Glassnode, 5 декабря 2026",
+  "color": [
+   235,
+   50,
+   45
+  ]
+ },
+ "23": {
+  "type": "big",
+  "num": "21 из 100",
+  "caption": "крупнейших монет за один день обновили исторический минимум",
+  "source": "Glassnode, 5 декабря 2026",
+  "color": [
+   235,
+   50,
+   45
+  ]
+ },
+ "26": {
+  "id": "papers",
+  "marks": [
+   "четыре математические работы",
+   "подготовленные с помощью экспериментальных моделей Claude"
+  ]
+ },
+ "27": {
+  "id": "joint",
+  "marks": [
+   "нашли слабые места в шифровании интернета"
+  ]
+ },
+ "28": {
+  "id": "joint",
+  "marks": [
+   "когда тестировали еще не выпущенные модели",
+   "проблемы существовали давно",
+   "сообщили об открытиях властям США",
+   "не создают немедленной угрозы",
+   "в первой половине 2027 года"
+  ]
+ },
+ "29": {
+  "clips": [],
+  "fallback": {
+   "type": "big",
+   "num": "ВЕСЬ ИНТЕРНЕТ",
+   "caption": "перевести на новые, постквантовые шифры",
+   "source": ""
+  }
+ },
+ "32": {
+  "rec": "b32_d6",
+  "label": "+8 % ЛУЧШИЙ ДЕНЬ С ФЕВРАЛЯ",
+  "label_color": [
+   40,
+   170,
+   90
+  ],
+  "fallback": {
+   "type": "big",
+   "num": "+8 %",
+   "caption": "6 декабря — лучший день с февраля",
+   "source": "Glassnode / ForkLog",
+   "color": [
+    40,
+    200,
+    110
+   ]
+  }
+ },
+ "33": {
+  "bw": true
+ },
+ "36": {
+  "type": "keys"
+ },
+ "37": {
+  "clips": [],
+  "fallback": {
+   "type": "big",
+   "num": "КВАНТОВЫЙ КОМПЬЮТЕР",
+   "caption": "теоретически сможет вычислить закрытый ключ. Пока такого нет",
+   "source": ""
+  }
+ },
+ "38": {
+  "type": "address"
+ },
+ "39": {
+  "id": "exposed",
+  "marks": [
+   "7.12 million BTC, or 35.4% of issued supply"
+  ]
+ },
+ "41": {
+  "id": "exposed",
+  "marks": [
+   "72.9% of the exposed total"
+  ]
+ },
+ "42": {
+  "type": "big",
+  "num": "≈ 1 100 000 BTC",
+  "caption": "монеты Сатоши Накамото — не двигались с самого начала",
+  "source": "Binance Research, 4 декабря 2026"
+ },
+ "44": {
+  "id": "devs",
+  "marks": [
+   "top priority",
+   "by the end of January 2027"
+  ]
+ },
+ "45": {
+  "id": "consortium",
+  "marks": [
+   "Консорциум по безопасности Bitcoin поддержал план",
+   "BlackRock, Coinbase и Strategy"
+  ]
+ },
+ "48": {
+  "leak_in": true
+ },
+ "49": {
+  "id": "accum",
+  "marks": [
+   "Адреса накопления получили 85 000 биткоинов за 30 дней",
+   "крупнейший месячный приток с декабря 2022 года"
+  ]
+ },
+ "50": {
+  "id": "etf",
+  "marks": [
+   "Bitcoin ETF buyers return with $632M",
+   "About $632 million combined"
+  ]
+ },
+ "53": {
+  "id": "fed",
+  "marks": [
+   "повысила базовую процентную ставку на 25 базисных пунктов",
+   "до диапазона 4-4,25% годовых",
+   "вопреки"
+  ]
+ },
+ "56": {
+  "rec": "b56_d9",
+  "fallback": {
+   "type": "big",
+   "num": "≈ 50 000 $",
+   "caption": "биткоин перед решением ФРС 9 декабря",
+   "source": "Kraken"
+  }
+ },
+ "58": {
+  "rec": "b58_levels",
+  "fallback": {
+   "type": "big",
+   "num": "52 000 $ · 41 000 $",
+   "caption": "средняя цена покупки · субботнее дно",
+   "source": "Glassnode / Kraken"
+  }
+ },
+ "59": {
+  "rec": "b59_up",
+  "label": "ВЫШЕ 52 000",
+  "label_color": [
+   40,
+   170,
+   90
+  ],
+  "disclaimer": true,
+  "fallback": {
+   "type": "big",
+   "num": "ВЫШЕ 52 000 $",
+   "caption": "сценарий первый",
+   "source": ""
+  }
+ },
+ "60": {
+  "rec": "b60_down",
+  "label": "СНОВА К 41 000",
+  "disclaimer": true,
+  "fallback": {
+   "type": "big",
+   "num": "НИЖЕ — К 41 000 $",
+   "caption": "сценарий второй",
+   "source": "",
+   "color": [
+    235,
+    50,
+    45
+   ]
+  }
+ },
+ "66": {
+  "type": "list",
+  "title": "ЗА ЧЕМ СЛЕДИТЬ",
+  "items": [
+   "Конец января — черновики разработчиков",
+   "52 000 $ на графике",
+   "Следующее заседание ФРС"
+  ]
+ },
+ "68": {
+  "type": "tg_d"
+ }
+}

@@ -1,0 +1,479 @@
+"""Сборка ролика «Рынков» в новом формате (Макс Рублёв, монтаж как у Артемьева) по beats.json + озвучке.
+
+    python3 pipeline/mk/lazy_ep.py episodes/<ep> heygen-audio          # audio/heygen_host.mp3 + heygen_cuts.json (только ведущий)
+    python3 pipeline/mk/lazy_ep.py episodes/<ep> render <out_dir> [--only 3,4] [--still]   # куски → out_dir/p_NNN.mp4
+    python3 pipeline/mk/lazy_ep.py episodes/<ep> final <out_dir>         # склейка + звук → out_dir/final.mp4
+
+Входы: beats.json (кадр каждой реплики: kind host/news/tv/card/stock/tg, pre — пауза до реплики под заставку/клип),
+audio/result_final.json + audio/voice_final.wav (pipeline/group_mix.py), shots.json (что именно показать в каждой вставке),
+heygen.mp4 + heygen_meta.json (pipeline/mk/heygen_ingest.py; до этого ведущий — фото с медленным наездом, --still).
+Время реплики в голосе ↔ время в ролике: перед репликой вставляется её pre (заставка канала / главы / клип со звуком)."""
+import json, math, os, subprocess, sys
+import numpy as np, cv2
+from PIL import Image
+
+sys.path.insert(0, os.path.dirname(__file__)); sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+import lazy_fx as X
+from lazy_fx import W, H, ORANGE, WHITE, RED, GREEN
+
+FPS = 30; SR = 44100
+HOST_IMG = "samples/images/markets_host/maks_host.jpg"
+HANDLE_PRE, HANDLE_POST, PAUSE, LEAD = 1.0, 0.4, 0.15, 0.3
+
+
+# ---------------- таймлайн ----------------
+def load(ep):
+    beats = json.load(open(os.path.join(ep, "beats.json"), encoding="utf-8"))
+    res = json.load(open(os.path.join(ep, "audio", "result_final.json"), encoding="utf-8"))
+    shots = json.load(open(os.path.join(ep, "shots.json"), encoding="utf-8")) if os.path.exists(os.path.join(ep, "shots.json")) else {}
+    lines = res["lines"]; assert len(lines) == len(beats), (len(lines), len(beats))
+    T = res["duration_seconds"]
+    # границы реплик в голосе: чуть раньше первого слова (склейка ровно на слове)
+    bnd = [0.0] + [max(lines[i - 1]["end"] + 0.02, lines[i]["start"] - 0.06) for i in range(1, len(lines))] + [T]
+    return beats, res, shots, lines, bnd, T
+
+
+def timeline(ep):
+    """Куски ролика по порядку: dict(kind, i, v0, v1 — отрезок голоса или None, dur, spec)."""
+    beats, res, shots, lines, bnd, T = load(ep)
+    out = []
+    for i, b in enumerate(beats):
+        for pre in b.get("pre_list", []):
+            out.append(dict(kind=pre["kind"], i=i, v0=None, v1=None, dur=pre["dur"], spec=pre))
+        out.append(dict(kind=b["kind"], i=i, v0=bnd[i], v1=bnd[i + 1], dur=bnd[i + 1] - bnd[i], spec=shots.get(str(i), {})))
+    t = 0.0
+    for p in out:
+        p["t0"] = t; t += p["dur"]
+    return out, beats, res
+
+
+# ---------------- HeyGen: только ведущий ----------------
+def heygen_audio(ep):
+    out, beats, res = timeline(ep)
+    words = res["words"]; T = res["duration_seconds"]
+    au = os.path.join(ep, "audio")
+    src = os.path.join(au, "voice_chain.wav") if os.path.exists(os.path.join(au, "voice_chain.wav")) else os.path.join(au, "voice_final.wav")
+    v = read_wav(src)
+    runs = []                                            # подряд идущие реплики ведущего — один выход
+    for p in out:
+        if p["kind"] not in ("host", "tg_c") or p["v0"] is None: continue
+        if runs and abs(runs[-1][1] - p["v0"]) < 0.02: runs[-1][1] = p["v1"]; runs[-1][2].append(p["i"])
+        else: runs.append([p["v0"], p["v1"], [p["i"]]])
+    chunks = []
+    for e0, e1, ls in runs:
+        a = max([0.0] + [w["start"] for w in words if w["start"] <= e0 - HANDLE_PRE])
+        b = min([T] + [w["end"] + .08 for w in words if w["end"] >= e1 + HANDLE_POST])
+        if chunks and a - chunks[-1]["b"] < 2 * HANDLE_PRE:             # близкие выходы — одним куском (короче файл)
+            chunks[-1]["b"] = max(chunks[-1]["b"], b); chunks[-1]["runs"].append((e0, e1, ls))
+        else:
+            chunks.append(dict(a=a, b=b, runs=[(e0, e1, ls)]))
+    parts, cuts, t = [np.zeros(int(LEAD * SR), np.float32)], [], LEAD
+    for ci, c in enumerate(chunks):
+        seg = v[int(c["a"] * SR):int(c["b"] * SR)].copy(); f = int(.02 * SR); seg[:f] *= np.linspace(0, 1, f); seg[-f:] *= np.linspace(1, 0, f)
+        for e0, e1, ls in c["runs"]:
+            cuts.append(dict(chunk=ci + 1, lines=ls, ep_t0=round(e0, 3), ep_t1=round(e1, 3),
+                             file_t0=round(t + e0 - c["a"], 3), file_t1=round(t + e1 - c["a"], 3)))
+        parts += [seg, np.zeros(int(PAUSE * SR), np.float32)]; t += len(seg) / SR + PAUSE
+    host = np.concatenate(parts)
+    write_wav(host, os.path.join(au, "_host.wav"))
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", os.path.join(au, "_host.wav"), "-c:a", "libmp3lame", "-b:a", "256k",
+                    os.path.join(au, "heygen_host.mp3")], check=True); os.remove(os.path.join(au, "_host.wav"))
+    json.dump(cuts, open(os.path.join(ep, "heygen_cuts.json"), "w"), ensure_ascii=False, indent=1)
+    total = sum(p["dur"] for p in out); hs = sum(e1 - e0 for e0, e1, _ in runs)
+    print(f"ролик ≈ {total / 60:.1f} мин; ведущий в кадре {hs / 60:.1f} мин ({len(runs)} выходов); файл HeyGen {len(host) / SR / 60:.2f} мин, {len(chunks)} кусков")
+
+
+def read_wav(path):
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32).copy()
+
+
+def write_wav(x, path, ch=1):
+    tmp = path + ".raw"; x.astype(np.float32).tofile(tmp)
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", str(ch), "-i", tmp, "-c:a", "pcm_s16le", path], check=True)
+    os.remove(tmp)
+
+
+# ---------------- источники кадров ----------------
+class Reader:
+    def __init__(self, path, start=0.0, w=W, h=H, fit="cover"):
+        vf = f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h}" if fit == "cover" else f"scale={w}:{h}"
+        self.p = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", f"{max(0, start):.3f}", "-i", path, "-an", "-vf", vf + f",fps={FPS}",
+                                   "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+        self.w, self.h, self.i, self.cur = w, h, -1, None
+
+    def get(self, idx):
+        while self.i < idx:
+            raw = self.p.stdout.read(self.w * self.h * 3)
+            if len(raw) < self.w * self.h * 3: break
+            self.cur = np.frombuffer(raw, np.uint8).reshape(self.h, self.w, 3); self.i += 1
+        return self.cur
+
+    def close(self):
+        try: self.p.kill()
+        except Exception: pass
+
+
+class Host:
+    """Ведущий: ролик HeyGen (время голоса → время файла по heygen_cuts.json + offset) или фото (до HeyGen)."""
+    def __init__(self, ep, still=False):
+        self.ep = ep; mp4 = os.path.join(ep, "heygen.mp4")
+        self.video = (not still) and os.path.exists(mp4)
+        if self.video:
+            self.cuts = json.load(open(os.path.join(ep, "heygen_cuts.json")))
+            self.off = json.load(open(os.path.join(ep, "heygen_meta.json")))["offset"]; self.mp4 = mp4
+        else:
+            im = Image.open(HOST_IMG).convert("RGB").resize((W, H), Image.LANCZOS); self.img = np.asarray(im)
+
+    def frames(self, v0, n):
+        if not self.video:
+            for j in range(n): yield self.img
+            return
+        c = next((c for c in self.cuts if c["ep_t0"] - 0.05 <= v0 <= c["ep_t1"]), None)
+        if c is None: raise SystemExit(f"нет куска HeyGen для t={v0:.2f}")
+        rd = Reader(self.mp4, c["file_t0"] + (v0 - c["ep_t0"]) + self.off)
+        for j in range(n):
+            f = rd.get(j); yield f if f is not None else self.img_last(rd)
+        rd.close()
+
+    def img_last(self, rd): return rd.cur
+
+
+ZW, ZC = 1.0, 1.17                                     # общий / крупный план (крупный ≤ ~118 % — паспорт)
+
+
+def host_plan(frame, plan, t, dur):
+    z = (ZW if plan == "w" else ZC) * (1 + 0.012 * t / max(dur, 1))
+    return X.zoom(frame, z, cx=0.5, cy=0.38)
+
+
+# ---------------- рендер кусков ----------------
+def words_in(res, v0, v1): return [w for w in res["words"] if v0 - 0.01 <= w["start"] < v1]
+
+
+def split_host(res, v0, v1, maxlen=9.0):
+    """Длинная реплика ведущего режется на склейки ~6–9 с (по словам): общий ↔ крупный."""
+    if v1 - v0 <= maxlen: return [v0, v1]
+    n = math.ceil((v1 - v0) / 7.5); ws = words_in(res, v0, v1); cuts = [v0]
+    for k in range(1, n):
+        target = v0 + (v1 - v0) * k / n
+        best = min(ws, key=lambda w: abs(w["start"] - target)); cuts.append(best["start"] - 0.04)
+    return cuts + [v1]
+
+
+class Plan:
+    def __init__(self): self.k = 0
+    def next(self): self.k += 1; return "w" if self.k % 2 else "c"
+
+
+def r_host(p, res, host, plan, still):
+    n = round(p["dur"] * FPS); bounds = split_host(res, p["v0"], p["v1"]); seg = 0; pl = plan.next()
+    gen = host.frames(p["v0"], n); bw = p["spec"].get("bw")
+    side = p["spec"].get("tg_card")
+    for j, fr in zip(range(n), gen):
+        vt = p["v0"] + j / FPS
+        while seg + 1 < len(bounds) - 1 and vt >= bounds[seg + 1]: seg += 1; pl = plan.next()
+        f = host_plan(fr, pl, vt - bounds[seg], bounds[seg + 1] - bounds[seg])
+        if still: f = X.zoom(f, 1 + 0.02 * j / max(n, 1))
+        if bw: g = cv2.cvtColor(f, cv2.COLOR_RGB2GRAY); f = np.dstack([g, g, g])
+        if side is not None: f = X.pop(f, side, j / FPS, cx=W * 0.22, cy=H * 0.58, z1=0.0)
+        f = X.with_plate(f)
+        if p.get("leak_in"): f = X.leak(f, X.leak_env(j / FPS))
+        yield f
+
+
+def page_load(spec, NEWS):
+    img = cv2.cvtColor(cv2.imread(os.path.join(NEWS, spec["id"] + ".png")), cv2.COLOR_BGR2RGB)
+    meta = json.load(open(os.path.join(NEWS, spec["id"] + ".json"), encoding="utf-8"))
+    return img, meta
+
+
+def r_news(p, NEWS):
+    """Статья: страница на светлой сетке карточкой с тенью; маркер заливает фразы по очереди; плавная прокрутка к следующей фразе."""
+    spec = p["spec"]; img, meta = page_load(spec, NEWS); n = round(p["dur"] * FPS)
+    want = spec.get("marks")
+    marks = [m for m in meta.get("marks", []) if (want is None or any(w in m["phrase"] for w in want))]
+    groups = []                                           # одна фраза может быть в нескольких строках
+    for m in marks:
+        r = (m["x"], m["y"], m["x"] + m["w"], m["y"] + m["h"])
+        if groups and groups[-1][0] == m["phrase"]: groups[-1][1].append(r)
+        else: groups.append((m["phrase"], [r]))
+    if want: groups.sort(key=lambda g: min(want.index(w) for w in want if w in g[0]))
+    h1 = meta.get("h1") or {"x": 200, "y": 300, "w": img.shape[1] - 400, "h": 200}
+    cw = min(img.shape[1], max(1500, h1["w"] + 260)); cx0 = max(0, min(img.shape[1] - cw, h1["x"] - 130))
+    ch = int(cw * 0.56)                                   # окно страницы (16:9 почти)
+    anchors = [max(0, h1["y"] - 160)] + [max(0, min(img.shape[0] - ch, min(r[1] for r in g[1]) - ch * 0.35)) for g in groups[1:]]
+    K = max(1, len(groups)); seg = p["dur"] / K
+    card_w = 1700; card_h = int(card_w * ch / cw)
+    bg = X.grid_bg(False)
+    for j in range(n):
+        t = j / FPS; gi = min(K - 1, int(t / seg)); tl = t - gi * seg
+        y_from = anchors[max(0, gi - 1)] if gi else anchors[0]; y_to = anchors[min(gi, len(anchors) - 1)]
+        y = y_from + (y_to - y_from) * X.smooth(tl / 0.7)
+        y = int(min(max(0, y), max(0, img.shape[0] - ch)))
+        crop = img[y:y + ch, cx0:cx0 + cw]
+        if crop.shape[0] < ch: crop = np.vstack([crop, np.full((ch - crop.shape[0], cw, 3), 255, np.uint8)])
+        # маркер: все уже пройденные группы целиком, текущая — по ходу
+        rects_done = [r for g in groups[:gi] for r in g[1]]
+        cur = groups[gi][1] if groups else []
+        sh = lambda rs: [(r[0] - cx0, r[1] - y, r[2] - cx0, r[3] - y) for r in rs]
+        crop = X.marker_rects(crop, sh(rects_done), 1.0) if rects_done else crop
+        if cur: crop = X.marker_rects(crop, sh(cur), X.smooth((tl - 0.25) / 0.6))
+        card = cv2.resize(crop, (card_w, card_h), interpolation=cv2.INTER_AREA)
+        rgba = np.dstack([card, np.full(card.shape[:2], 255, np.uint8)])
+        f = X.over(bg, _shadow(card_w, card_h), (W - card_w) / 2 - 30, (H - card_h) / 2 - 10)
+        f = X.over(f, rgba, (W - card_w) / 2, (H - card_h) / 2)
+        f = X.zoom(f, 1 + 0.05 * t / max(p["dur"], 1))
+        if p.get("leak_in"): f = X.leak(f, X.leak_env(t))
+        yield f
+
+
+_sh = {}
+def _shadow(w, h):
+    if (w, h) not in _sh:
+        a = np.zeros((h + 120, w + 60, 4), np.uint8); a[50:50 + h, 30:30 + w, 3] = 90
+        a[..., 3] = cv2.GaussianBlur(a[..., 3], (0, 0), 18); _sh[(w, h)] = a
+    return _sh[(w, h)]
+
+
+def tv_fmap(meta, n):
+    nrec = meta["frames"]; last = nrec - 1
+    sp = min(1.8, max(1.0, (nrec - 1) / max(1, n - 8)))
+    fmap = [min(last, int(j * sp)) for j in range(n)]
+    if nrec < n:
+        cuts = [st["f1"] for st in meta["log"] if "f1" in st and st.get("do") not in ("hold",)][:-1]
+        extra = n - nrec; per = extra // max(1, len(cuts) + 1); fmap = []
+        for f in range(nrec):
+            fmap.append(f)
+            if f in cuts: fmap += [f] * per
+        fmap += [nrec - 1] * (n - len(fmap)); fmap = [min(last, f) for f in fmap[:n]]
+    return fmap
+
+
+_cs = None
+def cursor_sprite():
+    global _cs
+    if _cs is None:
+        s = 4; pts = [(0, 0), (0, 25), (6, 19), (10, 29), (14, 27), (10, 18), (18, 18)]
+        from PIL import ImageDraw, ImageFilter
+        im = Image.new("RGBA", (24 * s, 34 * s), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        P = [(x * s + 2 * s, y * s + 2 * s) for x, y in pts]; d.polygon(P, fill=(255, 255, 255, 255), outline=(0, 0, 0, 255), width=int(1.6 * s))
+        _cs = np.asarray(im.resize((int(im.width * 46 / im.height), 46), Image.LANCZOS))
+    return _cs
+
+
+def r_tv(p, TVD):
+    spec = p["spec"]; rec = os.path.join(TVD, spec["rec"] + ".mp4"); meta = json.load(open(os.path.join(TVD, spec["rec"] + ".json"), encoding="utf-8"))
+    n = round(p["dur"] * FPS); fmap = tv_fmap(meta, n); cur = meta["cursor"]; k = W / meta["clip_css"]["width"]
+    rd = Reader(rec, fit="stretch"); cs = cursor_sprite()
+    for j in range(n):
+        t = j / FPS; fi = fmap[j]; f = rd.get(fi)
+        if fi < len(cur): f = X.over(f, cs, cur[fi][0] * k, cur[fi][1] * k)
+        z = 1.04 - 0.04 * X.ease_out(t / 0.5); f = X.zoom(f, z)
+        f = X.tv_caption(f)
+        if spec.get("label"): f = X.label_on_tv(f, spec["label"], tuple(spec.get("label_color", RED)), t=t - 0.4)
+        if spec.get("disclaimer"): f = X.disclaimer(f)
+        if p.get("leak_in", True): f = X.leak(f, X.leak_env(t, 0.6))
+        yield f
+    rd.close()
+
+
+def r_card(p):
+    spec = p["spec"]; n = round(p["dur"] * FPS); typ = spec.get("type")
+    if typ == "x_post":
+        im, rects = X.x_post_card(spec["name"], spec["handle"], spec["text"], spec["date"], spec.get("mark"))
+        base = np.asarray(im)
+        for j in range(n):
+            t = j / FPS; c = X.marker_rects(base, rects, X.smooth((t - 0.5) / 0.5)) if rects else base
+            sh, o = X.shadowed(Image.fromarray(c), radius=26)
+            yield X.pop(X.techno_bg(), np.asarray(sh), t)
+        return
+    if typ == "big":
+        sh, o = X.shadowed(X.big_card(spec["num"], spec["caption"], spec["source"], tuple(spec.get("color", ORANGE))), radius=30)
+        a = np.asarray(sh)
+        for j in range(n): yield X.pop(X.grid_bg(True), a, j / FPS)
+        return
+    if typ in ("keys", "address", "list"):
+        for j in range(n):
+            t = j / FPS
+            im = X.keys_card(t) if typ == "keys" else X.address_card(t) if typ == "address" else X.list_card(spec["title"], spec["items"], (t - 0.2) / (p["dur"] / len(spec["items"]) * 0.8) + 1)
+            yield X.pop(X.grid_bg(True), np.asarray(X.shadowed(im, radius=30)[0]), t, z1=0.03)
+        return
+    if typ == "tg_d":
+        card = spec["_img"]
+        for j in range(n): yield X.pop(X.grid_bg(True), card, j / FPS)
+        return
+    raise SystemExit(f"неизвестная карточка {typ}")
+
+
+def r_stock(p, ep):
+    clips = p["spec"].get("clips", []); n = round(p["dur"] * FPS)
+    if not clips:
+        yield from r_card(dict(p, spec=p["spec"]["fallback"])); return
+    per = max(1, n // len(clips)); j = 0
+    for ci, c in enumerate(clips):
+        m = per if ci < len(clips) - 1 else n - j
+        rd = Reader(c["path"], c.get("start", 0))
+        for k in range(m):
+            f = rd.get(k); f = X.zoom(f, 1.03 + 0.03 * k / max(m, 1))
+            if c.get("tone"): f = tone(f, c["tone"])
+            yield f; j += 1
+        rd.close()
+
+
+def tone(f, col):
+    g = cv2.cvtColor(f, cv2.COLOR_RGB2GRAY).astype(np.float32)[..., None] / 255
+    return np.clip(g * np.array(col, np.float32)[None, None] * 1.2 + f * 0.25, 0, 255).astype(np.uint8)
+
+
+def r_pre(p):
+    n = round(p["dur"] * FPS); s = p["spec"]
+    if s["kind"] == "chapter":
+        for j in range(n): yield X.chapter_frame(s["top"], s["bottom"], j / FPS, p["dur"])
+    elif s["kind"] == "sting":
+        for j in range(n): yield X.logo_frame(j / FPS, p["dur"])
+    elif s["kind"] == "clip":
+        rd = Reader(s["path"], s.get("start", 0))
+        for j in range(n):
+            f = rd.get(j); yield f
+        rd.close()
+
+
+def encoder(path):
+    return subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+                             "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-pix_fmt", "yuv420p", path], stdin=subprocess.PIPE)
+
+
+def render(ep, od, only=None, still=False):
+    out, beats, res = timeline(ep)
+    os.makedirs(od, exist_ok=True)
+    name = os.path.basename(ep)
+    NEWS, TVD = f"samples/news/{name}", f"samples/tv_scene/{name}"
+    host = Host(ep, still); plan = Plan()
+    prev = None
+    for k, p in enumerate(out):
+        if p["kind"] in ("host", "tg_c"):
+            pass
+        p["leak_in"] = p["spec"].get("leak_in", prev in ("chapter", "sting"))
+        prev = p["kind"] if p["v0"] is not None else p["spec"]["kind"]
+        if only and k not in only:
+            if p["kind"] in ("host", "tg_c"): plan.next()
+            continue
+        path = os.path.join(od, f"p_{k:03d}.mp4"); enc = encoder(path); n = round(p["dur"] * FPS); cnt = 0
+        kind = p["kind"]
+        if p["v0"] is None: gen = r_pre(p)
+        elif kind in ("host", "tg_c"):
+            if kind == "tg_c": p["spec"]["tg_card"] = tg_side()
+            gen = r_host(p, res, host, plan, still or not host.video)
+        elif kind == "news": gen = r_news(p, NEWS) if p["spec"].get("id") else r_card(p)
+        elif kind == "tv": gen = r_tv(p, TVD) if os.path.exists(os.path.join(TVD, p["spec"].get("rec", "-") + ".mp4")) else r_card(dict(p, spec=p["spec"]["fallback"]))
+        elif kind == "card": gen = r_card(p)
+        elif kind == "stock": gen = r_stock(p, ep)
+        elif kind == "tg":
+            p["spec"]["_img"] = tg_big(); gen = r_card(p)
+        else: raise SystemExit(kind)
+        for f in gen:
+            if cnt >= n: break
+            enc.stdin.write(np.ascontiguousarray(f[..., :3]).tobytes()); cnt += 1
+        last = f
+        while cnt < n: enc.stdin.write(np.ascontiguousarray(last[..., :3]).tobytes()); cnt += 1
+        enc.stdin.close(); enc.wait()
+        print(f"{k:3d} {kind:6s} {p['dur']:5.2f}s  beat {p['i']}", flush=True)
+    json.dump([{k: v for k, v in p.items() if k != "spec"} for p in out], open(os.path.join(od, "timeline.json"), "w"), ensure_ascii=False, indent=0)
+
+
+# ---------------- Telegram ----------------
+def _tgv():
+    sys.path.insert(0, "/home/claude/w/tg"); sys.path.insert(0, "/home/claude/w/mock")
+    import tg_variants as TV
+    return TV
+
+
+def tg_side():
+    av = "assets/brand/tradevoker_avatar.png"
+    from PIL import ImageDraw
+    w = 560; h = 300
+    card = Image.new("RGBA", (w, h), (0, 0, 0, 0)); g = ImageDraw.Draw(card)
+    g.rounded_rectangle((0, 0, w - 1, h - 1), 30, fill=(23, 33, 43, 245))
+    a = Image.open(av).convert("RGBA").resize((150, 150), Image.LANCZOS)
+    m = Image.new("L", (600, 600), 0); ImageDraw.Draw(m).ellipse((0, 0, 599, 599), fill=255); a.putalpha(m.resize((150, 150), Image.LANCZOS))
+    card.alpha_composite(a, (34, 40))
+    g.text((210, 70), "ТРЕЙДВОКЕР", font=X.inter(46, "Bold"), fill=(255, 255, 255))
+    g.text((210, 130), "Telegram-канал", font=X.inter(30, "Medium"), fill=(125, 140, 158))
+    g.rounded_rectangle((34, 220, w - 34, 276), 28, fill=X.TG + (255,))
+    g.text((w / 2, 248), "ССЫЛКА В ОПИСАНИИ", font=X.inter(28, "Bold"), fill=(255, 255, 255), anchor="mm")
+    t = X.perspective(card, 0.05, "right").rotate(3, resample=Image.BICUBIC, expand=True)
+    return np.asarray(X.shadowed(t, radius=26)[0])
+
+
+def tg_big():
+    from PIL import ImageDraw
+    av = "assets/brand/tradevoker_avatar.png"
+    w, h = 900, 760
+    card = Image.new("RGBA", (w, h), (0, 0, 0, 0)); g = ImageDraw.Draw(card)
+    g.rounded_rectangle((0, 0, w - 1, h - 1), 40, fill=(23, 33, 43, 255))
+    a = Image.open(av).convert("RGBA").resize((260, 260), Image.LANCZOS)
+    m = Image.new("L", (1040, 1040), 0); ImageDraw.Draw(m).ellipse((0, 0, 1039, 1039), fill=255); a.putalpha(m.resize((260, 260), Image.LANCZOS))
+    card.alpha_composite(a, ((w - 260) // 2, 60))
+    g.text((w / 2, 360), "ТРЕЙДВОКЕР", font=X.mont(78, "Black"), fill=(255, 255, 255), anchor="mt")
+    g.text((w / 2, 460), "Финансы и крипта простым языком", font=X.inter(38, "Medium"), fill=(150, 165, 180), anchor="mt")
+    g.rounded_rectangle((150, 580, w - 150, 676), 48, fill=X.TG + (255,))
+    g.text((w / 2, 628), "ССЫЛКА В ОПИСАНИИ", font=X.inter(40, "Bold"), fill=(255, 255, 255), anchor="mm")
+    return np.asarray(X.shadowed(card, radius=40)[0])
+
+
+# ---------------- звук ----------------
+def synth(kind, dur):
+    t = np.arange(int(dur * SR)) / SR
+    rng = np.random.default_rng(1)
+    if kind == "hit":                                     # музыкальный удар заставки канала: бас + шум + хвост
+        f = 110 * np.exp(-t * 3) + 42
+        x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 1.6)
+        x += 0.5 * np.sin(2 * np.pi * 55 * t) * np.exp(-t * 1.2)
+        nz = rng.normal(0, 1, len(t)) * np.exp(-t * 9) * 0.35
+        x += cv2.GaussianBlur(nz.reshape(1, -1).astype(np.float32), (1, 9), 0).ravel()
+        x[:int(.004 * SR)] *= np.linspace(0, 1, int(.004 * SR))
+        return (x / np.max(np.abs(x)) * 0.8).astype(np.float32)
+    if kind == "drone":                                   # тихий тональный гул под заставкой главы
+        x = np.sin(2 * np.pi * 55 * t) + 0.6 * np.sin(2 * np.pi * 82.4 * t) + 0.3 * np.sin(2 * np.pi * 110 * t + 0.4 * np.sin(2 * np.pi * 0.7 * t))
+        env = np.minimum(1, t / 0.25) * np.minimum(1, (dur - t) / 0.35)
+        return (x / 1.9 * env * 0.35).astype(np.float32)
+    raise ValueError(kind)
+
+
+def final(ep, od):
+    out, beats, res = timeline(ep)
+    au = os.path.join(ep, "audio")
+    src = os.path.join(au, "voice_chain.wav") if os.path.exists(os.path.join(au, "voice_chain.wav")) else os.path.join(au, "voice_final.wav")
+    v = read_wav(src); total = sum(p["dur"] for p in out)
+    mix = np.zeros(int(total * SR) + SR, np.float32); sfx = np.zeros_like(mix)
+    wh = read_wav("assets/fx/sfx/whoosh.mp3")
+    for p in out:
+        a = int(p["t0"] * SR)
+        if p["v0"] is not None:
+            seg = v[int(p["v0"] * SR):int(p["v1"] * SR)]; mix[a:a + len(seg)] += seg
+        else:
+            k = p["spec"]["kind"]
+            if k == "sting": s = synth("hit", p["dur"]); sfx[a:a + len(s)] += s * 0.9
+            elif k == "chapter":
+                s = synth("drone", p["dur"]); sfx[a:a + len(s)] += s
+                if p["spec"].get("whoosh"): sfx[a:a + len(wh)] += wh[:len(sfx) - a] * 0.35
+            elif k == "clip":
+                c = read_wav(p["spec"]["path"])[int(p["spec"].get("start", 0) * SR):][:int(p["dur"] * SR)]; mix[a:a + len(c)] += c * 0.9
+    write_wav(mix + sfx, os.path.join(od, "_mix.wav"))
+    lst = os.path.join(od, "list.txt")
+    open(lst, "w").write("".join(f"file 'p_{k:03d}.mp4'\n" for k in range(len(out))))
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-i", os.path.join(od, "_mix.wav"),
+                    "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-ar", "48000",
+                    "-shortest", os.path.join(od, "final.mp4")], check=True)
+    print(os.path.join(od, "final.mp4"), f"{total / 60:.2f} мин")
+
+
+if __name__ == "__main__":
+    ep = sys.argv[1].rstrip("/"); cmd = sys.argv[2]
+    if cmd == "heygen-audio": heygen_audio(ep)
+    elif cmd == "render":
+        only = None
+        if "--only" in sys.argv: only = {int(x) for x in sys.argv[sys.argv.index("--only") + 1].split(",")}
+        render(ep, sys.argv[3], only, "--still" in sys.argv)
+    elif cmd == "final": final(ep, sys.argv[3])
