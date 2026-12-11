@@ -333,9 +333,22 @@ def r_pre(p):
     elif s["kind"] == "sting":
         for j in range(n): yield X.logo_frame(j / FPS, p["dur"])
     elif s["kind"] == "clip":
-        rd = Reader(s["path"], s.get("start", 0))
-        for j in range(n):
-            f = rd.get(j); yield f
+        if s.get("frame"):                               # клип со звуком в рамке на тёмной сетке (исходник мелкий — не растягиваем на весь кадр)
+            fw = 1560; fh = int(fw * s.get("aspect", 304 / 640)); fh -= fh % 2
+            rd = Reader(s["path"], s.get("start", 0), w=fw, h=fh, fit="stretch")
+            m = np.zeros((fh, fw), np.uint8); cv2.rectangle(m, (0, 0), (fw - 1, fh - 1), 255, -1)
+            r = 28
+            for cx, cy in [(r, r), (fw - r - 1, r), (r, fh - r - 1), (fw - r - 1, fh - r - 1)]:
+                m[max(0, cy - r):cy + r + 1, max(0, cx - r):cx + r + 1] = 0; cv2.circle(m, (cx, cy), r, 255, -1)
+            m[r:fh - r, :] = 255; m[:, r:fw - r] = 255
+            sh = _shadow(fw, fh)
+            for j in range(n):
+                f = rd.get(j); bg = X.over(X.grid_bg(True), sh, (W - fw) / 2 - 30, (H - fh) / 2 - 10)
+                yield X.over(bg, np.dstack([f, m]), (W - fw) / 2, (H - fh) / 2)
+        else:
+            rd = Reader(s["path"], s.get("start", 0))
+            for j in range(n):
+                f = rd.get(j); yield f
         rd.close()
 
 
