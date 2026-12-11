@@ -1,0 +1,12 @@
+{
+ "out_dir": "samples/royal/max_clean",
+ "concurrency": 2,
+ "steps": [
+  {"id": "c1_knigi", "model": "nano-banana-pro",
+   "input": {"aspect_ratio": "landscape", "resolution": "2k", "reference_image_files": ["samples/images/markets_host/maks_host.jpg"],
+    "prompt": "Edit the reference photo. Keep the man EXACTLY as he is: identical face, skin, hair, expression, pose, hands, the black hoodie with the TRADEVOKER print, and keep the SAME exposure, contrast, colours and lighting — do not regrade or re-render him. Change ONLY the background shelves: remove every silver YouTube play-button award plaque and every collectible figurine or toy character (including the black bear figure) and any posters with characters. In their place put ordinary neutral objects that fit the shelves: stacks of books with plain spines, small cardboard storage boxes, a small plant, a desk lamp. No logos, no brand marks, no text anywhere except the existing hoodie print. Same camera angle, same framing, photorealistic, 16:9."}},
+  {"id": "c2_minimal", "model": "nano-banana-pro",
+   "input": {"aspect_ratio": "landscape", "resolution": "2k", "reference_image_files": ["samples/images/markets_host/maks_host.jpg"],
+    "prompt": "Edit the reference photo. Keep the man EXACTLY as he is: identical face, skin, hair, expression, pose, hands, the black hoodie with the TRADEVOKER print, and keep the SAME exposure, contrast, colours and lighting. Change ONLY the background: remove all silver YouTube play-button awards, all figurines, toys and character posters. Leave the shelves calmer and more minimal: a few books, a closed notebook, a small speaker, warm practical lights. No logos, no text, no brand marks except the existing hoodie print. Same camera angle and framing, photorealistic, 16:9."}}
+ ]
+}
