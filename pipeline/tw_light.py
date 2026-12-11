@@ -109,7 +109,7 @@ class Light:
 
     # ---------------------------------------------------------------- куски через ffmpeg
     def run_ffmpeg(self, kind, a, b, out):
-        n, t = b - a, (a - 0.5) / self.fps
+        n, t = b - a, (a + 0.25) / self.fps
         if kind == "intro":
             cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{max(t + self.off, 0):.6f}", "-i", self.hey,
                    "-vf", f"fps={self.fps:g},scale={self.W}:{self.H}:flags=lanczos,format=yuv420p", "-frames:v", str(n)]
@@ -190,7 +190,7 @@ class Light:
         return img
 
     def run_special(self, a, b, out):
-        n, t = b - a, (a - 0.5) / self.fps
+        n, t = b - a, (a + 0.25) / self.fps
         scr = reader(self.src, t, n, "null", self.W, self.H)
         pip = reader(self.hey, t + self.off, n, self.pip_vf, self.PW, self.PH)
         need_full = (a / self.fps) < self.ie + self.morph and (b / self.fps) > self.ie
@@ -204,7 +204,7 @@ class Light:
             raise SystemExit("encode failed")
 
     def still(self, t, out):
-        f = int(round(t * self.fps)); tt = (f - 0.5) / self.fps
+        f = int(round(t * self.fps)); tt = (f + 0.25) / self.fps
         if t < self.ie:
             fr = next(reader(self.hey, tt + self.off, 1, f"fps={self.fps:g},scale={self.W}:{self.H}", self.W, self.H))
         else:
