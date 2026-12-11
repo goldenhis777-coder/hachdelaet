@@ -5,7 +5,8 @@
 под ними «ССЫЛКА В ОПИСАНИИ» ЖЁЛТЫМ, вровень с текстом над ней, без разрядки (буквы не вразброс). Ника нет.
 Владелец 11.12.2026: «ник телеграм не пишем… значок ТГ синего цвета»; «подписывайтесь на мой телеграм белым,
 а снизу ссылка в описании жёлтым, и они вровень должны быть, а не вразброс».
---fit: нижняя строка по ширине текста над ней (кегль подбирается); без --fit — меньше, вровень по левому краю.
+ВЫБРАН вариант B (владелец 11.12.2026: «2 вар б»): нижняя строка меньше (~62 % кегля), вровень по левому краю.
+--fit — запасной вариант A: нижняя строка по ширине текста над ней.
 
     python3 pipeline/mk/tg_plate.py out.png [--w 1920] [--bg кадр.png]   → PNG с прозрачностью (или поверх кадра)
 """
@@ -42,7 +43,7 @@ def tg_icon(d):
     return im.resize((round(Wd / ss), d), Image.LANCZOS)
 
 
-def plate(W=1920, fit=True):
+def plate(W=1920, fit=False):
     s = W / 1920
     big = font(round(30 * s))
     l1, l2, l3 = "ПОДПИСЫВАЙТЕСЬ", "НА МОЙ TELEGRAM", "ССЫЛКА В ОПИСАНИИ"
@@ -88,9 +89,9 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--w", type=int, default=1920)
     ap.add_argument("--bg")
-    ap.add_argument("--small", action="store_true", help="нижняя строка меньше, вровень по левому краю")
+    ap.add_argument("--fit", action="store_true", help="вариант A: нижняя строка по ширине строк над ней")
     a = ap.parse_args()
-    p = plate(a.w, fit=not a.small)
+    p = plate(a.w, fit=a.fit)
     if a.bg:
         bg = Image.open(a.bg).convert("RGBA").resize((a.w, round(a.w * 9 / 16)))
         off = round(36 * a.w / 1920) - round(20 * a.w / 1920)
