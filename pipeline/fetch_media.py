@@ -17,7 +17,10 @@ def get(url):
 def find_video(url):
     if re.search(r"\.(mp4|mov|webm)(\?|$)", url):
         return url
-    html = get(url).read().decode("utf-8", "replace")
+    try:
+        html = get(url).read().decode("utf-8", "replace")
+    except Exception as e:  # noqa: BLE001 — страница app.heygen.com может требовать вход: идём в API по id
+        print("страница не открылась:", e); html = ""
     m = re.search(r'<meta[^>]+property="og:video(?::url|:secure_url)?"[^>]+content="([^"]+)"', html)
     if m:
         return m.group(1).replace("&amp;", "&")
@@ -25,7 +28,7 @@ def find_video(url):
     if cands:
         return max(cands, key=len).replace("&amp;", "&")
     # HeyGen share: id из ссылки → публичный API
-    vid = re.search(r"/share/([0-9a-f]{20,})", url)
+    vid = re.search(r"/(?:share|videos)/(?:[^/?#]*-)?([0-9a-f]{20,})", url)   # /share/<id> и /videos/<имя>-<id>
     if vid:
         for api in (f"https://api2.heygen.com/v1/video.share.get?id={vid.group(1)}",
                     f"https://api2.heygen.com/v1/pacific/collaboration/video.details?item_id={vid.group(1)}"):
