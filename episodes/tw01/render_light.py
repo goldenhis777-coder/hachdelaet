@@ -19,9 +19,11 @@ WD, SRC, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 END = float(sys.argv[sys.argv.index("--to") + 1]) if "--to" in sys.argv else 238.30
 
 INTRO_END, MORPH = 10.0, 0.7   # ВО ВСЕХ РОЛИКАХ: ведущий на весь экран ~10 с (до «…к ней вернёмся чуть позже.» 9.88 с), дальше квадрат
-PIP = 320                      # квадрат ведущего
-PX, PY = 36, H - PIP - 36
-
+# окно ведущего после 10 с — кроп как показал владелец 11.12.2026: голова и верх худи, по бокам кусок стеллажей.
+# Доли исходного кадра ведущего 16:9 (x0, y0, x1, y1); окно 1.4:1
+CROP = (0.212, 0.0, 0.806, 0.753)
+PIP_W, PIP_H = 448, 320
+PX, PY = 36, H - PIP_H - 36
 host = E.Host(os.path.join(WD, "host.jpg"), face=(0.50, 0.27))
 
 
@@ -30,17 +32,18 @@ def ease(x):
     return x * x * (3 - 2 * x)
 
 
-# ---------------- квадрат ведущего (фото до HeyGen): рамка, скругление, мягкое свечение
-def pip_img(size, u=0.0):
-    f = E.zoom_frame(host.base, 1.55, host.face[0], host.face[1] + 0.07)        # голова и плечи
-    side = min(f.size)
-    f = f.crop(((f.width - f.height) // 2, 0, (f.width - f.height) // 2 + f.height, f.height)).resize((size, size), Image.LANCZOS)
-    return f
+# ---------------- окно ведущего (фото до HeyGen): кроп CROP, скругление, мягкое свечение
+def host_full():
+    return host.src   # позже — кадр видео HeyGen в момент t
 
 
-PIP_FACE = pip_img(PIP)
-PIP_MASK = E.rounded_mask(PIP, PIP, 26)
-GLOW, GPAD = E.glow_frame(PIP, PIP, 26, color=(150, 90, 255), spread=18, alpha=150)
+def crop_rect(img, fr):
+    return tuple(round(v) for v in (fr[0] * img.width, fr[1] * img.height, fr[2] * img.width, fr[3] * img.height))
+
+
+PIP_FACE = host_full().crop(crop_rect(host_full(), CROP)).resize((PIP_W, PIP_H), Image.LANCZOS)
+PIP_MASK = E.rounded_mask(PIP_W, PIP_H, 26)
+GLOW, GPAD = E.glow_frame(PIP_W, PIP_H, 26, color=(150, 90, 255), spread=18, alpha=150)
 
 
 def draw_pip(img):
@@ -57,7 +60,7 @@ def news(id_, t0, t1):
     out = []
     for k in ("plain", "marked"):
         im = Image.open(col[k]).convert("RGB")
-        P = round(im.width * 0.25)
+        P = round(im.width * 0.36)
         pad = Image.new("RGB", (im.width + P, im.height), im.getpixel((2, im.height // 2)))
         pad.paste(im, (P, 0))
         fn = col[k].replace(".png", "_pad.png"); pad.save(fn); out.append(fn)
@@ -141,15 +144,19 @@ def frame(t, fr):
     img = fr.convert("RGBA")
     if t < INTRO_END:
         return host.frame("wide", t / INTRO_END).convert("RGB")
-    if t < INTRO_END + MORPH:   # ведущий «уезжает» с полного экрана в квадрат
+    if t < INTRO_END + MORPH:   # ведущий «уезжает» с полного экрана в окно: кадр и кроп плавно сходятся к CROP
         p = ease((t - INTRO_END) / MORPH)
+        z = 1.035                                      # где закончился наезд вступления
+        f0 = (0.5 - 0.5 / z, 0.5 - 0.5 / z, 0.5 + 0.5 / z, 0.5 + 0.5 / z)
+        fr_ = [f0[i] + (CROP[i] - f0[i]) * p for i in range(4)]
         x0, y0 = PX * p, PY * p
-        w = W + (PIP - W) * p; h = H + (PIP - H) * p
-        full = host.frame("wide", 1.0)
-        a = w / h
-        ch = full.height; cw = min(full.width, ch * a)
-        crop = full.crop(((full.width - cw) / 2, 0, (full.width + cw) / 2, ch)).resize((max(1, int(w)), max(1, int(h))), Image.LANCZOS)
+        w = W + (PIP_W - W) * p; h = H + (PIP_H - H) * p
+        src = host_full()
+        crop = src.crop(crop_rect(src, fr_)).resize((max(1, int(w)), max(1, int(h))), Image.LANCZOS)
         m = E.rounded_mask(crop.width, crop.height, int(26 * p))
+        if p > 0.5:
+            g = E.glow_frame(crop.width, crop.height, 26, color=(150, 90, 255), spread=18, alpha=int(150 * (p - 0.5) * 2))
+            img.alpha_composite(g[0], (int(x0) - g[1], int(y0) - g[1]))
         img.paste(crop, (int(x0), int(y0)), m)
         return img.convert("RGB")
     draw_pip(img)
