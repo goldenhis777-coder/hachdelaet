@@ -23,7 +23,7 @@ INTRO_END, MORPH = 10.0, 0.7   # ВО ВСЕХ РОЛИКАХ: ведущий н
 # Доли исходного кадра ведущего 16:9 (x0, y0, x1, y1); окно 1.4:1
 CROP = (0.212, 0.0, 0.806, 0.753)
 PIP_W, PIP_H = 448, 320
-PX, PY = 36, H - PIP_H - 36
+PX, PY = W - PIP_W - 36, H - PIP_H - 36   # окно СПРАВА снизу (владелец 11.12.2026)
 host = E.Host(os.path.join(WD, "host.jpg"), face=(0.50, 0.27))
 
 
@@ -32,7 +32,7 @@ def ease(x):
     return x * x * (3 - 2 * x)
 
 
-# ---------------- окно ведущего (фото до HeyGen): кроп CROP, скругление, мягкое свечение
+# ---------------- окно ведущего (фото до HeyGen): кроп CROP, скругление, без обводки/свечения
 def host_full():
     return host.src   # позже — кадр видео HeyGen в момент t
 
@@ -43,11 +43,9 @@ def crop_rect(img, fr):
 
 PIP_FACE = host_full().crop(crop_rect(host_full(), CROP)).resize((PIP_W, PIP_H), Image.LANCZOS)
 PIP_MASK = E.rounded_mask(PIP_W, PIP_H, 26)
-GLOW, GPAD = E.glow_frame(PIP_W, PIP_H, 26, color=(150, 90, 255), spread=18, alpha=150)
 
 
 def draw_pip(img):
-    img.alpha_composite(GLOW, (PX - GPAD, PY - GPAD))
     img.paste(PIP_FACE, (PX, PY), PIP_MASK)
 
 
@@ -56,15 +54,15 @@ def news(id_, t0, t1):
     d = os.path.join(ROOT, "samples", "news", "tw01")
     m = json.load(open(os.path.join(d, id_ + ".json")))
     col = E.news_column(os.path.join(d, id_ + ".png"), m, os.path.join(WD, f"news_{id_}"))
-    # статью сдвигаем вправо (поле слева цветом страницы), чтобы квадрат ведущего слева снизу не закрывал текст
+    # статью сдвигаем влево (поле справа цветом страницы), чтобы квадрат ведущего слева снизу не закрывал текст
     out = []
     for k in ("plain", "marked"):
         im = Image.open(col[k]).convert("RGB")
         P = round(im.width * 0.36)
-        pad = Image.new("RGB", (im.width + P, im.height), im.getpixel((2, im.height // 2)))
-        pad.paste(im, (P, 0))
+        pad = Image.new("RGB", (im.width + P, im.height), im.getpixel((im.width - 3, im.height // 2)))
+        pad.paste(im, (0, 0))   # поле справа: окно ведущего справа снизу
         fn = col[k].replace(".png", "_pad.png"); pad.save(fn); out.append(fn)
-    marks = [(x + P, y, w, h) for x, y, w, h in col["marks"]]
+    marks = col["marks"]
     return E.News(t0, t1, out[0], out[1], marks)
 
 
@@ -154,9 +152,6 @@ def frame(t, fr):
         src = host_full()
         crop = src.crop(crop_rect(src, fr_)).resize((max(1, int(w)), max(1, int(h))), Image.LANCZOS)
         m = E.rounded_mask(crop.width, crop.height, int(26 * p))
-        if p > 0.5:
-            g = E.glow_frame(crop.width, crop.height, 26, color=(150, 90, 255), spread=18, alpha=int(150 * (p - 0.5) * 2))
-            img.alpha_composite(g[0], (int(x0) - g[1], int(y0) - g[1]))
         img.paste(crop, (int(x0), int(y0)), m)
         return img.convert("RGB")
     draw_pip(img)
