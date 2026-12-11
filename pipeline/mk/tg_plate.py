@@ -1,9 +1,11 @@
 """Плашка Telegram для «Рынков» (формат с 11.12.2026, как у Артемьева, правки владельца).
 
-Слева сверху на кадрах с ведущим: «ПОДПИСЫВАЙТЕСЬ / НА МОЙ TELEGRAM» + синий значок Telegram,
-под ними мелко «ССЫЛКА В ОПИСАНИИ» ровно по ширине блока. Весь текст жёлтый, ника нет
-(владелец 11.12.2026: «ник телеграм не пишем… снизу маленьким текстом, чтобы ровно было… ссылка в описании
-жёлтым шрифтом, и всё жёлтым, и значок ТГ сделай синего цвета»).
+Слева сверху на кадрах с ведущим: «ПОДПИСЫВАЙТЕСЬ / НА МОЙ TELEGRAM» БЕЛЫМ + белый самолётик Telegram (как у Артемьева,
+без круга; владелец 11.12: «оставь тг значок как у Артемьева» — отменяет синий значок),
+под ними «ССЫЛКА В ОПИСАНИИ» ЖЁЛТЫМ, вровень с текстом над ней, без разрядки (буквы не вразброс). Ника нет.
+Владелец 11.12.2026: «ник телеграм не пишем… значок ТГ синего цвета»; «подписывайтесь на мой телеграм белым,
+а снизу ссылка в описании жёлтым, и они вровень должны быть, а не вразброс».
+--fit: нижняя строка по ширине текста над ней (кегль подбирается); без --fit — меньше, вровень по левому краю.
 
     python3 pipeline/mk/tg_plate.py out.png [--w 1920] [--bg кадр.png]   → PNG с прозрачностью (или поверх кадра)
 """
@@ -14,7 +16,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 FONT = "assets/fonts/Montserrat-VF.ttf"
 YELLOW = (255, 210, 31)
-TG_BLUE = (42, 171, 238)
+WHITE = (255, 255, 255)
 
 
 def font(px, weight="ExtraBold"):
@@ -27,20 +29,20 @@ def font(px, weight="ExtraBold"):
 
 
 def tg_icon(d):
-    """Значок Telegram: синий круг, белый бумажный самолётик. d — диаметр в px."""
+    """Белый бумажный самолётик Telegram без круга (как в плашке Артемьева). d — высота в px."""
     ss = 4
     D = d * ss
-    im = Image.new("RGBA", (D, D), (0, 0, 0, 0))
+    Wd = round(D * 1.12)
+    im = Image.new("RGBA", (Wd, D), (0, 0, 0, 0))
     g = ImageDraw.Draw(im)
-    g.ellipse((0, 0, D - 1, D - 1), fill=TG_BLUE + (255,))
-    # самолётик (координаты в долях диаметра, по официальному значку)
-    pts = [(0.225, 0.495), (0.735, 0.295), (0.655, 0.715), (0.505, 0.605), (0.435, 0.675), (0.42, 0.565)]
-    g.polygon([(x * D, y * D) for x, y in pts], fill=(255, 255, 255, 255))
-    g.polygon([(x * D, y * D) for x, y in [(0.42, 0.565), (0.505, 0.605), (0.435, 0.675)]], fill=(200, 218, 234, 255))
-    return im.resize((d, d), Image.LANCZOS)
+    P = lambda pts: [(x * Wd, y * D) for x, y in pts]
+    g.polygon(P([(0.0, 0.50), (1.0, 0.04), (0.80, 0.96), (0.50, 0.74), (0.34, 0.92), (0.36, 0.66)]), fill=(255, 255, 255, 255))
+    g.polygon(P([(0.36, 0.66), (0.50, 0.74), (0.34, 0.92)]), fill=(205, 205, 210, 255))   # складка
+    g.line(P([(0.36, 0.66), (0.86, 0.20)]), fill=(205, 205, 210, 255), width=max(1, round(D * 0.025)))
+    return im.resize((round(Wd / ss), d), Image.LANCZOS)
 
 
-def plate(W=1920):
+def plate(W=1920, fit=True):
     s = W / 1920
     big = font(round(30 * s))
     l1, l2, l3 = "ПОДПИСЫВАЙТЕСЬ", "НА МОЙ TELEGRAM", "ССЫЛКА В ОПИСАНИИ"
@@ -48,30 +50,29 @@ def plate(W=1920):
     gap = round(9 * s)
     w_txt = max(big.getlength(l1), big.getlength(l2))
     ic = round(asc * 2 + gap)                     # значок высотой в две строки
-    pad_icon = round(14 * s)
-    block_w = w_txt + pad_icon + ic
-    # мелкая строка — ровно по ширине текста над ней (без значка): кегль ~75 % ширины, остальное — ровная разрядка
-    px = 10
-    while font(px + 1, "SemiBold").getlength(l3) <= 0.75 * w_txt:
-        px += 1
-    small = font(px, "SemiBold")
+    pad_icon = round(16 * s)
+    icon = tg_icon(ic)
+    block_w = w_txt + pad_icon + icon.width
+    # нижняя строка без разрядки: --fit — кегль, при котором она ровно по ширине текста над ней; иначе ~62 % кегля
+    if fit:
+        px = 10
+        while font(px + 1, "Bold").getlength(l3) <= w_txt:
+            px += 1
+    else:
+        px = round(30 * s * 0.62)
+    small = font(px, "Bold")
     # нижняя строка — ровно по ширине блока: разрядка между буквами
-    base_w = small.getlength(l3)
-    track = (w_txt - base_w) / (len(l3) - 1)
     small_h = small.getbbox("СН")[3] - small.getbbox("СН")[1]
     H = asc * 2 + gap + round(12 * s) + small_h
     m = round(20 * s)
     im = Image.new("RGBA", (math.ceil(block_w) + 2 * m, H + 2 * m), (0, 0, 0, 0))
     g = ImageDraw.Draw(im)
     y1 = m - big.getbbox("П")[1]
-    g.text((m, y1), l1, font=big, fill=YELLOW)
-    g.text((m, y1 + asc + gap), l2, font=big, fill=YELLOW)
-    im.alpha_composite(tg_icon(ic), (round(m + w_txt + pad_icon), m))
+    g.text((m, y1), l1, font=big, fill=WHITE)
+    g.text((m, y1 + asc + gap), l2, font=big, fill=WHITE)
+    im.alpha_composite(icon, (round(m + w_txt + pad_icon), m))
     y3 = m + asc * 2 + gap + round(12 * s) - small.getbbox("С")[1]
-    x = m
-    for ch in l3:
-        g.text((x, y3), ch, font=small, fill=YELLOW)
-        x += small.getlength(ch) + track
+    g.text((m - small.getbbox("С")[0] + big.getbbox("П")[0], y3), l3, font=small, fill=YELLOW)
     # мягкая тень, чтобы читалось на светлом фоне
     a = im.split()[3]
     sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
@@ -87,8 +88,9 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--w", type=int, default=1920)
     ap.add_argument("--bg")
+    ap.add_argument("--small", action="store_true", help="нижняя строка меньше, вровень по левому краю")
     a = ap.parse_args()
-    p = plate(a.w)
+    p = plate(a.w, fit=not a.small)
     if a.bg:
         bg = Image.open(a.bg).convert("RGBA").resize((a.w, round(a.w * 9 / 16)))
         off = round(36 * a.w / 1920) - round(20 * a.w / 1920)
