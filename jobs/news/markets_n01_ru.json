@@ -1,0 +1,48 @@
+{
+ "out_dir": "samples/news/markets_n01",
+ "why": "владелец 11.12: «новости на видео бери русские… делай русским, если он даже англ» — английские статьи переводим на русский прямо на странице (проход 1 — без маркера, тексты в json)",
+ "items": [
+  {
+   "id": "cuban_ru",
+   "url": "https://theblock.co/news/markets/2026-12-03-mark-cuban-says-bitcoin-crypto-lost-their-way-449720",
+   "full": true,
+   "translate": "ru",
+   "highlight": []
+  },
+  {
+   "id": "losses_ru",
+   "url": "https://www.mitrade.com/insights/news/live-news/article-3-2298034-20261206",
+   "full": true,
+   "translate": "ru",
+   "highlight": []
+  },
+  {
+   "id": "stanchart_ru",
+   "url": "https://bitcoinmagazine.com/news/standard-chartered-bitcoin-forecast-60000",
+   "full": true,
+   "translate": "ru",
+   "highlight": []
+  },
+  {
+   "id": "exposed_ru",
+   "url": "https://www.altcoinbuzz.io/bitcoin-quantum-exposed-supply-address-reuse",
+   "full": true,
+   "translate": "ru",
+   "highlight": []
+  },
+  {
+   "id": "devs_ru",
+   "url": "https://forklog.com/en/bitcoin-developers-to-draft-post-quantum-security-proposals-by-january-2027/",
+   "full": true,
+   "translate": "ru",
+   "highlight": []
+  },
+  {
+   "id": "etf_ru",
+   "url": "https://www.cryptopolitan.com/bitcoin-etf-buyers-return-632m-november/",
+   "full": true,
+   "translate": "ru",
+   "highlight": []
+  }
+ ]
+}

@@ -4,7 +4,7 @@ job: {"out_dir": "samples/news/<name>", "items": [{"id": "trump", "url": "...", 
 «full»: true — статья целиком до конца текста (а не 6–8 первых абзацев).
 На выходе <id>.png (верх страницы: шапка с логотипом, заголовок, лид; масштаб 2×) и <id>.json:
 прямоугольники заголовка, лида, логотипа и фраз для жёлтого маркера (в пикселях PNG)."""
-import glob, json, os, sys, time
+import glob, json, os, sys, time, urllib.parse, urllib.request
 from playwright.sync_api import sync_playwright
 
 SCALE = 2
@@ -94,10 +94,57 @@ JS_MEASURE = r"""
 """
 
 
+JS_TEXTS = r"""
+() => {
+  const skip = new Set(['SCRIPT','STYLE','NOSCRIPT','CODE','PRE','SVG','TEXTAREA','INPUT']);
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  window.__tn = []; const out = [];
+  while (w.nextNode()) { const n = w.currentNode; const t = n.nodeValue;
+    if (!t || t.trim().length < 2 || !/[A-Za-z]/.test(t)) continue;
+    const el = n.parentElement; if (!el || skip.has(el.tagName)) continue;
+    const r = el.getBoundingClientRect(); if (r.width === 0 || r.height === 0) continue;
+    window.__tn.push(n); out.push(t); if (out.length > 1500) break; }
+  return out;
+}
+"""
+JS_SET = r"""(tr) => { tr.forEach((t, i) => { if (t !== null && window.__tn[i]) window.__tn[i].nodeValue = t; }); return true; }"""
+JS_DUMP = r"""() => [...document.querySelectorAll('h1, article p, main p, p, li')].filter(e => e.innerText && e.innerText.trim().length > 20)
+  .slice(0, 60).map(e => e.innerText.trim())"""
+_TR = {}
+
+
+def tr_ru(text):
+    """Перевод на русский (как «перевести страницу» в браузере у Артемьева; владелец 11.12: «делай русским, если он даже англ»)."""
+    core = text.strip()
+    if not core: return text
+    if core in _TR: return text.replace(core, _TR[core])
+    url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=ru&dt=t"
+    for a in range(3):
+        try:
+            data = urllib.parse.urlencode({"q": core}).encode()
+            r = json.loads(urllib.request.urlopen(urllib.request.Request(url, data=data, headers={"User-Agent": "Mozilla/5.0"}), timeout=20).read())
+            _TR[core] = "".join(x[0] for x in r[0] if x and x[0]); break
+        except Exception as e:
+            time.sleep(1 + a); last = e
+    else:
+        print("перевод не удался:", core[:60], last); return text
+    lead = text[:len(text) - len(text.lstrip())]; tail = text[len(text.rstrip()):]
+    return lead + _TR[core] + tail
+
+
+def translate_page(page):
+    texts = page.evaluate(JS_TEXTS)
+    out = [tr_ru(t) for t in texts]
+    page.evaluate(JS_SET, out)
+    page.wait_for_timeout(500)
+    return len(texts)
+
+
 def shoot(page, item, out_dir):
     page.goto(item["url"], wait_until="domcontentloaded", timeout=60000)
     page.wait_for_timeout(3500)
     page.evaluate(JS_PREP); page.wait_for_timeout(800); page.evaluate(JS_PREP)
+    if item.get("translate") == "ru": print(item["id"], "переведено фрагментов:", translate_page(page))
     arg = {"phrases": item.get("highlight", []), "full": bool(item.get("full"))}
     m = page.evaluate(JS_MEASURE, arg)
     if not m["h1"]: raise RuntimeError("не нашёл заголовок")
@@ -111,7 +158,8 @@ def shoot(page, item, out_dir):
     sc = lambda r: None if r is None else {k: (v * SCALE if isinstance(v, (int, float)) else v) for k, v in r.items()}
     meta = {"url": item["url"], "title": m["h1_text"], "h1": sc(m["h1"]), "lede": sc(m["lede"]), "logo": sc(m["logo"]),
             "date": sc(m.get("date")), "date_text": m.get("date_text"), "paras": [sc(r) for r in (m.get("paras") or [])],
-            "marks": [sc(r) for r in m["marks"]], "scale": SCALE, "height_css": H}
+            "marks": [sc(r) for r in m["marks"]], "scale": SCALE, "height_css": H,
+            "translated": item.get("translate") == "ru", "texts": page.evaluate(JS_DUMP)}
     json.dump(meta, open(os.path.join(out_dir, item["id"] + ".json"), "w"), ensure_ascii=False, indent=1)
     found = sorted({r["phrase"] for r in m["marks"]}); miss = [p for p in item.get("highlight", []) if p not in found]
     print(f"::notice::{item['id']}: «{(m['h1_text'] or '')[:80]}» дата: {m.get('date_text')}, абзацев: {len(m.get('paras') or [])}, маркер: {len(m['marks'])} строк" + (f", НЕ найдено: {miss}" if miss else ""))
