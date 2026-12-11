@@ -492,7 +492,7 @@ def final(ep, od):
     lst = os.path.join(od, "list.txt")
     open(lst, "w").write("".join(f"file 'p_{k:03d}.mp4'\n" for k in range(len(out))))
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-i", os.path.join(od, "_mix.wav"),
-                    "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-ar", "48000",
+                    "-af", "loudnorm=I=-14:TP=-2:LRA=11,alimiter=limit=0.79:level=false", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-ar", "48000",
                     "-shortest", os.path.join(od, "final.mp4")], check=True)
     print(os.path.join(od, "final.mp4"), f"{total / 60:.2f} мин")
 
