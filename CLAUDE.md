@@ -9,7 +9,7 @@ First-time setup: `docs/SETUP.md`.
   (28.11.2026 the «Рынки» format moved to «Мэд»; 29.11.2026 the owner moved it back to Седой — work on «Рынки», Мэд is paused.)
 - «Мэд Инвестор» → `docs/channels/mad.md`. НА ПАУЗЕ с 29.11.2026 (владелец: «Мэда забей, будем на Седого делать»).
 - «Бобр с Уолл-стрит» (long 16:9 YouTube, бобр + лесные звери) → `docs/channels/bobr.md`; риг и персонажи — `bobr/`.
-- Канал о рынках «Рынки» (long 16:9, ведущий Седой в HeyGen, графики TradingView) → `docs/channels/markets.md`. СНОВА ОСНОВНОЙ с 29.11.2026 (владелец вернул формат на Седого; пауза 28.11 отменена).
+- Канал о рынках «Рынки» (long 16:9) → `docs/channels/markets.md`. С 11.12.2026 НОВЫЙ ФОРМАТ: в кадре сам владелец (только на весь экран), монтаж как у Олега Артемьева «Ленивый инвестор»; Седой/HeyGen и старый монтаж отменены, из старого — только графики TradingView.
 - «Дядя Ваня» (вертикальные рилс 9:16 о крипте, ведущий Дядя Ваня) → `docs/channels/vanya.md` (с 01.12.2026). Решения из чата Дяди Вани в паспорт Седого не пишем.
 - «Трейд Воркер» (long 16:9 о крипте, ведущий — владелец в HeyGen, графики — его запись TradingView; стиль из COIN 22 + «Ленивый инвестор») → `docs/channels/tradeworker.md` (с 09.12.2026). Решения из этого чата в другие паспорта не пишем.
 - `docs/channel.md` is the older Shorts channel's file; a new channel gets a new `docs/channels/<name>.md`.
