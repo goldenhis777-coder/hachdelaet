@@ -1,0 +1,22 @@
+name: eleven_check
+on:
+  push:
+    paths: ["jobs/eleven_check/request.json"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check ElevenLabs key and list own voices
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: python3 pipeline/eleven_check.py
+      - name: Commit result
+        run: |
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add jobs/eleven_check/result.json && git commit -m "eleven_check result" || echo "nothing"
+          git pull --rebase && git push
