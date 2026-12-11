@@ -200,7 +200,7 @@ def r_news(p, NEWS):
         else: groups.append((m["phrase"], [r]))
     if want: groups.sort(key=lambda g: min(want.index(w) for w in want if w in g[0]))
     h1 = meta.get("h1") or {"x": 200, "y": 300, "w": img.shape[1] - 400, "h": 200}
-    cw = min(img.shape[1], max(1500, h1["w"] + 260)); cx0 = max(0, min(img.shape[1] - cw, h1["x"] - 130))
+    cw = int(min(img.shape[1], max(1500, h1["w"] + 260))); cx0 = int(max(0, min(img.shape[1] - cw, h1["x"] - 130)))
     ch = int(cw * 0.56)                                   # окно страницы (16:9 почти)
     anchors = [max(0, h1["y"] - 160)] + [max(0, min(img.shape[0] - ch, min(r[1] for r in g[1]) - ch * 0.35)) for g in groups[1:]]
     K = max(1, len(groups)); seg = p["dur"] / K

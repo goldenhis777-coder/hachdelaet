@@ -1,34 +1,356 @@
-{"out_dir": "samples/tv_scene/markets_n01",
+{
+ "out_dir": "samples/tv_scene/markets_n01",
  "why": "Рынки №1 нового формата «КТО ВЗЛОМАЛ БИТКОИН?»: графики по смыслу слов (beats.json: 2,14,21,32,56,58,59,60)",
  "items": [
-  {"id": "b02_hook41", "symbol": "KRAKEN:XBTUSD", "interval": "240", "range": "1M",
-   "view": {"from": "2026-11-24", "to": "last", "left": 0.04, "right": 0.90},
-   "steps": [{"do": "hold", "sec": 0.3}, {"do": "drift", "dx": 40}, {"do": "point", "at": ["2026-12-05 04:00", "low"], "sec": 0.9},
-             {"do": "hline", "price": 41000}, {"do": "hold", "sec": 1.5}]},
-  {"id": "b14_d3", "symbol": "KRAKEN:XBTUSD", "interval": "D", "range": "3M",
-   "view": {"from": "2026-10-20", "to": "last", "left": 0.04, "right": 0.88},
-   "steps": [{"do": "hold", "sec": 0.3}, {"do": "point", "at": ["2026-12-03", "open"], "sec": 0.8},
-             {"do": "measure", "a": ["2026-12-03", "open"], "b": ["2026-12-03", "low"], "sec": 1.0, "hold": 2.0}, {"do": "away", "x": 0.5, "y": 0.25}, {"do": "hold", "sec": 3}]},
-  {"id": "b21_d5", "symbol": "KRAKEN:XBTUSD", "interval": "240", "range": "1M",
-   "view": {"from": "2026-11-26", "to": "2026-12-07", "left": 0.04, "right": 0.92},
-   "steps": [{"do": "hold", "sec": 0.3}, {"do": "drift", "dx": -40}, {"do": "point", "at": ["2026-11-28 00:00", "close"], "sec": 0.8},
-             {"do": "point", "at": ["2026-12-05 04:00", "low"], "sec": 1.4}, {"do": "hline", "price": 41000}, {"do": "hold", "sec": 2}]},
-  {"id": "b32_d6", "symbol": "KRAKEN:XBTUSD", "interval": "D", "range": "3M",
-   "view": {"from": "2026-11-01", "to": "last", "left": 0.04, "right": 0.88},
-   "steps": [{"do": "hold", "sec": 0.3}, {"do": "point", "at": ["2026-12-05", "low"], "sec": 0.8}, {"do": "point", "at": ["2026-12-06", "close"], "sec": 1.0},
-             {"do": "measure", "a": ["2026-12-06", "open"], "b": ["2026-12-06", "close"], "sec": 0.9, "hold": 2.0}, {"do": "away", "x": 0.5, "y": 0.25}, {"do": "hold", "sec": 2}]},
-  {"id": "b56_d9", "symbol": "KRAKEN:XBTUSD", "interval": "60", "range": "5D",
-   "view": {"from": "2026-12-08 00:00", "to": "last", "left": 0.04, "right": 0.90},
-   "steps": [{"do": "hold", "sec": 0.3}, {"do": "hline", "price": 50000}, {"do": "point", "at": ["2026-12-09 18:00", "high"], "sec": 1.0},
-             {"do": "point", "at": ["2026-12-10 06:00", "close"], "sec": 1.2}, {"do": "hold", "sec": 3}]},
-  {"id": "b58_levels", "symbol": "KRAKEN:XBTUSD", "interval": "D", "range": "6M",
-   "view": {"from": "2026-08-15", "to": "last", "left": 0.04, "right": 0.82},
-   "steps": [{"do": "hold", "sec": 0.4}, {"do": "drift", "dx": 50}, {"do": "hline", "price": 52000}, {"do": "hold", "sec": 4},
-             {"do": "point", "at": ["2026-12-05", "low"], "sec": 1.0}, {"do": "hline", "price": 41000}, {"do": "hold", "sec": 6}]},
-  {"id": "b59_up", "symbol": "KRAKEN:XBTUSD", "interval": "D", "range": "6M",
-   "view": {"from": "2026-09-20", "to": "last", "left": 0.04, "right": 0.70},
-   "steps": [{"do": "hold", "sec": 0.3}, {"do": "hline", "price": 52000}, {"do": "trend", "a": ["last", "close"], "b": ["+12", 58000]}, {"do": "hold", "sec": 6}]},
-  {"id": "b60_down", "symbol": "KRAKEN:XBTUSD", "interval": "D", "range": "6M",
-   "view": {"from": "2026-09-20", "to": "last", "left": 0.04, "right": 0.70},
-   "steps": [{"do": "hold", "sec": 0.3}, {"do": "hline", "price": 41000}, {"do": "trend", "a": ["last", "close"], "b": ["+12", 41500]}, {"do": "hold", "sec": 6}]}
- ]}
+  {
+   "id": "b02_hook41",
+   "symbol": "KRAKEN:XBTUSD",
+   "interval": "240",
+   "view": {
+    "from": "2026-11-24",
+    "to": "last",
+    "left": 0.04,
+    "right": 0.9
+   },
+   "steps": [
+    {
+     "do": "hold",
+     "sec": 0.3
+    },
+    {
+     "do": "drift",
+     "dx": 40
+    },
+    {
+     "do": "point",
+     "at": [
+      "2026-12-05 04:00",
+      "low"
+     ],
+     "sec": 0.9
+    },
+    {
+     "do": "hline",
+     "price": 41000
+    },
+    {
+     "do": "hold",
+     "sec": 1.5
+    }
+   ],
+   "rev": 2
+  },
+  {
+   "id": "b14_d3",
+   "symbol": "KRAKEN:XBTUSD",
+   "interval": "D",
+   "view": {
+    "from": "2026-10-20",
+    "to": "last",
+    "left": 0.04,
+    "right": 0.88
+   },
+   "steps": [
+    {
+     "do": "hold",
+     "sec": 0.3
+    },
+    {
+     "do": "point",
+     "at": [
+      "2026-12-03",
+      "open"
+     ],
+     "sec": 0.8
+    },
+    {
+     "do": "measure",
+     "a": [
+      "2026-12-03",
+      "open"
+     ],
+     "b": [
+      "2026-12-03",
+      "low"
+     ],
+     "sec": 1.0,
+     "hold": 2.0
+    },
+    {
+     "do": "away",
+     "x": 0.5,
+     "y": 0.25
+    },
+    {
+     "do": "hold",
+     "sec": 3
+    }
+   ],
+   "rev": 2
+  },
+  {
+   "id": "b21_d5",
+   "symbol": "KRAKEN:XBTUSD",
+   "interval": "240",
+   "view": {
+    "from": "2026-11-26",
+    "to": "2026-12-07",
+    "left": 0.04,
+    "right": 0.92
+   },
+   "steps": [
+    {
+     "do": "hold",
+     "sec": 0.3
+    },
+    {
+     "do": "drift",
+     "dx": -40
+    },
+    {
+     "do": "point",
+     "at": [
+      "2026-11-28 00:00",
+      "close"
+     ],
+     "sec": 0.8
+    },
+    {
+     "do": "point",
+     "at": [
+      "2026-12-05 04:00",
+      "low"
+     ],
+     "sec": 1.4
+    },
+    {
+     "do": "hline",
+     "price": 41000
+    },
+    {
+     "do": "hold",
+     "sec": 2
+    }
+   ],
+   "rev": 2
+  },
+  {
+   "id": "b32_d6",
+   "symbol": "KRAKEN:XBTUSD",
+   "interval": "D",
+   "view": {
+    "from": "2026-11-01",
+    "to": "last",
+    "left": 0.04,
+    "right": 0.88
+   },
+   "steps": [
+    {
+     "do": "hold",
+     "sec": 0.3
+    },
+    {
+     "do": "point",
+     "at": [
+      "2026-12-05",
+      "low"
+     ],
+     "sec": 0.8
+    },
+    {
+     "do": "point",
+     "at": [
+      "2026-12-06",
+      "close"
+     ],
+     "sec": 1.0
+    },
+    {
+     "do": "measure",
+     "a": [
+      "2026-12-06",
+      "open"
+     ],
+     "b": [
+      "2026-12-06",
+      "close"
+     ],
+     "sec": 0.9,
+     "hold": 2.0
+    },
+    {
+     "do": "away",
+     "x": 0.5,
+     "y": 0.25
+    },
+    {
+     "do": "hold",
+     "sec": 2
+    }
+   ],
+   "rev": 2
+  },
+  {
+   "id": "b56_d9",
+   "symbol": "KRAKEN:XBTUSD",
+   "interval": "60",
+   "view": {
+    "from": "2026-12-08 00:00",
+    "to": "last",
+    "left": 0.04,
+    "right": 0.9
+   },
+   "steps": [
+    {
+     "do": "hold",
+     "sec": 0.3
+    },
+    {
+     "do": "hline",
+     "price": 50000
+    },
+    {
+     "do": "point",
+     "at": [
+      "2026-12-09 18:00",
+      "high"
+     ],
+     "sec": 1.0
+    },
+    {
+     "do": "point",
+     "at": [
+      "2026-12-10 06:00",
+      "close"
+     ],
+     "sec": 1.2
+    },
+    {
+     "do": "hold",
+     "sec": 3
+    }
+   ],
+   "rev": 2
+  },
+  {
+   "id": "b58_levels",
+   "symbol": "KRAKEN:XBTUSD",
+   "interval": "D",
+   "view": {
+    "from": "2026-08-15",
+    "to": "last",
+    "left": 0.04,
+    "right": 0.82
+   },
+   "steps": [
+    {
+     "do": "hold",
+     "sec": 0.4
+    },
+    {
+     "do": "drift",
+     "dx": 50
+    },
+    {
+     "do": "hline",
+     "price": 52000
+    },
+    {
+     "do": "hold",
+     "sec": 4
+    },
+    {
+     "do": "point",
+     "at": [
+      "2026-12-05",
+      "low"
+     ],
+     "sec": 1.0
+    },
+    {
+     "do": "hline",
+     "price": 41000
+    },
+    {
+     "do": "hold",
+     "sec": 6
+    }
+   ],
+   "rev": 2
+  },
+  {
+   "id": "b59_up",
+   "symbol": "KRAKEN:XBTUSD",
+   "interval": "D",
+   "view": {
+    "from": "2026-09-20",
+    "to": "last",
+    "left": 0.04,
+    "right": 0.7
+   },
+   "steps": [
+    {
+     "do": "hold",
+     "sec": 0.3
+    },
+    {
+     "do": "hline",
+     "price": 52000
+    },
+    {
+     "do": "trend",
+     "a": [
+      "last",
+      "close"
+     ],
+     "b": [
+      "+12",
+      58000
+     ]
+    },
+    {
+     "do": "hold",
+     "sec": 6
+    }
+   ],
+   "rev": 2
+  },
+  {
+   "id": "b60_down",
+   "symbol": "KRAKEN:XBTUSD",
+   "interval": "D",
+   "view": {
+    "from": "2026-09-20",
+    "to": "last",
+    "left": 0.04,
+    "right": 0.7
+   },
+   "steps": [
+    {
+     "do": "hold",
+     "sec": 0.3
+    },
+    {
+     "do": "hline",
+     "price": 41000
+    },
+    {
+     "do": "trend",
+     "a": [
+      "last",
+      "close"
+     ],
+     "b": [
+      "+12",
+      41500
+     ]
+    },
+    {
+     "do": "hold",
+     "sec": 6
+    }
+   ],
+   "rev": 2
+  }
+ ]
+}

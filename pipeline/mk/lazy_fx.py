@@ -272,9 +272,10 @@ def logo_frame(t, dur=3.0, l1="ТРЕЗВЫЙ", l2="ИНВЕСТОР"):
     s = 1.18 - 0.18 * u + 0.03 * t / dur
     bw, bh = int(blk.shape[1] * s), int(blk.shape[0] * s)
     b = cv2.resize(blk, (bw, bh), interpolation=cv2.INTER_LINEAR)
-    sh = b.copy(); sh[..., :3] = 0; sh[..., 3] = (sh[..., 3].astype(np.float32) * 0.35).astype(np.uint8)
+    sh = b.copy(); sh[..., :3] = 0
+    sh[..., 3] = (cv2.GaussianBlur(sh[..., 3], (0, 0), 10).astype(np.float32) * 0.45).astype(np.uint8)
     x, y = (W - bw) / 2, (H - bh) / 2 - 60
-    fr = over(fr, sh, x + 6, y + 8, alpha=min(1, u * 2))
+    fr = over(fr, sh, x, y + 6, alpha=min(1, u * 2))
     fr = over(fr, b, x, y, alpha=min(1, u * 2))
     if t < 0.25:                                   # вход — со вспышки
         fr = np.clip(fr.astype(np.float32) + 255 * (1 - t / 0.25), 0, 255).astype(np.uint8)
@@ -377,7 +378,7 @@ def keys_card(t, w=1500, h=760):
         a = int(255 * k)
         _key_icon(d, x, 250, 120, col + (a,), locked=(i == 0))
         d.text((x, 420), name, font=f1, fill=col + (a,), anchor="mt")
-        for j, ln in enumerate(wrap(sub, f2, w * 0.4)):
+        for j, ln in enumerate(wrap(sub, f2, w * 0.46)):
             d.text((x, 500 + j * 50), ln, font=f2, fill=(220, 220, 225, a), anchor="mt")
     k = ease_out((t - 1.6) / 0.4)
     if k > 0:
