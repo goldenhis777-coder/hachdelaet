@@ -103,7 +103,7 @@ JS_TEXTS = r"""
     if (!t || t.trim().length < 2 || !/[A-Za-z]/.test(t)) continue;
     const el = n.parentElement; if (!el || skip.has(el.tagName)) continue;
     const r = el.getBoundingClientRect(); if (r.width === 0 || r.height === 0) continue;
-    window.__tn.push(n); out.push(t); if (out.length > 1500) break; }
+    window.__tn.push(n); out.push(t); if (out.length > 900) break; }
   return out;
 }
 """
@@ -132,9 +132,34 @@ def tr_ru(text):
     return lead + _TR[core] + tail
 
 
+def tr_batch(texts):
+    """Пачками до ~3500 знаков через перевод строк (одна строка = один фрагмент); не сошлось число строк — по одному."""
+    url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=ru&dt=t"
+    cores = [t.strip().replace("\n", " ") for t in texts]; res = [None] * len(texts); i = 0
+    while i < len(cores):
+        j, n = i, 0
+        while j < len(cores) and n + len(cores[j]) < 3500: n += len(cores[j]) + 1; j += 1
+        j = max(j, i + 1); chunk = cores[i:j]
+        try:
+            data = urllib.parse.urlencode({"q": "\n".join(chunk)}).encode()
+            r = json.loads(urllib.request.urlopen(urllib.request.Request(url, data=data, headers={"User-Agent": "Mozilla/5.0"}), timeout=30).read())
+            lines = "".join(x[0] for x in r[0] if x and x[0]).split("\n")
+            if len(lines) != len(chunk): raise ValueError(f"строк {len(lines)} ≠ {len(chunk)}")
+            for k, ln in enumerate(lines): res[i + k] = ln.strip()
+        except Exception as e:
+            print("пачка по одному:", e)
+            for k in range(i, j): res[k] = tr_ru(cores[k]).strip()
+        i = j; time.sleep(0.2)
+    out = []
+    for t, tr in zip(texts, res):
+        lead = t[:len(t) - len(t.lstrip())]; tail = t[len(t.rstrip()):]
+        out.append(lead + (tr or t.strip()) + tail)
+    return out
+
+
 def translate_page(page):
     texts = page.evaluate(JS_TEXTS)
-    out = [tr_ru(t) for t in texts]
+    out = tr_batch(texts)
     page.evaluate(JS_SET, out)
     page.wait_for_timeout(500)
     return len(texts)
