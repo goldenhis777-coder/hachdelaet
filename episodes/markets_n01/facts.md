@@ -11,7 +11,7 @@
 - 3.12 — биткоин −10% за день после предупреждения АНБ (coinotag; coinalyze/u.today: до ~$53 140, −$130 млрд капитализации);
   Илон Маск: «Ur btc is safe (for now)»; Марк Кьюбан: «BTC и большая часть крипты сбились с пути», «я ошибался» — держит
   «миллионы» в крипте «на всякий случай», доля — малая часть прежней. decrypt.co/384571 ; fastcompany.com/91653337
-- 3.12 — 9 ключевых разработчиков биткоина (Pieter Wuille, Matt Corallo, Antoine Poinsot, Murch и др.) сделали постквантовые
+- 3–4.12 (ForkLog EN: «4 декабря»; дату в ролике не называем) — 9 ключевых разработчиков биткоина (Pieter Wuille, Matt Corallo, Antoine Poinsot, Murch и др.) сделали постквантовые
   подписи главным приоритетом, черновики предложений — к концу января 2027 (январь — срок предложений, не запуск).
   forklog.com/en/bitcoin-developers-to-draft-post-quantum-security-proposals-by-january-2027 ; digg.com/tech/ao7lnt36
 - 3–4.12 — рекорд реализованных убытков: ~$4 млрд 3.12 (coinotag), рекордные $5 млрд 4.12 (Glassnode, blog.ueex.com).
@@ -43,3 +43,12 @@
 Никто: биткоин не взломан, его криптографию никто не сломал; ИИ нашёл слабости в части криптографии интернета, биткоин не назван.
 «Взломали» нервы рынка: предупреждение АНБ → паника → рекордные продажи в убыток → дно ~$41 000 → заявление «угрозы нет» → отскок.
 Настоящий долгий риск есть (7 млн BTC с открытыми ключами + будущие квантовые машины) — над ним уже работают разработчики.
+
+## Уточнения 11.12 (при подготовке монтажа)
+- 85 000 BTC в адреса накопления — отчёт Glassnode от 2.12 (30 дней ДО паники); в декабре 2022 BTC был ниже $17 000
+  (coinstats/cryptopolitan; ru.beincrypto.com/bitcoin-accumulation-addresses-largest-inflows-2022/).
+- ETF +$632 млн 7–8.12: почти всё — FBTC (Fidelity, $639 млн); BeInCrypto/KuCoin: возможно, налоговая продажа-покупка
+  в конце года (beincrypto.com/bitcoin-etf-comeback-tax-calendar/).
+- Консорциум (BlackRock, Coinbase, Strategy, Fidelity Digital Assets и др., 9 участников) поддержал план 7–8.12
+  (techora.ru/news/soglasovanie-kvantovoy-zashchity-bitcoin-zaymet-nedeli-2026-12-09; forklog EN).
+- В заявлении 5.12 затронутые системы не названы (bit.com/ru/knowledge-hub/december-2026-encryption-scare-post-quantum-cryptography).
