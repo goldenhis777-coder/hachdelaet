@@ -43,8 +43,11 @@ def words_from_alignment(al):
 
 def tts(text, settings, out_dir):
     vs = settings.get("voice_settings", {})
-    body = {"text": text, "model_id": settings.get("model_id", "eleven_multilingual_v2"), "language_code": settings.get("language_code", "ru"),
+    body = {"text": text, "model_id": settings.get("model_id", "eleven_multilingual_v2"),
             "voice_settings": {k: vs[k] for k in ("stability", "similarity_boost", "style", "use_speaker_boost", "speed") if k in vs}}
+    if settings.get("language_code"): body["language_code"] = settings["language_code"]   # multilingual_v2 его не принимает
+    for k in ("previous_text", "next_text"):
+        if settings.get(k): body[k] = settings[k]
     try:
         r = _post(f"/text-to-speech/{settings['voice_id']}/with-timestamps?output_format=mp3_44100_128", body)
     except ElevenError as e:

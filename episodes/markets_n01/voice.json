@@ -1,0 +1,46 @@
+{
+ "provider": "elevenlabs",
+ "note": "голос — PVC владельца «ТРЕЙДВОКЕР голос»; главами (одна интонация на главу)",
+ "groups": [
+  [
+   0,
+   9
+  ],
+  [
+   10,
+   24
+  ],
+  [
+   25,
+   34
+  ],
+  [
+   35,
+   47
+  ],
+  [
+   48,
+   57
+  ],
+  [
+   58,
+   61
+  ],
+  [
+   62,
+   69
+  ]
+ ],
+ "chain": false,
+ "tts_settings": {
+  "voice_id": "G9CZk7BKVOkHBPVXjmfi",
+  "model_id": "eleven_multilingual_v2",
+  "voice_settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.85,
+   "style": 0.0,
+   "use_speaker_boost": true,
+   "speed": 1.0
+  }
+ }
+}

@@ -118,6 +118,8 @@ def run_dialogue(ep_dir):
             tpl["A"] = ov["template_id"]
     if os.path.exists(ov_p) and ov.get("groups") and prov["A"] == "lumean":   # озвучка главами: одна интонация на главу
         return run_groups(ep_dir, lines, ov, sets["A"], tpl["A"])
+    if os.path.exists(ov_p) and ov.get("groups") and prov["A"] == "elevenlabs":  # то же, напрямую ElevenLabs
+        return run_groups_eleven(ep_dir, lines, ov, sets["A"])
     for r_ in "AB":
         if r_ in tpl: continue
         if prov[r_] == "lumean":
@@ -182,6 +184,28 @@ def run_groups(ep_dir, lines, ov, settings, tid):
         json.dump({"hash": h, "order_id": oid, "lines": [a, b], "text": text, "files": os.listdir(d)}, open(os.path.join(d, "meta.json"), "w"), ensure_ascii=False)
         print("saved", d, os.listdir(d), flush=True)
     import shutil
+    for x in os.listdir(root):
+        if x not in keep: shutil.rmtree(os.path.join(root, x))
+
+
+def run_groups_eleven(ep_dir, lines, ov, settings):
+    """Главы через прямой API ElevenLabs: audio/groups/NN/{voice.mp3, result.json, meta.json} (дальше — group_mix.py).
+    Соседний текст (previous_text/next_text) — чтобы интонация на стыках глав не прыгала."""
+    import eleven, shutil
+    root = os.path.join(ep_dir, "audio", "groups"); os.makedirs(root, exist_ok=True); keep = set()
+    texts = [" ".join(l[2:].strip() for l in lines[a:b + 1]) for a, b in ov["groups"]]
+    for gi, text in enumerate(texts):
+        d = os.path.join(root, f"{gi:02d}"); keep.add(os.path.basename(d))
+        h = hashlib.sha256((text + json.dumps(settings, sort_keys=True)).encode()).hexdigest()
+        mp = os.path.join(d, "meta.json")
+        if os.path.exists(mp) and json.load(open(mp)).get("hash") == h: continue
+        st = dict(settings)
+        if gi: st["previous_text"] = texts[gi - 1][-400:]
+        if gi + 1 < len(texts): st["next_text"] = texts[gi + 1][:400]
+        words = eleven.tts(text, st, d)
+        json.dump({"hash": h, "provider": "elevenlabs", "lines": ov["groups"][gi], "text": text, "files": os.listdir(d)},
+                  open(mp, "w"), ensure_ascii=False)
+        print(f"saved group {gi} (elevenlabs): {words[-1]['end'] if words else 0:.1f} s", flush=True)
     for x in os.listdir(root):
         if x not in keep: shutil.rmtree(os.path.join(root, x))
 
