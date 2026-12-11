@@ -32,7 +32,7 @@ def ease(x):
     return x * x * (3 - 2 * x)
 
 
-# ---------------- окно ведущего (фото до HeyGen): кроп CROP, скругление, без обводки/свечения
+# ---------------- окно ведущего (фото до HeyGen): кроп CROP, скругление, чёрная обводка (владелец 11.12.2026)
 def host_full():
     return host.src   # позже — кадр видео HeyGen в момент t
 
@@ -43,9 +43,20 @@ def crop_rect(img, fr):
 
 PIP_FACE = host_full().crop(crop_rect(host_full(), CROP)).resize((PIP_W, PIP_H), Image.LANCZOS)
 PIP_MASK = E.rounded_mask(PIP_W, PIP_H, 26)
+BORDER = 6
+
+
+def border_layer(w, h, r, a=255):
+    b = Image.new("RGBA", (w + 2 * BORDER, h + 2 * BORDER), (0, 0, 0, 0))
+    ImageDraw.Draw(b).rounded_rectangle((0, 0, w + 2 * BORDER - 1, h + 2 * BORDER - 1), r + BORDER, fill=(0, 0, 0, a))
+    return b
+
+
+PIP_BORDER = border_layer(PIP_W, PIP_H, 26)
 
 
 def draw_pip(img):
+    img.alpha_composite(PIP_BORDER, (PX - BORDER, PY - BORDER))
     img.paste(PIP_FACE, (PX, PY), PIP_MASK)
 
 
@@ -152,6 +163,7 @@ def frame(t, fr):
         src = host_full()
         crop = src.crop(crop_rect(src, fr_)).resize((max(1, int(w)), max(1, int(h))), Image.LANCZOS)
         m = E.rounded_mask(crop.width, crop.height, int(26 * p))
+        img.alpha_composite(border_layer(crop.width, crop.height, int(26 * p), int(255 * p)), (int(x0) - BORDER, int(y0) - BORDER))
         img.paste(crop, (int(x0), int(y0)), m)
         return img.convert("RGB")
     draw_pip(img)
