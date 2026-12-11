@@ -12,10 +12,17 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 50 }
       - name: Tools
         run: which ffmpeg || (sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y ffmpeg >/dev/null)
       - name: Fetch
-        run: python3 pipeline/fetch_media.py jobs/bigvideo/*.json
+        run: |
+          # только задания из этого пуша (иначе каждый запуск заново качал все старые ролики и пуш падал по размеру)
+          if [ "${{ github.event_name }}" = "push" ]; then
+            J=$(git diff --name-only ${{ github.event.before }} ${{ github.sha }} -- jobs/bigvideo | grep '\.json$' || true)
+          else J=$(ls jobs/bigvideo/*.json); fi
+          echo "jobs: $J"; [ -n "$J" ] || exit 0
+          python3 pipeline/fetch_media.py $J
       - name: Push parts to a branch
         run: |
           shopt -s globstar nullglob; f=(media/**/*.part*); [ ${#f[@]} -gt 0 ] || exit 0
