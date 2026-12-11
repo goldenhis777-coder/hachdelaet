@@ -1,49 +1,67 @@
 {
  "out_dir": "samples/news/markets_n01",
- "why": "владелец 11.12: «новости на видео бери русские… делай русским, если он даже англ» — английские статьи переводим на русский прямо на странице (проход 1 — без маркера, тексты в json)",
+ "why": "владелец 11.12: «новости на видео бери русские… делай русским, если он даже англ» — английские статьи переводим на русский прямо на странице (проход 1 — без маркера, тексты в json); проход 2 — маркер по русским фразам",
  "items": [
   {
    "id": "cuban_ru",
    "url": "https://theblock.co/news/markets/2026-12-03-mark-cuban-says-bitcoin-crypto-lost-their-way-449720",
    "full": true,
    "translate": "ru",
-   "highlight": []
+   "highlight": [
+    "BTC и большая часть криптовалют сбились с пути",
+    "Кьюбан по-прежнему владеет частью своих предыдущих инвестиций в криптовалюту"
+   ]
   },
   {
    "id": "losses_ru",
    "url": "https://www.mitrade.com/insights/news/live-news/article-3-2298034-20261206",
    "full": true,
    "translate": "ru",
-   "highlight": []
+   "highlight": [
+    "Реализованные потери биткойнов достигли 5 миллиардов долларов за один день",
+    "после 4 миллиардов долларов в предыдущий день"
+   ]
   },
   {
    "id": "stanchart_ru",
    "url": "https://bitcoinmagazine.com/news/standard-chartered-bitcoin-forecast-60000",
    "full": true,
    "translate": "ru",
-   "highlight": []
+   "highlight": [
+    "Standard Chartered снизил прогноз биткойнов до $60 000",
+    "к концу 2026 года"
+   ]
   },
   {
    "id": "exposed_ru",
    "url": "https://www.altcoinbuzz.io/bitcoin-quantum-exposed-supply-address-reuse",
    "full": true,
    "translate": "ru",
-   "highlight": []
+   "highlight": [
+    "7,12 миллиона BTC, 35,4% выпущенных монет",
+    "большая часть этих средств поступает от повторного использования адресов"
+   ]
   },
   {
    "id": "devs_ru",
    "url": "https://forklog.com/en/bitcoin-developers-to-draft-post-quantum-security-proposals-by-january-2027/",
    "full": true,
    "translate": "ru",
-   "highlight": []
+   "highlight": [
+    "постквантовые подписи своим главным приоритетом",
+    "к концу января 2027 года"
+   ]
   },
   {
    "id": "etf_ru",
    "url": "https://www.cryptopolitan.com/bitcoin-etf-buyers-return-632m-november/",
    "full": true,
    "translate": "ru",
-   "highlight": []
+   "highlight": [
+    "Спотовые биткойн-ETF США за 7 и 8 декабря привлекли $632,01 млн",
+    "FBTC Fidelity возглавил обе сессии"
+   ]
   }
  ],
- "rev": 2
+ "rev": 3
 }

@@ -25,15 +25,15 @@
   }
  },
  "3": {
-  "id": "losses",
+  "id": "losses_ru",
   "marks": [
-   "Bitcoin Realized Losses Hit $5 Billion in a Single Day"
+   "Реализованные потери биткойнов достигли 5 миллиардов долларов за один день"
   ]
  },
  "4": {
-  "id": "cuban",
+  "id": "cuban_ru",
   "marks": [
-   "BTC and most of crypto have lost their way"
+   "BTC и большая часть криптовалют сбились с пути"
   ]
  },
  "5": {
@@ -71,23 +71,24 @@
   "label": "−10 % ЗА ДЕНЬ"
  },
  "16": {
-  "id": "cuban",
+  "id": "cuban_ru",
   "marks": [
-   "BTC and most of crypto have lost their way"
+   "BTC и большая часть криптовалют сбились с пути",
+   "Кьюбан по-прежнему владеет частью своих предыдущих инвестиций в криптовалюту"
   ]
  },
  "18": {
-  "id": "stanchart",
+  "id": "stanchart_ru",
   "marks": [
-   "Standard Chartered Slashes Bitcoin Forecast to $60,000",
-   "down from its previous call of $100,000"
+   "Standard Chartered снизил прогноз биткойнов до $60 000",
+   "к концу 2026 года"
   ]
  },
  "19": {
-  "id": "losses",
+  "id": "losses_ru",
   "marks": [
-   "$4 billion",
-   "Bitcoin Realized Losses Hit $5 Billion in a Single Day"
+   "после 4 миллиардов долларов в предыдущий день",
+   "Реализованные потери биткойнов достигли 5 миллиардов долларов за один день"
   ]
  },
  "21": {
@@ -198,15 +199,15 @@
   "type": "address"
  },
  "39": {
-  "id": "exposed",
+  "id": "exposed_ru",
   "marks": [
-   "7.12 million BTC, or 35.4% of issued supply"
+   "7,12 миллиона BTC, 35,4% выпущенных монет"
   ]
  },
  "41": {
-  "id": "exposed",
+  "id": "exposed_ru",
   "marks": [
-   "72.9% of the exposed total"
+   "большая часть этих средств поступает от повторного использования адресов"
   ]
  },
  "42": {
@@ -216,10 +217,10 @@
   "source": "Binance Research, 4 декабря 2026"
  },
  "44": {
-  "id": "devs",
+  "id": "devs_ru",
   "marks": [
-   "top priority",
-   "by the end of January 2027"
+   "постквантовые подписи своим главным приоритетом",
+   "к концу января 2027 года"
   ]
  },
  "45": {
@@ -240,10 +241,10 @@
   ]
  },
  "50": {
-  "id": "etf",
+  "id": "etf_ru",
   "marks": [
-   "Bitcoin ETF buyers return with $632M",
-   "About $632 million combined"
+   "Спотовые биткойн-ETF США за 7 и 8 декабря привлекли $632,01 млн",
+   "FBTC Fidelity возглавил обе сессии"
   ]
  },
  "53": {
