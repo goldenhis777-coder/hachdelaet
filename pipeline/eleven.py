@@ -50,10 +50,8 @@ def tts(text, settings, out_dir):
         if settings.get(k): body[k] = settings[k]
     try:
         r = _post(f"/text-to-speech/{settings['voice_id']}/with-timestamps?output_format=mp3_44100_128", body)
-    except ElevenError as e:
-        if "model" in str(e).lower() and body["model_id"] != "eleven_multilingual_v2":       # модель не поддерживает тайминги
-            body["model_id"] = "eleven_multilingual_v2"; r = _post(f"/text-to-speech/{settings['voice_id']}/with-timestamps?output_format=mp3_44100_128", body)
-        else: raise
+    except ElevenError:
+        raise                                             # без тихой подмены модели: голос владельца выбран на слух (11.12 — eleven_v4)
     os.makedirs(out_dir, exist_ok=True)
     open(os.path.join(out_dir, "voice.mp3"), "wb").write(base64.b64decode(r["audio_base64"]))
     al = r.get("alignment") or r.get("normalized_alignment")

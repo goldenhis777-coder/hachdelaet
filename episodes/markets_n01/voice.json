@@ -1,6 +1,6 @@
 {
  "provider": "elevenlabs",
- "note": "голос — PVC владельца «ТРЕЙДВОКЕР голос»; главами (одна интонация на главу) (11.12: запуск только по изменённым эпизодам)",
+ "note": "голос — PVC владельца «ТРЕЙДВОКЕР голос», модель eleven_v4 (владелец 11.12: вариант 7 «неплохой… теперь он будет таким»); главами",
  "groups": [
   [
    0,
@@ -34,12 +34,13 @@
  "chain": false,
  "tts_settings": {
   "voice_id": "G9CZk7BKVOkHBPVXjmfi",
-  "model_id": "eleven_multilingual_v2",
+  "model_id": "eleven_v4",
+  "language_code": "ru",
   "voice_settings": {
    "stability": 0.5,
-   "similarity_boost": 0.85,
+   "similarity_boost": 0.75,
    "style": 0.0,
-   "use_speaker_boost": true,
+   "use_speaker_boost": false,
    "speed": 1.0
   }
  }
