@@ -41,7 +41,7 @@
    "rev": 2
   },
   {
-   "id": "b14_d3",
+   "id": "b14_d3b",
    "symbol": "KRAKEN:XBTUSD",
    "interval": "D",
    "view": {
@@ -56,34 +56,28 @@
      "sec": 0.3
     },
     {
+     "do": "drift",
+     "dx": 40
+    },
+    {
      "do": "point",
      "at": [
-      "2026-12-03",
-      "open"
+      "2026-12-02",
+      "close"
      ],
      "sec": 0.8
     },
     {
-     "do": "measure",
-     "a": [
+     "do": "point",
+     "at": [
       "2026-12-03",
-      "open"
+      "close"
      ],
-     "b": [
-      "2026-12-03",
-      "low"
-     ],
-     "sec": 1.0,
-     "hold": 2.0
-    },
-    {
-     "do": "away",
-     "x": 0.5,
-     "y": 0.25
+     "sec": 1.0
     },
     {
      "do": "hold",
-     "sec": 3
+     "sec": 4
     }
    ],
    "rev": 2
