@@ -44,6 +44,7 @@ def timeline(ep):
     t = 0.0
     for p in out:
         p["t0"] = t; t += p["dur"]
+        p["n"] = round(t * FPS) - round(p["t0"] * FPS)   # кадры от общей сетки — без накопления сдвига звука
     return out, beats, res
 
 
@@ -122,8 +123,16 @@ class Host:
         if self.video:
             self.cuts = json.load(open(os.path.join(ep, "heygen_cuts.json")))
             self.off = json.load(open(os.path.join(ep, "heygen_meta.json")))["offset"]; self.mp4 = mp4
+        self.patch = None
+        pj = os.path.join(ep, "host_patch.json")
+        if os.path.exists(pj):                            # закрыть на фоне чужие «награды»/фигурки чистым фоном (паспорт: кнопки YouTube нельзя)
+            P = json.load(open(pj)); img = cv2.cvtColor(cv2.imread(P["image"]), cv2.COLOR_BGR2RGB).astype(np.float32)
+            m = np.zeros((H, W), np.float32)
+            for x0, y0, x1, y1 in P["rects"]: m[y0:y1, x0:x1] = 1
+            m = cv2.GaussianBlur(m, (0, 0), P.get("feather", 10))[..., None]
+            self.patch = (img * m, 1 - m)
         else:
-            im = Image.open(HOST_IMG).convert("RGB").resize((W, H), Image.LANCZOS); self.img = np.asarray(im)
+            im = Image.open(HOST_IMG).convert("RGB").resize((W, H), Image.LANCZOS); self.img = np.asarray(im); self.patch = None
 
     def frames(self, v0, n):
         if not self.video:
@@ -133,7 +142,9 @@ class Host:
         if c is None: raise SystemExit(f"нет куска HeyGen для t={v0:.2f}")
         rd = Reader(self.mp4, c["file_t0"] + (v0 - c["ep_t0"]) + self.off)
         for j in range(n):
-            f = rd.get(j); yield f if f is not None else self.img_last(rd)
+            f = rd.get(j)
+            if self.patch is not None: f = (f * self.patch[1] + self.patch[0]).astype(np.uint8)
+            yield f
         rd.close()
 
     def img_last(self, rd): return rd.cur
@@ -202,13 +213,17 @@ def r_news(p, NEWS):
     h1 = meta.get("h1") or {"x": 200, "y": 300, "w": img.shape[1] - 400, "h": 200}
     cw = int(min(img.shape[1], max(1500, h1["w"] + 260))); cx0 = int(max(0, min(img.shape[1] - cw, h1["x"] - 130)))
     ch = int(cw * 0.56)                                   # окно страницы (16:9 почти)
-    anchors = [max(0, h1["y"] - 160)] + [max(0, min(img.shape[0] - ch, min(r[1] for r in g[1]) - ch * 0.35)) for g in groups[1:]]
+    def anc(g):                                           # окно так, чтобы фраза была на ~35 % высоты; заголовок — сверху
+        y = min(r[1] for r in g[1])
+        if y + max(r[3] for r in g[1]) - y < h1["y"] + h1["h"] + 40 and y >= h1["y"] - 20: return max(0, h1["y"] - 160)
+        return max(0, min(img.shape[0] - ch, y - ch * 0.35))
+    anchors = [anc(g) for g in groups] or [max(0, h1["y"] - 160)]
     K = max(1, len(groups)); seg = p["dur"] / K
     card_w = 1700; card_h = int(card_w * ch / cw)
     bg = X.grid_bg(False)
     for j in range(n):
         t = j / FPS; gi = min(K - 1, int(t / seg)); tl = t - gi * seg
-        y_from = anchors[max(0, gi - 1)] if gi else anchors[0]; y_to = anchors[min(gi, len(anchors) - 1)]
+        y_from = anchors[max(0, gi - 1)] if gi else max(0, min(anchors[0], h1["y"] - 160)); y_to = anchors[min(gi, len(anchors) - 1)]
         y = y_from + (y_to - y_from) * X.smooth(tl / 0.7)
         y = int(min(max(0, y), max(0, img.shape[0] - ch)))
         crop = img[y:y + ch, cx0:cx0 + cw]
@@ -372,7 +387,7 @@ def render(ep, od, only=None, still=False):
         if only and k not in only:
             if p["kind"] in ("host", "tg_c"): plan.next()
             continue
-        path = os.path.join(od, f"p_{k:03d}.mp4"); enc = encoder(path); n = round(p["dur"] * FPS); cnt = 0
+        path = os.path.join(od, f"p_{k:03d}.mp4"); enc = encoder(path); n = p["n"]; cnt = 0
         kind = p["kind"]
         if p["v0"] is None: gen = r_pre(p)
         elif kind in ("host", "tg_c"):

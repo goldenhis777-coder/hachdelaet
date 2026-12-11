@@ -433,7 +433,7 @@ def disclaimer(frame):
     lay = Image.new("RGBA", (int(tw) + 48, 54), (0, 0, 0, 0))
     ImageDraw.Draw(lay).rounded_rectangle((0, 0, lay.width - 1, 53), 14, fill=(0, 0, 0, 150))
     ImageDraw.Draw(lay).text((24, 27), s, font=f, fill=(235, 235, 235, 255), anchor="lm")
-    return over(frame, np.asarray(lay), (W - lay.width) / 2, H - 150)
+    return over(frame, np.asarray(lay), 70, H - 190)
 
 
 def tv_caption(frame, text="ГРАФИК: BTC/USD"):
