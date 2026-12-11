@@ -32,7 +32,7 @@ for jf in sorted(glob.glob("jobs/eleven_test/*.json")):
         body = {"text": it.get("text", job["text"]), "model_id": it["model_id"], "voice_settings": it.get("voice_settings", {})}
         if it.get("language_code"): body["language_code"] = it["language_code"]
         try:
-            open(p, "wb").write(req(f"/text-to-speech/{job['voice_id']}?output_format=mp3_44100_192", body, raw=True))
+            data = req(f"/text-to-speech/{job['voice_id']}?output_format=mp3_44100_192", body, raw=True); open(p, "wb").write(data)
             print(f"::notice::{it['id']}: готово ({it['model_id']})")
         except urllib.error.HTTPError as e:
             print(f"::warning::{it['id']} ({it['model_id']}): {e.code} {e.read().decode('utf-8', 'replace')[:300]}")
