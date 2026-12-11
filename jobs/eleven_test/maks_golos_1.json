@@ -1,0 +1,73 @@
+{
+ "voice_id": "G9CZk7BKVOkHBPVXjmfi",
+ "text": "Биткоин за выходные провалился до сорока одной тысячи долларов. Люди продали себе в минус на пять миллиардов. А в чатах одна фраза на всех: всё, идём на ноль. Так кто взломал биткоин? Скажу сразу: шифры биткоина никто не взламывал. Привет, друзья, это Макс Рублёв, трезвый инвестор.",
+ "why": "владелец 11.12: клон «стонет, задыхается, тон не тот» — подбор модели и настроек",
+ "variants": [
+  {
+   "id": "1_kak_v_rolike",
+   "model_id": "eleven_multilingual_v2",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.85,
+    "style": 0.0,
+    "use_speaker_boost": true,
+    "speed": 1.0
+   }
+  },
+  {
+   "id": "2_v2_rovnee",
+   "model_id": "eleven_multilingual_v2",
+   "voice_settings": {
+    "stability": 0.7,
+    "similarity_boost": 0.65,
+    "style": 0.0,
+    "use_speaker_boost": false,
+    "speed": 1.0
+   }
+  },
+  {
+   "id": "3_v2_ochen_rovno",
+   "model_id": "eleven_multilingual_v2",
+   "voice_settings": {
+    "stability": 0.85,
+    "similarity_boost": 0.55,
+    "style": 0.0,
+    "use_speaker_boost": false,
+    "speed": 1.0
+   }
+  },
+  {
+   "id": "4_turbo",
+   "model_id": "eleven_turbo_v2_5",
+   "language_code": "ru",
+   "voice_settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.7,
+    "style": 0.0,
+    "use_speaker_boost": false,
+    "speed": 1.0
+   }
+  },
+  {
+   "id": "5_flash",
+   "model_id": "eleven_flash_v2_5",
+   "language_code": "ru",
+   "voice_settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.7,
+    "style": 0.0,
+    "use_speaker_boost": false,
+    "speed": 1.0
+   }
+  },
+  {
+   "id": "6_v3",
+   "model_id": "eleven_v3",
+   "language_code": "ru",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.75
+   }
+  }
+ ]
+}
