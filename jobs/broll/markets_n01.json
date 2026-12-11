@@ -1,0 +1,6 @@
+{"out": "samples/broll/markets_n01", "per_query": 3, "max_per_item": 9, "sources": ["pexels", "pixabay", "mixkit"],
+ "why": "Рынки №1: стоки под фразы (beats 29, 37)",
+ "items": [
+  {"id": "s29_locks", "phrase": "Перевести на них весь интернет — это как поменять замки сразу во всех квартирах страны", "queries": ["door lock key close up", "server room data center lights", "padlock security digital"]},
+  {"id": "s37_quantum", "phrase": "большой квантовый компьютер теоретически сможет", "queries": ["quantum computer", "quantum computing chandelier cryostat", "laboratory computer chip blue"]}
+ ]}
