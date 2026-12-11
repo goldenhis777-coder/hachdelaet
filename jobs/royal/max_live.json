@@ -1,0 +1,66 @@
+{
+ "out_dir": "samples/royal/max_live",
+ "concurrency": 3,
+ "steps": [
+  {
+   "id": "v1_kozha",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/markets_host/tradevoker_host_v1.jpg"
+    ],
+    "prompt": "Use the reference photo. Keep EVERYTHING the same: the same young man (identical face, eyes, nose, jaw, dark hair, age), the same black hoodie with the white TRADEVOKER print (hand over a chart line) and the TRADEVOKER lettering exactly as it is, the same room, shelves, desk, objects and camera angle, and the SAME exposure, contrast, colours and lighting mood — do not regrade the image. Goal: he must look like a REAL person photographed with a real camera, not an AI render. Change only his skin and face realism: natural skin texture with visible pores, slight unevenness of skin tone, a little redness around the nose and cheeks, a few tiny blemishes, fine lines when he relaxes, a couple of stray hairs, slightly uneven stubble, natural eye moisture and realistic catchlights. Keep the same pose and neutral calm expression, mouth closed. Photorealistic, 16:9, no text other than the existing hoodie print, no watermark."
+   }
+  },
+  {
+   "id": "v2_poza",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/markets_host/tradevoker_host_v1.jpg"
+    ],
+    "prompt": "Use the reference photo. Keep EVERYTHING the same: the same young man (identical face, eyes, nose, jaw, dark hair, age), the same black hoodie with the white TRADEVOKER print (hand over a chart line) and the TRADEVOKER lettering exactly as it is, the same room, shelves, desk, objects and camera angle, and the SAME exposure, contrast, colours and lighting mood — do not regrade the image. Goal: he must look like a REAL person photographed with a real camera, not an AI render. Make his pose relaxed and natural instead of stiff and symmetrical: head tilted very slightly, shoulders relaxed and a bit asymmetric, leaning a little forward toward the camera like in the middle of a conversation, hands resting naturally and differently from each other (one hand on the desk, the other loosely over it), a faint natural half-smile, mouth closed, friendly attentive eyes. Natural skin texture with pores. Photorealistic, 16:9, no text other than the existing hoodie print, no watermark."
+   }
+  },
+  {
+   "id": "v3_vzglyad",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/markets_host/tradevoker_host_v1.jpg"
+    ],
+    "prompt": "Use the reference photo. Keep EVERYTHING the same: the same young man (identical face, eyes, nose, jaw, dark hair, age), the same black hoodie with the white TRADEVOKER print (hand over a chart line) and the TRADEVOKER lettering exactly as it is, the same room, shelves, desk, objects and camera angle, and the SAME exposure, contrast, colours and lighting mood — do not regrade the image. Goal: he must look like a REAL person photographed with a real camera, not an AI render. Keep the pose, but give him a lively, warm expression of a real person talking to a friend: eyes engaged, slight squint of a genuine smile at the eye corners, eyebrows naturally asymmetric, a subtle smirk on one side of the mouth, mouth closed. Slightly messy hair with a few strands out of place. Natural skin texture with pores, fine lines around the eyes. Photorealistic, 16:9, no text other than the existing hoodie print, no watermark."
+   }
+  },
+  {
+   "id": "v4_po_grud",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/markets_host/tradevoker_host_v1.jpg"
+    ],
+    "prompt": "Use the reference photo. Keep EVERYTHING the same: the same young man (identical face, eyes, nose, jaw, dark hair, age), the same black hoodie with the white TRADEVOKER print (hand over a chart line) and the TRADEVOKER lettering exactly as it is, the same room, shelves, desk, objects and camera angle, and the SAME exposure, contrast, colours and lighting mood — do not regrade the image. Goal: he must look like a REAL person photographed with a real camera, not an AI render. Reframe as a medium close-up from mid-chest up: his hands are OUT of the frame, the hoodie print is partly visible at the bottom edge, his face takes about 35% of the frame height, the same room behind him slightly out of focus. Relaxed natural posture, calm friendly expression, mouth closed. Natural skin texture with pores, slightly uneven stubble. Photorealistic, 16:9, no text other than the existing hoodie print, no watermark."
+   }
+  },
+  {
+   "id": "v5_kamera",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/markets_host/tradevoker_host_v1.jpg"
+    ],
+    "prompt": "Use the reference photo. Keep EVERYTHING the same: the same young man (identical face, eyes, nose, jaw, dark hair, age), the same black hoodie with the white TRADEVOKER print (hand over a chart line) and the TRADEVOKER lettering exactly as it is, the same room, shelves, desk, objects and camera angle, and the SAME exposure, contrast, colours and lighting mood — do not regrade the image. Goal: he must look like a REAL person photographed with a real camera, not an AI render. Make it look like a real photo taken on a mirrorless camera with a 35mm lens at f/2: shallow depth of field so the shelves behind him are softly out of focus, fine natural sensor grain, real fabric texture and a few natural wrinkles on the hoodie, hair not perfectly styled, natural skin with pores and slight imperfections, relaxed natural posture, mouth closed. Do not change the colours or contrast. Photorealistic, 16:9, no text other than the existing hoodie print, no watermark."
+   }
+  }
+ ]
+}
