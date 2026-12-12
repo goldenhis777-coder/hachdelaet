@@ -633,37 +633,87 @@ def _sfx(name):
     x = read_wav(f); return x / max(1e-6, float(np.abs(x).max())) * 0.9      # пик −1 дБ — громкость задаётся в trans.SFX
 
 
-def _music_bed(spec, total, voice):
-    """Музыка (правки владельца 12.12: хук — мощная, пауза, середина — вайбовая, финал — кульминация). episodes/<ep>/music.json:
-    [{"file": "...mp3", "t0": сек ролика (до ускорения), "t1": сек, "db": громкость в паузах голоса, "duck": на сколько дБ ниже под голосом,
-      "fade_in": с, "fade_out": с, "offset": с от начала трека, "loop": true}]"""
-    bed = np.zeros(len(voice), np.float32)
-    env = np.abs(voice); k = int(0.05 * SR)
-    env = np.convolve(env, np.ones(k, np.float32) / k, mode="same")
-    talk = (env > 0.01).astype(np.float32)
-    # сглаживание: быстрое опускание (атака 80 мс), медленный подъём (отпуск 600 мс)
-    g = np.empty_like(talk); a1 = 1 - np.exp(-1 / (0.08 * SR)); a2 = 1 - np.exp(-1 / (0.6 * SR)); y = 0.0
-    for i in range(0, len(talk), 64):
-        x = talk[i]; y += ((a1 if x > y else a2) * 64) * (x - y); y = min(1.0, max(0.0, y)); g[i:i + 64] = y
+MASTER_AF = "loudnorm=I=-14:TP=-2:LRA=11,alimiter=limit=0.79:level=false"     # мастер после ускорения (final и music_supervisor check)
+
+
+def read_stereo(path):
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32).reshape(-1, 2).copy()
+
+
+def _talk_env(voice, la=0.12, hold=0.35, att=0.06, rel=0.5):
+    """0…1 по отсчётам — где говорят (голос + звук клипов). Как у звукорежиссёра: музыка уходит вниз С УПРЕЖДЕНИЕМ la
+    (к первому слогу уже тихо), держится hold после слова (короткие паузы между словами не «качают» музыку),
+    опускание att, подъём rel. Порог относительный (−35 дБ от громкой речи) — не зависит от уровня записи."""
+    k = int(0.01 * SR); n = len(voice) // k
+    rms = np.sqrt((voice[:n * k].reshape(n, k) ** 2).mean(axis=1) + 1e-12)
+    rms = np.convolve(rms, np.ones(3) / 3, mode="same")
+    ref = np.percentile(rms[rms > 1e-4], 95) if np.any(rms > 1e-4) else 1.0
+    talk = (rms > ref * 10 ** (-35 / 20)).astype(np.float32)
+    L, Hd = int(la / 0.01), int(hold / 0.01)
+    pad = np.r_[talk, np.zeros(L, np.float32)]
+    talk = np.max(np.stack([pad[i:i + n] for i in range(L + 1)]), axis=0)               # упреждение
+    pad = np.r_[np.zeros(Hd, np.float32), talk]
+    talk = np.max(np.stack([pad[i:i + n] for i in range(Hd + 1)]), axis=0)              # удержание
+    a1, a2 = 1 - np.exp(-0.01 / att), 1 - np.exp(-0.01 / rel); g = np.empty(n, np.float32); y = 0.0
+    for i in range(n):
+        x = talk[i]; y += (a1 if x > y else a2) * (x - y); g[i] = y
+    return np.interp(np.arange(len(voice)) / k, np.arange(n) + 0.5, g).astype(np.float32)
+
+
+def _ramp_db(n, t0, pts, ramp=0.3):
+    """Автоматизация громкости (дБ) на отрезке длиной n отсчётов, начинающемся в t0 (с ролика): pts = [[t_a, t_b, dB(, ramp)], ...]."""
+    tt = t0 + np.arange(n) / SR; out = np.zeros(n, np.float32)
+    for q in pts:
+        a, b, d = q[0], q[1], q[2]; r = q[3] if len(q) > 3 else ramp
+        w = np.clip(np.minimum((tt - a + r) / r, (b + r - tt) / r), 0, 1)
+        out += d * (0.5 - 0.5 * np.cos(np.pi * w))
+    return out
+
+
+def _music_bed(spec, total, voice, clips=()):
+    """Музыкальная подложка, стерео (N, 2). Правки владельца 12.12: хук — мощная, пауза, середина — вайбовая, финал — кульминация;
+    выбор и расстановку делает pipeline/mk/music_supervisor.py. episodes/<ep>/music.json — список:
+      file, t0/t1 — с ролика (до ускорения); db — уровень в паузах голоса; duck — на сколько дБ ниже под голосом;
+      carve — доп. провал 1–4 кГц под голосом, дБ (разборчивость, по умолчанию 3); fade_in/fade_out — с (0 — обрыв 10 мс);
+      offset — с от начала трека, ИЛИ hit + hit_at: момент трека hit (удар/дроп) ставится на время ролика hit_at;
+      loop — повторять трек; gain — [[t_a, t_b, дБ(, рампа)]] — подъём/спад на участке (напр. «ложный финал»);
+      clip_db — насколько глушить под клипами со своим звуком (по умолчанию 30 дБ), role — hook/mid/outro (для отчётов)."""
+    from scipy import signal
+    n_all = len(voice)
+    bed = np.zeros((n_all, 2), np.float32)
+    g = _talk_env(voice)
+    vb = signal.butter(2, [900, 4500], "bandpass", fs=SR, output="sos")
     for m in spec:
-        tr = read_wav(m["file"])[int(m.get("offset", 0) * SR):]
-        a, b = int(m["t0"] * SR), int(min(m["t1"], total) * SR); L = b - a
+        tr = read_stereo(m["file"])
+        off = m["hit"] - (m["hit_at"] - m["t0"]) if "hit" in m else m.get("offset", 0)
+        a = int(m["t0"] * SR); b = min(int(min(m["t1"], total) * SR), n_all)
+        if off < 0: tr = np.r_[np.zeros((int(-off * SR), 2), np.float32), tr]; off = 0
+        tr = tr[int(off * SR):]
+        if len(tr) < b - a and m.get("loop"): tr = np.tile(tr, ((b - a) // len(tr) + 1, 1))
+        b = min(b, a + len(tr)); L = b - a
         if L <= 0: continue
-        if len(tr) < L:
-            if m.get("loop"): tr = np.tile(tr, L // len(tr) + 1)
-            else: L = len(tr); b = a + L
         x = tr[:L].copy()
-        fi, fo = int(m.get("fade_in", 0.3) * SR), int(m.get("fade_out", 2.0) * SR)
-        if fi: x[:fi] *= np.linspace(0, 1, fi)
-        if fo: x[-fo:] *= np.linspace(1, 0, fo) ** 1.5
-        lvl = 10 ** (m.get("db", -16) / 20); duck = 10 ** (-m.get("duck", 12) / 20)
-        x *= lvl * (1 - (1 - duck) * g[a:b])
+        fi, fo = max(int(m.get("fade_in", 0.3) * SR), int(0.01 * SR)), max(int(m.get("fade_out", 2.0) * SR), int(0.01 * SR))
+        fi, fo = min(fi, L), min(fo, L)
+        x[:fi] *= (np.sin(np.linspace(0, np.pi / 2, fi)) ** 2)[:, None]
+        x[-fo:] *= (np.linspace(1, 0, fo) ** 1.5)[:, None]
+        gg = g[a:b]
+        carve = m.get("carve", 3.0)
+        if carve:                                                     # «вырез» под голос: середина музыки уходит глубже
+            mid = signal.sosfiltfilt(vb, x, axis=0).astype(np.float32)
+            x += mid * (10 ** (-carve * gg / 20) - 1)[:, None]
+        db = m.get("db", -16) - m.get("duck", 12) * gg
+        if m.get("gain"): db = db + _ramp_db(L, m["t0"], m["gain"])
+        cd = m.get("clip_db", 30)
+        if cd and clips: db = db + _ramp_db(L, m["t0"], [[c0, c1, -cd, 0.15] for c0, c1 in clips])
+        x *= (10 ** (db / 20))[:, None]
         bed[a:b] += x
     return bed
 
 
-def final(ep, od, speed=1.1):
-    out, beats, res = timeline(ep)
+def voice_track(ep, out, res):
+    """Голос + звук клипов (mix) и звуки монтажа (sfx) по таймлайну, моно; total — длина ролика до ускорения."""
     au = os.path.join(ep, "audio")
     src = os.path.join(au, "voice_chain.wav") if os.path.exists(os.path.join(au, "voice_chain.wav")) else os.path.join(au, "voice_final.wav")
     v = read_wav(src); total = sum(p["dur"] for p in out)
@@ -694,14 +744,37 @@ def final(ep, od, speed=1.1):
                 if p["spec"].get("whoosh"): sfx[a:a + len(wh)] += wh[:len(sfx) - a] * 0.35
             elif k2 == "clip":
                 c = read_wav(p["spec"]["path"])[int(p["spec"].get("start", 0) * SR):][:int(p["dur"] * SR)]; mix[a:a + len(c)] += c * 0.9
+    return mix, sfx, total
+
+
+def clip_spans(out):
+    return [(p["t0"], p["t0"] + p["dur"]) for p in out if p["v0"] is None and p["spec"]["kind"] == "clip"]
+
+
+def full_mix(ep, out, res):
+    """Голос + звуки + музыка (если есть music.json). Стерео (N, 2), если есть музыка, иначе моно."""
+    mix, sfx, total = voice_track(ep, out, res)
     mj = os.path.join(ep, "music.json")
-    bed = _music_bed(json.load(open(mj, encoding="utf-8")), total, mix) if os.path.exists(mj) else 0
-    write_wav(mix + sfx + bed, os.path.join(od, "_mix.wav"))
+    if not os.path.exists(mj): return mix + sfx, total
+    bed = _music_bed(json.load(open(mj, encoding="utf-8")), total, mix, clip_spans(out))
+    return (mix + sfx)[:, None] + bed, total
+
+
+def headroom(x, peak=0.97):
+    """Промежуточный _mix.wav — 16 бит: голос + свист переходов местами > 0 дБFS и срезались бы. Опускаем целиком
+    (громкость потом всё равно выставит loudnorm, баланс не меняется)."""
+    m = float(np.abs(x).max()); return x * (peak / m) if m > peak else x
+
+
+def final(ep, od, speed=1.1):
+    out, beats, res = timeline(ep)
+    full, total = full_mix(ep, out, res); full = headroom(full)
+    write_wav(full, os.path.join(od, "_mix.wav"), ch=full.shape[1] if full.ndim == 2 else 1)
     lst = os.path.join(od, "list.txt"); nlim = int(os.environ.get("LIMIT", len(out)))     # LIMIT — пробный кусок из первых N кусков
     open(lst, "w").write("".join(f"file 'p_{k:03d}.mp4'\n" for k in range(min(nlim, len(out)))))
     # скорость всего ролика 1.1× (владелец 12.12: сначала «1.2× ко всему видео», после пробы — «будем в 1.1х видео делать»): картинка setpts, звук atempo (высота голоса сохраняется)
     vf = f"setpts=PTS/{speed},fps={FPS}" if speed != 1 else "null"
-    af = (f"atempo={speed}," if speed != 1 else "") + "loudnorm=I=-14:TP=-2:LRA=11,alimiter=limit=0.79:level=false"
+    af = (f"atempo={speed}," if speed != 1 else "") + MASTER_AF
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-i", os.path.join(od, "_mix.wav"),
                     "-vf", vf, "-af", af, "-c:v", "libx264", "-preset", "veryfast", "-crf", "15", "-pix_fmt", "yuv420p",
                     "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-shortest", os.path.join(od, "final.mp4")], check=True)

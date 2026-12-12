@@ -1,0 +1,76 @@
+[
+ {
+  "file": "samples/music/markets_n01/hook_a.mp3",
+  "db": -6.8,
+  "duck": 8.0,
+  "role": "hook",
+  "t0": 0.0,
+  "t1": 36.83,
+  "offset": 0.0,
+  "fade_in": 0.02,
+  "fade_out": 0.0,
+  "note": "обрыв с картинкой на мем"
+ },
+ {
+  "file": "samples/music/markets_n01/hook_a.mp3",
+  "db": -9.1,
+  "duck": 8.0,
+  "role": "hook",
+  "t0": 41.33,
+  "t1": 76.89,
+  "hit": 56.48,
+  "hit_at": 73.34,
+  "fade_in": 0.02,
+  "fade_out": 1.0,
+  "clip_db": 0,
+  "gain": [
+   [
+    73.14,
+    76.89,
+    7.0,
+    0.2
+   ]
+  ],
+  "note": "удар трека = заставка канала"
+ },
+ {
+  "file": "samples/music/markets_n01/mid_a.mp3",
+  "t0": 249.55,
+  "t1": 306.2,
+  "offset": 0.0,
+  "db": -11.0,
+  "duck": 8.0,
+  "fade_in": 1.5,
+  "fade_out": 0.0,
+  "role": "mid",
+  "note": "дроп трека 8.12 с → 257.75",
+  "gain": [
+   [
+    303.6,
+    306.2,
+    6.0,
+    0.4
+   ]
+  ]
+ },
+ {
+  "file": "samples/music/markets_n01/outro_a.mp3",
+  "t0": 668.74,
+  "t1": 707.3,
+  "offset": 0.0,
+  "db": -8.8,
+  "duck": 8.0,
+  "fade_in": 0.5,
+  "fade_out": 0.8,
+  "role": "outro",
+  "gain": [
+   [
+    704.54,
+    707.3,
+    6.0,
+    1.0
+   ]
+  ],
+  "note": "последний аккорд 34.0 с → начало последней фразы 702.79"
+ }
+]
