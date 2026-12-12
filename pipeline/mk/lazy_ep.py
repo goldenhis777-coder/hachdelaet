@@ -487,7 +487,7 @@ def last_frame(path):
 
 # цвет «как у образца» (владелец 12.12: «хочу в таком контрасте, чтоб видос был как у него» — 824xhTd3yaY): тёплый, тёмный, контраст.
 # LUT из pipeline/mk/grade_ref.py; сила по типу кадра: ведущий 100 %, статьи 30 % (белая страница не желтеет), остальное 60 %.
-GRADE = os.environ.get("GRADE", "0") == "1"      # 12.12 владелец: «контраст так себе, портит» — по умолчанию выкл., выбирает вариант
+GRADE = os.environ.get("GRADE", "1") == "1"      # 12.12 владелец выбрал вариант 5: obrazec_30 на всё, без виньетки
 GRADE_BY_KIND = {"host": 100, "tg_c": 100, "news": 30, "tg": 30}
 _PLATE_PNG = "/tmp/_tg_plate.png"
 
@@ -496,9 +496,9 @@ def encoder(path, kind=None):
     vf = []
     inputs = ["-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-"]
     if GRADE and kind:
-        st = GRADE_BY_KIND.get(kind, 60)
-        vig = {100: "vignette=angle=0.62", 60: "vignette=angle=0.45", 30: "vignette=angle=0.3"}[st]
-        g = f"lut3d=assets/grade/obrazec_{st}.cube:interp=tetrahedral,{vig}"
+        st = int(os.environ.get("GRADE_ALL", "30")) if os.environ.get("GRADE_ALL", "30") else GRADE_BY_KIND.get(kind, 60)   # вариант 5: GRADE_ALL=30, без виньетки
+        vig = "" if os.environ.get("GRADE_VIG", "0") == "0" else "," + {100: "vignette=angle=0.62", 60: "vignette=angle=0.45", 30: "vignette=angle=0.3"}[st]
+        g = f"lut3d=assets/grade/obrazec_{st}.cube:interp=tetrahedral{vig}"
         if kind in ("host", "tg_c"):
             if not os.path.exists(_PLATE_PNG):
                 Image.fromarray(X.plate_rgba()).save(_PLATE_PNG)
