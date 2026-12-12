@@ -1,0 +1,53 @@
+{
+ "out_dir": "samples/music/sfx_markets",
+ "tracks": [
+  {
+   "id": "pop_soft",
+   "prompt": "Soft premium UI pop sound, clean bubbly appear notification for motion graphics, modern, short, no reverb tail",
+   "sec": 0.6,
+   "sfx": true
+  },
+  {
+   "id": "pop_click",
+   "prompt": "Crisp subtle interface click-pop for text appearing on screen in a premium explainer video",
+   "sec": 0.5,
+   "sfx": true
+  },
+  {
+   "id": "whoosh_fast",
+   "prompt": "Fast clean cinematic whoosh swoosh transition, airy, modern YouTube editing",
+   "sec": 0.8,
+   "sfx": true
+  },
+  {
+   "id": "whoosh_deep",
+   "prompt": "Deep smooth whoosh with low sub swell for a scene transition in a documentary, polished",
+   "sec": 1.2,
+   "sfx": true
+  },
+  {
+   "id": "swipe",
+   "prompt": "Quick swipe slide transition sound, paper-like digital swish, short and tight",
+   "sec": 0.5,
+   "sfx": true
+  },
+  {
+   "id": "riser_hit",
+   "prompt": "Short cinematic riser into a punchy impact hit for a dramatic reveal in a finance video",
+   "sec": 2.5,
+   "sfx": true
+  },
+  {
+   "id": "draw_marker",
+   "prompt": "Marker pen drawing on whiteboard sound, smooth continuous stroke",
+   "sec": 1.5,
+   "sfx": true
+  },
+  {
+   "id": "glitch_tick",
+   "prompt": "Subtle digital data tick blip for numbers counting up in an infographic",
+   "sec": 0.4,
+   "sfx": true
+  }
+ ]
+}
