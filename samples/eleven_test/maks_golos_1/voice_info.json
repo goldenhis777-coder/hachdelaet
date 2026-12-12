@@ -4,21 +4,21 @@
  "fine_tuning": {
   "is_allowed_to_fine_tune": true,
   "state": {
-   "eleven_multilingual_sts_v2": "fine_tuned",
+   "eleven_flash_v2_5": "fine_tuned",
    "eleven_v4_eval": "fine_tuned",
    "eleven_v4": "fine_tuned",
-   "eleven_v4_exp": "fine_tuned",
+   "eleven_multilingual_v2_exp": "fine_tuned",
+   "eleven_v4_turbo": "fine_tuned",
+   "eleven_v4_post_trained": "fine_tuned",
    "eleven_turbo_v2_5_exp": "fine_tuned",
-   "eleven_flash_v2_5": "fine_tuned",
-   "eleven_flash_v2_5_exp": "fine_tuned",
-   "eleven_v4_hq": "fine_tuned",
-   "eleven_turbo_v2_5": "fine_tuned",
    "eleven_v2_5_flash": "fine_tuned",
    "eleven_multilingual_v2": "fine_tuned",
+   "eleven_v4_exp": "fine_tuned",
+   "eleven_v4_hq": "fine_tuned",
+   "eleven_flash_v2_5_exp": "fine_tuned",
+   "eleven_turbo_v2_5": "fine_tuned",
    "eleven_v4_turbo_exp": "fine_tuned",
-   "eleven_v4_turbo": "fine_tuned",
-   "eleven_multilingual_v2_exp": "fine_tuned",
-   "eleven_v4_post_trained": "fine_tuned"
+   "eleven_multilingual_sts_v2": "fine_tuned"
   },
   "verification_failures": [
    "None"
@@ -27,38 +27,38 @@
   "manual_verification_requested": false,
   "language": "ru",
   "progress": {
-   "eleven_multilingual_sts_v2": 1.0,
+   "eleven_flash_v2_5": 1.0,
    "eleven_v4_eval": 1.0,
    "eleven_v4": 1.0,
-   "eleven_v4_exp": 1.0,
+   "eleven_multilingual_v2_exp": 1.0,
+   "eleven_v4_turbo": 1.0,
+   "eleven_v4_post_trained": 1.0,
    "eleven_turbo_v2_5_exp": 1.0,
-   "eleven_flash_v2_5": 1.0,
-   "eleven_flash_v2_5_exp": 1.0,
-   "eleven_v4_hq": 1.0,
-   "eleven_turbo_v2_5": 1.0,
    "eleven_v2_5_flash": 1.0,
    "eleven_multilingual_v2": 1.0,
+   "eleven_v4_exp": 1.0,
+   "eleven_v4_hq": 1.0,
+   "eleven_flash_v2_5_exp": 1.0,
+   "eleven_turbo_v2_5": 1.0,
    "eleven_v4_turbo_exp": 1.0,
-   "eleven_v4_turbo": 1.0,
-   "eleven_multilingual_v2_exp": 1.0,
-   "eleven_v4_post_trained": 1.0
+   "eleven_multilingual_sts_v2": 1.0
   },
   "message": {
-   "eleven_multilingual_sts_v2": "Done!",
+   "eleven_flash_v2_5": "Done!",
    "eleven_v4_eval": "Done!",
    "eleven_v4": "Done!",
-   "eleven_v4_exp": "Done!",
+   "eleven_multilingual_v2_exp": "Done!",
+   "eleven_v4_turbo": "Done!",
+   "eleven_v4_post_trained": "Done!",
    "eleven_turbo_v2_5_exp": "Done!",
-   "eleven_flash_v2_5": "Done!",
-   "eleven_flash_v2_5_exp": "Done!",
-   "eleven_v4_hq": "Done!",
-   "eleven_turbo_v2_5": "Done!",
    "eleven_v2_5_flash": "Done!",
    "eleven_multilingual_v2": "Done!",
+   "eleven_v4_exp": "Done!",
+   "eleven_v4_hq": "Done!",
+   "eleven_flash_v2_5_exp": "Done!",
+   "eleven_turbo_v2_5": "Done!",
    "eleven_v4_turbo_exp": "Done!",
-   "eleven_v4_turbo": "Done!",
-   "eleven_multilingual_v2_exp": "Done!",
-   "eleven_v4_post_trained": "Done!"
+   "eleven_multilingual_sts_v2": "Done!"
   },
   "dataset_duration_seconds": 3429.66259765625,
   "verification_attempts": null,
@@ -76,8 +76,8 @@
  },
  "labels": {
   "gender": "male",
-  "language": "ru",
-  "accent": "ru-standard"
+  "accent": "ru-standard",
+  "language": "ru"
  },
  "high_quality_base_model_ids": [
   "eleven_v4",
