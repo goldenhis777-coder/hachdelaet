@@ -444,6 +444,19 @@ def seq_starts(p, res):
 SEQ_TR = ["zoom_punch", "whip", "push_left", "slide_blur"]
 
 
+ANIM = "samples/anim"
+
+
+def r_anim(p, ep_name, spec):
+    """Готовая моушн-анимация (pipeline/mk/motion, стиль владельца — «Рисовалка»): samples/anim/<ep>/<name>.mp4, на весь экран."""
+    rd = Reader(os.path.join(ANIM, ep_name, spec["anim"] + ".mp4")); last = None
+    for j in range(round(p["dur"] * FPS)):
+        f = rd.get(j)
+        if f is None: f = last
+        last = f; yield f
+    rd.close()
+
+
 def r_seq(p, res, ep_name, NEWS, TVD):
     seq = p["spec"]["seq"]; starts = seq_starts(p, res); prev = None
     for k, el in enumerate(seq):
@@ -451,7 +464,8 @@ def r_seq(p, res, ep_name, NEWS, TVD):
         if t1 - t0 < 0.3: continue
         sub = dict(p, dur=t1 - t0, spec=el, leak_in=False)
         nn = round(t1 * FPS) - round(t0 * FPS)
-        if el.get("video"): gen = r_video(sub, ep_name, el)
+        if el.get("anim"): gen = r_anim(sub, ep_name, el)
+        elif el.get("video"): gen = r_video(sub, ep_name, el)
         elif el.get("id"): gen = r_news(sub, NEWS)
         elif el.get("rec"): gen = r_tv(sub, TVD)
         else: gen = r_card(sub)
@@ -499,6 +513,7 @@ def render(ep, od, only=None, still=False):
         kind = p["kind"]
         if p["v0"] is None: gen = r_pre(p)
         elif p["spec"].get("seq"): gen = r_seq(p, res, name, NEWS, TVD)
+        elif p["spec"].get("anim"): gen = r_anim(p, name, p["spec"])
         elif p["spec"].get("video"): gen = r_video(p, name, p["spec"])
         elif kind in ("host", "tg_c"):
             if kind == "tg_c": p["spec"]["tg_card"] = tg_side()
@@ -618,7 +633,7 @@ def _music_bed(spec, total, voice):
     return bed
 
 
-def final(ep, od, speed=1.2):
+def final(ep, od, speed=1.1):
     out, beats, res = timeline(ep)
     au = os.path.join(ep, "audio")
     src = os.path.join(au, "voice_chain.wav") if os.path.exists(os.path.join(au, "voice_chain.wav")) else os.path.join(au, "voice_final.wav")
@@ -655,7 +670,7 @@ def final(ep, od, speed=1.2):
     write_wav(mix + sfx + bed, os.path.join(od, "_mix.wav"))
     lst = os.path.join(od, "list.txt")
     open(lst, "w").write("".join(f"file 'p_{k:03d}.mp4'\n" for k in range(len(out))))
-    # скорость всего ролика 1.2× (владелец 12.12: «ко всему видео!»): картинка setpts, звук atempo (высота голоса сохраняется)
+    # скорость всего ролика 1.1× (владелец 12.12: сначала «1.2× ко всему видео», после пробы — «будем в 1.1х видео делать»): картинка setpts, звук atempo (высота голоса сохраняется)
     vf = f"setpts=PTS/{speed},fps={FPS}" if speed != 1 else "null"
     af = (f"atempo={speed}," if speed != 1 else "") + "loudnorm=I=-14:TP=-2:LRA=11,alimiter=limit=0.79:level=false"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-i", os.path.join(od, "_mix.wav"),
@@ -671,4 +686,4 @@ if __name__ == "__main__":
         only = None
         if "--only" in sys.argv: only = {int(x) for x in sys.argv[sys.argv.index("--only") + 1].split(",")}
         render(ep, sys.argv[3], only, "--still" in sys.argv)
-    elif cmd == "final": final(ep, sys.argv[3], float(os.environ.get("SPEED", "1.2")))
+    elif cmd == "final": final(ep, sys.argv[3], float(os.environ.get("SPEED", "1.1")))
