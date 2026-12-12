@@ -32,8 +32,9 @@
    {
     "video": "cuban",
     "credit": "Видео: The Diary Of A CEO",
-    "start": 2.0,
-    "len": 2.4
+    "start": 2.04,
+    "len": 2.4,
+    "end": 4.27
    },
    {
     "id": "cuban_ru",
@@ -105,8 +106,9 @@
    {
     "video": "cuban",
     "credit": "Видео: The Diary Of A CEO",
-    "start": 2.0,
-    "len": 2.4
+    "start": 2.04,
+    "len": 2.4,
+    "end": 4.27
    },
    {
     "id": "cuban_ru",
@@ -182,7 +184,8 @@
    {
     "video": "amodei",
     "credit": "Видео: CBS",
-    "len": 5.5
+    "len": 5.5,
+    "end": 5.52
    },
    {
     "id": "papers",
@@ -205,8 +208,9 @@
    {
     "video": "rivals",
     "credit": "Видео: Bloomberg",
-    "start": 4.8,
-    "at": "Два"
+    "start": 0.2,
+    "at": "Два",
+    "end": 4.75
    }
   ]
  },

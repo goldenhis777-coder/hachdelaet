@@ -103,8 +103,9 @@ def write_wav(x, path, ch=1):
 
 # ---------------- источники кадров ----------------
 class Reader:
-    def __init__(self, path, start=0.0, w=W, h=H, fit="cover"):
+    def __init__(self, path, start=0.0, w=W, h=H, fit="cover", rate=1.0):
         vf = f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h}" if fit == "cover" else f"scale={w}:{h}"
+        if abs(rate - 1) > 1e-3: vf += f",setpts=PTS/{rate:.4f}"
         self.p = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", f"{max(0, start):.3f}", "-i", path, "-an", "-vf", vf + f",fps={FPS}",
                                    "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
         self.w, self.h, self.i, self.cur = w, h, -1, None
@@ -411,10 +412,17 @@ def _norm(w):
 def r_video(p, ep_name, spec):
     """Чужое видео на весь экран без звука: медленный наезд, мелкая подпись источника слева внизу."""
     path = os.path.join(CLIPS, ep_name, "v_" + spec["video"] + ".mp4")
-    n = round(p["dur"] * FPS); rd = Reader(path, spec.get("start", 0)); last = None
+    n = round(p["dur"] * FPS); st = spec.get("start", 0)
+    # правило 12.12: в кадре только один план (без склейки на другого человека) — "end" = где в клипе склейка;
+    # если план короче реплики, клип чуть замедляется (не медленнее 0,88×, на глаз незаметно), иначе держим последний кадр
+    end = spec.get("end") or float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
+                                                  capture_output=True, text=True).stdout or 0)
+    rate = max(0.88, min(1.0, (end - st) / max(p["dur"], 0.1)))
+    rd = Reader(path, st, rate=rate); last = None
+    nmax = int((end - st) / rate * FPS)
     cr = None   # подписи «Видео: …» убраны (владелец 12.12: «глаза режет, выдаёт нейронку»); источники — в описании
     for j in range(n):
-        f = rd.get(j)
+        f = rd.get(j) if j < nmax else None
         if f is None: f = last
         last = f
         g = X.zoom(f, 1.0 + 0.03 * j / max(n, 1))
