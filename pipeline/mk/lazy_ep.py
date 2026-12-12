@@ -220,7 +220,7 @@ def r_host(p, res, host, plan, still):
         if still: f = X.zoom(f, 1 + 0.02 * j / max(n, 1))
         if bw: g = cv2.cvtColor(f, cv2.COLOR_RGB2GRAY); f = np.dstack([g, g, g])
         if side is not None: f = X.pop(f, side, j / FPS, cx=W * 0.22, cy=H * 0.58, z1=0.0)
-        f = X.with_plate(f)
+        if not GRADE: f = X.with_plate(f)              # с цветом плашку кладёт ffmpeg поверх, после LUT (не красим текст)
         if p.get("leak_in"): f = X.leak(f, X.leak_env(j / FPS))
         yield f
 
@@ -485,9 +485,30 @@ def last_frame(path):
     return np.frombuffer(raw[(k - 1) * W * H * 3:k * W * H * 3], np.uint8).reshape(H, W, 3) if k else None
 
 
-def encoder(path):
-    return subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-                             "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-pix_fmt", "yuv420p", path], stdin=subprocess.PIPE)
+# цвет «как у образца» (владелец 12.12: «хочу в таком контрасте, чтоб видос был как у него» — 824xhTd3yaY): тёплый, тёмный, контраст.
+# LUT из pipeline/mk/grade_ref.py; сила по типу кадра: ведущий 100 %, статьи 30 % (белая страница не желтеет), остальное 60 %.
+GRADE = os.environ.get("GRADE", "1") == "1"
+GRADE_BY_KIND = {"host": 100, "tg_c": 100, "news": 30, "tg": 30}
+_PLATE_PNG = "/tmp/_tg_plate.png"
+
+
+def encoder(path, kind=None):
+    vf = []
+    inputs = ["-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-"]
+    if GRADE and kind:
+        st = GRADE_BY_KIND.get(kind, 60)
+        vig = {100: "vignette=angle=0.62", 60: "vignette=angle=0.45", 30: "vignette=angle=0.3"}[st]
+        g = f"lut3d=assets/grade/obrazec_{st}.cube:interp=tetrahedral,{vig}"
+        if kind in ("host", "tg_c"):
+            if not os.path.exists(_PLATE_PNG):
+                Image.fromarray(X.plate_rgba()).save(_PLATE_PNG)
+            inputs += ["-i", _PLATE_PNG]
+            x, y = 16, 16                                  # как X.with_plate
+            vf = ["-filter_complex", f"[0:v]{g}[b];[b][1:v]overlay={x}:{y}:format=auto[v]", "-map", "[v]"]
+        else:
+            vf = ["-vf", g]
+    return subprocess.Popen(["ffmpeg", "-v", "error", "-y"] + inputs + vf +
+                            ["-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-pix_fmt", "yuv420p", path], stdin=subprocess.PIPE)
 
 
 def render(ep, od, only=None, still=False):
@@ -509,7 +530,7 @@ def render(ep, od, only=None, still=False):
         path = os.path.join(od, f"p_{k:03d}.mp4"); n = p["n"]; cnt = 0
         if prev_last is None and k > 0 and os.path.exists(os.path.join(od, f"p_{k - 1:03d}.mp4")):
             prev_last = last_frame(os.path.join(od, f"p_{k - 1:03d}.mp4"))
-        enc = encoder(path)
+        enc = encoder(path, p["kind"] if p["v0"] is not None else p["spec"]["kind"])
         kind = p["kind"]
         if p["v0"] is None: gen = r_pre(p)
         elif p["spec"].get("seq"): gen = r_seq(p, res, name, NEWS, TVD)
@@ -668,8 +689,8 @@ def final(ep, od, speed=1.1):
     mj = os.path.join(ep, "music.json")
     bed = _music_bed(json.load(open(mj, encoding="utf-8")), total, mix) if os.path.exists(mj) else 0
     write_wav(mix + sfx + bed, os.path.join(od, "_mix.wav"))
-    lst = os.path.join(od, "list.txt")
-    open(lst, "w").write("".join(f"file 'p_{k:03d}.mp4'\n" for k in range(len(out))))
+    lst = os.path.join(od, "list.txt"); nlim = int(os.environ.get("LIMIT", len(out)))     # LIMIT — пробный кусок из первых N кусков
+    open(lst, "w").write("".join(f"file 'p_{k:03d}.mp4'\n" for k in range(min(nlim, len(out)))))
     # скорость всего ролика 1.1× (владелец 12.12: сначала «1.2× ко всему видео», после пробы — «будем в 1.1х видео делать»): картинка setpts, звук atempo (высота голоса сохраняется)
     vf = f"setpts=PTS/{speed},fps={FPS}" if speed != 1 else "null"
     af = (f"atempo={speed}," if speed != 1 else "") + "loudnorm=I=-14:TP=-2:LRA=11,alimiter=limit=0.79:level=false"
