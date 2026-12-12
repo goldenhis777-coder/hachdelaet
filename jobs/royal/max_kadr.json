@@ -1,0 +1,55 @@
+{
+ "out_dir": "samples/royal/max_kadr",
+ "concurrency": 2,
+ "why": "проба 12.12: фото Макса «как кадр с камеры» для HeyGen — чтобы меньше палилось",
+ "steps": [
+  {
+   "id": "p1_tri_chetverti",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/max_clean/c1_knigi.jpg"
+    ],
+    "prompt": "Photorealistic still frame from a real YouTube video shot on a Sony FX3 with a 35mm lens, 1/50 shutter, natural camera noise, not a portrait photo. The SAME young man as in the reference photo (identical face, hair, age, black hoodie with the same TRADEVOKER print) sits at the same desk in the same studio with the same shelves of books and boxes. Real skin with pores and small natural imperfections, no beauty retouch, no airbrushing. Eyes looking into the camera lens. Mouth closed or slightly parted, relaxed neutral-friendly expression, no big smile. No logos except the existing hoodie print, no text, no YouTube awards, no figurines. 16:9 landscape. Body turned about 20 degrees to his left, head turned back to the camera (3/4 view), both forearms resting on the desk, hands loosely together. Soft key light from the left, gentle shadow on the right side of the face, warm practical lamps in the background, background slightly out of focus."
+   }
+  },
+  {
+   "id": "p2_ruki",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/max_clean/c1_knigi.jpg"
+    ],
+    "prompt": "Photorealistic still frame from a real YouTube video shot on a Sony FX3 with a 35mm lens, 1/50 shutter, natural camera noise, not a portrait photo. The SAME young man as in the reference photo (identical face, hair, age, black hoodie with the same TRADEVOKER print) sits at the same desk in the same studio with the same shelves of books and boxes. Real skin with pores and small natural imperfections, no beauty retouch, no airbrushing. Eyes looking into the camera lens. Mouth closed or slightly parted, relaxed neutral-friendly expression, no big smile. No logos except the existing hoodie print, no text, no YouTube awards, no figurines. 16:9 landscape. Framed a bit wider: chest and both hands visible on the desk, one hand relaxed open as if mid-explanation. Slight asymmetry in the pose, shoulders not perfectly level. Window-like soft daylight key from the right, background softly blurred."
+   }
+  },
+  {
+   "id": "p3_naklon",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/max_clean/c1_knigi.jpg"
+    ],
+    "prompt": "Photorealistic still frame from a real YouTube video shot on a Sony FX3 with a 35mm lens, 1/50 shutter, natural camera noise, not a portrait photo. The SAME young man as in the reference photo (identical face, hair, age, black hoodie with the same TRADEVOKER print) sits at the same desk in the same studio with the same shelves of books and boxes. Real skin with pores and small natural imperfections, no beauty retouch, no airbrushing. Eyes looking into the camera lens. Mouth closed or slightly parted, relaxed neutral-friendly expression, no big smile. No logos except the existing hoodie print, no text, no YouTube awards, no figurines. 16:9 landscape. Leaning slightly forward toward the camera with elbows on the desk, fingers loosely interlaced, head very slightly tilted. Camera a touch below eye level. Moody but natural studio light, shallow depth of field."
+   }
+  },
+  {
+   "id": "p4_kreslo",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/max_clean/c1_knigi.jpg"
+    ],
+    "prompt": "Photorealistic still frame from a real YouTube video shot on a Sony FX3 with a 35mm lens, 1/50 shutter, natural camera noise, not a portrait photo. The SAME young man as in the reference photo (identical face, hair, age, black hoodie with the same TRADEVOKER print) sits at the same desk in the same studio with the same shelves of books and boxes. Real skin with pores and small natural imperfections, no beauty retouch, no airbrushing. Eyes looking into the camera lens. Mouth closed or slightly parted, relaxed neutral-friendly expression, no big smile. No logos except the existing hoodie print, no text, no YouTube awards, no figurines. 16:9 landscape. Sitting back a little in his chair, relaxed, one hand on the desk and the other resting on the armrest, head slightly turned. Camera framed a little off-center (he is slightly left of center). Natural soft light, background bokeh."
+   }
+  }
+ ]
+}
