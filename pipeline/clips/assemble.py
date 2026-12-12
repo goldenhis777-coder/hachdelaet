@@ -11,7 +11,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("base", help="путь без суффикса: …/<id> (рядом лежат <id>_v.webm и <id>_a.webm)")
 ap.add_argument("out")
 ap.add_argument("--dur", type=float, help="длина куска, с (по умолчанию — по звуку)")
-ap.add_argument("--rate", type=float, default=0.25)
+ap.add_argument("--rate", type=float, default=0.1)   # 12.12: запись на 0.1× (без подлагиваний)
 a = ap.parse_args()
 v, au = a.base + "_v.webm", a.base + "_a.webm"
 os.makedirs(a.out, exist_ok=True)

@@ -28,12 +28,18 @@ window.__recMem = async (t0, t1, rate, audio, name) => {
   const rec = new MediaRecorder(new MediaStream(tr), { mimeType: mt, videoBitsPerSecond: 8e6, audioBitsPerSecond: 192e3 });
   const ch = []; rec.ondataavailable = e => { if (e.data.size) ch.push(e.data); }; rec.start(1000);
   await v.play(); const st = performance.now();
-  while (v.currentTime < t1 && performance.now() - st < 44000) await new Promise(r => setTimeout(r, 50));
+  const lim = ((t1 - t0) / rate + 15) * 1000;                 // без жёсткого потолка 44 с: вызов асинхронный, ждать через опрос
+  while (v.currentTime < t1 && performance.now() - st < lim) await new Promise(r => setTimeout(r, 50));
   v.pause(); rec.stop(); await new Promise(r => rec.onstop = r); v.playbackRate = 1;
   const b = new Blob(ch, { type: mt }); await __put(name, b); return [name, b.size];
 };
-// Кусок до ~10 с за вызов (0.25× → 40 с; javascript_tool ждёт до 45 с). Длиннее — несколько кусков подряд.
-window.__clipMem = async (t0, t1, id) => [await __recMem(t0, t1, 0.25, false, id + '_v.webm'),
+// ПРАВКА 12.12 (владелец: «с ютуба всё-таки подлагивает моментами»): на 0.25× скрытое окно ловило 22–29 к/с источника, а при
+// подвисаниях YouTube — дыры до 0,3–0,5 с источника (замирания). Теперь видео пишется на 0.1×: подвисание 0,3 с стены = 0,03 с
+// источника, кадров с запасом (~70 к/с источника). Кусок 10 с = ~100 с записи → вызывать без await и опрашивать:
+//   window.__last = null; __clipMem(t0, t1, id).then(r => window.__last = r)   … потом читать window.__last.
+// После сборки — pipeline/clips/judder.py <mp4>: замирания > 70 мс источника = перезаписать.
+window.CLIP_RATE = 0.1;
+window.__clipMem = async (t0, t1, id) => [await __recMem(t0, t1, window.CLIP_RATE, false, id + '_v.webm'),
                                          await __recMem(t0, t1, 1, true, id + '_a.webm')];
 window.__tar = async (files) => { const enc = new TextEncoder(); const parts = [];
   const oct = (n, len) => n.toString(8).padStart(len - 1, '0') + '\0';
