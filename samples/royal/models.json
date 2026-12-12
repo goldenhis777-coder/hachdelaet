@@ -1101,6 +1101,174 @@
     "with_timestamps_languages": null
    },
    {
+    "api_name": "nano-banana-3",
+    "model_id": "nano-banana-3",
+    "display_name": "Nano Banana 3",
+    "maker": "Google",
+    "family": null,
+    "media_type": "image",
+    "resolution": "auto",
+    "resolutions": [
+     "auto",
+     "2k",
+     "4k"
+    ],
+    "pricing_unit": "per_second",
+    "price_tenths": 20,
+    "duration_default": 0,
+    "duration_options": [],
+    "prices": [
+     {
+      "cost_usd_cents": 2,
+      "duration_sec": null,
+      "per_1k_chars": null
+     }
+    ],
+    "requires_start_image": false,
+    "start_image_supported": true,
+    "end_image_supported": false,
+    "ref_images_max": 10,
+    "ref_video_max": 0,
+    "video_source_max_sec": 0.0,
+    "video_source_min_sec": 0.0,
+    "video_edit_supported": false,
+    "count_max": 4,
+    "aspect_ratios": [
+     "landscape",
+     "portrait"
+    ],
+    "duration_flexible": false,
+    "duration_min": 0,
+    "duration_max": 0,
+    "end_image_duration_max": null,
+    "modes": [
+     "t2i",
+     "i2i"
+    ],
+    "prompt_max": 32000,
+    "voices": [],
+    "voice_default": null,
+    "languages": [],
+    "voice_settings": [],
+    "character_voices": [],
+    "unit_weight": 1,
+    "unit_seconds": null,
+    "picture_paused": false,
+    "with_timestamps_languages": null
+   },
+   {
+    "api_name": "nano-banana-3",
+    "model_id": "nano-banana-3-2k",
+    "display_name": "Nano Banana 3 2K",
+    "maker": "Google",
+    "family": null,
+    "media_type": "image",
+    "resolution": "2k",
+    "resolutions": [
+     "auto",
+     "2k",
+     "4k"
+    ],
+    "pricing_unit": "per_second",
+    "price_tenths": 40,
+    "duration_default": 0,
+    "duration_options": [],
+    "prices": [
+     {
+      "cost_usd_cents": 4,
+      "duration_sec": null,
+      "per_1k_chars": null
+     }
+    ],
+    "requires_start_image": false,
+    "start_image_supported": true,
+    "end_image_supported": false,
+    "ref_images_max": 10,
+    "ref_video_max": 0,
+    "video_source_max_sec": 0.0,
+    "video_source_min_sec": 0.0,
+    "video_edit_supported": false,
+    "count_max": 4,
+    "aspect_ratios": [
+     "landscape",
+     "portrait"
+    ],
+    "duration_flexible": false,
+    "duration_min": 0,
+    "duration_max": 0,
+    "end_image_duration_max": null,
+    "modes": [
+     "t2i",
+     "i2i"
+    ],
+    "prompt_max": 32000,
+    "voices": [],
+    "voice_default": null,
+    "languages": [],
+    "voice_settings": [],
+    "character_voices": [],
+    "unit_weight": 2,
+    "unit_seconds": null,
+    "picture_paused": false,
+    "with_timestamps_languages": null
+   },
+   {
+    "api_name": "nano-banana-3",
+    "model_id": "nano-banana-3-4k",
+    "display_name": "Nano Banana 3 4K",
+    "maker": "Google",
+    "family": null,
+    "media_type": "image",
+    "resolution": "4k",
+    "resolutions": [
+     "auto",
+     "2k",
+     "4k"
+    ],
+    "pricing_unit": "per_second",
+    "price_tenths": 60,
+    "duration_default": 0,
+    "duration_options": [],
+    "prices": [
+     {
+      "cost_usd_cents": 6,
+      "duration_sec": null,
+      "per_1k_chars": null
+     }
+    ],
+    "requires_start_image": false,
+    "start_image_supported": true,
+    "end_image_supported": false,
+    "ref_images_max": 10,
+    "ref_video_max": 0,
+    "video_source_max_sec": 0.0,
+    "video_source_min_sec": 0.0,
+    "video_edit_supported": false,
+    "count_max": 4,
+    "aspect_ratios": [
+     "landscape",
+     "portrait"
+    ],
+    "duration_flexible": false,
+    "duration_min": 0,
+    "duration_max": 0,
+    "end_image_duration_max": null,
+    "modes": [
+     "t2i",
+     "i2i"
+    ],
+    "prompt_max": 32000,
+    "voices": [],
+    "voice_default": null,
+    "languages": [],
+    "voice_settings": [],
+    "character_voices": [],
+    "unit_weight": 4,
+    "unit_seconds": null,
+    "picture_paused": false,
+    "with_timestamps_languages": null
+   },
+   {
     "api_name": "nano-banana-pro",
     "model_id": "nano-banana-pro",
     "display_name": "Nano Banana Pro",
@@ -3565,6 +3733,27 @@
     "media_type": "video",
     "duration_sec": 15,
     "resolution": "720p"
+   },
+   {
+    "model": "nano-banana-3",
+    "cost_usd_cents": 2,
+    "cost_usd": "$0.02",
+    "media_type": "image",
+    "resolution": "auto"
+   },
+   {
+    "model": "nano-banana-3",
+    "cost_usd_cents": 4,
+    "cost_usd": "$0.04",
+    "media_type": "image",
+    "resolution": "2k"
+   },
+   {
+    "model": "nano-banana-3",
+    "cost_usd_cents": 6,
+    "cost_usd": "$0.06",
+    "media_type": "image",
+    "resolution": "4k"
    },
    {
     "model": "nano-banana-pro",
