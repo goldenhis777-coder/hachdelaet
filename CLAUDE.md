@@ -13,6 +13,7 @@ First-time setup: `docs/SETUP.md`.
 - «Дядя Ваня» (вертикальные рилс 9:16 о крипте, ведущий Дядя Ваня) → `docs/channels/vanya.md` (с 01.12.2026). Решения из чата Дяди Вани в паспорт Седого не пишем.
 - «Трейд Воркер» (long 16:9 о крипте, ведущий — владелец в HeyGen, графики — его запись TradingView; стиль из COIN 22 + «Ленивый инвестор») → `docs/channels/tradeworker.md` (с 09.12.2026). Решения из этого чата в другие паспорта не пишем.
 - `docs/channel.md` is the older Shorts channel's file; a new channel gets a new `docs/channels/<name>.md`.
+- НОВЫЙ КАНАЛ: сначала прочитай `docs/channels/_shablon_kanala.md` — механика, агенты (`.claude/agents/`) и правила, отлаженные на «Рынках» (12.12.2026); переносить только то, что владелец подтвердит.
 
 ## Keep the repo in sync with the chat (owner's standing rule)
 - Whenever something is changed, decided or approved in the chat (characters, formats, style, rules, voice, scripts, code), update the matching file in the repo in the same turn — the channel passport `docs/channels/<channel>.md`, the code (e.g. `bobr/`), or this file — without waiting to be asked.
