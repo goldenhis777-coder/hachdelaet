@@ -6,7 +6,7 @@ import sys, json, subprocess, argparse
 import numpy as np
 
 ap = argparse.ArgumentParser(); ap.add_argument("inp"); ap.add_argument("out")
-ap.add_argument("--db", type=float, default=18); ap.add_argument("--report"); ap.add_argument("--minlen", type=float, default=0.15)
+ap.add_argument("--db", type=float, default=18); ap.add_argument("--lp", type=float, default=0); ap.add_argument("--report"); ap.add_argument("--minlen", type=float, default=0.15)
 A = ap.parse_args(); SR = 44100
 raw = subprocess.run(["ffmpeg", "-v", "error", "-i", A.inp, "-f", "f32le", "-acodec", "pcm_f32le", "-ac", "1", "-ar", str(SR), "-"], capture_output=True).stdout
 x = np.frombuffer(raw, np.float32).copy()
@@ -41,6 +41,11 @@ for a, b, _ in runs:
     g[i0:i1] = np.minimum(g[i0:i1], k)
     g[max(0, i0 - fd):i0] = np.minimum(g[max(0, i0 - fd):i0], np.linspace(1, k, i0 - max(0, i0 - fd)))
     g[i1:i1 + fd] = np.minimum(g[i1:i1 + fd], np.linspace(k, 1, len(g[i1:i1 + fd])))
+if A.lp:   # вдох не глушим, а смягчаем: верх срезается (шипящая «задышка» → мягкий естественный вдох)
+    lp = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af", f"lowpass=f={A.lp}:poles=2,lowpass=f={A.lp}",
+                                        "-f", "f32le", "-"], input=x.tobytes(), capture_output=True).stdout, np.float32)[:len(x)]
+    m = (1 - g) / (1 - k)                                  # 0 вне вдоха, 1 внутри (с плавными краями)
+    x = x * (1 - m) + lp * m
 y = x * g
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-c:a", "pcm_s16le", A.out], input=y.tobytes(), check=True)
 print(f"вдохов приглушено: {len(runs)}, всего {sum(b - a for a, b, _ in runs):.1f} с")
