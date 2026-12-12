@@ -1,0 +1,14 @@
+{
+ "src": "samples/stt/n01_fix/line25.mp3",
+ "engine": "eleven/scribe_v2",
+ "language": "rus",
+ "duration": 3.54,
+ "text": "А теперь самое интересное: а что они вообще нашли?",
+ "segments": [
+  {
+   "start": 0.0,
+   "end": 3.54,
+   "text": "А теперь самое интересное: а что они вообще нашли?"
+  }
+ ]
+}
