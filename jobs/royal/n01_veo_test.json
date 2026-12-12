@@ -1,0 +1,106 @@
+{
+ "out_dir": "samples/royal/n01_veo_test",
+ "concurrency": 3,
+ "why": "владелец 12.12: HeyGen «сильно палится» — проба Veo 3.1 (живая съёмка) на начале №1, голос потом через Voice Changer в клон владельца",
+ "steps": [
+  {
+   "id": "h1",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Locked-off camera on a tripod, medium shot, real YouTube studio footage, natural skin texture, slight camera sensor noise. The young man in the image sits at the desk and talks directly to the camera in Russian, like a relaxed, confident finance YouTuber talking to friends. He starts speaking immediately, at a natural lively pace, clearly articulating every word. He says in Russian: \"Это Илон Маск, третье декабря. Успокоил, называется.\" While speaking: a slight ironic smile and a small shrug; natural blinks, natural micro head movements, breathing. After he finishes he stays silent with his mouth closed, looking at the camera. Keep exactly the same face, hair, hoodie with its print, desk, lighting and background shelves as in the image. No camera movement, no zoom. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/max_clean/c1_knigi.jpg"
+   }
+  },
+  {
+   "id": "h2",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Locked-off camera on a tripod, medium shot, real YouTube studio footage, natural skin texture, slight camera sensor noise. The young man in the image sits at the desk and talks directly to the camera in Russian, like a relaxed, confident finance YouTuber talking to friends. He starts speaking immediately, at a natural lively pace, clearly articulating every word. He says in Russian: \"В чатах одна фраза на всех: всё, идём на ноль.\" While speaking: a short skeptical head tilt; natural blinks, natural micro head movements, breathing. After he finishes he stays silent with his mouth closed, looking at the camera. Keep exactly the same face, hair, hoodie with its print, desk, lighting and background shelves as in the image. No camera movement, no zoom. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/max_clean/c1_knigi.jpg"
+   }
+  },
+  {
+   "id": "h3",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Locked-off camera on a tripod, medium shot, real YouTube studio footage, natural skin texture, slight camera sensor noise. The young man in the image sits at the desk and talks directly to the camera in Russian, like a relaxed, confident finance YouTuber talking to friends. He starts speaking immediately, at a natural lively pace, clearly articulating every word. He says in Russian: \"Так кто взломал биткоин? Одно скажу сразу, чтобы никто не побежал продавать.\" While speaking: leans forward slightly, one calm open-hand gesture; natural blinks, natural micro head movements, breathing. After he finishes he stays silent with his mouth closed, looking at the camera. Keep exactly the same face, hair, hoodie with its print, desk, lighting and background shelves as in the image. No camera movement, no zoom. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/max_clean/c1_knigi.jpg"
+   }
+  },
+  {
+   "id": "h4",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Locked-off camera on a tripod, medium shot, real YouTube studio footage, natural skin texture, slight camera sensor noise. The young man in the image sits at the desk and talks directly to the camera in Russian, like a relaxed, confident finance YouTuber talking to friends. He starts speaking immediately, at a natural lively pace, clearly articulating every word. He says in Russian: \"Шифры биткоина никто не взламывал. В том самом заявлении про нейросети слова «биткоин» нет вообще.\" While speaking: shakes his head slightly on 'никто', calm and sure; natural blinks, natural micro head movements, breathing. After he finishes he stays silent with his mouth closed, looking at the camera. Keep exactly the same face, hair, hoodie with its print, desk, lighting and background shelves as in the image. No camera movement, no zoom. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/max_clean/c1_knigi.jpg"
+   }
+  },
+  {
+   "id": "h5",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Locked-off camera on a tripod, medium shot, real YouTube studio footage, natural skin texture, slight camera sensor noise. The young man in the image sits at the desk and talks directly to the camera in Russian, like a relaxed, confident finance YouTuber talking to friends. He starts speaking immediately, at a natural lively pace, clearly articulating every word. He says in Russian: \"А вот кто тогда всё это устроил и кто на этом заработал — расскажу в конце.\" While speaking: raises one finger briefly, slight conspiratorial smile; natural blinks, natural micro head movements, breathing. After he finishes he stays silent with his mouth closed, looking at the camera. Keep exactly the same face, hair, hoodie with its print, desk, lighting and background shelves as in the image. No camera movement, no zoom. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/max_clean/c1_knigi.jpg"
+   }
+  },
+  {
+   "id": "h6",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Locked-off camera on a tripod, medium shot, real YouTube studio footage, natural skin texture, slight camera sensor noise. The young man in the image sits at the desk and talks directly to the camera in Russian, like a relaxed, confident finance YouTuber talking to friends. He starts speaking immediately, at a natural lively pace, clearly articulating every word. He says in Russian: \"Ответ, предупреждаю, так себе.\" While speaking: a dry half-smile; natural blinks, natural micro head movements, breathing. After he finishes he stays silent with his mouth closed, looking at the camera. Keep exactly the same face, hair, hoodie with its print, desk, lighting and background shelves as in the image. No camera movement, no zoom. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/max_clean/c1_knigi.jpg"
+   }
+  },
+  {
+   "id": "h7",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Locked-off camera on a tripod, medium shot, real YouTube studio footage, natural skin texture, slight camera sensor noise. The young man in the image sits at the desk and talks directly to the camera in Russian, like a relaxed, confident finance YouTuber talking to friends. He starts speaking immediately, at a natural lively pace, clearly articulating every word. He says in Russian: \"Привет, друзья, это Макс Рублёв, трезвый инвестор.\" While speaking: friendly smile, small nod; natural blinks, natural micro head movements, breathing. After he finishes he stays silent with his mouth closed, looking at the camera. Keep exactly the same face, hair, hoodie with its print, desk, lighting and background shelves as in the image. No camera movement, no zoom. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/max_clean/c1_knigi.jpg"
+   }
+  },
+  {
+   "id": "h8",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Locked-off camera on a tripod, medium shot, real YouTube studio footage, natural skin texture, slight camera sensor noise. The young man in the image sits at the desk and talks directly to the camera in Russian, like a relaxed, confident finance YouTuber talking to friends. He starts speaking immediately, at a natural lively pace, clearly articulating every word. He says in Russian: \"Если ты здесь впервые — подпишись.\" While speaking: points briefly toward the camera with one hand; natural blinks, natural micro head movements, breathing. After he finishes he stays silent with his mouth closed, looking at the camera. Keep exactly the same face, hair, hoodie with its print, desk, lighting and background shelves as in the image. No camera movement, no zoom. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/max_clean/c1_knigi.jpg"
+   }
+  },
+  {
+   "id": "h9",
+   "model": "veo-3.1",
+   "input": {
+    "prompt": "Locked-off camera on a tripod, medium shot, real YouTube studio footage, natural skin texture, slight camera sensor noise. The young man in the image sits at the desk and talks directly to the camera in Russian, like a relaxed, confident finance YouTuber talking to friends. He starts speaking immediately, at a natural lively pace, clearly articulating every word. He says in Russian: \"На таких неделях тут без паники, только факты и немного здравого смысла. Поехали.\" While speaking: relaxed, claps hands together once at 'Поехали'; natural blinks, natural micro head movements, breathing. After he finishes he stays silent with his mouth closed, looking at the camera. Keep exactly the same face, hair, hoodie with its print, desk, lighting and background shelves as in the image. No camera movement, no zoom. Audio: only his voice, clean studio sound, no music, no other sounds. No subtitles, no captions, no on-screen text.",
+    "aspect_ratio": "landscape",
+    "resolution": "1080p",
+    "duration_sec": 8,
+    "start_image_file": "samples/royal/max_clean/c1_knigi.jpg"
+   }
+  }
+ ]
+}
