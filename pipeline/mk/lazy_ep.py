@@ -153,6 +153,31 @@ class Host:
 ZW, ZC = 1.0, 1.17                                     # общий / крупный план (крупный ≤ ~118 % — паспорт)
 
 
+# ---------------- «как с камеры» для ведущего (проба 12.12): зерно, дыхание штатива, мягче резкость; контраст/цвет не трогаем ----------------
+CAM = os.environ.get("CAM_LOOK") == "1"
+_rng = np.random.default_rng(7)
+_shake = None
+
+
+def _shake_path(n=60 * FPS * 20):
+    """Плавный «штатив дышит»: сумма медленных синусов со случайными фазами (сдвиг ±2 px, поворот ±0.07°)."""
+    t = np.arange(n) / FPS; r = np.random.default_rng(11)
+    f = lambda amp, fr: sum(amp * a * np.sin(2 * np.pi * (fr * m) * t + ph) for a, m, ph in zip(r.uniform(.4, 1, 3), (1, 1.7, 2.9), r.uniform(0, 6.3, 3))) / 2
+    return f(2.0, 0.23), f(1.6, 0.19), f(0.07, 0.15)
+
+
+def camera_look(frame, t_global):
+    global _shake
+    if _shake is None: _shake = _shake_path()
+    k = int(t_global * FPS) % len(_shake[0]); dx, dy, rot = _shake[0][k], _shake[1][k], _shake[2][k]
+    M = cv2.getRotationMatrix2D((W / 2, H / 2), rot, 1.012); M[0, 2] += dx; M[1, 2] += dy
+    f = cv2.warpAffine(frame, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+    f = cv2.addWeighted(f, 0.65, cv2.GaussianBlur(f, (0, 0), 0.9), 0.35, 0)          # чуть мягче «цифровая» резкость
+    g = np.empty((H // 2, W // 2), np.int16); cv2.randn(g, 0, 5)                       # зерно (комками, по яркости)
+    g = cv2.resize(g, (W, H), interpolation=cv2.INTER_LINEAR)
+    return np.clip(f.astype(np.int16) + g[..., None], 0, 255).astype(np.uint8)
+
+
 def host_plan(frame, plan, t, dur):
     z = (ZW if plan == "w" else ZC) * (1 + 0.012 * t / max(dur, 1))
     return X.zoom(frame, z, cx=0.5, cy=0.38)
@@ -185,6 +210,7 @@ def r_host(p, res, host, plan, still):
         vt = p["v0"] + j / FPS
         while seg + 1 < len(bounds) - 1 and vt >= bounds[seg + 1]: seg += 1; pl = plan.next()
         f = host_plan(fr, pl, vt - bounds[seg], bounds[seg + 1] - bounds[seg])
+        if CAM: f = camera_look(f, vt)
         if still: f = X.zoom(f, 1 + 0.02 * j / max(n, 1))
         if bw: g = cv2.cvtColor(f, cv2.COLOR_RGB2GRAY); f = np.dstack([g, g, g])
         if side is not None: f = X.pop(f, side, j / FPS, cx=W * 0.22, cy=H * 0.58, z1=0.0)
