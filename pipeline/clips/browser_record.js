@@ -26,19 +26,25 @@ window.__recMem = async (t0, t1, rate, audio, name) => {
   const ms = v.captureStream(); const tr = audio ? ms.getAudioTracks() : ms.getVideoTracks();
   const mt = audio ? 'audio/webm;codecs=opus' : 'video/webm;codecs=vp9';
   const rec = new MediaRecorder(new MediaStream(tr), { mimeType: mt, videoBitsPerSecond: 8e6, audioBitsPerSecond: 192e3 });
-  const ch = []; rec.ondataavailable = e => { if (e.data.size) ch.push(e.data); }; rec.start(1000);
+  const ch = []; rec.ondataavailable = e => { if (e.data.size) ch.push(e.data); };
+  // журнал кадров (12.12): wall-время от старта записи → mediaTime; assemble.py расставляет кадры по нему (подвисания браузера не дают лагов)
+  const log = []; let done = false; const st0 = performance.now();
+  const cb = (now, md) => { log.push([+(now - st0).toFixed(2), +md.mediaTime.toFixed(4), md.presentedFrames]); if (!done) v.requestVideoFrameCallback(cb); };
+  rec.start(1000); if (!audio) v.requestVideoFrameCallback(cb);
   await v.play(); const st = performance.now();
   const lim = ((t1 - t0) / rate + 15) * 1000;                 // без жёсткого потолка 44 с: вызов асинхронный, ждать через опрос
   while (v.currentTime < t1 && performance.now() - st < lim) await new Promise(r => setTimeout(r, 50));
-  v.pause(); rec.stop(); await new Promise(r => rec.onstop = r); v.playbackRate = 1;
-  const b = new Blob(ch, { type: mt }); await __put(name, b); return [name, b.size];
+  done = true; v.pause(); rec.stop(); await new Promise(r => rec.onstop = r); v.playbackRate = 1;
+  const b = new Blob(ch, { type: mt }); await __put(name, b);
+  if (!audio) await __put(name.replace('.webm', '.json'), new Blob([JSON.stringify({ t0, t1, rate, log })], { type: 'application/json' }));
+  return [name, b.size, log.length];
 };
-// ПРАВКА 12.12 (владелец: «с ютуба всё-таки подлагивает моментами»): на 0.25× скрытое окно ловило 22–29 к/с источника, а при
-// подвисаниях YouTube — дыры до 0,3–0,5 с источника (замирания). Теперь видео пишется на 0.1×: подвисание 0,3 с стены = 0,03 с
-// источника, кадров с запасом (~70 к/с источника). Кусок 10 с = ~100 с записи → вызывать без await и опрашивать:
+// ПРАВКА 12.12 (владелец: «с ютуба подлагивает… но чтоб времени занимало мало, как раньше»): пишем на 0.25× + журнал кадров
+// (_v.json) → assemble.py ставит каждый кадр на его время в источнике (подвисания браузера не превращаются в рывки), затем
+// judder.py; только если в куске остались замирания (браузер потерял кадры) — перезапись этого куска на 0.1×. Вызов — без await:
 //   window.__last = null; __clipMem(t0, t1, id).then(r => window.__last = r)   … потом читать window.__last.
 // После сборки — pipeline/clips/judder.py <mp4>: замирания > 70 мс источника = перезаписать.
-window.CLIP_RATE = 0.1;
+window.CLIP_RATE = 0.25;   // быстро, как раньше; если judder.py найдёт замирания — перезаписать этот кусок с CLIP_RATE = 0.1
 window.__clipMem = async (t0, t1, id) => [await __recMem(t0, t1, window.CLIP_RATE, false, id + '_v.webm'),
                                          await __recMem(t0, t1, 1, true, id + '_a.webm')];
 window.__tar = async (files) => { const enc = new TextEncoder(); const parts = [];
