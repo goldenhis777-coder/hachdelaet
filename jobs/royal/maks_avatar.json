@@ -1,0 +1,42 @@
+{
+ "out_dir": "samples/royal/maks_avatar",
+ "concurrency": 2,
+ "steps": [
+  {
+   "id": "maks_ava_1",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/markets_host/maks_host.jpg"
+    ],
+    "prompt": "Studio head-and-shoulders portrait of the SAME young man as in the reference photo (identical face, hair, skin, eyebrows, eyes — keep his identity exactly), looking straight into the camera with a calm, confident look, mouth closed. He wears the same black hoodie (the print may be cropped out of frame, no text visible). Black-and-white (grayscale) high-contrast photo of the man ONLY, cut out cleanly on a perfectly flat solid pure magenta (#FF00FF) background, no desk, no room, no props, no shadow on the background. Centered, head and shoulders filling the middle third of the frame, top of the head at about 10% from the top edge, shoulders reaching the bottom edge. Crisp sharp edges around hair and shoulders, high detail, photorealistic, no text, no logo, no watermark."
+   }
+  },
+  {
+   "id": "maks_ava_2",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/markets_host/maks_host.jpg"
+    ],
+    "prompt": "Studio head-and-shoulders portrait of the SAME young man as in the reference photo (identical face, hair, skin, eyebrows, eyes — keep his identity exactly), looking straight into the camera with a slight confident half-smile, mouth closed. He wears the same black hoodie (the print may be cropped out of frame, no text visible). Black-and-white (grayscale) high-contrast photo of the man ONLY, cut out cleanly on a perfectly flat solid pure magenta (#FF00FF) background, no desk, no room, no props, no shadow on the background. Centered, head and shoulders filling the middle third of the frame, top of the head at about 10% from the top edge, shoulders reaching the bottom edge. Crisp sharp edges around hair and shoulders, high detail, photorealistic, no text, no logo, no watermark."
+   }
+  },
+  {
+   "id": "maks_ava_3",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/images/markets_host/maks_host.jpg"
+    ],
+    "prompt": "Studio head-and-shoulders portrait of the SAME young man as in the reference photo (identical face, hair, skin, eyebrows, eyes — keep his identity exactly), head turned very slightly (about 10 degrees) to the side, eyes looking into the camera, calm serious look, mouth closed. He wears the same black hoodie (the print may be cropped out of frame, no text visible). Black-and-white (grayscale) high-contrast photo of the man ONLY, cut out cleanly on a perfectly flat solid pure magenta (#FF00FF) background, no desk, no room, no props, no shadow on the background. Centered, head and shoulders filling the middle third of the frame, top of the head at about 10% from the top edge, shoulders reaching the bottom edge. Crisp sharp edges around hair and shoulders, high detail, photorealistic, no text, no logo, no watermark."
+   }
+  }
+ ]
+}
