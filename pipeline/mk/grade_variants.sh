@@ -1,0 +1,6 @@
+V0="null"
+V1="curves=all='0/0 0.25/0.21 0.5/0.5 0.75/0.79 1/1',eq=saturation=1.05"
+V2="curves=all='0/0.03 0.25/0.24 0.5/0.5 0.75/0.77 1/0.97',colorbalance=rh=0.04:gh=0.01:bh=-0.04:rm=0.02:bm=-0.02,eq=saturation=0.92"
+V3="curves=all='0/0 0.25/0.2 0.5/0.5 0.8/0.84 1/1',colorbalance=rs=-0.05:bs=0.06:rh=0.06:bh=-0.05,eq=saturation=1.05"
+V4="curves=all='0/0 0.3/0.26 0.5/0.52 0.8/0.86 1/1',eq=saturation=1.15:brightness=0.01,unsharp=5:5:0.6"
+V5="lut3d=obrazec_30.cube:interp=tetrahedral"
