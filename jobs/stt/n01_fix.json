@@ -1,0 +1,18 @@
+{
+ "engine": "eleven",
+ "lang": "ru",
+ "files": [
+  {
+   "in": "samples/stt/n01_fix/line25.mp3",
+   "out": "samples/stt/n01_fix/line25"
+  },
+  {
+   "in": "samples/stt/n01_fix/line26.mp3",
+   "out": "samples/stt/n01_fix/line26"
+  },
+  {
+   "in": "samples/stt/n01_fix/line27.mp3",
+   "out": "samples/stt/n01_fix/line27"
+  }
+ ]
+}
