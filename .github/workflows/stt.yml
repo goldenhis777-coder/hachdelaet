@@ -1,5 +1,5 @@
 name: stt
-# Расшифровка речи открытой моделью faster-whisper (без ключей): jobs/stt/*.json → <out>.txt / <out>.json в репозитории.
+# Расшифровка речи: faster-whisper (без ключей) или ElevenLabs Scribe (job "engine": "eleven"): jobs/stt/*.json → <out>.txt / <out>.json в репозитории.
 # Для разбора роликов-образцов (сценарий, темп). Готовые результаты пропускаются (force: true — пересчитать).
 on:
   push:
@@ -22,6 +22,7 @@ jobs:
           which ffmpeg || (sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y ffmpeg >/dev/null)
           python3 -m pip install -q faster-whisper numpy
       - name: Transcribe
+        env: { ELEVENLABS_API_KEY: "${{ secrets.ELEVENLABS_API_KEY }}" }
         run: python3 pipeline/stt.py jobs/stt/*.json
       - name: Commit
         run: |
