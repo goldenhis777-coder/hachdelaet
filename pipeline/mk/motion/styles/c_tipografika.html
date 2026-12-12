@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>C — Кинетическая типографика</title>
+<link rel="stylesheet" href="../lib/base.css">
+<script src="../lib/motion.js"></script>
+<style>
+  #stage { background: radial-gradient(ellipse 90% 80% at 30% 35%, #17181c 0%, #0d0d10 60%, #08080a 100%); }
+</style>
+</head><body>
+<div id="stage">
+  <svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+      <filter id="dof" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="5"/></filter>
+      <filter id="glowB" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="40"/></filter>
+      <symbol id="lk" viewBox="-25 -30 50 60" overflow="visible">
+        <path d="M-12,-4 V-12 A12,12 0 0 1 12,-12 V-4" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+        <rect x="-19" y="-5" width="38" height="30" rx="6" fill="currentColor"/>
+      </symbol>
+      <symbol id="lkOpen" viewBox="-25 -30 50 60" overflow="visible">
+        <path d="M-12,-4 V-14 A12,12 0 0 1 12,-14 V-10" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" transform="translate(-14,-8) rotate(-18)"/>
+        <rect x="-19" y="-5" width="38" height="30" rx="6" fill="currentColor"/>
+      </symbol>
+    </defs>
+    <g id="world"></g>
+    <g id="hud"></g>
+  </svg>
+  <div id="grain"></div><div id="vignette"></div>
+</div>
+<script>
+const OR = '#FF8A1F', RED = '#FF3B30', WH = '#F4F1EC', GR = '#8E929C';
+const NOM = [6.0, 1.8, 6.2, 1.6, 3.4, 3.0];
+let T, world, hud, cam;
+const S = {}; const lines = [];
+const X0 = 120;
+
+/** строка: появляется из-под маски (буквы с задержкой), уходит вверх под маску */
+function line(parent, str, { x = X0, y, size = 150, weight = 900, family = 'Mont', fill = WH, ls = 0, tIn, tOut = 1e9, stag = .028, anchor = 'start', dur = .8, outline = false }) {
+  const g = M.el('g', {}, parent);
+  const L = M.letters(g, str, { x, y, size, weight, family, fill: outline ? 'none' : fill, anchor, ls,
+    extra: outline ? { stroke: fill, 'stroke-width': Math.max(2, size / 45) } : {} });
+  const id = 'm' + Math.random().toString(36).slice(2);
+  const cp = M.el('clipPath', { id }, g); M.el('rect', { x: L.x0 - 60, y: y - size * 1.0, width: L.width + 120, height: size * 1.28 }, cp);
+  L.g.setAttribute('clip-path', `url(#${id})`);
+  const o = { g, L, y, size, tIn, tOut, stag, dur };
+  lines.push(o); return o;
+}
+function renderLines(t) {
+  for (const o of lines) {
+    const n = o.L.chars.length;
+    o.L.chars.forEach((c, k) => {
+      const u = M.p(t, o.tIn + k * o.stag, o.dur, 'outExpo');
+      const v = M.p(t, o.tOut + (n - k) * o.stag * .4, .45, 'inExpo');
+      c.el.setAttribute('y', M.f1(o.y + o.size * 1.05 * (1 - u) - o.size * 1.1 * v));
+    });
+    o.g.style.visibility = (t < o.tIn - .05 || t > o.tOut + .5 + n * o.stag) ? 'hidden' : 'visible';
+  }
+}
+
+const SCENE = {
+  keys(B) { return { k1: T(0, 4.6), k2: T(1, 1.4), k3: B[2] + .86 * (B[3] - B[2]), k4: T(3, 1.2), k5: B[4] + .72 * (B[5] - B[4]), k6: T(5, 2.2) }; },
+  init(B) {
+    T = M.beatClock(B, NOM);
+    world = document.getElementById('world'); hud = document.getElementById('hud');
+    buildGrid(B);
+    build1(B); build2(B); build3(B); build4(B); build5(B); build6(B);
+  },
+  render(t, B) {
+    renderGrid(t, B);
+    renderLines(t);
+    render1(t, B); render2(t, B); render5(t, B); render6(t, B);
+    // общий микродрейф кадра + толчок при ударах
+    const kick = S.kicks.reduce((a, k) => a + (t > k ? Math.exp(-(t - k) * 9) * Math.sin((t - k) * 70) : 0), 0);
+    const sc = 1 + .012 * Math.sin(t * .35) + .01 * ((t % 30) / 30);
+    hud.setAttribute('transform', `translate(960,540) scale(${sc.toFixed(4)}) translate(-960,-540) translate(${M.f1(kick * 7 + M.noise(t * .4, 2) * 3)},${M.f1(-kick * 4 + M.noise(t * .4, 9) * 3)})`);
+  }
+};
+
+// ===== бит 1 =====
+function build1(B) {
+  const t0 = T(0, 0), tOut = B[1] - .25;
+  line(hud, 'ПОСТКВАНТОВАЯ ЗАЩИТА · НА ПАЛЬЦАХ', { y: 250, size: 46, family: 'Inter', weight: 700, fill: OR, ls: 6, tIn: t0 + .1, tOut, stag: .012 });
+  const nw = line(hud, 'НОВЫЕ', { y: 450, size: 176, tIn: t0 + .45, tOut });
+  line(hud, 'ШИФРЫ', { x: X0 + nw.L.width + 55, y: 450, size: 176, fill: OR, tIn: t0 + .7, tOut });
+  const np = line(hud, 'НЕ ПО', { y: 650, size: 150, tIn: T(0, 2.6), tOut });
+  // «ЗУБАМ» — раскалывается
+  const g = S.z = M.el('g', {}, hud);
+  const x = X0 + np.L.width + 72, y = 650, size = 150;
+  const meas = M.txt(g, 'ЗУБАМ', { x, y, style: `font-family:Mont;font-weight:900;font-size:${size}px` });
+  const bb = meas.getBBox(); g.removeChild(meas);
+  S.zbb = bb;
+  const cx = bb.x + bb.width * .52, top = y - size * .78, bot = y + 6;
+  const crack = [[cx - 30, top - 10], [cx + 6, top + 30], [cx - 22, top + 58], [cx + 14, top + 90], [cx - 8, bot + 10]];
+  const cl = crack.map(p => p.join(',')).join(' ');
+  const mk = (pts, id) => { const cp = M.el('clipPath', { id }, g); M.el('polygon', { points: pts }, cp); };
+  mk(`${bb.x - 40},${top - 40} ${cl} ${bb.x - 40},${bot + 40}`, 'zl');
+  mk(`${bb.x + bb.width + 40},${top - 40} ${crack.slice().reverse().map(p => p.join(',')).join(' ')} ${bb.x + bb.width + 40},${bot + 40}`.replace(/(\S+) (\S+)$/, '$1 $2'), 'zr');
+  // правая часть: от верхней точки трещины вправо, вниз и обратно по трещине
+  g.querySelector('#zr').innerHTML = '';
+  M.el('polygon', { points: `${crack[0].join(',')} ${bb.x + bb.width + 40},${top - 40} ${bb.x + bb.width + 40},${bot + 40} ${crack.slice().reverse().map(p => p.join(',')).join(' ')}` }, g.querySelector('#zr'));
+  const mclip = 'zm' + Math.random().toString(36).slice(2);
+  const cp = M.el('clipPath', { id: mclip }, g); M.el('rect', { x: bb.x - 80, y: y - size, width: bb.width + 160, height: size * 1.3 }, cp);
+  const inner = M.el('g', { 'clip-path': `url(#${mclip})` }, g);
+  S.zIn = inner;
+  S.zl = M.el('g', { 'clip-path': 'url(#zl)' }, inner); S.zr = M.el('g', { 'clip-path': 'url(#zr)' }, inner);
+  [S.zl, S.zr].forEach(h => M.txt(h, 'ЗУБАМ', { x, y, fill: WH, style: `font-family:Mont;font-weight:900;font-size:${size}px` }));
+  [S.zl, S.zr].forEach(h => M.el('polyline', { points: cl, fill: 'none', stroke: OR, 'stroke-width': 9, 'stroke-linejoin': 'miter', class: 'edge' }, h));
+  S.edges = g.querySelectorAll('.edge');
+  S.crack = M.el('polyline', { points: cl, fill: 'none', stroke: '#FFD2A8', 'stroke-width': 5, 'stroke-linejoin': 'miter' }, g);
+  S.crackGlow = M.el('polyline', { points: cl, fill: 'none', stroke: OR, 'stroke-width': 18, filter: 'url(#glow)', opacity: 0 }, g);
+  S.shards = [];
+  const r = M.rng(8);
+  for (let k = 0; k < 9; k++) {
+    const p = crack[1 + Math.floor(r() * 3)], s = 6 + r() * 10;
+    const e = M.el('polygon', { points: `0,${-s} ${s * .8},${s * .6} ${-s * .7},${s * .5}`, fill: k % 3 ? WH : OR }, g);
+    S.shards.push({ e, x: p[0], y: p[1], a: -Math.PI / 2 + (r() - .5) * 2.6, v: 300 + r() * 380, rot: (r() - .5) * 1200 });
+  }
+  S.tHit = T(0, 3.25); S.kicks = [S.tHit];
+  S.z.tIn = T(0, 2.75); S.z.tOut = tOut;
+  line(hud, 'даже будущим квантовым компьютерам', { y: 790, size: 60, family: 'Inter', weight: 500, fill: GR, tIn: T(0, 3.9), tOut, stag: .01 });
+}
+function render1(t, B) {
+  const u = M.p(t, S.z.tIn, .8, 'outExpo'), v = M.p(t, S.z.tOut, .45, 'inExpo');
+  S.zIn.setAttribute('transform', `translate(0,${M.f1(150 * 1.05 * (1 - u) - 165 * v)})`);
+  S.z.style.visibility = t < S.z.tIn - .05 || t > S.z.tOut + .6 ? 'hidden' : 'visible';
+  const h = M.p(t, S.tHit, .35, 'outBack'), drift = Math.max(0, t - S.tHit) * 2;
+  const cx = S.zbb.x + S.zbb.width / 2, cy = S.zbb.y + S.zbb.height / 2;
+  S.zl.setAttribute('transform', `translate(${M.f1(-22 * h - drift)},${M.f1(9 * h + drift * .6)}) rotate(${M.f1(-4.5 * h)} ${cx} ${cy})`);
+  S.zr.setAttribute('transform', `translate(${M.f1(24 * h + drift)},${M.f1(-8 * h - drift * .3)}) rotate(${M.f1(4 * h)} ${cx} ${cy})`);
+  S.edges.forEach(e => M.op(e, t > S.tHit ? 1 : 0));
+  M.draw(S.crack, M.p(t, S.tHit - .05, .14, 'outCubic')); M.op(S.crack, (1 - M.p(t, S.tHit + .25, .4)) * (1 - v));
+  M.op(S.crackGlow, (.35 + .6 * Math.exp(-Math.max(0, t - S.tHit) * 2.2)) * (t > S.tHit ? 1 : 0) * (1 - v));
+  for (const s of S.shards) {
+    const tt = t - S.tHit;
+    if (tt < 0 || tt > 1.4) { M.op(s.e, 0); continue; }
+    M.tf(s.e, `translate(${M.f1(s.x + Math.cos(s.a) * s.v * tt)},${M.f1(s.y + Math.sin(s.a) * s.v * tt + 900 * tt * tt)}) rotate(${M.f1(s.rot * tt)})`);
+    M.op(s.e, 1 - M.clamp(tt / 1.2));
+  }
+}
+
+// ===== бит 2 =====
+function build2(B) {
+  const t0 = B[1], tOut = B[2] - .2;
+  line(hud, 'NIST · 2024', { y: 300, size: 46, family: 'Inter', weight: 700, fill: OR, ls: 6, tIn: t0 + .1, tOut, stag: .015 });
+  line(hud, 'СТАНДАРТЫ', { y: 520, size: 190, tIn: t0 + .15, tOut, stag: .022 });
+  line(hud, 'УЖЕ ЕСТЬ', { y: 740, size: 190, fill: OR, tIn: t0 + .35, tOut, stag: .022 });
+  S.chk = M.el('path', { d: 'M1290,640 L1390,735 L1590,520', fill: 'none', stroke: WH, 'stroke-width': 34, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, hud);
+  S.t2 = [t0 + .55, tOut];
+}
+function render2(t, B) {
+  M.draw(S.chk, M.p(t, S.t2[0], .45, 'inOutCubic')); M.op(S.chk, 1 - M.p(t, S.t2[1], .25));
+}
+
+// ===== бит 3–5: сетка замков («все квартиры»), волна смены замков, забытая дверь =====
+const GC = 26, GR_ = 4, GS = 66, GX = 135, GY = 700;
+function buildGrid(B) {
+  S.grid = M.el('g', {}, world);
+  S.locks = [];
+  const r = M.rng(3);
+  S.forgot = { c: 19, r: 2 };
+  for (let rr = 0; rr < GR_; rr++) for (let c = 0; c < GC; c++) {
+    const x = GX + c * GS, y = GY + rr * GS;
+    const g = M.el('g', { transform: `translate(${x},${y})` }, S.grid);
+    const old = M.el('use', { href: '#lk', x: -22, y: -26, width: 44, height: 52, style: 'color:#3a3d45' }, g);
+    const nw = M.el('use', { href: '#lk', x: -22, y: -26, width: 44, height: 52, style: `color:${OR}` }, g);
+    const isF = c === S.forgot.c && rr === S.forgot.r;
+    S.locks.push({ g, old, nw, x, y, c, rr, isF, tIn: T(2, 2.0) + (c + rr * 2) * .018 + r() * .1, tNew: T(2, 3.6) + (c / GC) * 2.4 + r() * .3 });
+  }
+  const f = S.locks.find(l => l.isF);
+  S.fl = f;
+  S.fGlow = M.el('circle', { cx: f.x, cy: f.y, r: 40, fill: RED, filter: 'url(#glow)', opacity: 0 }, S.grid);
+  S.fOpen = M.el('use', { href: '#lkOpen', x: f.x - 22, y: f.y - 26, width: 44, height: 52, style: `color:${RED}`, opacity: 0 }, S.grid);
+  S.fgrp = M.el('g', {}, world);
+  S.fgrp.appendChild(S.fGlow); S.fgrp.appendChild(f.g); S.fgrp.appendChild(S.fOpen);
+}
+function renderGrid(t, B) {
+  // камера сетки: общий план → наезд на забытый замок (бит 5) → общий план (бит 6)
+  const f = S.fl;
+  cam = M.cam([
+    { t: 0, x: 960, y: 540, s: 1 },
+    { t: B[4] - .05, x: 960, y: 540, s: 1.0, d: 3, e: 'inOutSine' },
+    { t: B[4] + 1.0, x: f.x - 560 / 3.4, y: f.y - 100 / 3.4, s: 3.4, d: 1.0, e: 'inOutQuint' },
+    { t: B[5] + .9, x: 960, y: 540, s: 1, d: .9, e: 'inOutQuint' },
+  ], t, { drift: 3, driftS: .004 });
+  world.setAttribute('transform', cam.tf);
+  const vis = M.p(t, T(2, 1.9), .2);
+  M.op(S.grid, vis); M.op(S.fgrp, vis);
+  if (cam.s > 1.6) S.grid.setAttribute('filter', 'url(#dof)'); else S.grid.removeAttribute('filter');
+  const dimF = M.inout(t, B[4] + .5, .6, B[5] + .3, .6);
+  for (const l of S.locks) {
+    const u = M.p(t, l.tIn, .5, 'outBack');
+    const n = l.isF ? 0 : M.p(t, l.tNew, .35, 'outBack');
+    const s0 = .2 + .8 * u;
+    l.old.setAttribute('transform', `scale(${M.f1(s0 * (1 - M.clamp(n)) * 100) / 100})`); M.op(l.old, u);
+    l.nw.setAttribute('transform', `scale(${M.f1(n * 100) / 100})`);
+    M.op(l.g, l.isF ? 1 : 1 - dimF * .8);
+  }
+  // забытый замок: в бите 5 — красный, открытый, мигает
+  const al = M.p(t, B[4] + .9, .2);
+  const bl = .55 + .45 * Math.sin((t - B[4]) * 9);
+  M.op(f.g, 1 - al); M.op(S.fOpen, al * (.6 + .4 * bl));
+  M.op(S.fGlow, al * .8 * bl);
+}
+function build3(B) {
+  const t0 = B[2], tOut = B[3] - .2;
+  line(hud, 'ПРОБЛЕМА В ДРУГОМ', { y: 190, size: 46, family: 'Inter', weight: 700, fill: OR, ls: 6, tIn: t0 + .1, tOut, stag: .012 });
+  line(hud, 'ВЕСЬ ИНТЕРНЕТ', { y: 360, size: 158, tIn: T(2, 1.2), tOut, stag: .03 });
+  line(hud, '= поменять замки сразу', { y: 470, size: 64, family: 'Inter', weight: 600, fill: GR, tIn: T(2, 3.3), tOut, stag: .012 });
+  line(hud, 'ВО ВСЕХ КВАРТИРАХ', { y: 600, size: 118, fill: OR, tIn: T(2, 3.7), tOut, stag: .025 });
+}
+function build4(B) {
+  const t0 = B[3], tOut = B[4] - .15;
+  line(hud, 'ДОЛГО.', { y: 470, size: 220, tIn: t0 + .02, tOut, stag: .025, dur: .6 });
+  line(hud, 'ДОРОГО.', { x: 1800, anchor: 'end', y: 470 + 0, size: 220, fill: OR, tIn: t0 + .45, tOut, stag: .025, dur: .6 });
+  S.kicks.push(t0 + .1, t0 + .55);
+}
+function build5(B) {
+  const t0 = B[4], tOut = B[5] - .2;
+  line(hud, 'и кто-нибудь обязательно забудет про', { y: 230, size: 60, family: 'Inter', weight: 500, fill: GR, tIn: T(4, .3), tOut, stag: .008 });
+  line(hud, 'ДВЕРЬ', { y: 460, size: 210, tIn: T(4, .9), tOut, stag: .03 });
+  S.pod = line(hud, 'В ПОДВАЛ', { y: 680, size: 210, fill: RED, tIn: T(4, 1.25), tOut, stag: .03 });
+  S.t5 = [T(4, 1.25), tOut];
+}
+function render5(t, B) {
+  // «битый неон»: короткие провалы яркости
+  const tt = t - S.t5[0] - .6;
+  let f = 1;
+  const burst = (tt > 0 && tt < .35) || (tt > 1.55 && tt < 1.75);   // два коротких «сбоя» неона
+  if (burst) { const q = Math.floor(tt * 30); const r = M.rng(q + 3)(); f = r < .45 ? .2 : r < .7 ? .6 : 1; }
+  S.pod.L.chars.forEach(c => c.el.setAttribute('opacity', f));
+}
+function build6(B) {
+  const t0 = B[5];
+  line(hud, 'ПОЭТОМУ', { y: 300, size: 46, family: 'Inter', weight: 700, fill: OR, ls: 6, tIn: t0 + .05, stag: .015 });
+  line(hud, 'АНБ ТОРОПИТ', { y: 520, size: 200, tIn: t0 + .25, stag: .03 });
+  S.bar = M.el('rect', { x: X0, y: 580, height: 18, width: 0, fill: OR }, hud);
+  S.t6 = t0 + .6;
+}
+function render6(t, B) {
+  const u = M.p(t, S.t6, 2.0, 'inOutCubic');
+  S.bar.setAttribute('width', M.f1(1680 * u));
+}
+</script>
+</body></html>

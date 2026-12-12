@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>D — Техно-HUD (сеть и данные)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<script src="../lib/motion.js"></script>
+<style>
+  #stage { background: radial-gradient(ellipse 60% 70% at 66% 52%, #121a26 0%, #0a0e15 55%, #05070a 100%); }
+</style>
+</head><body>
+<div id="stage">
+  <svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="dots" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1.2" fill="#9fb3cc" opacity=".10"/></pattern>
+      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+      <filter id="glowL" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="28"/></filter>
+      <radialGradient id="atmo" cx=".5" cy=".5" r=".5">
+        <stop offset=".80" stop-color="#FF8A1F" stop-opacity="0"/><stop offset=".93" stop-color="#FF8A1F" stop-opacity=".10"/><stop offset="1" stop-color="#FF8A1F" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="globeFill" cx=".42" cy=".38" r=".62">
+        <stop offset="0" stop-color="#1b2636"/><stop offset="1" stop-color="#0a0f17"/>
+      </radialGradient>
+      <linearGradient id="hudShade" x1="0" x2="1"><stop offset="0" stop-color="#05070a" stop-opacity=".9"/><stop offset=".36" stop-color="#05070a" stop-opacity=".6"/><stop offset=".55" stop-color="#05070a" stop-opacity="0"/></linearGradient>
+    </defs>
+    <rect width="1920" height="1080" fill="url(#dots)"/>
+    <g id="world"></g>
+    <rect width="1920" height="1080" fill="url(#hudShade)"/>
+    <g id="hud"></g>
+  </svg>
+  <div id="grain"></div><div id="vignette"></div>
+</div>
+<script>
+const OR = '#FF8A1F', ORL = '#FFB066', RED = '#FF3B30', WH = '#EEF2F7', GR = '#8C9AAD', IDLE = '#5C6B80';
+const NOM = [6.0, 1.8, 6.2, 1.6, 3.4, 3.0];
+let T, world, hud, cam;
+const S = {};
+const GC = [1250, 560], GRAD = 360;          // глобус: центр и радиус (мировые координаты)
+
+// ---------- HUD-блоки (как в B) ----------
+function hudBlock(lines, tIn, tOut, { x = 120, y0 = 250 } = {}) {
+  const g = M.el('g', {}, hud); const L = [];
+  let y = y0;
+  lines.forEach((ln, i) => {
+    const st = ln.kind === 'tag' ? { fs: 44, ff: 'Inter', fw: 700, col: ln.col || OR, ls: 5, lh: 76 } :
+               ln.kind === 'h' ? { fs: ln.fs || 118, ff: 'Mont', fw: 800, col: ln.col || WH, ls: 0, lh: (ln.fs || 118) * 1.0 } :
+                                 { fs: 48, ff: 'Inter', fw: 500, col: GR, ls: 0, lh: 62 };
+    if (i && ln.kind === 's' && lines[i - 1].kind === 'h') y += 24;
+    y += i ? st.lh : 0;
+    const id = 'hc' + Math.random().toString(36).slice(2);
+    const cp = M.el('clipPath', { id }, g); M.el('rect', { x: x - 20, y: y - st.fs * 1.02, width: 1300, height: st.fs * 1.32 }, cp);
+    const cg = M.el('g', { 'clip-path': `url(#${id})` }, g);
+    const e = M.txt(cg, ln.t, { x, y, fill: st.col, style: `font-family:${st.ff};font-weight:${st.fw};font-size:${st.fs}px;letter-spacing:${st.ls}px` });
+    L.push({ e, y, fs: st.fs, d: i * .07 });
+  });
+  // тонкая «HUD»-линейка слева
+  const bar = M.el('rect', { x: x - 44, y: y0 - 40, width: 4, height: 0, fill: OR }, g);
+  return { g, L, tIn, tOut, bar, h: y - y0 + 60 };
+}
+function hudRender(b, t) {
+  for (const l of b.L) {
+    const u = M.p(t, b.tIn + l.d, .7, 'outExpo'), o = M.p(t, b.tOut + l.d * .5, .4, 'inOutCubic');
+    l.e.setAttribute('y', M.f1(l.y + l.fs * 1.1 * (1 - u) - l.fs * 1.1 * o));
+  }
+  M.set(b.bar, { height: M.f1(b.h * M.p(t, b.tIn, .6, 'outExpo') * (1 - M.p(t, b.tOut, .4))) });
+  b.g.style.visibility = (t < b.tIn - .05 || t > b.tOut + .7) ? 'hidden' : 'visible';
+}
+function pill(parent, str, x, y, col, { fs = 44, fill = 'none' } = {}) {
+  const g = M.el('g', {}, parent);
+  const tx = M.txt(g, str, { x, y, 'text-anchor': 'middle', fill: col, style: `font-family:Inter;font-weight:700;font-size:${fs}px;letter-spacing:3px` });
+  const bb = tx.getBBox();
+  const r = M.el('rect', { x: bb.x - 30, y: bb.y - 14, width: bb.width + 60, height: bb.height + 28, rx: (bb.height + 28) / 2, fill: fill === 'none' ? 'rgba(10,14,21,.85)' : fill, stroke: col, 'stroke-width': 2.5 }, g);
+  g.insertBefore(r, tx);
+  return g;
+}
+
+const SCENE = {
+  keys(B) { return { k1: T(0, 4.55), k2: T(1, 1.4), k3: B[2] + .86 * (B[3] - B[2]), k4: T(3, 1.2), k5: B[4] + .72 * (B[5] - B[4]), k6: T(5, 2.2) }; },
+  init(B) {
+    T = M.beatClock(B, NOM);
+    world = document.getElementById('world'); hud = document.getElementById('hud');
+    buildShield(B); buildGlobe(B); buildChrome(B);
+    S.hb = [
+      hudBlock([{ kind: 'tag', t: 'ПОСТКВАНТОВАЯ ЗАЩИТА' }, { kind: 'h', t: 'НОВЫЕ' }, { kind: 'h', t: 'ШИФРЫ', col: OR }, { kind: 's', t: 'не по зубам даже' }, { kind: 's', t: 'квантовым компьютерам' }], T(0, .2), B[1] - .1),
+      hudBlock([{ kind: 'tag', t: 'NIST · 2024' }, { kind: 'h', t: 'СТАНДАРТЫ' }, { kind: 'h', t: 'УЖЕ ЕСТЬ', col: OR }], B[1] + .12, B[2] - .1),
+      hudBlock([{ kind: 'tag', t: 'ПРОБЛЕМА В ДРУГОМ' }, { kind: 'h', t: 'ВЕСЬ' }, { kind: 'h', t: 'ИНТЕРНЕТ' }, { kind: 's', t: '= поменять замки' }, { kind: 's', t: 'во всех квартирах страны' }], T(2, .3), B[3] - .1),
+      hudBlock([{ kind: 'h', t: 'ДОЛГО' }, { kind: 'h', t: 'И ДОРОГО', col: OR }, { kind: 's', t: 'миллионы систем, годы работы' }], B[3] + .05, B[4] - .1),
+      hudBlock([{ kind: 'tag', t: 'КТО-НИБУДЬ ЗАБУДЕТ', col: RED }, { kind: 'h', t: 'ДВЕРЬ' }, { kind: 'h', t: 'В ПОДВАЛ', col: RED }, { kind: 's', t: 'один узел со старым шифром' }], T(4, .5), B[5] - .1),
+      hudBlock([{ kind: 'tag', t: 'ПОЭТОМУ' }, { kind: 'h', t: 'АНБ' }, { kind: 'h', t: 'ТОРОПИТ', col: OR }], B[5] + .1, B.end + 5),
+    ];
+  },
+  render(t, B) {
+    // камера: в бите 5 — наезд на «забытый» узел (следим за ним, пока глобус медленно вращается)
+    S.rot = rotAt(t, B);
+    const fp = proj(S.nodes[S.forgot].v, S.rot);
+    const z = M.p(t, B[4] + .05, 1.1, 'inOutQuint') * (1 - M.p(t, B[5] + .1, .9, 'inOutQuint'));
+    const s = Math.exp(M.lerp(0, Math.log(2.6), z));
+    const tx = M.lerp(960, fp[0] - 330 / 2.6, z), ty = M.lerp(540, fp[1] - 40 / 2.6, z);
+    const dr = M.noise(t * .3, 4) * 5, dr2 = M.noise(t * .3, 8) * 4;
+    cam = { x: tx + dr, y: ty + dr2, s };
+    world.setAttribute('transform', `translate(960,540) scale(${s.toFixed(4)}) translate(${M.f1(-cam.x)},${M.f1(-cam.y)})`);
+    S.hb.forEach(b => hudRender(b, t));
+    renderShield(t, B); renderGlobe(t, B); renderChrome(t, B);
+  }
+};
+
+// ===== бит 1–2: щит и квантовый перебор =====
+function hexPts(cx, cy, r) { const p = []; for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; p.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); } return p.map(q => q.map(M.f1).join(',')).join(' '); }
+function buildShield(B) {
+  const [cx, cy] = GC;
+  const G = S.sh = M.el('g', {}, world);
+  S.shGlow = M.el('polygon', { points: hexPts(cx, cy, 200), fill: 'none', stroke: OR, 'stroke-width': 24, filter: 'url(#glowL)', opacity: .5 }, G);
+  M.el('polygon', { points: hexPts(cx, cy, 200), fill: 'rgba(255,138,31,.05)', stroke: OR, 'stroke-width': 4, class: 'hx' }, G);
+  M.el('polygon', { points: hexPts(cx, cy, 160), fill: 'none', stroke: OR, 'stroke-width': 1.5, opacity: .45, class: 'hx' }, G);
+  // замок
+  const L = M.el('g', { transform: `translate(${cx},${cy + 10})` }, G);
+  M.el('path', { d: 'M-34,-14 V-40 A34,34 0 0 1 34,-40 V-14', fill: 'none', stroke: OR, 'stroke-width': 16, 'stroke-linecap': 'round' }, L);
+  M.el('rect', { x: -56, y: -16, width: 112, height: 86, rx: 14, fill: OR }, L);
+  M.el('circle', { cx: 0, cy: 18, r: 11, fill: '#0a0e15' }, L); M.el('rect', { x: -5, y: 20, width: 10, height: 28, rx: 3, fill: '#0a0e15' }, L);
+  // кольцо делений
+  S.ticks = M.el('g', {}, G);
+  for (let i = 0; i < 72; i++) {
+    const a = i * Math.PI * 2 / 72, r0 = 250, r1 = i % 6 ? 262 : 280;
+    M.el('line', { x1: M.f1(cx + Math.cos(a) * r0), y1: M.f1(cy + Math.sin(a) * r0), x2: M.f1(cx + Math.cos(a) * r1), y2: M.f1(cy + Math.sin(a) * r1), stroke: i % 6 ? IDLE : ORL, 'stroke-width': i % 6 ? 2 : 3 }, S.ticks);
+  }
+  S.arc = M.el('path', { d: `M${cx + 300},${cy} A300,300 0 0 1 ${cx},${cy + 300}`, fill: 'none', stroke: OR, 'stroke-width': 3, opacity: .7 }, G);
+  // поток перебора: строки hex летят справа и рассыпаются о щит
+  S.stream = []; const r = M.rng(12), HEX = '0123456789ABCDEF';
+  for (let lane = 0; lane < 5; lane++) {
+    const y = cy - 120 + lane * 60;
+    for (let k = 0; k < 14; k++) {
+      const ch = HEX[Math.floor(r() * 16)] + HEX[Math.floor(r() * 16)];
+      const e = M.txt(G, ch, { x: 0, y: 0, fill: RED, 'text-anchor': 'middle', style: 'font-family:Inter;font-weight:600;font-size:30px;font-feature-settings:"tnum"' });
+      S.stream.push({ e, y, x0: 1990 + k * 78 + lane * 31 + r() * 20, v: 560 + lane % 3 * 40, a: (r() - .5) * 2.4, sp: 260 + r() * 260 });
+    }
+  }
+  S.hitX = (y) => cx + 200 * Math.cos(Math.asin(M.clamp((y - cy) / 200, -1, 1))) * 1.0;
+  S.qLbl = M.el('g', {}, G);
+  M.txt(S.qLbl, 'КВАНТОВЫЙ ПЕРЕБОР', { x: 1850, y: cy - 302, 'text-anchor': 'end', fill: RED, style: 'font-family:Inter;font-weight:700;font-size:44px;letter-spacing:4px' });
+  S.okPill = pill(G, 'ЗАЩИТА ДЕРЖИТ', cx, cy + 352, OR);
+  S.nistPill = pill(G, 'СТАНДАРТ NIST УТВЕРЖДЁН ✓', cx, cy + 352, '#1a1006', { fill: OR });
+}
+function renderShield(t, B) {
+  const [cx, cy] = GC;
+  const vis = M.p(t, T(0, .3), .8, 'outExpo') * (1 - M.p(t, T(2, 1.0), .7, 'inOutCubic'));
+  const sc = .7 + .3 * M.p(t, T(0, .3), .9, 'outBack') - .25 * M.p(t, T(2, 1.0), .7, 'inOutCubic');
+  S.sh.setAttribute('transform', `translate(${cx},${cy}) scale(${sc.toFixed(3)}) translate(${-cx},${-cy})`);
+  M.op(S.sh, vis); S.sh.style.visibility = vis <= 0 ? 'hidden' : 'visible';
+  if (vis <= 0) return;
+  S.ticks.setAttribute('transform', `rotate(${M.f1(t * 8)} ${cx} ${cy})`);
+  S.arc.setAttribute('transform', `rotate(${M.f1(-t * 40)} ${cx} ${cy})`);
+  // удары: подсветка щита пульсирует, пока идёт перебор
+  const ts = T(0, 1.9), te = B[1] + .2;
+  const hitting = t > ts + 1.1 && t < te + 1.2;
+  M.op(S.shGlow, .35 + (hitting ? .35 * (.5 + .5 * Math.sin(t * 22)) : 0));
+  M.op(S.qLbl, M.p(t, ts, .4) * (1 - M.p(t, B[1] + .1, .4)));
+  for (const s of S.stream) {
+    const tt = t - ts;
+    if (tt < 0 || t > te + 1.6) { M.op(s.e, 0); continue; }
+    const dd = s.v * tt - (s.x0 - 1990);           // путь после входа в кадр; строки идут по кругу
+    if (dd < 0) { M.op(s.e, 0); continue; }
+    const Lp = 1092, pass = Math.floor(dd / Lp);
+    if (t > te && pass > Math.floor((s.v * (te - ts) - (s.x0 - 1990)) / Lp)) { M.op(s.e, 0); continue; }
+    let x = 1990 - (dd - pass * Lp), y = s.y, o = 1, rot = 0;
+    const hx = S.hitX(s.y) + 18;
+    if (x < hx) { // рассыпается
+      const tb = (hx - x) / s.v;
+      x = hx + Math.cos(s.a) * s.sp * tb; y = s.y + Math.sin(s.a) * s.sp * tb + 240 * tb * tb; o = 1 - M.clamp(tb / .28); rot = s.a * 200 * tb;
+    }
+    s.e.setAttribute('x', M.f1(x)); s.e.setAttribute('y', M.f1(y)); s.e.setAttribute('transform', rot ? `rotate(${M.f1(rot)} ${M.f1(x)} ${M.f1(y)})` : '');
+    M.op(s.e, o * (x > 1880 ? 0 : 1) * (.55 + .45 * (x < 1500 ? 1 : (1880 - x) / 380)));
+  }
+  M.op(S.okPill, M.p(t, T(0, 3.3), .35) * (1 - M.p(t, B[1] + .05, .2)));
+  const np = M.p(t, B[1] + .4, .45, 'outBack');
+  M.op(S.nistPill, M.p(t, B[1] + .4, .15));
+  S.nistPill.setAttribute('transform', `translate(${cx},${cy + 340}) scale(${M.f1(np * 100) / 100}) translate(${-cx},${-cy - 340})`);
+}
+
+// ===== бит 3–6: глобус-сеть =====
+function sph(lat, lon) { const c = Math.cos(lat); return [c * Math.sin(lon), Math.sin(lat), c * Math.cos(lon)]; }
+const TILT = -.38;
+function proj(v, rot) {
+  let [x, y, z] = v;
+  const cr = Math.cos(rot), sr = Math.sin(rot);
+  [x, z] = [x * cr + z * sr, -x * sr + z * cr];
+  const ct = Math.cos(TILT), st = Math.sin(TILT);
+  [y, z] = [y * ct - z * st, y * st + z * ct];
+  return [GC[0] + x * GRAD, GC[1] - y * GRAD, z];
+}
+function rotAt(t, B) { // медленно, в бите 5 почти стоп
+  const t5 = B[4] + .3, t6 = B[5] + .5;
+  const slow = t < t5 ? t : t < t6 ? t5 + (t - t5) * .15 : t5 + (t6 - t5) * .15 + (t - t6);
+  return .2 + slow * .09;
+}
+function buildGlobe(B) {
+  const G = S.gl = M.el('g', {}, world);
+  S.atmo = M.el('circle', { cx: GC[0], cy: GC[1], r: GRAD * 1.14, fill: 'url(#atmo)' }, G);
+  S.disc = M.el('circle', { cx: GC[0], cy: GC[1], r: GRAD, fill: 'url(#globeFill)', stroke: 'rgba(150,175,205,.25)', 'stroke-width': 1.5 }, G);
+  S.dotV = [];
+  for (let la = -86; la <= 86; la += 4) { const n = Math.max(6, Math.round(92 * Math.cos(la * Math.PI / 180))); for (let k = 0; k < n; k++) S.dotV.push(sph(la * Math.PI / 180, k * 2 * Math.PI / n)); }
+  S.dotsP = M.el('path', { fill: '#9fb3cc' }, G);
+  S.edgeOld = M.el('path', { fill: 'none', stroke: IDLE, 'stroke-width': 1.6, opacity: .8 }, G);
+  S.edgeNew = M.el('path', { fill: 'none', stroke: OR, 'stroke-width': 2, opacity: .85 }, G);
+  // узлы
+  const r = M.rng(77); S.nodes = [];
+  for (let i = 0; i < 90; i++) {
+    const lat = Math.asin(r() * 1.7 - .85), lon = r() * Math.PI * 2;
+    const v = sph(lat, lon);
+    const c = M.el('circle', { r: 6, fill: IDLE }, G), ring = M.el('circle', { r: 12, fill: 'none', stroke: OR, 'stroke-width': 2, opacity: 0 }, G);
+    S.nodes.push({ v, c, ring, lon, rnd: r() });
+  }
+  S.edges = [];
+  S.nodes.forEach((a, i) => {
+    const d = S.nodes.map((b, j) => [j, Math.hypot(a.v[0] - b.v[0], a.v[1] - b.v[1], a.v[2] - b.v[2])]).filter(q => q[0] !== i && q[1] > .2).sort((p, q) => p[1] - q[1]);
+    for (let k = 0; k < 2; k++) if (d[k][1] < .55 && !S.edges.some(e => (e[0] === d[k][0] && e[1] === i))) S.edges.push([i, d[k][0]]);
+  });
+  // «забытый» узел: тот, что в бите 5 окажется ближе всего к лицевой стороне слева-снизу от центра
+  const rot5 = rotAt(B[4] + 1, B);
+  let best = 0, bs = -1e9;
+  S.nodes.forEach((n, i) => { const p = proj(n.v, rot5); const sc = p[2] * 2 - Math.hypot(p[0] - (GC[0] - 60), p[1] - (GC[1] + 40)) / GRAD; if (sc > bs) { bs = sc; best = i; } });
+  S.forgot = best;
+  // время перехода узла: волна по долготе (с востока на запад видимой стороны)
+  const rot3 = rotAt(T(2, 4), B);
+  S.nodes.forEach((n, i) => { const p = proj(n.v, rot3); n.tNew = i === best ? 1e9 : T(2, 3.4) + ((p[0] - (GC[0] - GRAD)) / (2 * GRAD)) * 2.6 + n.rnd * .35 + (p[2] < 0 ? .8 : 0); });
+  // пакеты по новым связям
+  S.pk = []; for (let k = 0; k < 16; k++) S.pk.push({ c: M.el('circle', { r: 3.5, fill: ORL, opacity: 0 }, G), e: Math.floor(r() * S.edges.length), ph: r(), sp: .5 + r() * .7 });
+  // прицел на забытом узле
+  const R = S.ret = M.el('g', { opacity: 0 }, G);
+  for (let k = 0; k < 4; k++) M.el('path', { d: 'M-26,-14 V-26 H-14', fill: 'none', stroke: RED, 'stroke-width': 3, transform: `rotate(${k * 90})` }, R);
+  S.fGlow = M.el('circle', { r: 30, fill: RED, filter: 'url(#glow)', opacity: 0 }, G);
+  S.fLbl = M.el('g', { opacity: 0 }, G);
+  M.el('polyline', { points: '0,0 34,-34 160,-34', fill: 'none', stroke: RED, 'stroke-width': 1.5 }, S.fLbl);
+  M.txt(S.fLbl, 'старый шифр', { x: 40, y: -44, fill: RED, style: 'font-family:Inter;font-weight:700;font-size:20px;letter-spacing:1px' });
+}
+function arcD(a, b, rot) {
+  const pts = [];
+  for (let k = 0; k <= 10; k++) {
+    const s = k / 10;
+    let v = [M.lerp(a[0], b[0], s), M.lerp(a[1], b[1], s), M.lerp(a[2], b[2], s)];
+    const L = Math.hypot(...v), lift = 1 + .05 * Math.sin(Math.PI * s);
+    v = v.map(q => q / L * lift);
+    pts.push(proj(v, rot));
+  }
+  return pts;
+}
+function renderGlobe(t, B) {
+  const appear = M.p(t, T(2, .9), 1.0, 'outExpo');
+  M.op(S.gl, appear); S.gl.style.visibility = appear <= 0 ? 'hidden' : 'visible';
+  if (appear <= 0) return;
+  const gs = .85 + .15 * appear;
+  S.gl.setAttribute('transform', `translate(${GC[0]},${GC[1]}) scale(${gs.toFixed(3)}) translate(${-GC[0]},${-GC[1]})`);
+  const rot = S.rot;
+  // точки сферы одним путём
+  let d = '';
+  const dotsU = M.p(t, T(2, .9), 1.4);
+  for (let i = 0; i < S.dotV.length; i++) {
+    const p = proj(S.dotV[i], rot);
+    if (p[2] < .02) continue;
+    if ((i * 7919 % 100) / 100 > dotsU) continue;
+    const s = 1.4 + p[2] * 2.0;
+    d += `M${M.f1(p[0] - s / 2)},${M.f1(p[1] - s / 2)}h${M.f1(s)}v${M.f1(s)}h${M.f1(-s)}z`;
+  }
+  S.dotsP.setAttribute('d', d); M.op(S.dotsP, .5);
+  // узлы и связи
+  const P = S.nodes.map(n => proj(n.v, rot));
+  let dO = '', dN = '';
+  const edgeU = M.p(t, T(2, 1.5), 1.0);
+  S.edges.forEach(([i, j], k) => {
+    if (P[i][2] < .12 || P[j][2] < .12) return;
+    if (k / S.edges.length > edgeU) return;
+    const pts = arcD(S.nodes[i].v, S.nodes[j].v, rot);
+    const seg = 'M' + pts.map(p => M.f1(p[0]) + ',' + M.f1(p[1])).join('L');
+    const isNew = t > S.nodes[i].tNew && t > S.nodes[j].tNew;
+    if (isNew) dN += seg; else dO += seg;
+  });
+  S.edgeOld.setAttribute('d', dO); S.edgeNew.setAttribute('d', dN);
+  S.nodes.forEach((n, i) => {
+    const p = P[i], front = p[2] > -.05;
+    const u = M.p(t, n.tNew, .4, 'outBack');
+    const isF = i === S.forgot;
+    const col = isF ? (t > B[4] + .6 ? RED : IDLE) : (u > 0 ? OR : IDLE);
+    const r = (4 + p[2] * 3) * (1 + .5 * Math.sin(Math.PI * M.clamp(u))) * (isF && t > B[4] + .6 ? 1.3 : 1);
+    M.set(n.c, { cx: M.f1(p[0]), cy: M.f1(p[1]), r: M.f1(Math.max(1, r)), fill: col });
+    M.op(n.c, front ? .35 + .65 * M.clamp(p[2] + .2) : 0);
+    const rr = M.clamp((t - n.tNew) / .8);
+    M.set(n.ring, { cx: M.f1(p[0]), cy: M.f1(p[1]), r: M.f1(6 + rr * 26) }); M.op(n.ring, front && rr > 0 && rr < 1 ? (1 - rr) : 0);
+  });
+  // пакеты
+  for (const q of S.pk) {
+    const [i, j] = S.edges[q.e];
+    if (!(t > S.nodes[i].tNew && t > S.nodes[j].tNew) || P[i][2] < .12 || P[j][2] < .12) { M.op(q.c, 0); continue; }
+    const s = ((t * q.sp + q.ph) % 1), pts = arcD(S.nodes[i].v, S.nodes[j].v, rot), k = Math.min(9, Math.floor(s * 10)), f = s * 10 - k;
+    M.set(q.c, { cx: M.f1(M.lerp(pts[k][0], pts[k + 1][0], f)), cy: M.f1(M.lerp(pts[k][1], pts[k + 1][1], f)) }); M.op(q.c, .95);
+  }
+  // забытый узел: прицел + мигание
+  const fp = P[S.forgot], al = M.p(t, B[4] + .6, .4);
+  const bl = .5 + .5 * Math.sin((t - B[4]) * 9);
+  S.ret.setAttribute('transform', `translate(${M.f1(fp[0])},${M.f1(fp[1])}) rotate(${M.f1(45 * (1 - M.p(t, B[4] + .6, .6, 'outBack')) + (t - B[4]) * 20)}) scale(${(1.6 - .6 * M.p(t, B[4] + .6, .6, 'outBack')).toFixed(3)})`);
+  M.op(S.ret, al * (1 - M.p(t, B[5] + .3, .4)));
+  M.set(S.fGlow, { cx: M.f1(fp[0]), cy: M.f1(fp[1]) }); M.op(S.fGlow, al * .9 * bl);
+  S.fLbl.setAttribute('transform', `translate(${M.f1(fp[0] + 18)},${M.f1(fp[1] - 14)})`); M.op(S.fLbl, M.p(t, B[4] + 1.2, .4) * (1 - M.p(t, B[5] + .3, .4)));
+}
+
+// ===== рамка HUD и шкала перехода =====
+function buildChrome(B) {
+  const G = S.ch = M.el('g', {}, hud);
+  [[40, 40, 1], [1880, 40, 2], [1880, 1040, 3], [40, 1040, 4]].forEach(([x, y, k]) => {
+    const sx = k === 2 || k === 3 ? -1 : 1, sy = k >= 3 ? -1 : 1;
+    M.el('path', { d: `M${x},${y + sy * 36} V${y} H${x + sx * 36}`, fill: 'none', stroke: 'rgba(160,180,205,.35)', 'stroke-width': 2 }, G);
+  });
+  // шкала перехода внизу
+  const P = S.prog = M.el('g', {}, hud);
+  M.txt(P, 'ПЕРЕХОД НА НОВЫЕ ШИФРЫ', { x: 120, y: 952, fill: GR, style: 'font-family:Inter;font-weight:700;font-size:44px;letter-spacing:4px' });
+  M.el('rect', { x: 120, y: 985, width: 1680, height: 10, rx: 5, fill: '#1c2430' }, P);
+  S.progBar = M.el('rect', { x: 120, y: 985, width: 0, height: 10, rx: 5, fill: OR }, P);
+  S.progGap = M.el('rect', { x: 1780, y: 981, width: 20, height: 18, rx: 4, fill: RED, opacity: 0 }, P);
+  S.progGlow = M.el('rect', { x: 120, y: 978, width: 0, height: 24, rx: 12, fill: OR, filter: 'url(#glow)', opacity: .6 }, P);
+}
+function renderChrome(t, B) {
+  const vis = M.p(t, T(2, 2.8), .5) * (1 - M.p(t, B[5] + .1, .4));
+  M.op(S.prog, vis);
+  const w = 1660 * M.p(t, T(2, 3.4), (B[4] - T(2, 3.4)) + .6, 'inOutCubic');
+  S.progBar.setAttribute('width', M.f1(w)); S.progGlow.setAttribute('width', M.f1(w));
+  // в бите 5 полоса упирается в «дыру» — красный хвост мигает
+  M.op(S.progGap, M.p(t, B[4] + .6, .3) * (.5 + .5 * Math.sin((t - B[4]) * 9)));
+}
+</script>
+</body></html>

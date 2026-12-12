@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>B — Изометрия (премиальная 3D-иллюстрация)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<script src="../lib/motion.js"></script>
+<style>
+  #stage { background: radial-gradient(ellipse 70% 80% at 62% 55%, #1a2130 0%, #11151d 55%, #0a0c11 100%); }
+</style>
+</head><body>
+<div id="stage">
+  <svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="blur30" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="30"/></filter>
+      <filter id="blur10" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+      <radialGradient id="shieldFill" cx=".5" cy=".5" r=".5">
+        <stop offset=".55" stop-color="#FF8A1F" stop-opacity="0"/><stop offset=".93" stop-color="#FF8A1F" stop-opacity=".16"/><stop offset="1" stop-color="#FFB066" stop-opacity=".45"/>
+      </radialGradient>
+      <radialGradient id="redCore" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff9b8f"/><stop offset=".4" stop-color="#ff3b30"/><stop offset="1" stop-color="#ff3b30" stop-opacity="0"/></radialGradient>
+      <linearGradient id="hudShade" x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0" stop-color="#0a0c11" stop-opacity=".92"/><stop offset=".38" stop-color="#0a0c11" stop-opacity=".7"/><stop offset=".62" stop-color="#0a0c11" stop-opacity="0"/>
+      </linearGradient>
+      <radialGradient id="spot" cx=".5" cy=".5" r=".5">
+        <stop offset="0" stop-color="#07090c" stop-opacity="0"/><stop offset=".06" stop-color="#07090c" stop-opacity="0"/><stop offset=".22" stop-color="#07090c" stop-opacity=".66"/><stop offset="1" stop-color="#07090c" stop-opacity=".84"/>
+      </radialGradient>
+    </defs>
+    <g id="world"></g>
+    <rect id="spotR" x="0" y="0" width="2400" height="2400" fill="url(#spot)" opacity="0"/>
+    <rect id="shade" x="0" y="0" width="1920" height="1080" fill="url(#hudShade)"/>
+    <g id="hud"></g>
+  </svg>
+  <div id="grain"></div><div id="vignette"></div>
+</div>
+<script>
+const OR = '#FF8A1F', ORL = '#FFB066', ORD = '#B85A0A', RED = '#FF3B30', WH = '#F4F1EC', GR = '#9AA3B2';
+const C = Math.cos(Math.PI / 6), Sn = .5;
+const NOM = [6.0, 1.8, 6.2, 1.6, 3.4, 3.0];
+const LOT = 150, N = 7, MID = 3;            // город 7×7 участков, замок — в центре
+let T, world, hud, cam;
+const S = {};
+const iso = (x, y, z = 0) => [(x - y) * C, (x + y) * Sn - z];
+const P = pts => pts.map(p => iso(...p)).map(q => q.map(M.f1).join(',')).join(' ');
+/** матрицы граней: рисуем в локальных координатах грани (u — вдоль, v — вверх) */
+const faceL = (x0, y0, w, d) => `matrix(${C},${Sn},0,-1,${M.f1((x0 - y0 - d) * C)},${M.f1((x0 + y0 + d) * Sn)})`;          // грань y=y0+d, u вдоль x
+const faceR = (x0, y0, w, d) => `matrix(${C},${-Sn},0,-1,${M.f1((x0 + w - y0 - d) * C)},${M.f1((x0 + w + y0 + d) * Sn)})`; // грань x=x0+w, u вдоль -y (слева направо)
+const faceT = (x0, y0, h) => `matrix(${C},${Sn},${-C},${Sn},${M.f1((x0 - y0) * C)},${M.f1((x0 + y0) * Sn - h)})`;
+
+function box(parent, x0, y0, w, d, h, col) {
+  const g = M.el('g', {}, parent);
+  M.el('polygon', { points: P([[x0, y0 + d, 0], [x0 + w, y0 + d, 0], [x0 + w, y0 + d, h], [x0, y0 + d, h]]), fill: col.l }, g);
+  M.el('polygon', { points: P([[x0 + w, y0, 0], [x0 + w, y0 + d, 0], [x0 + w, y0 + d, h], [x0 + w, y0, h]]), fill: col.r }, g);
+  M.el('polygon', { points: P([[x0, y0, h], [x0 + w, y0, h], [x0 + w, y0 + d, h], [x0, y0 + d, h]]), fill: col.t }, g);
+  // светлая кромка — «дорогой» материал
+  M.el('polyline', { points: P([[x0, y0 + d, h], [x0 + w, y0 + d, h], [x0 + w, y0, h]]), fill: 'none', stroke: col.e || 'rgba(255,255,255,.18)', 'stroke-width': 1.6 }, g);
+  return g;
+}
+
+// ---------- HUD-блоки: строки выезжают из-под маски ----------
+function hudBlock(lines, tIn, tOut, { x = 120, y0 = 230 } = {}) {
+  const g = M.el('g', {}, hud); const L = [];
+  let y = y0;
+  lines.forEach((ln, i) => {
+    const st = ln.kind === 'tag' ? { fs: 46, ff: 'Inter', fw: 700, col: OR, ls: 5, lh: 78 } :
+               ln.kind === 'h' ? { fs: ln.fs || 124, ff: 'Mont', fw: 900, col: ln.col || WH, ls: 1, lh: (ln.fs || 124) * .98 } :
+                                 { fs: 50, ff: 'Inter', fw: 500, col: '#C9CED8', ls: 0, lh: 64 };
+    if (i && ln.kind !== 'tag' && lines[i - 1].kind === 'h' && ln.kind !== 'h') y += 26;
+    y += i ? st.lh : 0;
+    const clipId = 'hc' + Math.random().toString(36).slice(2);
+    const cp = M.el('clipPath', { id: clipId }, g); M.el('rect', { x: x - 20, y: y - st.fs * 1.02, width: 1400, height: st.fs * 1.32 }, cp);
+    const cg = M.el('g', { 'clip-path': `url(#${clipId})` }, g);
+    const e = M.txt(cg, ln.t, { x, y, fill: st.col, style: `font-family:${st.ff};font-weight:${st.fw};font-size:${st.fs}px;letter-spacing:${st.ls}px` });
+    L.push({ e, y, fs: st.fs, d: i * .07 });
+  });
+  return { g, L, tIn, tOut };
+}
+function hudRender(b, t) {
+  for (const l of b.L) {
+    const u = M.p(t, b.tIn + l.d, .75, 'outExpo');
+    const o = M.p(t, b.tOut + l.d * .5, .4, 'inOutCubic');
+    l.e.setAttribute('y', M.f1(l.y + l.fs * 1.1 * (1 - u) - l.fs * 1.1 * o));
+  }
+  b.g.style.visibility = (t < b.tIn - .05 || t > b.tOut + .7) ? 'hidden' : 'visible';
+}
+
+const SCENE = {
+  keys(B) { return { k1: T(0, 4.55), k2: T(1, 1.4), k3: B[2] + .86 * (B[3] - B[2]), k4: T(3, 1.2), k5: B[4] + .72 * (B[5] - B[4]), k6: T(5, 2.2) }; },
+  init(B) {
+    T = M.beatClock(B, NOM);
+    world = document.getElementById('world'); hud = document.getElementById('hud');
+    S.ground = M.el('g', {}, world);
+    S.glowL = M.el('g', { filter: 'url(#blur30)' }, world);
+    S.city = M.el('g', {}, world);
+    buildGround(); buildCity(B); buildFx(B);
+    // HUD по битам
+    S.hb = [
+      hudBlock([{ kind: 'tag', t: 'ПОСТКВАНТОВАЯ ЗАЩИТА' }, { kind: 'h', t: 'НОВЫЕ' }, { kind: 'h', t: 'ШИФРЫ', col: OR }, { kind: 's', t: 'не по зубам даже' }, { kind: 's', t: 'квантовым компьютерам' }], T(0, .2), B[1] - .1),
+      hudBlock([{ kind: 'tag', t: 'NIST · 2024' }, { kind: 'h', t: 'СТАНДАРТЫ' }, { kind: 'h', t: 'УЖЕ ЕСТЬ', col: OR }], B[1] + .15, B[2] - .1),
+      hudBlock([{ kind: 'tag', t: 'ПРОБЛЕМА В ДРУГОМ' }, { kind: 'h', t: 'ВЕСЬ' }, { kind: 'h', t: 'ИНТЕРНЕТ' }, { kind: 's', t: '= поменять замки' }, { kind: 's', t: 'во всех квартирах страны' }], T(2, .3), B[3] - .1),
+      hudBlock([{ kind: 'h', t: 'ДОЛГО' }, { kind: 'h', t: 'И ДОРОГО', col: OR }, { kind: 's', t: 'годы работы и огромные деньги' }], B[3] + .05, B[4] - .1),
+      hudBlock([{ kind: 'tag', t: 'КТО-НИБУДЬ ЗАБУДЕТ', }, { kind: 'h', t: 'ДВЕРЬ' }, { kind: 'h', t: 'В ПОДВАЛ', col: RED }, { kind: 's', t: 'один старый замок —' }, { kind: 's', t: 'и в дом снова можно войти' }], T(4, .55), B[5] - .1),
+      hudBlock([{ kind: 'tag', t: 'ПОЭТОМУ' }, { kind: 'h', t: 'АНБ' }, { kind: 'h', t: 'ТОРОПИТ', col: OR }], B[5] + .1, B.end + 5),
+    ];
+    const L = S.lockC;           // экранная точка замка
+    const D = S.doorC;
+    S.camKeys = [
+      { t: 0, x: L[0] - 120 / 1.75, y: L[1] - 70 / 1.75, s: 1.75 },
+      { t: T(0, 5.5), x: L[0] - 120 / 1.85, y: L[1] - 70 / 1.85, s: 1.85, d: 5.5, e: 'inOutSine' },
+      { t: B[1] + 1.4, x: L[0] - 260 / 2.4, y: L[1] - 40 / 2.4, s: 2.4, d: 1.6, e: 'inOutSine' },
+      { t: B[2] + 1.8, x: -440, y: 455, s: .66, d: 1.9, e: 'inOutQuint' },
+      { t: B[4] - .1, x: -430, y: 462, s: .69, d: 2.2, e: 'inOutSine' },
+      { t: B[4] + 1.2, x: D[0] - 330 / 2.7, y: D[1] - 80 / 2.7, s: 2.7, d: 1.25, e: 'inOutQuint' },
+      { t: B[5] + 1.1, x: -440, y: 470, s: .64, d: 1.1, e: 'inOutQuint' },
+    ];
+  },
+  render(t, B) {
+    cam = M.cam(S.camKeys, t, { drift: 4, driftS: .006 });
+    world.setAttribute('transform', cam.tf);
+    S.hb.forEach(b => hudRender(b, t));
+    renderCity(t, B); renderFx(t, B);
+  }
+};
+
+// ---------- земля: изометрическая сетка улиц с бегущими «пакетами» ----------
+function buildGround() {
+  const g = S.ground, E = N * LOT;
+  M.el('polygon', { points: P([[-60, -60, 0], [E + 60, -60, 0], [E + 60, E + 60, 0], [-60, E + 60, 0]]), fill: '#131823', stroke: 'rgba(255,255,255,.06)', 'stroke-width': 2 }, g);
+  for (let i = 0; i <= N; i++) {
+    M.el('polyline', { points: P([[i * LOT, -60, 0], [i * LOT, E + 60, 0]]), stroke: 'rgba(160,175,200,.10)', 'stroke-width': 2, fill: 'none' }, g);
+    M.el('polyline', { points: P([[-60, i * LOT, 0], [E + 60, i * LOT, 0]]), stroke: 'rgba(160,175,200,.10)', 'stroke-width': 2, fill: 'none' }, g);
+  }
+  S.packets = [];
+  const r = M.rng(5);
+  for (let k = 0; k < 26; k++) {
+    const alongX = r() < .5, line = Math.floor(r() * (N + 1)) * LOT, sp = 120 + r() * 160, ph = r() * E;
+    const c = M.el('circle', { r: 3.2, fill: OR, opacity: 0 }, g);
+    S.packets.push({ c, alongX, line, sp, ph, dir: r() < .5 ? 1 : -1 });
+  }
+}
+
+// ---------- город ----------
+function buildCity(B) {
+  const r = M.rng(17);
+  const lots = [];
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) lots.push([i, j]);
+  lots.sort((a, b) => (a[0] + a[1]) - (b[0] + b[1]) || a[0] - b[0]);   // рисуем от дальних к ближним
+  S.bld = []; S.wins = [];
+  const DOOR = [4, 6];
+  for (const [i, j] of lots) {
+    const x0 = i * LOT, y0 = j * LOT, dist = Math.hypot(i - MID, j - MID) / Math.hypot(MID, MID);
+    if (i === MID && j === MID) { buildLock(x0, y0); continue; }
+    const w = 86 + Math.floor(r() * 3) * 10, d = 86 + Math.floor(r() * 3) * 10;
+    const bx = x0 + (LOT - w) / 2, by = y0 + (LOT - d) / 2;
+    const fl = 4 + Math.floor(r() * 6 + (1 - dist) * 4), h = 24 + fl * 22;
+    const g = M.el('g', {}, S.city);
+    box(g, bx, by, w, d, h, { l: '#262e3d', r: '#1a202c', t: '#323b4d' });
+    // окна на двух видимых гранях
+    const isDoor = i === DOOR[0] && j === DOOR[1];
+    [['L', w], ['R', d]].forEach(([side, len]) => {
+      const fg = M.el('g', { transform: side === 'L' ? faceL(bx, by, w, d) : faceR(bx, by, w, d) }, g);
+      const cols = Math.max(3, Math.round(len / 24)), cw = (len - 16) / cols;
+      for (let f = 0; f < fl; f++) for (let c = 0; c < cols; c++) {
+        const rect = M.el('rect', { x: M.f1(8 + c * cw + cw * .2), y: M.f1(24 + f * 22), width: M.f1(cw * .6), height: 11, fill: '#384256' }, fg);
+        S.wins.push({ e: rect, t: 0, dist, f, i, j, rnd: r() });
+      }
+      if (isDoor && side === 'L') {
+        // подвал: приямок со ступенями + дверь в основании грани
+        S.doorFace = fg;
+        M.el('rect', { x: 14, y: -16, width: 26, height: 40, fill: '#0b0d12' }, fg);
+        S.doorR = M.el('rect', { x: 16, y: -14, width: 22, height: 36, fill: '#3a1512', stroke: RED, 'stroke-width': 2.2 }, fg);
+        S.doorK = M.el('circle', { cx: 33, cy: 4, r: 2.4, fill: RED }, fg);
+        S.doorC = iso(bx + 27, by + d, 6);
+      }
+    });
+    if (isDoor) { // приямок на земле перед гранью
+      M.el('polygon', { points: P([[bx + 8, by + d, 0], [bx + 48, by + d, 0], [bx + 48, by + d + 26, 0], [bx + 8, by + d + 26, 0]]), fill: '#07090c', stroke: 'rgba(255,255,255,.12)', 'stroke-width': 1.5 }, S.ground);
+      for (let k = 1; k < 4; k++) M.el('polyline', { points: P([[bx + 8, by + d + k * 6.5, -k * 4], [bx + 48, by + d + k * 6.5, -k * 4]]), stroke: 'rgba(255,255,255,.16)', 'stroke-width': 1.5, fill: 'none' }, S.ground);
+    }
+    const cx = bx + w / 2, cy = by + d / 2;
+    const gl = M.el('ellipse', { cx: M.f1(iso(cx, cy)[0]), cy: M.f1(iso(cx, cy)[1] - h * .5), rx: 95, ry: 70 + h * .3, fill: OR, opacity: 0 }, S.glowL);
+    S.bld.push({ g, gl, dist, i, j, h, nWin: 0 });
+  }
+  // время зажигания окон: волна от центра, этаж за этажом
+  for (const wn of S.wins) wn.t = T(2, 3.55) + wn.dist * 2.6 + wn.f * .035 + wn.rnd * .25;
+  S.wins.forEach(wn => { if (wn.i === 4 && wn.j === 5 && false) wn.t = 1e9; });
+}
+
+function buildLock(x0, y0) {
+  const g = S.lockG = M.el('g', {}, S.city);
+  const cx = x0 + LOT / 2, cy = y0 + LOT / 2;
+  box(g, x0 + 15, y0 + 15, LOT - 30, LOT - 30, 14, { l: '#2c3446', r: '#202736', t: '#39435a', e: 'rgba(255,176,102,.35)' });
+  // ореол на постаменте
+  S.lockHalo = M.el('ellipse', { cx: M.f1(iso(cx, cy, 14)[0]), cy: M.f1(iso(cx, cy, 14)[1]), rx: 120, ry: 62, fill: OR, filter: 'url(#blur30)', opacity: .35 }, g);
+  const bw = 76, bd = 34, bh = 62, bx = cx - bw / 2, by = cy - bd / 2, z0 = 14;
+  const L = M.el('g', {}, g); S.lockBody = L;
+  // дужка (U в плоскости x–z), рисуется до корпуса — её основание уходит в корпус
+  const sh = []; const r0 = 24, ym = cy;
+  for (let k = 0; k <= 24; k++) {
+    let x, z;
+    if (k <= 4) { x = bx + 14; z = z0 + bh + k * 8; }
+    else if (k >= 20) { x = bx + bw - 14; z = z0 + bh + (24 - k) * 8; }
+    else { const a = Math.PI * (k - 4) / 16; x = cx - Math.cos(a) * r0; z = z0 + bh + 32 + Math.sin(a) * r0; }
+    sh.push(iso(x, ym, z));
+  }
+  const shD = 'M' + sh.map(p => p.map(M.f1).join(',')).join(' L');
+  S.shackle = M.el('g', {}, L);
+  M.el('path', { d: shD, fill: 'none', stroke: '#6b7284', 'stroke-width': 14, 'stroke-linecap': 'butt', 'stroke-linejoin': 'round' }, S.shackle);
+  M.el('path', { d: shD, fill: 'none', stroke: '#c9cfda', 'stroke-width': 8, 'stroke-linejoin': 'round' }, S.shackle);
+  M.el('path', { d: shD, fill: 'none', stroke: '#ffffff', 'stroke-width': 2.4, 'stroke-linejoin': 'round', transform: 'translate(-2,-2)', opacity: .8 }, S.shackle);
+  const body = M.el('g', { transform: `translate(0,${-z0})` }, L);
+  box(body, bx, by, bw, bd, bh, { l: OR, r: ORD, t: ORL, e: 'rgba(255,240,220,.7)' });
+  const fg = M.el('g', { transform: faceL(bx, by, bw, bd) }, body);
+  M.el('circle', { cx: bw / 2, cy: 38, r: 7.5, fill: '#2a1404' }, fg);
+  M.el('path', { d: `M${bw / 2 - 4},36 L${bw / 2 - 6},18 L${bw / 2 + 6},18 L${bw / 2 + 4},36 Z`, fill: '#2a1404' }, fg);
+  S.lockC = iso(cx, cy, 60);
+}
+
+// ---------- эффекты: квантовый чип, разряды, щит, галочка ----------
+function buildFx(B) {
+  const L = S.lockC;
+  const F = S.fx = M.el('g', {}, world);
+  // чип — справа-сверху от замка
+  const qx = 4.2 * LOT, qy = 2.0 * LOT;
+  S.chipC = iso(qx, qy, 40);
+  const ch = S.chip = M.el('g', {}, F);
+  S.chipHalo = M.el('circle', { cx: S.chipC[0], cy: S.chipC[1], r: 60, fill: 'url(#redCore)', opacity: .9 }, ch);
+  const cg = M.el('g', {}, ch);
+  box(cg, qx - 32, qy - 32, 64, 64, 10, { l: '#3b4150', r: '#2a2f3a', t: '#4a5163', e: 'rgba(255,120,110,.5)' });
+  // контакты
+  for (let k = 0; k < 6; k++) {
+    M.el('polyline', { points: P([[qx - 28 + k * 11, qy + 32, 3], [qx - 28 + k * 11, qy + 44, 0]]), stroke: '#8b93a5', 'stroke-width': 2.5 }, cg);
+    M.el('polyline', { points: P([[qx + 32, qy - 28 + k * 11, 3], [qx + 44, qy - 28 + k * 11, 0]]), stroke: '#8b93a5', 'stroke-width': 2.5 }, cg);
+  }
+  const tg = M.el('g', { transform: faceT(qx - 32, qy - 32, 10) }, cg);
+  M.el('rect', { x: 14, y: 14, width: 36, height: 36, rx: 4, fill: '#1b1f27', stroke: 'rgba(255,90,80,.8)', 'stroke-width': 1.5 }, tg);
+  S.chipCore = M.el('circle', { cx: 32, cy: 32, r: 9, fill: RED }, tg);
+  S.rings = [0, 1, 2].map(k => M.el('ellipse', { cx: S.chipC[0], cy: S.chipC[1] + 14, rx: 40, ry: 20, fill: 'none', stroke: RED, 'stroke-width': 2, opacity: 0 }, ch));
+  S.chipLbl = M.el('g', {}, F);
+  const lx = S.chipC[0], ly = S.chipC[1] - 78;
+  M.el('line', { x1: lx, y1: ly + 8, x2: lx, y2: S.chipC[1] - 22, stroke: 'rgba(255,120,110,.8)', 'stroke-width': 1.3 }, S.chipLbl);
+  M.txt(S.chipLbl, 'квантовый компьютер', { x: lx, y: ly, 'text-anchor': 'middle', fill: '#FF8C82', style: 'font-family:Inter;font-weight:600;font-size:26px' });
+  // щит
+  const SR = 108;
+  S.shield = M.el('g', {}, F);
+  M.el('circle', { cx: L[0], cy: L[1] - 6, r: SR, fill: 'url(#shieldFill)' }, S.shield);
+  M.el('circle', { cx: L[0], cy: L[1] - 6, r: SR, fill: 'none', stroke: ORL, 'stroke-width': 1.6, opacity: .8 }, S.shield);
+  M.el('ellipse', { cx: L[0], cy: L[1] - 6, rx: SR, ry: SR * .42, fill: 'none', stroke: ORL, 'stroke-width': 1, opacity: .35 }, S.shield);
+  M.el('ellipse', { cx: L[0], cy: L[1] - 6, rx: SR * .42, ry: SR, fill: 'none', stroke: ORL, 'stroke-width': 1, opacity: .25 }, S.shield);
+  S.SR = SR;
+  // разряды
+  S.bolts = [];
+  const r = M.rng(4);
+  for (let k = 0; k < 6; k++) {
+    const g = M.el('g', {}, F);
+    const tail = M.el('path', { fill: 'none', stroke: RED, 'stroke-width': 4, 'stroke-linecap': 'round', opacity: .9 }, g);
+    const head = M.el('circle', { r: 6, fill: '#ffd2cc' }, g);
+    const ripple = M.el('circle', { fill: 'none', stroke: ORL, 'stroke-width': 3 }, F);
+    const shards = [];
+    for (let q = 0; q < 7; q++) shards.push({ e: M.el('path', { d: 'M0,-5 L3,3 L-3,3 Z', fill: q % 2 ? RED : '#ff9b8f' }, F), a: r() * Math.PI * 2, v: 90 + r() * 120, rot: (r() - .5) * 900 });
+    S.bolts.push({ g, tail, head, ripple, shards, t0: T(0, 2.35 + k * .42), off: (r() - .5) * 70 });
+  }
+  // бит 5: тревога у двери подвала
+  const dc = S.doorC;
+  S.dGlow = M.el('ellipse', { cx: dc[0], cy: dc[1], rx: 40, ry: 40, fill: RED, filter: 'url(#blur10)', opacity: 0 }, F);
+  S.dRings = [0, 1].map(() => M.el('ellipse', { cx: dc[0] - 2, cy: dc[1] + 14, rx: 20, ry: 10, fill: 'none', stroke: RED, 'stroke-width': 2, opacity: 0 }, F));
+  // бит 2: значок «стандарт есть»
+  S.badge = M.el('g', {}, F);
+  const bc = [L[0] + 92, L[1] - 112];
+  M.el('circle', { cx: bc[0], cy: bc[1], r: 30, fill: OR }, S.badge);
+  S.check = M.el('path', { d: `M${bc[0] - 13},${bc[1]} L${bc[0] - 3},${bc[1] + 10} L${bc[0] + 14},${bc[1] - 10}`, fill: 'none', stroke: '#1a1006', 'stroke-width': 6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, S.badge);
+  S.badgeC = bc;
+}
+
+function renderCity(t, B) {
+  // кварталы «приземляются» волной во время отъезда камеры
+  for (const b of S.bld) {
+    const t0 = T(2, .35) + b.dist * 1.15;
+    const u = M.p(t, t0, .7, 'outCubic');
+    b.g.setAttribute('transform', `translate(0,${M.f1(-(1 - u) * 90)})`);
+    M.op(b.g, M.p(t, t0, .35));
+  }
+  let lit = 0;
+  const oldCol = '#384256';
+  for (const w of S.wins) {
+    const u = M.p(t, w.t, .25);
+    if (u > 0) { lit++; w.e.setAttribute('fill', u >= 1 ? OR : (u > .5 ? ORL : '#6b5a46')); } else w.e.setAttribute('fill', oldCol);
+  }
+  for (const b of S.bld) M.op(b.gl, .22 * M.p(t, T(2, 3.55) + b.dist * 2.6 + .4, .8));
+  // пакеты по улицам
+  const E = N * LOT, pv = M.p(t, T(2, 1.2), .8);
+  for (const p of S.packets) {
+    const s = ((p.ph + p.dir * p.sp * t) % E + E) % E;
+    const [x, y] = iso(p.alongX ? s : p.line, p.alongX ? p.line : s, 1);
+    M.set(p.c, { cx: M.f1(x), cy: M.f1(y) }); M.op(p.c, pv * .9);
+  }
+  // замок: лёгкое парение
+  S.lockBody.setAttribute('transform', `translate(0,${M.f1(-4 - Math.sin(t * 1.7) * 4)})`);
+  M.op(S.lockHalo, .3 + .12 * Math.sin(t * 2.2));
+  // дверь подвала: тревога
+  const al = t > B[4] + .8;
+  const k = al ? .5 + .5 * Math.sin((t - B[4]) * 8) : 0;
+  S.doorR.setAttribute('fill', al ? `rgba(255,59,48,${.25 + .55 * k})` : '#2a2f3b');
+  S.doorR.setAttribute('stroke', al ? RED : '#4a5266');
+  S.doorK.setAttribute('fill', al ? RED : '#4a5266');
+  // прожектор на двери
+  const sp = M.inout(t, B[4] + .5, .9, B[5] + .2, .7);
+  const ds = M.toScreen(cam, ...S.doorC);
+  const R = document.getElementById('spotR');
+  M.set(R, { x: M.f1(ds[0] - 1200), y: M.f1(ds[1] - 1200) }); M.op(R, sp);
+}
+
+function renderFx(t, B) {
+  const L = S.lockC, Q = S.chipC;
+  // чип и щит — только в битах 1–2
+  const vis1 = M.inout(t, T(0, 1.4), .6, B[2] + .3, .6);
+  M.op(S.chip, vis1); M.op(S.chipLbl, vis1 * M.p(t, T(0, 1.9), .4));
+  S.chip.setAttribute('transform', `translate(0,${M.f1(Math.sin(t * 2) * 5 - (1 - M.p(t, T(0, 1.4), .8, 'outBack')) * 40)})`);
+  M.op(S.chipHalo, .6 + .3 * Math.sin(t * 6));
+  S.rings.forEach((e, k) => {
+    const ph = ((t - T(0, 1.6)) * .9 + k / 3) % 1;
+    M.set(e, { rx: M.f1(30 + ph * 70), ry: M.f1(15 + ph * 35) }); M.op(e, vis1 * (1 - ph) * .9 * (t > T(0, 1.6) ? 1 : 0));
+  });
+  const sh = M.p(t, T(0, 1.7), .6, 'outBack');
+  S.shield.setAttribute('transform', `translate(${L[0]},${L[1] - 6}) scale(${M.f1(sh * 1000) / 1000}) translate(${-L[0]},${-L[1] + 6})`);
+  M.op(S.shield, M.inout(t, T(0, 1.7), .3, B[2] + .2, .6));
+  // разряды: летят по дуге, разбиваются о щит
+  for (const b of S.bolts) {
+    const fl = .42, u = M.clamp((t - b.t0) / fl);
+    const dx = L[0] - Q[0], dy = L[1] - Q[1], dl = Math.hypot(dx, dy);
+    const stop = 1 - S.SR / dl;
+    const pt = v => { const s = v * stop; return [Q[0] + dx * s - Math.sin(s * Math.PI) * b.off * .4, Q[1] + dy * s - Math.sin(s * Math.PI) * (50 + b.off)]; };
+    if (t < b.t0 || u >= 1) { M.op(b.g, 0); } else {
+      M.op(b.g, 1);
+      const e = M.E.inCubic(u), tl = Math.max(0, e - .28);
+      const pts = []; for (let k = 0; k <= 8; k++) pts.push(pt(M.lerp(tl, e, k / 8)));
+      b.tail.setAttribute('d', 'M' + pts.map(p => p.map(M.f1).join(',')).join(' L'));
+      const h = pt(e); M.set(b.head, { cx: M.f1(h[0]), cy: M.f1(h[1]) });
+    }
+    const ti = t - (b.t0 + fl), hit = pt(1);
+    if (ti > 0 && ti < 1.2) {
+      const ru = M.E.outCubic(M.clamp(ti / .7));
+      M.set(b.ripple, { cx: M.f1(hit[0]), cy: M.f1(hit[1]), r: M.f1(6 + ru * 46) }); M.op(b.ripple, (1 - ru) * .9);
+      for (const s of b.shards) {
+        const d = s.v * ti * (1 - ti * .35);
+        M.tf(s.e, `translate(${M.f1(hit[0] + Math.cos(s.a) * d)},${M.f1(hit[1] + Math.sin(s.a) * d + 60 * ti * ti)}) rotate(${M.f1(s.rot * ti)})`);
+        M.op(s.e, 1 - M.clamp(ti / .9));
+      }
+    } else { M.op(b.ripple, 0); b.shards.forEach(s => M.op(s.e, 0)); }
+  }
+  // тревога у двери
+  const al = M.p(t, B[4] + .8, .3);
+  M.op(S.dGlow, al * (.35 + .3 * Math.sin((t - B[4]) * 8)));
+  S.dRings.forEach((e, k) => { const ph = ((t - B[4]) * .8 + k * .5) % 1; M.set(e, { rx: M.f1(14 + ph * 46), ry: M.f1(7 + ph * 23) }); M.op(e, al * (1 - ph)); });
+  // значок стандарта
+  const bu = M.p(t, B[1] + .35, .5, 'outBack');
+  const bc = S.badgeC;
+  S.badge.setAttribute('transform', `translate(${bc[0]},${bc[1]}) scale(${M.f1(bu * 1000) / 1000}) translate(${-bc[0]},${-bc[1]})`);
+  M.op(S.badge, M.inout(t, B[1] + .35, .2, B[2] + .3, .5));
+  M.draw(S.check, M.p(t, B[1] + .65, .4, 'inOutCubic'));
+}
+</script>
+</body></html>

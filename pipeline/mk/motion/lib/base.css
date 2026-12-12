@@ -1,0 +1,16 @@
+/* Общая база для всех стилей: шрифты (локально), холст 1920×1080, зерно и виньетка. */
+@font-face { font-family: 'Mont'; src: url('../../../../assets/fonts/Montserrat-VF.ttf'); font-weight: 100 900; }
+@font-face { font-family: 'Inter'; src: url('../../../../assets/fonts/InterDisplay-Regular.otf'); font-weight: 400; }
+@font-face { font-family: 'Inter'; src: url('../../../../assets/fonts/InterDisplay-Medium.otf'); font-weight: 500; }
+@font-face { font-family: 'Inter'; src: url('../../../../assets/fonts/InterDisplay-SemiBold.otf'); font-weight: 600; }
+@font-face { font-family: 'Inter'; src: url('../../../../assets/fonts/InterDisplay-Bold.otf'); font-weight: 700; }
+@font-face { font-family: 'Hand'; src: url('../../../../assets/fonts/Caveat.ttf'); font-weight: 400 700; }
+@font-face { font-family: 'Osw'; src: url('../../../../assets/fonts/Oswald-VF.ttf'); font-weight: 200 700; }
+
+html, body { margin: 0; padding: 0; width: 1920px; height: 1080px; overflow: hidden; background: #0c0d10; }
+#stage { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; }
+#stage > svg { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+#grain { position: absolute; inset: -64px; background: url('grain.png'); opacity: .07; mix-blend-mode: overlay; pointer-events: none; }
+#vignette { position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 75% 70% at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%); }
+text { font-kerning: normal; }

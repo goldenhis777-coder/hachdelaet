@@ -585,7 +585,8 @@ SFXD = "samples/music/sfx_markets"
 
 def _sfx(name):
     f = os.path.join(SFXD, name + ".mp3")
-    return read_wav(f) if os.path.exists(f) else None
+    if not os.path.exists(f): return None
+    x = read_wav(f); return x / max(1e-6, float(np.abs(x).max())) * 0.9      # пик −1 дБ — громкость задаётся в trans.SFX
 
 
 def _music_bed(spec, total, voice):

@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>A — Рисовалка (меловая схема)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<script src="../lib/motion.js"></script>
+<style>
+  #stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }
+  .hand { font-family: Hand; font-weight: 700; }
+</style>
+</head><body>
+<div id="stage">
+  <svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <!-- меловой край линий: лёгкая неровность, без размытия -->
+      <filter id="chalk" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="4" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>
+      <filter id="glowS" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+      <radialGradient id="spot" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stop-color="#07080a" stop-opacity="0"/><stop offset=".08" stop-color="#07080a" stop-opacity="0"/>
+        <stop offset=".32" stop-color="#07080a" stop-opacity=".74"/><stop offset="1" stop-color="#07080a" stop-opacity=".86"/>
+      </radialGradient>
+    </defs>
+    <g id="world"></g>
+    <g id="hud"></g>
+  </svg>
+  <div id="grain"></div><div id="vignette"></div>
+</div>
+<script>
+const CH = '#EFE8DC', DIM = '#8b867e', OR = '#FF8A1F', RED = '#FF4A3D', BG = '#131417';
+const NOM = [6.0, 1.8, 6.2, 1.6, 3.4, 3.0];       // номинальная длина битов (черновой голос)
+let T, world, hud, cam;
+const items = [];      // однотипные анимации: draw / fade / write / pop
+const S = {};          // особые элементы
+
+// ---------- кирпичики ----------
+function stroke(parent, gen, { t, dur = .6, color = CH, w = 5, op = 1, ease = 'inOutCubic', dbl = true, seed = 1, filt = true, cap = 'round' }) {
+  const g = M.el('g', filt ? { filter: 'url(#chalk)' } : {}, parent);
+  const a = M.el('path', { d: gen(seed), fill: 'none', stroke: color, 'stroke-width': w, 'stroke-linecap': cap, 'stroke-linejoin': 'round', opacity: op }, g);
+  items.push({ k: 'draw', el: a, t, dur, ease });
+  if (dbl) {
+    const b = M.el('path', { d: gen(seed + 101), fill: 'none', stroke: color, 'stroke-width': w * .45, 'stroke-linecap': 'round', opacity: op * .45 }, g);
+    items.push({ k: 'draw', el: b, t: t + dur * .15, dur, ease });
+  }
+  return g;
+}
+function hatch(parent, x, y, w, h, { t, dur = .8, color = OR, gap = 15, sw = 4, seed = 5, op = .9 }) {
+  const id = 'c' + Math.round(Math.random() * 1e9);
+  const cp = M.el('clipPath', { id }, parent); M.el('rect', { x, y, width: w, height: h, rx: 6 }, cp);
+  const g = M.el('g', { 'clip-path': `url(#${id})` }, parent);
+  const r = M.rng(seed), n = Math.ceil((w + h) / gap);
+  for (let i = 0; i < n; i++) {
+    const x0 = x + i * gap - h, p = M.el('path', { d: M.rough.line(x0, y + h + 6, x0 + h + 6, y - 6, { seed: seed + i, j: .6 }),
+      stroke: color, 'stroke-width': sw, 'stroke-linecap': 'round', fill: 'none', opacity: op * (.75 + r() * .25) }, g);
+    items.push({ k: 'draw', el: p, t: t + dur * i / n, dur: .18, ease: 'outCubic' });
+  }
+  return g;
+}
+/** рукописная подпись: проявляется слева направо, как будто пишется */
+function write(parent, str, { x, y, size = 64, color = CH, anchor = 'start', t, dur = null, rot = 0, weight = 700 }) {
+  const g = M.el('g', { transform: `rotate(${rot} ${x} ${y})` }, parent);
+  const e = M.txt(g, str, { x, y, fill: color, 'text-anchor': anchor, style: `font-family:Hand;font-weight:${weight};font-size:${size}px` });
+  const bb = e.getBBox();
+  const id = 'w' + Math.round(Math.random() * 1e9);
+  const cp = M.el('clipPath', { id }, g);
+  const r = M.el('rect', { x: bb.x - 10, y: bb.y - 20, width: 0, height: bb.height + 40 }, cp);
+  e.setAttribute('clip-path', `url(#${id})`);
+  dur = dur || Math.max(.35, str.length * .035);
+  items.push({ k: 'write', el: r, w: bb.width + 20, t, dur, ease: 'inOutSine' });
+  return g;
+}
+/** заголовок капсом: буквы поднимаются с маской и stagger */
+function heading(parent, str, { x, y, size = 112, color = CH, anchor = 'middle', t, stag = .035 }) {
+  const L = M.letters(parent, str, { x, y, size, weight: 900, fill: color, anchor, ls: 2 });
+  const id = 'h' + Math.round(Math.random() * 1e9);
+  const cp = M.el('clipPath', { id }, parent); M.el('rect', { x: L.x0 - 40, y: y - size * 1.05, width: L.width + 80, height: size * 1.32 }, cp);
+  L.g.setAttribute('clip-path', `url(#${id})`);
+  L.chars.forEach((c, i) => items.push({ k: 'rise', el: c.el, y, t: t + i * stag, dur: .7, d: size * .9 }));
+  return L;
+}
+function fadeItem(el, t, dur = .4, ease = 'outCubic') { items.push({ k: 'fade', el, t, dur, ease }); }
+function lockGlyph(parent, cx, cy, s, { body = CH, shackle = CH, sw = 2, fill = 'none' } = {}) {
+  const g = M.el('g', { transform: `translate(${cx},${cy}) scale(${s})` }, parent);
+  M.el('path', { d: 'M-5,-2 V-7 A5,5 0 0 1 5,-7 V-2', fill: 'none', stroke: shackle, 'stroke-width': sw, 'stroke-linecap': 'round' }, g);
+  M.el('rect', { x: -8, y: -2, width: 16, height: 12, rx: 2, fill: fill, stroke: body, 'stroke-width': sw }, g);
+  return g;
+}
+
+// ---------- сцена ----------
+const SCENE = {
+  keys(B) {
+    return { k1: T(0, 4.55), k2: T(1, 1.5), k3: B[2] + .86 * (B[3] - B[2]), k4: T(3, 1.3), k5: B[4] + .72 * (B[5] - B[4]), k6: T(5, 2.2) };
+  },
+  init(B) {
+    T = M.beatClock(B, NOM);
+    world = document.getElementById('world'); hud = document.getElementById('hud');
+    buildLock(B); buildDoc(B); buildCity(B); buildDoor(B); buildStamp(B);
+    // камера: сцена 1 → документ → город → (долго/дорого) → подвал → общий план
+    S.camKeys = [
+      { t: 0, x: 980, y: 560, s: 1.0 },
+      { t: T(0, 4.6), x: 960, y: 545, s: 1.03, d: 3.2, e: 'inOutSine' },
+      { t: B[1] + .95, x: 2880, y: 560, s: 1.0, d: 1.05, e: 'inOutQuint' },
+      { t: B[2] + 1.1, x: 5210, y: 590, s: .985, d: 1.1, e: 'inOutQuint' },
+      { t: B[4] - .05, x: 5210, y: 575, s: 1.02, d: 1.4, e: 'inOutSine' },
+      { t: B[4] + 1.15, x: 5003, y: 952, s: 2.35, d: 1.2, e: 'inOutQuint' },
+      { t: B[5] + 1.0, x: 5210, y: 600, s: .96, d: 1.0, e: 'inOutQuint' },
+    ];
+  },
+  render(t, B) {
+    cam = M.cam(S.camKeys, t, { drift: 7, driftS: .008 });
+    world.setAttribute('transform', cam.tf);
+    for (const it of items) {
+      const u = M.p(t, it.t, it.dur, it.ease || 'outCubic');
+      if (it.k === 'draw') M.draw(it.el, u);
+      else if (it.k === 'fade') M.op(it.el, u);
+      else if (it.k === 'write') it.el.setAttribute('width', M.f1(it.w * u));
+      else if (it.k === 'rise') { const v = M.p(t, it.t, it.dur, 'outExpo'); it.el.setAttribute('y', M.f1(it.y + it.d * (1 - v))); }
+    }
+    renderLock(t, B); renderDoc(t, B); renderCity(t, B); renderDoor(t, B); renderStamp(t, B);
+  }
+};
+
+// ===== бит 1: замок, квантовый компьютер, «не по зубам» =====
+function buildLock(B) {
+  const W = M.el('g', {}, world); S.s1 = W;
+  S.h1 = heading(W, 'НОВЫЕ ШИФРЫ', { x: 960, y: 225, t: T(0, .15) });
+  stroke(W, s => M.rough.line(700, 268, 1220, 262, { seed: s, j: 1.5 }), { t: T(0, .9), dur: .5, color: OR, w: 13, op: .95, dbl: false });
+
+  // замок
+  const L = S.lock = M.el('g', {}, W);
+  S.lockGlow = M.el('ellipse', { cx: 700, cy: 700, rx: 230, ry: 200, fill: OR, filter: 'url(#glow)', opacity: 0 }, L);
+  hatch(L, 545, 612, 310, 236, { t: T(0, 1.55), dur: .7 });
+  stroke(L, s => M.rough.rect(540, 608, 320, 244, { seed: s, j: 1.2 }), { t: T(0, .35), dur: .8, w: 6 });
+  stroke(L, s => M.rough.poly([[585, 606], ...arcPts(630, 440, 45, Math.PI, 1.5 * Math.PI, 5), ...arcPts(770, 440, 45, 1.5 * Math.PI, 2 * Math.PI, 5), [815, 606]], { seed: s }), { t: T(0, .7), dur: .75, w: 6 });
+  stroke(L, s => M.rough.poly([[617, 606], ...arcPts(645, 455, 28, Math.PI, 1.5 * Math.PI, 4), ...arcPts(755, 455, 28, 1.5 * Math.PI, 2 * Math.PI, 4), [783, 606]], { seed: s }), { t: T(0, .85), dur: .7, w: 5 });
+  const kh = M.el('g', {}, L);
+  M.el('path', { d: 'M700,682 m-24,0 a24,24 0 1 0 48,0 a24,24 0 1 0 -48,0 M688,700 L676,778 H724 L712,700 Z', fill: BG, stroke: CH, 'stroke-width': 5, 'stroke-linejoin': 'round' }, kh);
+  M.op(kh, 0); S.keyhole = kh;
+  S.lockLabel = write(W, 'постквантовая защита', { x: 700, y: 950, size: 60, anchor: 'middle', t: T(0, 1.6), color: CH });
+
+  // квантовый компьютер — «люстра» криостата
+  const Q = S.qc = M.el('g', {}, W);
+  const cx = 1490;
+  stroke(Q, s => M.rough.line(1340, 318, 1640, 318, { seed: s }), { t: T(0, 1.0), dur: .35, w: 5 });
+  stroke(Q, s => M.rough.line(cx, 318, cx, 385, { seed: s }), { t: T(0, 1.15), dur: .25, w: 5 });
+  const plates = [[400, 175, 26], [520, 140, 22], [630, 106, 18], [728, 74, 14]];
+  plates.forEach(([y, rx, ry], i) => {
+    stroke(Q, s => M.rough.ellipse(cx, y, rx, ry, { seed: s + i }), { t: T(0, 1.2 + i * .18), dur: .45, w: 5 });
+  });
+  const tubes = [[400, 520, [-110, -45, 0, 45, 110]], [520, 630, [-80, -28, 28, 80]], [630, 728, [-55, 0, 55]], [728, 800, [-22, 22]]];
+  tubes.forEach(([y0, y1, xs], i) => xs.forEach((dx, j) => {
+    const sh = (y1 - y0) * 0, x0 = cx + dx, x1 = cx + dx * (i < 3 ? .78 : 1);
+    stroke(Q, s => M.rough.line(x0, y0 + 6, x1, y1 - 6, { seed: s + j }), { t: T(0, 1.4 + i * .15 + j * .04), dur: .3, w: 4, dbl: false });
+  }));
+  // спиральные трубки — «живость»
+  const coil = []; for (let k = 0; k <= 40; k++) { const yy = 412 + k * 2.6; coil.push([cx + 150 + Math.sin(k * .9) * 12, yy]); }
+  stroke(Q, s => M.smooth(coil), { t: T(0, 1.7), dur: .45, w: 3.5, dbl: false });
+  stroke(Q, s => M.rough.poly([[cx - 22, 800], [cx, 836], [cx + 22, 800]], { seed: s }), { t: T(0, 2.0), dur: .3, w: 5 });
+  S.qcLabel = write(W, 'квантовый компьютер', { x: cx, y: 950, size: 60, anchor: 'middle', t: T(0, 2.1), color: CH });
+
+  // челюсти — «заводная вставная челюсть»: белые зубы, красные дёсны; кусает перекладину дужки
+  const J = S.jaw = M.el('g', {}, W);
+  S.jawU = M.el('g', {}, J); S.jawD = M.el('g', {}, J);
+  S.teeth = []; S.broken = [];
+  const n = 4, tw = 50, gp = 5, xa = 700 - (n * tw + (n - 1) * gp) / 2;
+  [[S.jawU, -1], [S.jawD, 1]].forEach(([g, sg], jj) => {
+    const root = sg < 0 ? 345 : 477, edge = sg < 0 ? 392 : 430;
+    const dome = [[586, root], ...arcPts(700, root, 118, Math.PI, sg < 0 ? 2 * Math.PI : 0, 18, sg < 0 ? 52 / 118 : 46 / 118).slice(1, -1), [814, root]];
+    const gum = M.el('path', { d: M.rough.poly(dome, { closed: true, seed: 3 + jj }), fill: RED, 'fill-opacity': .92, stroke: CH, 'stroke-width': 6, 'stroke-linejoin': 'round' }, g);
+    items.push({ k: 'fade', el: gum, t: T(0, 2.55), dur: .2 });
+    for (let i = 0; i < n; i++) {
+      const a = xa + i * (tw + gp), b = a + tw, c = (a + b) / 2;
+      const r0 = root - sg * 4, e = edge;
+      const toothD = (y0, y1) => `M${a},${y0} L${b},${y0} L${b},${y1 - sg * 12} Q${b},${y1} ${b - 12},${y1} L${a + 12},${y1} Q${a},${y1} ${a},${y1 - sg * 12} Z`;
+      const tooth = M.el('path', { d: toothD(r0, e), fill: CH, stroke: CH, 'stroke-width': 3, 'stroke-linejoin': 'round' }, g);
+      S.teeth.push({ el: tooth, i, jj, x: c, y: r0 });
+      if ((jj === 0 && i === 1) || (jj === 1 && i === 2)) {
+        const cy = M.lerp(r0, e, .45), r = M.rng(30 + i + jj * 7);
+        const zz = [[a, cy + sg * 4], [M.lerp(a, b, .28), cy - sg * 7], [M.lerp(a, b, .52), cy + sg * 8], [M.lerp(a, b, .76), cy - sg * 5], [b, cy + sg * 3]];
+        const zs = zz.map(q => q.join(',')).join(' L');
+        const stub = M.el('path', { d: `M${a},${r0} L${b},${r0} L${zz.slice().reverse().map(q => q.join(',')).join(' L')} Z`, fill: CH, stroke: CH, 'stroke-width': 3, 'stroke-linejoin': 'round', opacity: 0 }, g);
+        const frag = M.el('path', { d: `M${zs} L${b},${e - sg * 12} Q${b},${e} ${b - 12},${e} L${a + 12},${e} Q${a},${e} ${a},${e - sg * 12} Z`, fill: CH, stroke: CH, 'stroke-width': 3, 'stroke-linejoin': 'round', opacity: 0 }, W);
+        const crack = M.el('path', { d: `M${zs}`, fill: 'none', stroke: BG, 'stroke-width': 4, 'stroke-linecap': 'round', opacity: 0 }, g);
+        S.broken.push({ full: tooth, stub, frag, crack, fx: c, fy: (cy + e) / 2, sg, i, jj });
+      }
+    }
+  });
+  // удар: лучи
+  S.burst = [];
+  for (let i = 0; i < 9; i++) {
+    const a = [Math.PI * .92, Math.PI * 1.08, Math.PI * .8, -.12, .12, .25, Math.PI * 1.2, -.3, Math.PI * .7][i], r0 = 150, r1 = 215;
+    const p = M.el('path', { d: M.rough.line(700 + Math.cos(a) * r0, 410 + Math.sin(a) * r0 * .7, 700 + Math.cos(a) * r1, 410 + Math.sin(a) * r1 * .7, { seed: 40 + i }), stroke: OR, 'stroke-width': 7, 'stroke-linecap': 'round', fill: 'none' }, W);
+    S.burst.push(p);
+  }
+  S.nopo = M.el('g', {}, W);
+  write(S.nopo, 'не по зубам!', { x: 1080, y: 600, size: 98, color: OR, anchor: 'middle', rot: -7, t: T(0, 3.95), dur: .45 });
+  stroke(S.nopo, s => M.rough.line(925, 655, 1225, 618, { seed: s }), { t: T(0, 4.35), dur: .3, color: OR, w: 7, dbl: false });
+}
+function arcPts(cx, cy, r, a0, a1, n, ky = 1) { const p = []; for (let i = 0; i <= n; i++) { const a = M.lerp(a0, a1, i / n); p.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r * ky]); } return p; }
+
+function renderLock(t, B) {
+  const t0 = T(0, 0);
+  // челюсти: появились между замком и компьютером → рывок к замку (открыты) → щелчок → отскок
+  const tAppear = T(0, 2.55), tLunge = T(0, 3.1), tSnap = T(0, 3.6), tHit = tSnap + .16, tAway = T(0, 4.95);
+  const lunge = M.p(t, tLunge, tSnap - tLunge, 'inOutCubic');
+  const snap = M.p(t, tSnap, .16, 'inExpo');
+  const away = M.p(t, tAway, .7, 'inOutCubic');
+  const recoil = t > tHit ? Math.exp(-(t - tHit) * 7) * Math.sin((t - tHit) * 40) : 0;
+  const dx = M.lerp(400, 0, lunge) + away * 420 + recoil * 6;
+  const dy = M.lerp(60, 0, lunge) - away * 60;
+  const chatter = (1 - lunge) * Math.abs(Math.sin((t - tAppear) * 17)) * 22;
+  const open = M.lerp(M.lerp(18 + chatter, 95, lunge), 0, snap) + away * 45 + Math.abs(recoil) * 8;
+  const sc = M.lerp(.8, 1, lunge);
+  S.jawU.setAttribute('transform', `translate(0,${-open})`);
+  S.jawD.setAttribute('transform', `translate(0,${open})`);
+  S.jaw.setAttribute('transform', `translate(${700 + dx},${400 + dy}) rotate(${M.lerp(-8, 0, lunge) + away * 12}) scale(${sc}) translate(-700,-400)`);
+  M.op(S.jaw, 1 - away);
+  // замок: подпрыгивает от удара, потом светится
+  const shake = t > tHit ? Math.exp(-(t - tHit) * 6) * Math.sin((t - tHit) * 55) * 9 : 0;
+  const bob = Math.sin((t - t0) * 1.6) * 3;
+  S.lock.setAttribute('transform', `translate(${shake},${bob})`);
+  M.op(S.keyhole, M.p(t, T(0, 1.4), .3));
+  M.op(S.lockGlow, .10 * M.p(t, T(0, 1.6), .8) + .32 * Math.exp(-Math.max(0, t - tHit) * 1.6) * (t > tHit ? 1 : 0) + .08 * (t > tHit ? 1 : 0));
+  // зубы: появляются «щелчком», до броска челюсть стучит
+  for (const th of S.teeth) {
+    const u = M.p(t, T(0, 2.65) + th.i * .035 + th.jj * .05, .35, 'outBack');
+    th.el.setAttribute('transform', `translate(0,${th.y}) scale(1,${M.f1(u * 100) / 100}) translate(0,${-th.y})`);
+  }
+  // сломанные зубы: трещина → осколок летит с вращением и гравитацией
+  for (const b of S.broken) {
+    const br = t >= tHit + .04;
+    M.op(b.full, br ? 0 : 1); M.op(b.stub, br ? 1 : 0); M.op(b.crack, 0);
+    if (!br) { M.op(b.frag, 0); continue; }
+    const tt = t - tHit - .04, r = M.rng(7 + b.i + b.jj * 10);
+    const vx = (b.fx < 700 ? -1 : 1) * (330 + r() * 120), vy = (b.sg < 0 ? -560 : -300) - r() * 120;
+    const ox = b.fx + (b.jj ? 0 : 0), oy = b.fy + (b.sg < 0 ? -open : open);
+    const x = vx * tt, y = vy * tt + 1150 * tt * tt, rot = (b.fx < 700 ? -1 : 1) * (420 + r() * 300) * tt;
+    M.tf(b.frag, `translate(${M.f1(x + (S.jawDX || 0))},${M.f1(y)}) rotate(${M.f1(rot)} ${M.f1(ox)} ${M.f1(oy)})`);
+    M.op(b.frag, 1 - M.p(t, tHit + 1.1, .4));
+  }
+  S.burst.forEach((p, i) => { M.draw(p, M.p(t, tHit, .18, 'outCubic')); M.op(p, 1 - M.p(t, tHit + .75, .5)); });
+  // уход сцены 1 (камера уезжает) — ничего не скрываем, она просто за кадром
+}
+
+// ===== бит 2: стандарты уже есть =====
+function buildDoc(B) {
+  const W = M.el('g', {}, world); S.s2 = W;
+  const D = S.doc = M.el('g', { transform: 'rotate(-5 2640 580)' }, W);
+  M.el('rect', { x: 2412, y: 282, width: 456, height: 596, rx: 8, fill: '#191b1f', opacity: .9 }, D);
+  stroke(D, s => M.rough.poly([[2410, 280], [2800, 280], [2870, 350], [2870, 880], [2410, 880]], { closed: true, seed: s }), { t: T(1, .15), dur: .55, w: 6 });
+  stroke(D, s => M.rough.poly([[2800, 280], [2800, 350], [2870, 350]], { seed: s }), { t: T(1, .5), dur: .2, w: 4, dbl: false });
+  const nist = M.txt(D, 'NIST', { x: 2460, y: 382, fill: CH, style: 'font-family:Mont;font-weight:800;font-size:64px;letter-spacing:4px' });
+  fadeItem(nist, T(1, .35), .3);
+  const r = M.rng(9);
+  for (let i = 0; i < 8; i++) {
+    const w = 280 + r() * 100 - (i === 7 ? 150 : 0), y = 450 + i * 50;
+    stroke(D, s => M.rough.line(2462, y, 2462 + w, y, { seed: s + i, j: .5 }), { t: T(1, .3 + i * .06), dur: .25, w: 5, color: DIM, dbl: false });
+  }
+  S.checkGlow = M.el('path', { d: 'M2500,650 L2615,770 L2890,455', fill: 'none', stroke: OR, 'stroke-width': 40, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', filter: 'url(#glow)', opacity: 0 }, W);
+  stroke(W, s => M.rough.poly([[2500, 650], [2615, 770], [2890, 455]], { seed: s, j: 2 }), { t: T(1, .65), dur: .42, color: OR, w: 30, dbl: false, ease: 'inOutQuint' });
+  heading(W, 'СТАНДАРТЫ', { x: 3020, y: 520, size: 104, anchor: 'start', t: T(1, .3) });
+  write(W, 'уже есть', { x: 3030, y: 650, size: 120, color: OR, t: T(1, .75), dur: .4 });
+  write(W, 'NIST утвердил их в 2024-м', { x: 3034, y: 745, size: 54, color: DIM, t: T(1, 1.05), dur: .5 });
+}
+function renderDoc(t, B) {
+  M.op(S.checkGlow, .35 * M.p(t, T(1, 1.0), .4));
+  S.doc.setAttribute('transform', `rotate(${-5 + Math.sin(t * .9) * .4} 2640 580) translate(0,${Math.sin(t * 1.1) * 3})`);
+}
+
+// ===== бит 3–4: город, замки меняются волной; долго / дорого =====
+const BLD = [[4330, 200, 370, 3, 5], [4570, 230, 500, 4, 7], [4840, 190, 420, 3, 6], [5070, 260, 540, 4, 7], [5370, 210, 450, 3, 6], [5620, 240, 480, 4, 7], [5900, 190, 380, 3, 5]];
+const GROUND = 1000;
+function buildCity(B) {
+  const W = M.el('g', {}, world); S.s3 = W;
+  S.h3 = heading(W, 'ВЕСЬ ИНТЕРНЕТ', { x: 5210, y: 200, t: T(2, .5) });
+  S.sub3 = write(W, '= поменять замки во всех квартирах страны', { x: 5210, y: 288, size: 66, color: OR, anchor: 'middle', t: T(2, 3.3), dur: .9 });
+  S.h4 = heading(W, 'ДОЛГО И ДОРОГО', { x: 5210, y: 200, t: T(3, .05), stag: .03 });
+  // тёмная земля и линия
+  M.el('rect', { x: 3900, y: GROUND, width: 2700, height: 900, fill: '#0f1012' }, W);
+  stroke(W, s => M.rough.poly([[4240, GROUND], [5092, GROUND], [5092, 1062], [5205, 1062], [5205, GROUND], [6170, GROUND]], { seed: s, j: .8 }), { t: T(2, .7), dur: .9, w: 6 });
+  S.win = [];
+  const r = M.rng(21);
+  const xmin = BLD[0][0], xmax = BLD[6][0] + BLD[6][1];
+  BLD.forEach(([x, w, h, cols, rows], bi) => {
+    const tb = T(2, .8 + bi * .16), top = GROUND - h;
+    stroke(W, s => M.rough.poly([[x, GROUND], [x, top], [x + w, top], [x + w, GROUND]], { seed: s + bi }), { t: tb, dur: .55, w: 6 });
+    // крыша: парапет + антенна
+    stroke(W, s => M.rough.line(x - 8, top - 10, x + w + 8, top - 10, { seed: s + bi }), { t: tb + .3, dur: .25, w: 4, dbl: false });
+    const ax = x + w * (.3 + r() * .4);
+    stroke(W, s => M.rough.poly([[ax, top - 10], [ax, top - 70], [ax - 16, top - 92], [ax, top - 70], [ax + 16, top - 92]], { seed: s }), { t: tb + .45, dur: .3, w: 4, dbl: false });
+    BLD[bi].ant = [ax, top - 80];
+    // подъезд
+    const ex = x + w * (bi === 3 ? .7 : .5);
+    stroke(W, s => M.rough.rect(ex - 22, GROUND - 62, 44, 62, { seed: s }), { t: tb + .5, dur: .3, w: 4, dbl: false });
+    const gap = 16, mx = 24, availW = w - 2 * mx, ww = (availW - (cols - 1) * gap) / cols;
+    const availH = h - 40 - 88, rh = availH / rows, wh = rh - 14;
+    for (let ri = 0; ri < rows; ri++) for (let ci = 0; ci < cols; ci++) {
+      const wx = x + mx + ci * (ww + gap), wy = top + 36 + ri * rh;
+      const g = M.el('g', {}, W);
+      const fr = M.el('path', { d: M.rough.rect(wx, wy, ww, wh, { seed: bi * 100 + ri * 10 + ci, j: .4 }), fill: 'none', stroke: CH, 'stroke-width': 3, opacity: .55, 'stroke-linejoin': 'round' }, g);
+      items.push({ k: 'draw', el: fr, t: tb + .35 + (ri * cols + ci) * .012, dur: .25 });
+      const old = lockGlyph(g, wx + ww / 2, wy + wh / 2 - 1, 1.15, { body: DIM, shackle: DIM, sw: 2.2 });
+      const nw = M.el('g', {}, g);
+      M.el('rect', { x: wx + 3, y: wy + 3, width: ww - 6, height: wh - 6, rx: 3, fill: OR }, nw);
+      lockGlyph(nw, wx + ww / 2, wy + wh / 2 - 1, 1.2, { body: BG, shackle: BG, sw: 2.6, fill: BG });
+      const cxw = wx + ww / 2, d = (cxw - xmin) / (xmax - xmin);
+      S.win.push({ old, nw, cx: cxw, cy: wy + wh / 2, tOld: tb + .45 + (ri * cols + ci) * .012, tNew: T(2, 3.55) + d * 2.4 + r() * .35 + (rows - ri) * .015 });
+    }
+  });
+  // сеть между антеннами
+  S.net = [];
+  [[0, 1], [1, 3], [2, 3], [3, 5], [4, 5], [5, 6], [2, 4]].forEach(([a, b], i) => {
+    const [x1, y1] = BLD[a].ant, [x2, y2] = BLD[b].ant, my = Math.min(y1, y2) - 30 - Math.abs(x2 - x1) * .05;
+    const p = M.el('path', { d: `M${x1},${y1} Q${(x1 + x2) / 2},${my} ${x2},${y2}`, fill: 'none', stroke: OR, 'stroke-width': 3.5, 'stroke-dasharray': '2 12', 'stroke-linecap': 'round', opacity: 0 }, W);
+    const dot = M.el('circle', { r: 7, fill: OR, opacity: 0 }, W);
+    S.net.push({ p, dot, i, len: p.getTotalLength() });
+  });
+  // долго / дорого — часы и монеты
+  const C = S.clock = M.el('g', {}, W);
+  stroke(C, s => M.rough.ellipse(4470, 250, 92, 92, { seed: s }), { t: T(3, .1), dur: .45, w: 6 });
+  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; M.el('line', { x1: 4470 + Math.cos(a) * 72, y1: 250 + Math.sin(a) * 72, x2: 4470 + Math.cos(a) * 82, y2: 250 + Math.sin(a) * 82, stroke: CH, 'stroke-width': 4, 'stroke-linecap': 'round' }, C); }
+  S.hh = M.el('line', { x1: 4470, y1: 250, x2: 4470, y2: 200, stroke: OR, 'stroke-width': 8, 'stroke-linecap': 'round' }, C);
+  S.mh = M.el('line', { x1: 4470, y1: 250, x2: 4470, y2: 182, stroke: CH, 'stroke-width': 5, 'stroke-linecap': 'round' }, C);
+  const Mo = S.money = M.el('g', {}, W);
+  S.coins = [];
+  for (let i = 0; i < 5; i++) {
+    const g = M.el('g', {}, Mo), y = 330 - i * 30;
+    M.el('path', { d: `M5880,${y} a72,22 0 0 0 144,0 v-22 a72,22 0 0 0 -144,0 Z`, fill: '#1a1b1f', stroke: CH, 'stroke-width': 4.5 }, g);
+    M.el('ellipse', { cx: 5952, cy: y - 22, rx: 72, ry: 22, fill: i === 4 ? OR : '#1a1b1f', stroke: CH, 'stroke-width': 4.5 }, g);
+    S.coins.push({ g, y });
+  }
+  S.rub = M.txt(Mo, '₽', { x: 5952, y: 150, 'text-anchor': 'middle', fill: OR, style: 'font-family:Mont;font-weight:900;font-size:76px' });
+}
+function renderCity(t, B) {
+  // заголовки: «ВЕСЬ ИНТЕРНЕТ» уходит вверх, «ДОЛГО И ДОРОГО» поднимается
+  const out3 = M.p(t, T(3, 0), .35, 'inOutCubic');
+  M.op(S.h3.g, 1 - out3); S.h3.g.setAttribute('transform', `translate(0,${-out3 * 40})`);
+  M.op(S.sub3, 1 - out3);
+  const out4 = M.p(t, B[5], .3);
+  M.op(S.h4.g, t < T(3, 0) ? 0 : 1 - out4);
+  for (const w of S.win) {
+    const u = M.p(t, w.tNew, .45, 'outBack');
+    M.op(w.old, (t > w.tOld ? .9 : 0) * (1 - M.p(t, w.tNew, .12)));
+    M.op(w.nw, M.p(t, w.tNew, .12));
+    const s = .35 + .65 * u;
+    w.nw.setAttribute('transform', `translate(${w.cx},${w.cy}) scale(${s}) translate(${-w.cx},${-w.cy})`);
+  }
+  // сеть «интернета»: точки бегут по дугам
+  const tn = T(2, 1.7);
+  for (const n of S.net) {
+    const a = M.p(t, tn + n.i * .08, .5);
+    M.op(n.p, .85 * a);
+    const ph = ((t - tn) * .55 + n.i * .23) % 1;
+    const pt = n.p.getPointAtLength(n.len * ph);
+    M.set(n.dot, { cx: M.f1(pt.x), cy: M.f1(pt.y) }); M.op(n.dot, a);
+  }
+  // часы крутятся, монеты падают в стопку
+  const tc = T(3, 0);
+  const vis = M.inout(t, tc, .2, B[5] - .2, .3);
+  M.op(S.clock, vis); M.op(S.money, vis);
+  const spin = Math.max(0, t - tc);
+  S.mh.setAttribute('transform', `rotate(${spin * 720} 4470 250)`);
+  S.hh.setAttribute('transform', `rotate(${spin * 60} 4470 250)`);
+  S.coins.forEach((c, i) => {
+    const u = M.p(t, tc + .2 + i * .09, .35, 'outBack');
+    c.g.setAttribute('transform', `translate(0,${-(1 - u) * 160})`); M.op(c.g, M.p(t, tc + .2 + i * .09, .1));
+  });
+  const ru = M.p(t, tc + .75, .4, 'outBack');
+  M.op(S.rub, M.p(t, tc + .75, .15)); S.rub.setAttribute('transform', `translate(5952,130) scale(${.3 + .7 * ru}) translate(-5952,-130)`);
+}
+
+// ===== бит 5: дверь в подвал =====
+function buildDoor(B) {
+  const W = M.el('g', {}, world);
+  const dx = 5100, dy = 960, dw = 50, dh = 96;
+  // ступени вниз
+  [[5200, 1016, 5156], [5194, 1032, 5156], [5188, 1047, 5156]].forEach(([a, y, b], i) =>
+    stroke(W, s => M.rough.line(a, y, b, y, { seed: s + i }), { t: T(2, 1.5), dur: .2, w: 4, dbl: false }));
+  S.doorGlow = M.el('rect', { x: dx - 30, y: dy - 30, width: dw + 60, height: dh + 60, rx: 20, fill: RED, filter: 'url(#glow)', opacity: 0 }, W);
+  M.el('rect', { x: dx, y: dy, width: dw, height: dh, fill: '#16171a' }, W);
+  S.doorFrame = stroke(W, s => M.rough.rect(dx, dy, dw, dh, { seed: s }), { t: T(2, 1.45), dur: .35, w: 5 });
+  S.doorLock = lockGlyph(W, dx + 14, dy + dh / 2 + 2, 1.1, { body: DIM, shackle: DIM, sw: 2.4 });
+  // подсветка-прожектор (в мировых координатах: прямоугольник с радиальным градиентом вокруг двери)
+  S.spot = M.el('rect', { x: dx + dw / 2 - 800, y: dy + dh / 2 - 800, width: 1600, height: 1600, fill: 'url(#spot)', opacity: 0 }, world);
+  S.circ = M.el('path', { d: M.rough.ellipse(dx + dw / 2, dy + dh / 2 - 2, 66, 74, { seed: 3 }), fill: 'none', stroke: RED, 'stroke-width': 4.5, 'stroke-linecap': 'round' }, world);
+  // подписи — в экранных координатах (крупно и ровно при любом зуме)
+  const H = S.h5 = M.el('g', {}, hud);
+  S.h5a = write(H, 'кто-нибудь обязательно забудет', { x: 120, y: 800, size: 70, color: CH, t: T(4, .7), dur: .7 });
+  S.h5b = heading(H, 'ДВЕРЬ В ПОДВАЛ', { x: 118, y: 945, size: 112, anchor: 'start', color: CH, t: T(4, 1.2) });
+  S.h5line = stroke(H, s => M.rough.line(120, 985, 1140, 978, { seed: s }), { t: T(4, 1.75), dur: .4, color: RED, w: 12, dbl: false, filt: false });
+}
+function renderDoor(t, B) {
+  const t5 = B[4];
+  const vis = M.inout(t, t5 + .6, .3, B[5] + .1, .35);
+  M.op(S.h5, vis);
+  M.op(S.spot, .95 * M.inout(t, t5 + .4, .9, B[5] + .2, .8));
+  // красная тревога: мигание с «живым» ритмом
+  const al = t > t5 + .9 ? 1 : 0;
+  const blink = al * (.55 + .45 * Math.sin((t - t5) * 9)) ;
+  M.op(S.doorGlow, (.65 * blink) * (al));
+  M.op(S.doorLock, 1);
+  S.doorLock.querySelectorAll('*').forEach(e => e.setAttribute('stroke', al && Math.sin((t - t5) * 9) > -.3 ? RED : DIM));
+  M.draw(S.circ, M.p(t, t5 + 1.0, .55, 'inOutCubic'));
+  M.op(S.circ, 1 - M.p(t, B[5] + .2, .3) * .0);
+}
+
+// ===== бит 6: АНБ торопит =====
+function buildStamp(B) {
+  const G = S.stamp = M.el('g', {}, hud);
+  const st = M.el('g', { transform: 'translate(960,520) rotate(-8)' }, G);
+  M.el('rect', { x: -540, y: -120, width: 1080, height: 240, rx: 18, fill: 'rgba(19,20,23,.86)' }, st);
+  M.el('path', { d: M.rough.rect(-520, -105, 1040, 210, { seed: 2, j: 1.5 }), fill: 'none', stroke: RED, 'stroke-width': 12 }, st);
+  M.el('path', { d: M.rough.rect(-500, -88, 1000, 176, { seed: 5 }), fill: 'none', stroke: RED, 'stroke-width': 4 }, st);
+  M.txt(st, 'АНБ ТОРОПИТ', { x: 0, y: 42, 'text-anchor': 'middle', fill: RED, style: 'font-family:Mont;font-weight:900;font-size:108px;letter-spacing:3px' });
+  S.stampIn = st;
+}
+function renderStamp(t, B) {
+  const t6 = T(5, .5);
+  const u = M.p(t, t6, .32, 'inExpo');
+  const s = M.lerp(2.2, 1, u) + (t > t6 + .32 ? Math.exp(-(t - t6 - .32) * 9) * Math.sin((t - t6 - .32) * 30) * .03 : 0);
+  M.op(S.stamp, M.p(t, t6, .12));
+  S.stamp.setAttribute('transform', `translate(960,520) scale(${s}) translate(-960,-520)`);
+}
+</script>
+</body></html>
