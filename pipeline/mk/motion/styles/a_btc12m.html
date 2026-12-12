@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · btc12m — 12 млн BTC дешевле цены покупки</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Больше", "t": 0.02}, {"w": "двенадцати", "t": 0.42}, {"w": "миллионов", "t": 1.1}, {"w": "биткоинов", "t": 1.62}, {"w": "в", "t": 2.22}, {"w": "этот", "t": 2.33}, {"w": "момент", "t": 2.5}, {"w": "стоят", "t": 2.94}, {"w": "дешевле,", "t": 3.3}, {"w": "чем", "t": 4.09}, {"w": "за", "t": 4.22}, {"w": "них", "t": 4.38}, {"w": "заплатили.", "t": 4.5}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt;
+let world, hud, cam; const S = {};
+const LINE_Y = 420;
+
+const SCENE = {
+  dur: 5.48,
+  keys() { return { k1: 1.9, k2: 3.7, k3: 5.2 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    // слева: «больше 12 млн BTC»
+    CK.write(world, 'больше', { x: 150, y: 318, size: 84, color: CH, t: W('Больше'), dur: .35 });
+    S.n12 = CK.heading(world, '12', { x: 140, y: 640, size: 330, anchor: 'start', color: OR, t: W('двенадцати'), stag: .08 });
+    const mln = CK.heading(world, 'МЛН', { x: 150, y: 790, size: 130, anchor: 'start', t: W('миллионов') });
+    CK.heading(world, 'BTC', { x: 150 + mln.width + 40, y: 790, size: 130, anchor: 'start', color: OR, t: W('биткоинов') });
+    CK.under(world, 150, 838, 760, 830, { t: W('биткоинов') + .35 });
+    // справа: линия цены покупки
+    S.water = M.el('g', {}, world);
+    CK.hatch(S.water, 1000, LINE_Y + 10, 820, 520, { t: W('стоят'), dur: .7, color: RED, gap: 22, sw: 3, op: .28, rx: 0 });
+    S.line = CK.stroke(world, s => M.rough.line(990, LINE_Y, 1830, LINE_Y, { seed: s, j: 1.2 }), { t: W('в') - .1, dur: .5, color: OR, w: 9, dbl: false });
+    CK.write(world, 'цена, по которой купили', { x: 1830, y: LINE_Y - 22, size: 54, color: OR, anchor: 'end', t: W('этот'), dur: .6 });
+    // 12 монет: сидят над линией → уходят «под воду» и краснеют
+    S.coins = [];
+    const tS = W('стоят');
+    for (let i = 0; i < 12; i++) {
+      const c = i % 6, r = Math.floor(i / 6);
+      const x = 1040 + r * 65 + c * 130, yy = LINE_Y - 150 - r * 108;
+      const g = M.el('g', {}, world);
+      const inner = M.el('g', {}, g);
+      CK.coin(inner, x, yy, 50, { t: W('биткоинов') + i * .03, color: CH, dur: .3, seed: i + 1 });
+      const red = M.el('g', {}, inner); CK.coin(red, x, yy, 50, { t: 0, color: RED, dur: .01, seed: i + 1, fill: '#1b1314' });
+      S.coins.push({ g, inner, red, x, y: yy, r, c, t: tS + .1 + i * .07, depth: 250 + r * 250 + (c % 2) * 50, ph: i * .9 });
+    }
+    S.arr = CK.arrow(world, 1860, LINE_Y + 40, 1860, LINE_Y + 330, { t: W('дешевле'), color: RED, w: 8, dur: .35 });
+    CK.write(world, 'дешевле', { x: 1835, y: LINE_Y + 450, size: 96, color: RED, anchor: 'end', t: W('дешевле') + .1, dur: .45 });
+    CK.write(world, 'Glassnode, 5 декабря', { x: 150, y: 960, size: 50, color: DIM, t: W('чем'), dur: .5 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 540, s: 1.0 }, { t: 5.48, x: 985, y: 560, s: 1.045, d: 5.48, e: 'inOutSine' }], t, { drift: 5, driftS: .005 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t);
+    for (const c of S.coins) {
+      // три ряда расходятся по глубине «под водой»
+      const u = M.p(t, c.t, .9, 'outCubic');
+      const pop = M.p(t, W('биткоинов') + (c.r * 6 + c.c) * .03, .4, 'outBack');
+      const bob = u > 0 ? Math.sin((t - c.t) * 2.6 + c.ph) * 6 * u : 0;
+      const y = u * c.depth + bob - (1 - pop) * 40;
+      c.g.setAttribute('transform', `translate(0,${M.f1(y)})`);
+      M.op(c.g, M.p(t, W('биткоинов') + (c.r * 6 + c.c) * .03, .15));
+      M.op(c.red, M.p(t, c.t + .25, .35));
+    }
+  }
+};
+</script>
+</body></html>

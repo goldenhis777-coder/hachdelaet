@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · watch — за чем следить дальше</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "За", "t": 0.3}, {"w": "чем", "t": 0.46}, {"w": "следить", "t": 0.7}, {"w": "дальше.", "t": 1.18}, {"w": "Конец", "t": 1.98}, {"w": "января", "t": 2.38}, {"w": "черновики", "t": 3.13}, {"w": "разработчиков.", "t": 3.66}, {"w": "Пятьдесят", "t": 4.62}, {"w": "две", "t": 5.1}, {"w": "тысячи", "t": 5.34}, {"w": "на", "t": 5.74}, {"w": "графике.", "t": 5.94}, {"w": "И", "t": 6.62}, {"w": "следующее", "t": 6.86}, {"w": "заседание", "t": 7.42}, {"w": "эф-эр-э́с.", "t": 8.14}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt;
+let world, hud, cam; const S = {};
+const CX = [370, 960, 1550];
+
+const SCENE = {
+  dur: 9.04,
+  keys() { return { k1: 1.6, k2: 4.2, k3: 6.4, k4: 8.9 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    const H = CK.heading(world, 'ЗА ЧЕМ СЛЕДИТЬ', { x: 880, y: 200, size: 112, t: W('За') });
+    CK.write(world, 'дальше', { x: 880 + H.width / 2 + 40, y: 200, size: 90, color: OR, t: W('дальше'), dur: .4, rot: -6 });
+    CK.under(world, 880 - H.width / 2, 240, 880 + H.width / 2, 234, { t: W('дальше') + .15, w: 10 });
+    S.col = [M.el('g', {}, world), M.el('g', {}, world), M.el('g', {}, world)];
+    // 1 — черновики разработчиков
+    const t1 = W('Конец'), g1 = S.col[0];
+    S.doc = M.el('g', {}, g1);
+    CK.doc(S.doc, CX[0] - 115, 320, 230, 290, { t: t1, title: true, lines: 6 });
+    S.pen = M.el('g', {}, g1);
+    CK.stroke(S.pen, s => M.rough.poly([[CX[0] + 60, 560], [CX[0] + 160, 420], [CX[0] + 185, 438], [CX[0] + 85, 578], [CX[0] + 55, 590], [CX[0] + 60, 560]], { seed: s }), { t: W('черновики'), dur: .45, w: 5, color: OR });
+    CK.write(g1, 'конец января', { x: CX[0], y: 715, size: 64, color: OR, anchor: 'middle', t: t1 + .05, dur: .5 });
+    CK.heading(g1, 'ЧЕРНОВИКИ', { x: CX[0], y: 805, size: 76, t: W('черновики'), stag: .025 });
+    CK.write(g1, 'разработчиков', { x: CX[0], y: 878, size: 58, color: CH, anchor: 'middle', t: W('разработчиков'), dur: .45 });
+    // 2 — 52 000 $ на графике
+    const t2 = W('Пятьдесят'), g2 = S.col[1], x0 = CX[1] - 200;
+    CK.stroke(g2, s => M.rough.poly([[x0, 300], [x0, 610], [x0 + 400, 610]], { seed: s }), { t: t2 - .1, dur: .35, w: 5 });
+    const pr = [[x0 + 10, 520], [x0 + 60, 470], [x0 + 100, 500], [x0 + 150, 400], [x0 + 190, 440], [x0 + 240, 360], [x0 + 280, 470], [x0 + 330, 540], [x0 + 380, 500]];
+    S.price = CK.stroke(g2, s => M.rough.poly(pr, { seed: s, j: .6 }), { t: t2 + .1, dur: .8, w: 6, color: CH });
+    S.lvl = [];
+    for (let i = 0; i < 12; i++) S.lvl.push(CK.stroke(g2, s => M.rough.line(x0 + i * 34, 430, x0 + i * 34 + 20, 430, { seed: s + i }), { t: t2 + .6 + i * .03, dur: .1, w: 6, color: OR, dbl: false }));
+    S.dot = M.el('circle', { r: 12, fill: OR }, g2); CK.life(S.dot, t2 + .9);
+    S.pr = pr;
+    CK.heading(g2, '52 000 $', { x: CX[1], y: 790, size: 96, color: OR, t: t2, stag: .04 });
+    CK.write(g2, 'на графике', { x: CX[1], y: 870, size: 60, color: CH, anchor: 'middle', t: W('графике') - .15, dur: .4 });
+    // 3 — заседание ФРС
+    const t3 = W('следующее'), g3 = S.col[2];
+    CK.columns(g3, CX[2], 610, 300, 300, { t: W('И') });
+    CK.write(g3, 'следующее заседание', { x: CX[2], y: 715, size: 62, color: OR, anchor: 'middle', t: t3, dur: .6 });
+    CK.heading(g3, 'ФРС', { x: CX[2], y: 815, size: 104, t: W('эф') - .1, stag: .05 });
+    // номера пунктов
+    [t1, t2, W('И')].forEach((tt, i) => {
+      const c = M.el('g', {}, S.col[i]);
+      CK.stroke(c, s => M.rough.ellipse(CX[i] - 205, 330, 34, 34, { seed: s + i }), { t: tt, dur: .3, w: 5, color: OR, dbl: false });
+      const n = M.txt(c, String(i + 1), { x: CX[i] - 205, y: 348, 'text-anchor': 'middle', fill: OR, style: 'font-family:Mont;font-weight:900;font-size:48px' });
+      CK.life(n, tt + .15);
+    });
+    S.tc = [t1, t2, W('И')];
+  },
+  render(t) {
+    // камера чуть ведёт к активному пункту, в конце — общий план
+    const tc = S.tc;
+    cam = M.cam([
+      { t: 0, x: 960, y: 520, s: 1.0 },
+      { t: tc[0] + .6, x: 820, y: 545, s: 1.03, d: 1.0, e: 'inOutSine' },
+      { t: tc[1] + .6, x: 960, y: 545, s: 1.03, d: 1.0, e: 'inOutSine' },
+      { t: tc[2] + .6, x: 1100, y: 545, s: 1.03, d: 1.0, e: 'inOutSine' },
+      { t: 9.04, x: 960, y: 540, s: 1.0, d: 1.0, e: 'inOutSine' },
+    ], t, { drift: 5, driftS: .005 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t);
+    // фокус: прошедшие пункты притухают, в финале всё снова ярко
+    const fin = M.p(t, 8.5, .4);
+    S.col.forEach((g, i) => {
+      const nx = i < 2 ? tc[i + 1] : 1e9;
+      M.op(g, Math.max(fin, 1 - .45 * M.p(t, nx, .5)));
+    });
+    // микродвижение значков
+    S.doc.setAttribute('transform', `rotate(${(Math.sin(t * 1.3) * 1.2).toFixed(2)} ${CX[0]} 460)`);
+    S.pen.setAttribute('transform', `translate(${M.f1(Math.sin(t * 7) * 5 * M.p(t, W('черновики'), .3))},${M.f1(Math.cos(t * 7) * 3)})`);
+    // точка бежит по графику к уровню
+    const u = ((t - S.tc[1] - .9) * .35) % 1, pr = S.pr;
+    const k = Math.min(pr.length - 2, Math.floor(Math.max(0, u) * (pr.length - 1))), f = Math.max(0, u) * (pr.length - 1) - k;
+    M.set(S.dot, { cx: M.f1(M.lerp(pr[k][0], pr[k + 1][0], f)), cy: M.f1(M.lerp(pr[k][1], pr[k + 1][1], f)) });
+  }
+};
+</script>
+</body></html>

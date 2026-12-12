@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · top21 — 21 из 100 на историческом минимуме</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "А", "t": 0.02}, {"w": "двадцать", "t": 0.26}, {"w": "одна", "t": 0.66}, {"w": "монета", "t": 0.98}, {"w": "из", "t": 1.46}, {"w": "сотни", "t": 1.74}, {"w": "крупнейших", "t": 1.98}, {"w": "за", "t": 2.82}, {"w": "один", "t": 3.02}, {"w": "день", "t": 3.34}, {"w": "обновила", "t": 3.7}, {"w": "свой", "t": 4.34}, {"w": "исторический", "t": 4.7}, {"w": "минимум.", "t": 5.46}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt;
+let world, hud, cam; const S = {};
+const GX = 1100, GY = 175, GS = 66, GRr = 25;
+
+const SCENE = {
+  dur: 6.24,
+  keys() { return { k1: 2.0, k2: 3.3, k3: 4.6, k4: 6.1 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    S.n = CK.heading(world, '21', { x: 140, y: 540, size: 330, anchor: 'start', color: OR, t: W('двадцать'), stag: .1 });
+    const iz = CK.heading(world, 'ИЗ', { x: 150, y: 690, size: 130, anchor: 'start', t: W('из') });
+    CK.heading(world, '100', { x: 150 + iz.width + 40, y: 690, size: 130, anchor: 'start', t: W('сотни') });
+    CK.write(world, 'крупнейших монет', { x: 152, y: 795, size: 70, color: CH, t: W('крупнейших'), dur: .6 });
+    CK.write(world, 'за один день', { x: 152, y: 900, size: 76, color: OR, t: W('за'), dur: .5 });
+    CK.under(world, 150, 925, 560, 918, { t: W('день') + .1 });
+    // сетка 10×10
+    const r = M.rng(21);
+    const idx = []; for (let i = 0; i < 100; i++) idx.push(i);
+    for (let i = 99; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+    const red = new Set(idx.slice(0, 21));
+    const order = idx.slice(0, 21).sort((a, b) => (a % 10) - (b % 10) || a - b);   // краснеют слева направо
+    S.cells = [];
+    const tG = W('монета'), tR = W('обновила'), span = (W('минимум') + .2) - tR;
+    for (let i = 0; i < 100; i++) {
+      const c = i % 10, rr = Math.floor(i / 10), x = GX + c * GS, y = GY + rr * GS;
+      const g = M.el('g', {}, world);
+      const ring = CK.stroke(g, s => M.rough.ellipse(x, y, GRr, GRr, { seed: s + i, n: 16 }), { t: tG + (c + rr) * .045, dur: .25, w: 3.5, color: CH, dbl: false });
+      const cell = { g, x, y, ring, red: red.has(i) };
+      if (cell.red) {
+        const k = order.indexOf(i);
+        cell.tr = tR + span * k / 21;
+        const rg = cell.rg = M.el('g', { opacity: 0 }, g);
+        M.el('circle', { cx: x, cy: y, r: GRr, fill: RED }, rg);
+        M.el('path', { d: `M${x},${y - 13} V${y + 11} M${x - 9},${y + 3} L${x},${y + 12} L${x + 9},${y + 3}`, fill: 'none', stroke: BG, 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, rg);
+      }
+      S.cells.push(cell);
+    }
+    S.lbl = CK.write(world, 'исторический минимум:', { x: GX - 25, y: 885, size: 66, color: RED, t: W('исторический') - .2, dur: .7 });
+    S.cnt = M.txt(world, '0', { x: S.lbl.bb.x + S.lbl.bb.width + 26, y: 895, 'text-anchor': 'start', fill: RED, style: 'font-family:Mont;font-weight:900;font-size:96px' });
+    CK.life(S.cnt, tR - .05, 1e9, .2);
+    CK.count(S.cnt, 0, 21, tR, span + .1, v => String(Math.min(21, Math.floor(v + .001))));
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 940, y: 540, s: 1.0 }, { t: W('обновила'), x: 990, y: 545, s: 1.02, d: 3, e: 'inOutSine' }, { t: 6.24, x: 1010, y: 550, s: 1.04, d: 2.5, e: 'inOutSine' }], t, { drift: 5, driftS: .005 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t);
+    for (const c of S.cells) {
+      if (!c.red) continue;
+      const u = M.p(t, c.tr, .35, 'outBack'), fall = M.p(t, c.tr, .5, 'outCubic');
+      M.op(c.rg, M.p(t, c.tr, .12));
+      c.g.setAttribute('transform', `translate(0,${M.f1(fall * 14 + (t > c.tr ? Math.sin((t - c.tr) * 5) * 1.5 : 0))})`);
+      c.rg.setAttribute('transform', `translate(${c.x},${c.y}) scale(${(.4 + .6 * u).toFixed(3)}) translate(${-c.x},${-c.y})`);
+    }
+  }
+};
+</script>
+</body></html>

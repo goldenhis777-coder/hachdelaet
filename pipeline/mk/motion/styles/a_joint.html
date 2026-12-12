@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · joint — что в совместном заявлении</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "независимо", "t": 0.05}, {"w": "друг", "t": 0.69}, {"w": "от", "t": 0.89}, {"w": "друга", "t": 1.05}, {"w": "нашли", "t": 1.45}, {"w": "слабые", "t": 1.85}, {"w": "места", "t": 2.33}, {"w": "в", "t": 2.69}, {"w": "части", "t": 2.81}, {"w": "криптографии,", "t": 3.13}, {"w": "которая", "t": 4.01}, {"w": "защищает", "t": 4.33}, {"w": "интернет.", "t": 4.97}, {"w": "Слабости", "t": 5.93}, {"w": "в", "t": 6.65}, {"w": "самой", "t": 6.73}, {"w": "математике.", "t": 7.05}, {"w": "Они", "t": 8.17}, {"w": "были", "t": 8.37}, {"w": "там", "t": 8.62}, {"w": "всегда,", "t": 8.77}, {"w": "просто", "t": 9.45}, {"w": "их", "t": 9.77}, {"w": "никто", "t": 9.97}, {"w": "не", "t": 10.25}, {"w": "замечал.", "t": 10.33}, {"w": "Правительству", "t": 11.37}, {"w": "сообщили.", "t": 12.05}, {"w": "Немедленной", "t": 12.97}, {"w": "угрозы", "t": 13.61}, {"w": "для", "t": 14.01}, {"w": "людей", "t": 14.17}, {"w": "нет.", "t": 14.49}, {"w": "Свои", "t": 15.21}, {"w": "системы", "t": 15.69}, {"w": "компании", "t": 16.01}, {"w": "переведут", "t": 16.53}, {"w": "на", "t": 16.97}, {"w": "новую", "t": 17.13}, {"w": "защиту", "t": 17.53}, {"w": "к", "t": 17.97}, {"w": "середине", "t": 18.09}, {"w": "двадцать", "t": 18.57}, {"w": "седьмого", "t": 18.97}, {"w": "года.", "t": 19.45}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt;
+let world, hud, cam; const S = {};
+const IX = 330, TX = 500;                       // колонка значков, начало текста
+const Y = [300, 610, 905, 1095, 1330];          // верх каждого пункта
+
+const SCENE = {
+  dur: 20.27,
+  keys() { return { k1: 4.6, k2: 10.2, k3: 14.8, k4: 20.0 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    S.items = [0, 1, 2, 3, 4].map(() => M.el('g', {}, world));
+    S.t = [W('независимо'), W('Слабости'), W('Правительству'), W('Немедленной'), W('Свои')];
+    const mainT = (g, str, y, t, color = CH, size = 72) => CK.heading(g, str, { x: TX, y, size, anchor: 'start', color, t, stag: .018, weight: 900 });
+    CK.heading(world, 'ЧТО В ЗАЯВЛЕНИИ', { x: TX, y: 150, size: 96, anchor: 'start', color: DIM, t: 0, stag: .02 });
+    // линия-«хребет» списка
+    S.spine = CK.stroke(world, s => M.rough.line(IX, Y[0] + 140, IX, Y[4] + 30, { seed: s, j: .5 }), { t: .2, dur: 19, w: 3, color: DIM, dbl: false, ease: 'lin' });
+    // 1 — нашли слабые места
+    const g1 = S.items[0];
+    CK.write(g1, 'независимо друг от друга', { x: TX, y: Y[0], size: 62, color: OR, t: W('независимо'), dur: .9 });
+    mainT(g1, 'НАШЛИ СЛАБЫЕ МЕСТА', Y[0] + 92, W('нашли') - .05);
+    CK.write(g1, 'в криптографии, которая защищает интернет', { x: TX, y: Y[0] + 172, size: 60, color: CH, t: W('криптографии') - .1, dur: 1.6 });
+    S.crack1 = CK.stroke(g1, s => M.rough.poly([[IX - 6, Y[0] + 20], [IX + 14, Y[0] + 55], [IX - 10, Y[0] + 85], [IX + 12, Y[0] + 120], [IX - 4, Y[0] + 150]], { seed: s }), { t: W('слабые') - .1, dur: .35, w: 7, color: RED, dbl: false });
+    S.mag = [0, 1].map(i => { const g = M.el('g', {}, g1);
+      CK.stroke(g, s => M.rough.ellipse(0, 0, 40, 40, { seed: s + i }), { t: W('независимо') + i * .15, dur: .35, w: 6 });
+      CK.stroke(g, s => M.rough.line(28, 28, 62, 62, { seed: s + i }), { t: W('независимо') + .25 + i * .15, dur: .2, w: 9, dbl: false });
+      return g; });
+    // 2 — слабость в самой математике
+    const g2 = S.items[1];
+    CK.write(g2, 'слабость —', { x: TX, y: Y[1], size: 62, color: OR, t: W('Слабости') - .05, dur: .5 });
+    mainT(g2, 'В САМОЙ МАТЕМАТИКЕ', Y[1] + 92, W('самой') - .1);
+    CK.write(g2, 'была там всегда — просто никто не замечал', { x: TX, y: Y[1] + 172, size: 60, color: CH, t: W('были') - .1, dur: 2.0 });
+    S.sig = M.txt(g2, '∑', { x: IX, y: Y[1] + 130, 'text-anchor': 'middle', fill: CH, style: 'font-family:Mont;font-weight:900;font-size:150px' });
+    CK.life(S.sig, W('Слабости'), 1e9, .3);
+    CK.stroke(g2, s => M.rough.poly([[IX - 50, Y[1] + 10], [IX - 10, Y[1] + 50], [IX - 30, Y[1] + 70], [IX + 15, Y[1] + 110], [IX + 50, Y[1] + 140]], { seed: s }), { t: W('математике'), dur: .35, w: 7, color: RED, dbl: false });
+    // 3 — правительству сообщили
+    const g3 = S.items[2];
+    mainT(g3, 'ПРАВИТЕЛЬСТВУ СООБЩИЛИ', Y[2] + 40, W('Правительству') - .05);
+    CK.columns(g3, IX + 10, Y[2] + 70, 130, 130, { t: W('Правительству') - .1, n: 4 });
+    S.mail = M.el('g', {}, g3); CK.envelope(S.mail, -38, -24, 76, 48, { t: W('Правительству'), dur: .4, sw: 4 });
+    // 4 — немедленной угрозы нет
+    const g4 = S.items[3];
+    mainT(g4, 'НЕМЕДЛЕННОЙ УГРОЗЫ НЕТ', Y[3] + 40, W('Немедленной') - .05);
+    CK.write(g4, 'для людей', { x: TX, y: Y[3] + 120, size: 62, color: CH, t: W('для') - .05, dur: .4 });
+    const sy = Y[3] - 30;
+    CK.stroke(g4, s => M.rough.poly([[IX, sy], [IX + 62, sy + 22], [IX + 56, sy + 92], [IX, sy + 132], [IX - 56, sy + 92], [IX - 62, sy + 22]], { closed: true, seed: s }), { t: W('Немедленной') - .1, dur: .55, w: 6 });
+    CK.stroke(g4, s => M.rough.poly([[IX - 26, sy + 62], [IX - 6, sy + 84], [IX + 30, sy + 40]], { seed: s }), { t: W('нет') - .1, dur: .3, w: 10, color: OR, dbl: false });
+    // 5 — переведут к середине 2027
+    const g5 = S.items[4];
+    CK.write(g5, 'свои системы компании переведут', { x: TX, y: Y[4], size: 62, color: CH, t: W('Свои') - .05, dur: 1.2 });
+    mainT(g5, 'НА НОВУЮ ЗАЩИТУ', Y[4] + 92, W('новую') - .15);
+    mainT(g5, 'К СЕРЕДИНЕ 2027 ГОДА', Y[4] + 200, W('середине') - .1, OR, 88);
+    CK.under(g5, TX, Y[4] + 238, TX + 1080, Y[4] + 231, { t: W('года') + .1 });
+    const cy = Y[4] + 20;
+    CK.life(M.el('rect', { x: IX - 70, y: cy, width: 140, height: 130, fill: '#18191c' }, g5), W('Свои'), 1e9, .3);
+    CK.stroke(g5, s => M.rough.rect(IX - 70, cy, 140, 130, { seed: s }), { t: W('Свои') - .1, dur: .45, w: 6 });
+    CK.hatch(g5, IX - 68, cy + 2, 136, 32, { t: W('Свои') + .3, dur: .4, color: OR, gap: 10, sw: 3, rx: 0 });
+    [IX - 35, IX + 35].forEach((x, i) => CK.stroke(g5, s => M.rough.line(x, cy - 16, x, cy + 14, { seed: s + i }), { t: W('системы') + i * .08, dur: .15, w: 6, dbl: false }));
+    const yr = M.txt(g5, '2027', { x: IX, y: cy + 100, 'text-anchor': 'middle', fill: OR, style: 'font-family:Mont;font-weight:900;font-size:46px' });
+    CK.pop(yr, W('двадцать'), IX, cy + 85, .45, .2);
+    // точки-«пульс» на хребте у активного пункта
+    S.dot = M.el('circle', { cx: IX, r: 10, fill: OR, opacity: 0 }, world);
+  },
+  render(t) {
+    const T = S.t;
+    cam = M.cam([
+      { t: 0, x: 960, y: 400, s: 1.12 },
+      { t: T[0] + 4.5, x: 960, y: 430, s: 1.14, d: 4.5, e: 'inOutSine' },
+      { t: T[1] + .5, x: 965, y: 690, s: 1.12, d: .9, e: 'inOutCubic' },
+      { t: T[2] + .5, x: 965, y: 880, s: 1.12, d: .9, e: 'inOutCubic' },
+      { t: T[3] + .4, x: 965, y: 1060, s: 1.12, d: .9, e: 'inOutCubic' },
+      { t: T[4] + .5, x: 965, y: 1300, s: 1.1, d: 1.0, e: 'inOutCubic' },
+      { t: 20.27, x: 975, y: 1320, s: 1.1, d: 3.5, e: 'inOutSine' },
+    ], t, { drift: 5, driftS: .005 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t);
+    // прошедшие пункты притухают
+    S.items.forEach((g, i) => M.op(g, 1 - .5 * M.p(t, i < 4 ? T[i + 1] : 1e9, .5)));
+    // лупы сходятся к трещине и «водят»
+    const mu = M.p(t, W('нашли') - .4, 1.0, 'inOutCubic');
+    S.mag.forEach((g, i) => {
+      const sx = i ? IX + 140 : IX - 140, ex = i ? IX + 72 : IX - 72;
+      const x = M.lerp(sx, ex, mu) + Math.sin(t * 2 + i) * 6, y = Y[0] + 70 + Math.cos(t * 1.7 + i) * 8;
+      g.setAttribute('transform', `translate(${M.f1(x - (i ? 0 : 0))},${M.f1(y)}) scale(${i ? -1 : 1},1)`);
+    });
+    // письмо летит в здание
+    const eu = M.clamp((t - W('сообщили') + .2) / .7), ee = M.E.inOutCubic(eu);
+    S.mail.setAttribute('transform', `translate(${M.f1(M.lerp(IX - 190, IX + 10, ee))},${M.f1(Y[2] - 0 - Math.sin(ee * Math.PI) * 60)}) scale(${(1 - .5 * ee).toFixed(3)})`);
+    M.op(S.mail, eu < 1 ? 1 : 0);
+    // пульс активного пункта
+    const k = T.filter(x => t >= x).length - 1;
+    if (k >= 0) { const cy = [Y[0] + 70, Y[1] + 70, Y[2] + 10, Y[3] + 35, Y[4] + 85][k]; M.set(S.dot, { cy: M.f1(cy), r: M.f1(9 + 3 * Math.sin(t * 6)) }); M.op(S.dot, 0); }
+  }
+};
+</script>
+</body></html>

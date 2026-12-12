@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · satoshi — старые кошельки, монеты Сатоши</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "А", "t": 0.02}, {"w": "вот", "t": 0.14}, {"w": "кто", "t": 0.26}, {"w": "так", "t": 0.51}, {"w": "не", "t": 0.7}, {"w": "сможет", "t": 0.86}, {"w": "это", "t": 1.63}, {"w": "старые", "t": 1.9}, {"w": "кошельки.", "t": 2.38}, {"w": "Например,", "t": 3.26}, {"w": "монеты", "t": 3.66}, {"w": "Сатоши", "t": 4.06}, {"w": "Накамото.", "t": 4.54}, {"w": "Это", "t": 5.58}, {"w": "около", "t": 5.82}, {"w": "миллиона", "t": 6.14}, {"w": "ста", "t": 6.7}, {"w": "тысяч", "t": 7.1}, {"w": "биткоинов,", "t": 7.42}, {"w": "и", "t": 8.34}, {"w": "их", "t": 8.5}, {"w": "никто", "t": 8.7}, {"w": "не", "t": 9.1}, {"w": "трогал", "t": 9.26}, {"w": "с", "t": 9.66}, {"w": "самого", "t": 9.78}, {"w": "начала.", "t": 10.14}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt;
+let world, hud, cam; const S = {};
+const CX = 560, BY = 600, BW = 460, BH = 240;      // сундук: центр по x, верх корпуса, размеры
+
+const SCENE = {
+  dur: 11.04,
+  keys() { return { k1: 1.5, k2: 4.9, k3: 7.6, k4: 10.9 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    const x0 = CX - BW / 2, x1 = CX + BW / 2;
+    // сундук
+    S.chest = M.el('g', {}, world);
+    CK.life(M.el('path', { d: `M${x0},${BY} L${x1},${BY} L${x1},${BY + BH} L${x0},${BY + BH} Z M${x0},${BY} Q${CX},${BY - 170} ${x1},${BY} Z`, fill: '#18191c' }, S.chest), W('кто'), 1e9, .3);
+    CK.hatch(S.chest, x0, BY, BW, BH, { t: W('сможет'), dur: .8, color: DIM, gap: 24, sw: 3, op: .45, rx: 0 });
+    CK.stroke(S.chest, s => M.rough.rect(x0, BY, BW, BH, { seed: s }), { t: W('кто') - .1, dur: .6, w: 6 });
+    CK.stroke(S.chest, s => M.rough.poly([[x0, BY], ...CK.arcPts(CX, BY, BW / 2, Math.PI, 2 * Math.PI, 16, 150 / (BW / 2)).slice(1, -1), [x1, BY]], { seed: s }), { t: W('кто') + .25, dur: .55, w: 6 });
+    const lidY = bx => BY - 150 * Math.sqrt(Math.max(0, 1 - Math.pow((bx - CX) / (BW / 2), 2)));
+    [x0 + 70, x1 - 70].forEach((bx, i) => CK.stroke(S.chest, s => M.rough.line(bx, BY + BH, bx, lidY(bx) + 4, { seed: s + i }), { t: W('так') + i * .1, dur: .35, w: 5, dbl: false }));
+    CK.stroke(S.chest, s => M.rough.line(x0, BY + 46, x1, BY + 46, { seed: s }), { t: W('так') + .2, dur: .3, w: 4, dbl: false });
+    CK.stroke(S.chest, s => M.rough.rect(CX - 34, BY + 20, 68, 84, { seed: s }), { t: W('не') + .05, dur: .3, w: 5, color: CH });
+    CK.stroke(S.chest, s => M.rough.ellipse(CX, BY + 55, 9, 9, { seed: s }), { t: W('не') + .25, dur: .15, w: 4, dbl: false });
+    // паутина в углу (появится на «никто не трогал»)
+    S.web = M.el('g', {}, world);
+    const wx = x0 + 4, wy = BY + 4, tw = W('никто');
+    for (let k = 0; k < 5; k++) { const a = (k / 4) * Math.PI / 2; CK.stroke(S.web, s => `M${wx},${wy} L${M.f1(wx + Math.cos(a) * 210)},${M.f1(wy + Math.sin(a) * 210)}`, { t: tw + k * .05, dur: .25, w: 3, color: CH, dbl: false, op: 1 }); }
+    for (let rr = 1; rr <= 3; rr++) {
+      const pts = []; for (let k = 0; k <= 8; k++) { const a = (k / 8) * Math.PI / 2, sag = (k % 2) ? .86 : 1; pts.push([wx + Math.cos(a) * rr * 64 * sag, wy + Math.sin(a) * rr * 64 * sag]); }
+      CK.stroke(S.web, s => M.smooth(pts), { t: tw + .25 + rr * .1, dur: .3, w: 2.8, color: CH, dbl: false, op: .95 });
+    }
+    // красный ключ на виду
+    S.keyG = M.el('g', {}, world);
+    CK.key(S.keyG, CX - 80, BY - 205, .95, { t: W('кошельки') + .1, color: RED, w: 6, dur: .5 });
+    CK.write(world, 'ключ на виду', { x: CX + 150, y: BY - 190, size: 56, color: RED, t: W('кошельки') + .4, dur: .45 });
+    // «не сможет»: стрелка к новому адресу перечёркнута
+    S.nope = M.el('g', {}, world);
+    CK.arrow(S.nope, CX + 260, BY + 110, 1300, BY + 110, { t: W('не'), color: CH, w: 6, bend: -40, dur: .35 });
+    const env = CK.envelope(S.nope, 1330, BY + 30, 230, 150, { t: W('не') + .05, dur: .45 });
+    CK.write(S.nope, 'новый адрес', { x: 1445, y: BY + 245, size: 56, color: CH, anchor: 'middle', t: W('не') + .25, dur: .3 });
+    CK.cross(S.nope, 1050, BY + 90, 46, { t: W('сможет') + .1 });
+    CK.life(S.nope, 0, W('Например') - .2, .01, .45);
+    // заголовок
+    CK.heading(world, 'СТАРЫЕ КОШЕЛЬКИ', { x: 960, y: 190, size: 112, t: W('старые') - .1, stag: .03 });
+    CK.write(world, 'монеты Сатоши Накамото', { x: CX, y: BY + BH + 110, size: 72, color: CH, anchor: 'middle', t: W('монеты'), dur: .85 });
+    // счётчик
+    S.cnt = M.el('g', {}, world);
+    CK.write(S.cnt, 'около', { x: 1060, y: 530, size: 66, color: DIM, t: W('около') - .05, dur: .3 });
+    S.num = M.txt(S.cnt, '0', { x: 1060, y: 660, fill: OR, style: 'font-family:Mont;font-weight:900;font-size:116px;font-feature-settings:"tnum"' });
+    CK.life(S.num, W('миллиона') - .1, 1e9, .2);
+    CK.count(S.num, 0, 1100000, W('миллиона') - .05, W('биткоинов') + .3 - W('миллиона'));
+    CK.heading(S.cnt, 'BTC', { x: 1062, y: 770, size: 96, anchor: 'start', color: CH, t: W('биткоинов') });
+    CK.write(S.cnt, 'не двигались с 2009-го', { x: 1060, y: 875, size: 66, color: OR, t: W('самого') - .1, dur: .6 });
+    CK.under(S.cnt, 1058, 900, 1640, 893, { t: W('начала') + .2, w: 9 });
+    CK.write(world, 'Binance Research, 4 декабря', { x: 1840, y: 1010, size: 46, color: DIM, anchor: 'end', t: W('биткоинов') + .3, dur: .5 });
+    // пыль
+    S.dust = []; const r = M.rng(9);
+    for (let i = 0; i < 26; i++) S.dust.push({ e: M.el('circle', { r: 1.5 + r() * 2.5, fill: CH, opacity: 0 }, world), x: CX - 260 + r() * 520, y: BY - 150 + r() * 420, ph: r() * 10, sp: .3 + r() * .5 });
+  },
+  render(t) {
+    cam = M.cam([
+      { t: 0, x: 860, y: 560, s: 1.04 },
+      { t: W('Например'), x: 800, y: 560, s: 1.06, d: 2.5, e: 'inOutSine' },
+      { t: W('миллиона') + .3, x: 960, y: 545, s: 1.0, d: 1.0, e: 'inOutCubic' },
+      { t: 11.04, x: 940, y: 555, s: 1.03, d: 3, e: 'inOutSine' },
+    ], t, { drift: 5, driftS: .005 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t);
+    // ключ подрагивает (на виду и «горит»)
+    S.keyG.setAttribute('transform', `translate(0,${M.f1(Math.sin(t * 2.2) * 4)})`);
+    // пыль медленно парит после «никто не трогал»
+    const dv = M.p(t, W('никто') - .3, .8);
+    for (const d of S.dust) {
+      const y = d.y - ((t * 12 * d.sp + d.ph * 20) % 60);
+      M.set(d.e, { cx: M.f1(d.x + Math.sin(t * d.sp + d.ph) * 10), cy: M.f1(y) }); M.op(d.e, dv * (.25 + .35 * (.5 + .5 * Math.sin(t * 2 + d.ph))));
+    }
+  }
+};
+</script>
+</body></html>

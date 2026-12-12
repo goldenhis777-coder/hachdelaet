@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · keys — два ключа кошелька</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "У", "t": 0.22}, {"w": "каждого", "t": 0.38}, {"w": "кошелька", "t": 0.74}, {"w": "два", "t": 1.42}, {"w": "ключа.", "t": 1.66}, {"w": "Закрытый", "t": 2.54}, {"w": "это", "t": 3.39}, {"w": "твой", "t": 3.54}, {"w": "пароль,", "t": 3.82}, {"w": "его", "t": 4.42}, {"w": "знаешь", "t": 4.62}, {"w": "только", "t": 4.94}, {"w": "ты.", "t": 5.18}, {"w": "И", "t": 5.82}, {"w": "открытый", "t": 5.9}, {"w": "его", "t": 6.78}, {"w": "видят", "t": 7.02}, {"w": "все.", "t": 7.34}, {"w": "Вычислить", "t": 8.22}, {"w": "закрытый", "t": 8.74}, {"w": "ключ", "t": 9.26}, {"w": "по", "t": 9.58}, {"w": "открытому", "t": 9.66}, {"w": "обычный", "t": 10.38}, {"w": "компьютер", "t": 10.94}, {"w": "не", "t": 11.42}, {"w": "может.", "t": 11.58}, {"w": "Ему", "t": 12.22}, {"w": "на", "t": 12.42}, {"w": "это", "t": 12.54}, {"w": "не", "t": 12.66}, {"w": "хватит", "t": 12.78}, {"w": "всего", "t": 13.18}, {"w": "времени", "t": 13.66}, {"w": "существования", "t": 14.14}, {"w": "вселенной.", "t": 14.9}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt;
+let world, hud, cam; const S = {};
+const KL = [500, 600], KR = [1420, 600], WC = [960, 345], X2 = 1920;
+
+const SCENE = {
+  dur: 15.92,
+  keys() { return { k1: 5.4, k2: 7.6, k3: 11.9, k4: 15.7 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    // кошелёк и заголовок
+    S.top = M.el('g', {}, world);
+    CK.write(S.top, 'у каждого кошелька', { x: 770, y: 365, size: 70, color: DIM, anchor: 'end', t: W('У'), dur: .6 });
+    S.wal = M.el('g', {}, S.top);
+    CK.life(M.el('rect', { x: WC[0] - 150, y: WC[1] - 95, width: 300, height: 190, rx: 20, fill: '#18191c' }, S.wal), W('каждого'), 1e9, .3);
+    CK.stroke(S.wal, s => M.rough.rect(WC[0] - 150, WC[1] - 95, 300, 190, { seed: s }), { t: W('каждого'), dur: .55, w: 6 });
+    CK.stroke(S.wal, s => M.rough.poly([[WC[0] + 150, WC[1] - 35], [WC[0] + 60, WC[1] - 35], [WC[0] + 60, WC[1] + 35], [WC[0] + 150, WC[1] + 35]], { seed: s }), { t: W('кошелька'), dur: .35, w: 5, dbl: false });
+    CK.stroke(S.wal, s => M.rough.ellipse(WC[0] + 95, WC[1], 11, 11, { seed: s }), { t: W('кошелька') + .3, dur: .2, w: 5, color: OR, dbl: false });
+    CK.heading(S.top, 'ДВА КЛЮЧА', { x: 960, y: 175, size: 112, t: W('два') - .05 });
+    CK.life(S.top, 0, W('Вычислить') - .4, .01, .5);
+    // ключи вылетают из кошелька
+    S.kL = M.el('g', {}, world); S.kLglow = M.el('ellipse', { cx: KL[0] + 50, cy: KL[1], rx: 190, ry: 90, fill: OR, filter: 'url(#glow)', opacity: 0 }, S.kL);
+    CK.key(S.kL, KL[0] - 80, KL[1], 1.2, { t: W('ключа') - .1, color: OR, w: 7, dur: .5 });
+    S.kR = M.el('g', {}, world);
+    CK.key(S.kR, KR[0] - 80, KR[1], 1.2, { t: W('ключа'), color: CH, w: 7, dur: .5 });
+    // подписи
+    S.lab = M.el('g', {}, world);
+    CK.heading(world, 'ЗАКРЫТЫЙ', { x: KL[0] + 20, y: 790, size: 92, color: OR, t: W('Закрытый') - .05, stag: .03 });
+    CK.write(S.lab, '= твой пароль', { x: KL[0] + 20, y: 875, size: 66, color: CH, anchor: 'middle', t: W('твой') - .1, dur: .5 });
+    CK.write(S.lab, 'знаешь только ты', { x: KL[0] + 20, y: 950, size: 66, color: CH, anchor: 'middle', t: W('знаешь') - .1, dur: .6 });
+    CK.heading(world, 'ОТКРЫТЫЙ', { x: KR[0] + 20, y: 790, size: 92, t: W('открытый') - .05, stag: .03 });
+    CK.write(S.lab, 'его видят все', { x: KR[0] + 20, y: 875, size: 66, color: CH, anchor: 'middle', t: W('видят') - .15, dur: .5 });
+    CK.life(S.lab, 0, W('Вычислить') - .3, .01, .4);
+    S.eyes = M.el('g', {}, world);
+    [[-150, -150], [20, -190], [200, -150], [300, -20], [-240, -10]].forEach(([dx, dy], i) => CK.eye(S.eyes, KR[0] + 20 + dx, KR[1] + dy, 1.0, { t: W('видят') + i * .08 }));
+    CK.life(S.eyes, 0, W('Вычислить') - .3, .01, .4);
+    // вычислить закрытый по открытому — обычный компьютер не может
+    S.calc = M.el('g', {}, world);
+    CK.arrow(S.calc, KR[0] - 60, KR[1] - 110, KL[0] + 200, KL[1] - 110, { t: W('закрытый', 1) - .1, color: CH, w: 6, bend: 160, dur: .7 });
+    CK.write(S.calc, 'вычислить?', { x: 960, y: 300, size: 80, color: OR, anchor: 'middle', t: W('Вычислить'), dur: .45 });
+    S.mon = M.el('g', {}, S.calc);
+    CK.life(M.el('rect', { x: 830, y: 510, width: 260, height: 170, rx: 8, fill: '#17181b' }, S.mon), W('обычный'), 1e9, .3);
+    CK.stroke(S.mon, s => M.rough.rect(830, 510, 260, 170, { seed: s }), { t: W('обычный') - .1, dur: .45, w: 6 });
+    CK.stroke(S.mon, s => M.rough.poly([[935, 680], [920, 730], [1000, 730], [985, 680]], { seed: s }), { t: W('обычный') + .25, dur: .25, w: 5, dbl: false });
+    S.dots = [0, 1, 2].map(i => M.el('circle', { cx: 920 + i * 40, cy: 595, r: 9, fill: CH, opacity: 0 }, S.mon));
+    CK.write(S.calc, 'обычный компьютер', { x: 960, y: 880, size: 66, color: CH, anchor: 'middle', t: W('компьютер') - .2, dur: .55 });
+    CK.cross(S.calc, 960, 595, 44, { t: W('не', 0) });
+    CK.heading(S.calc, 'НЕ МОЖЕТ', { x: 960, y: 1000, size: 100, color: RED, t: W('может') - .05 });
+    CK.life(S.calc, 0, W('Ему') + .1, .01, .4);
+    // песочные часы и звёзды
+    const HX = X2 + 470, HY = 560;
+    S.hg = M.el('g', {}, world);
+    S.stars = []; const r = M.rng(5);
+    for (let i = 0; i < 46; i++) {
+      const x = X2 + 120 + r() * 760, y = 120 + r() * 860, sz = 4 + r() * 10;
+      const e = M.el('path', { d: `M${M.f1(x)},${M.f1(y - sz)} Q${M.f1(x)},${M.f1(y)} ${M.f1(x + sz)},${M.f1(y)} Q${M.f1(x)},${M.f1(y)} ${M.f1(x)},${M.f1(y + sz)} Q${M.f1(x)},${M.f1(y)} ${M.f1(x - sz)},${M.f1(y)} Q${M.f1(x)},${M.f1(y)} ${M.f1(x)},${M.f1(y - sz)} Z`, fill: i % 5 ? CH : OR, opacity: 0 }, world);
+      S.stars.push({ e, ph: r() * 6, t0: W('Ему') + r() * 1.2 });
+    }
+    const top = HY - 260, bot = HY + 260, nk = 40;
+    CK.stroke(S.hg, s => M.rough.line(HX - 170, top, HX + 170, top, { seed: s }), { t: W('Ему'), dur: .3, w: 8 });
+    CK.stroke(S.hg, s => M.rough.line(HX - 170, bot, HX + 170, bot, { seed: s + 2 }), { t: W('Ему') + .1, dur: .3, w: 8 });
+    CK.stroke(S.hg, s => M.smooth([[HX - 140, top], [HX - 130, top + 140], [HX - nk / 2 - 4, HY - 10], [HX - nk / 2, HY], [HX - nk / 2 - 4, HY + 10], [HX - 130, bot - 140], [HX - 140, bot]]), { t: W('на') + .05, dur: .5, w: 6 });
+    CK.stroke(S.hg, s => M.smooth([[HX + 140, top], [HX + 130, top + 140], [HX + nk / 2 + 4, HY - 10], [HX + nk / 2, HY], [HX + nk / 2 + 4, HY + 10], [HX + 130, bot - 140], [HX + 140, bot]]), { t: W('на') + .15, dur: .5, w: 6 });
+    // песок: верх убывает, низ растёт
+    S.sandT = M.el('path', { fill: OR, opacity: 0 }, S.hg); S.sandB = M.el('path', { fill: OR, opacity: 0 }, S.hg);
+    S.stream = M.el('line', { x1: HX, y1: HY, x2: HX, y2: bot - 4, stroke: OR, 'stroke-width': 4, 'stroke-dasharray': '6 8', opacity: 0 }, S.hg);
+    S.H = { HX, HY, top, bot };
+    // текст
+    CK.write(world, 'не хватит', { x: X2 + 820, y: 360, size: 80, color: CH, t: W('не', 1) - .05, dur: .4 });
+    CK.heading(world, 'ВСЕГО ВРЕМЕНИ', { x: X2 + 820, y: 500, size: 96, anchor: 'start', t: W('всего') - .05, stag: .03 });
+    CK.write(world, 'существования', { x: X2 + 820, y: 625, size: 84, color: OR, t: W('существования') - .1, dur: .6 });
+    CK.heading(world, 'ВСЕЛЕННОЙ', { x: X2 + 820, y: 760, size: 112, anchor: 'start', color: OR, t: W('вселенной') - .1, stag: .035 });
+    CK.under(world, X2 + 822, 805, X2 + 1500, 798, { t: W('вселенной') + .5 });
+  },
+  render(t) {
+    cam = M.cam([
+      { t: 0, x: 960, y: 540, s: 1.0 },
+      { t: W('открытый') + .5, x: 960, y: 560, s: 1.02, d: 6, e: 'inOutSine' },
+      { t: W('Вычислить') + .2, x: 960, y: 575, s: 1.0, d: .9, e: 'inOutCubic' },
+      { t: W('Ему') + .55, x: X2 + 960, y: 540, s: 1.0, d: 1.0, e: 'inOutQuint' },
+      { t: 15.92, x: X2 + 980, y: 545, s: 1.04, d: 3.4, e: 'inOutSine' },
+    ], t, { drift: 5, driftS: .005 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t);
+    // ключи вылетают из кошелька в стороны и покачиваются
+    const ku = M.p(t, W('ключа') - .2, .8, 'outBack');
+    [[S.kL, KL, 0], [S.kR, KR, 1.3]].forEach(([g, K, ph]) => {
+      const x = M.lerp(WC[0] - K[0], 0, ku), y = M.lerp(WC[1] - K[1], 0, ku);
+      g.setAttribute('transform', `translate(${M.f1(x)},${M.f1(y + Math.sin(t * 1.8 + ph) * 5)}) rotate(${M.f1(Math.sin(t * 1.3 + ph) * 2)} ${K[0]} ${K[1]})`);
+      M.op(g, M.p(t, W('ключа') - .2, .2));
+    });
+    M.op(S.kLglow, M.p(t, W('Закрытый'), .4) * (.22 + .08 * Math.sin(t * 3)));
+    // «думает»: точки на мониторе
+    S.dots.forEach((d, i) => M.op(d, (t > W('компьютер') && t < W('не', 0)) ? .3 + .7 * (Math.floor(t * 6) % 3 === i ? 1 : 0) : 0));
+    // звёзды мерцают
+    for (const s of S.stars) M.op(s.e, M.p(t, s.t0, .4) * (.35 + .65 * (.5 + .5 * Math.sin(t * 2.5 + s.ph))));
+    // песок
+    const { HX, HY, top, bot } = S.H, ts = W('хватит'), sv = M.p(t, ts - .3, .3);
+    const k = .35 + .25 * M.clamp((t - ts) / 3.5);           // доля пересыпанного
+    const yT = M.lerp(top + 60, HY - 30, k), wT = 120 * (1 - (yT - top - 60) / (HY - top - 30)) + 16;
+    S.sandT.setAttribute('d', `M${HX - wT},${M.f1(yT)} Q${HX},${M.f1(yT + 18)} ${HX + wT},${M.f1(yT)} L${HX + 18},${HY - 12} L${HX - 18},${HY - 12} Z`);
+    const hB = 40 + 150 * k;
+    S.sandB.setAttribute('d', `M${HX - 125},${bot - 4} Q${HX},${M.f1(bot - hB - 30)} ${HX + 125},${bot - 4} Z`);
+    M.op(S.sandT, sv * .85); M.op(S.sandB, sv * .85);
+    S.stream.setAttribute('stroke-dashoffset', M.f1(-t * 60)); M.op(S.stream, sv);
+    S.hg.setAttribute('transform', `rotate(${M.f1(Math.sin(t * .9) * 1.2)} ${HX} ${HY})`);
+  }
+};
+</script>
+</body></html>

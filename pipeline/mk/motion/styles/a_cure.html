@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · cure — три четверти гоняют через один адрес; лечится новым адресом</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Почти", "t": 0.1}, {"w": "три", "t": 0.58}, {"w": "четверти", "t": 0.82}, {"w": "из", "t": 1.38}, {"w": "них", "t": 1.54}, {"w": "это", "t": 2.05}, {"w": "люди,", "t": 2.26}, {"w": "которые", "t": 2.62}, {"w": "годами", "t": 3.06}, {"w": "гоняют", "t": 3.62}, {"w": "монеты", "t": 4.14}, {"w": "через", "t": 4.58}, {"w": "один", "t": 4.9}, {"w": "и", "t": 5.14}, {"w": "тот", "t": 5.22}, {"w": "же", "t": 5.46}, {"w": "адрес.", "t": 5.74}, {"w": "И", "t": 6.46}, {"w": "лечится", "t": 6.62}, {"w": "это", "t": 6.98}, {"w": "просто:", "t": 7.26}, {"w": "перевёл", "t": 8.1}, {"w": "монеты", "t": 8.5}, {"w": "на", "t": 8.86}, {"w": "новый", "t": 8.98}, {"w": "адрес", "t": 9.3}, {"w": "ключ", "t": 9.99}, {"w": "снова", "t": 10.14}, {"w": "спрятан.", "t": 10.5}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt;
+let world, hud, cam; const S = {};
+const RC = [500, 560], RR = 230;          // кольцо 73 %
+const EC = [1390, 560];                    // «один и тот же адрес»
+const X2 = 1920;                           // сдвиг второй сцены
+
+const SCENE = {
+  dur: 11.4,
+  keys() { return { k1: 1.6, k2: 5.9, k3: 9.0, k4: 11.2 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    // ---- сцена 1: кольцо ¾ ----
+    S.secClip = M.el('path', { d: '' }, M.el('clipPath', { id: 'sec' }, world));
+    const hg = M.el('g', { 'clip-path': 'url(#sec)' }, world);
+    CK.hatch(hg, RC[0] - RR, RC[1] - RR, RR * 2, RR * 2, { t: W('Почти'), dur: 1.0, color: OR, gap: 16, sw: 5, op: .9, rx: 0 });
+    S.secEdge = M.el('path', { d: '', fill: 'none', stroke: OR, 'stroke-width': 7, 'stroke-linejoin': 'round' }, world);
+    M.el('circle', { cx: RC[0], cy: RC[1], r: RR * .6, fill: BG }, world);
+    CK.stroke(world, s => M.rough.ellipse(RC[0], RC[1], RR, RR, { seed: s }), { t: W('Почти') - .05, dur: .55, w: 6 });
+    CK.stroke(world, s => M.rough.ellipse(RC[0], RC[1], RR * .6, RR * .6, { seed: s + 4 }), { t: W('Почти') + .2, dur: .45, w: 5, dbl: false });
+    S.pct = M.txt(world, '0 %', { x: RC[0], y: RC[1] + 28, 'text-anchor': 'middle', fill: CH, style: 'font-family:Mont;font-weight:900;font-size:76px' });
+    CK.life(S.pct, W('Почти'), 1e9, .2);
+    CK.count(S.pct, 0, 73, W('Почти'), 1.3, v => '≈' + Math.round(v) + '%');
+    CK.write(world, 'почти три четверти', { x: RC[0], y: RC[1] + RR + 110, size: 70, color: OR, anchor: 'middle', t: W('три') - .1, dur: .7 });
+    // справа: люди годами гоняют монеты через один адрес
+    CK.write(world, 'годами', { x: EC[0], y: 255, size: 84, color: OR, anchor: 'middle', t: W('годами') - .05, dur: .4 });
+    S.env1 = CK.envelope(world, EC[0] - 180, EC[1] - 115, 360, 230, { t: W('люди'), dur: .7 });
+    S.loop = M.el('ellipse', { cx: EC[0], cy: EC[1], rx: 330, ry: 215, fill: 'none', stroke: CH, 'stroke-width': 4, 'stroke-dasharray': '4 18', 'stroke-linecap': 'round', opacity: 0 }, world);
+    S.orb = [0, 1, 2, 3].map(i => { const g = M.el('g', {}, world); CK.coin(g, 0, 0, 30, { t: 0, dur: .01, color: CH, seed: i + 7 }); return g; });
+    CK.write(world, 'через один и тот же адрес', { x: EC[0], y: EC[1] + 330, size: 64, color: CH, anchor: 'middle', t: W('через'), dur: 1.0 });
+    S.k1 = M.el('g', {}, world); CK.key(S.k1, EC[0] + 120, EC[1] - 170, .75, { t: W('адрес') + .05, color: RED, w: 5, dur: .4 });
+    // ---- сцена 2: перевёл на новый адрес — ключ снова спрятан ----
+    const A = [X2 + 520, 600], B = [X2 + 1400, 600];
+    CK.heading(world, 'ЛЕЧИТСЯ ПРОСТО', { x: X2 + 960, y: 210, size: 116, t: W('лечится') - .05, stag: .03 });
+    CK.under(world, X2 + 560, 255, X2 + 1360, 248, { t: W('просто') + .3 });
+    S.oldE = M.el('g', {}, world);
+    CK.envelope(S.oldE, A[0] - 170, A[1] - 110, 340, 220, { t: W('И', 1) - .1, dur: .5 });
+    S.oldKey = M.el('g', {}, S.oldE); CK.key(S.oldKey, A[0] - 30, A[1] - 175, .75, { t: W('И', 1) + .1, color: RED, w: 5, dur: .4 });
+    CK.life(S.oldKey, 0, W('ключ') - .45, .01, .05);
+    CK.write(S.oldE, 'старый адрес', { x: A[0], y: A[1] + 180, size: 60, color: DIM, anchor: 'middle', t: W('это', 1), dur: .4 });
+    S.newE = M.el('g', {}, world);
+    S.newGlow = M.el('rect', { x: B[0] - 200, y: B[1] - 130, width: 400, height: 260, rx: 30, fill: OR, filter: 'url(#glow)', opacity: 0 }, S.newE);
+    CK.envelope(S.newE, B[0] - 170, B[1] - 110, 340, 220, { t: W('новый') - .3, dur: .6, color: OR });
+    CK.write(S.newE, 'новый адрес', { x: B[0], y: B[1] + 180, size: 66, color: OR, anchor: 'middle', t: W('новый'), dur: .45 });
+    S.arr2 = CK.arrow(world, A[0] + 200, A[1], B[0] - 210, B[1], { t: W('перевёл') - .1, color: CH, w: 6, bend: -80, dur: .5 });
+    CK.write(world, 'перевёл монеты', { x: X2 + 960, y: 690, size: 66, color: CH, anchor: 'middle', t: W('перевёл'), dur: .5 });
+    S.fly = [0, 1, 2].map(i => { const g = M.el('g', {}, world); CK.coin(g, 0, 0, 30, { t: 0, dur: .01, color: CH, seed: i + 3 }); return g; });
+    S.A = A; S.B = B;
+    // печать-замок на новом конверте
+    S.seal = M.el('g', {}, world);
+    M.el('circle', { cx: B[0], cy: B[1] + 10, r: 34, fill: OR }, S.seal);
+    CK.lockGlyph(S.seal, B[0], B[1] + 8, 2.2, { body: BG, shackle: BG, sw: 2.6, fill: BG });
+    CK.pop(S.seal, W('ключ') + .05, B[0], B[1] + 10, .45, .1);
+    S.hid = M.el('g', {}, world);
+    CK.write(S.hid, 'ключ снова', { x: X2 + 960, y: 925, size: 76, color: CH, anchor: 'end', t: W('ключ'), dur: .35 });
+    CK.heading(S.hid, 'СПРЯТАН', { x: X2 + 990, y: 940, size: 100, anchor: 'start', color: OR, t: W('спрятан') - .05 });
+    // ключ со старого конверта «перелетает» и прячется в новый
+    S.keyFly = M.el('g', {}, world); CK.key(S.keyFly, 0, 0, .75, { t: 0, dur: .01, color: RED, w: 5 });
+  },
+  render(t) {
+    cam = M.cam([
+      { t: 0, x: 960, y: 540, s: 1.0 },
+      { t: W('И', 1) - .3, x: 1010, y: 550, s: 1.03, d: 6, e: 'inOutSine' },
+      { t: W('лечится') + .45, x: X2 + 960, y: 540, s: 1.0, d: 1.0, e: 'inOutQuint' },
+      { t: 11.4, x: X2 + 990, y: 550, s: 1.03, d: 3, e: 'inOutSine' },
+    ], t, { drift: 5, driftS: .005 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t);
+    // сектор 73 %
+    const f = .73 * M.p(t, W('Почти'), 1.3, 'inOutCubic');
+    const a0 = -Math.PI / 2, a1 = a0 + f * Math.PI * 2, R2 = RR + 4;
+    const P = a => `${M.f1(RC[0] + Math.cos(a) * R2)},${M.f1(RC[1] + Math.sin(a) * R2)}`;
+    const d = f > 0 ? `M${RC[0]},${RC[1]} L${P(a0)} A${R2},${R2} 0 ${f > .5 ? 1 : 0} 1 ${P(a1)} Z` : '';
+    S.secClip.setAttribute('d', d);
+    S.secEdge.setAttribute('d', f > 0 ? `M${RC[0]},${RC[1]} L${P(a1)}` : '');
+    // монеты бегают по кругу через конверт
+    const tl = W('гоняют') - .2, lv = M.p(t, tl, .4);
+    M.op(S.loop, lv * .8);
+    S.orb.forEach((g, i) => {
+      const a = (t - tl) * 1.6 + i * Math.PI / 2;
+      g.setAttribute('transform', `translate(${M.f1(EC[0] + Math.cos(a) * 330)},${M.f1(EC[1] + Math.sin(a) * 215)}) scale(${(.85 + .15 * Math.sin(a)).toFixed(3)})`);
+      M.op(g, lv);
+    });
+    // перевод монет
+    const tf = W('перевёл') + .1;
+    S.fly.forEach((g, i) => {
+      const u = M.clamp((t - tf - i * .22) / .85), e = M.E.inOutCubic(u);
+      const x = M.lerp(S.A[0], S.B[0], e), y = S.A[1] - 40 - Math.sin(e * Math.PI) * 190;
+      g.setAttribute('transform', `translate(${M.f1(x)},${M.f1(y)})`);
+      M.op(g, u > 0 && u < 1 ? Math.min(1, u * 8, (1 - u) * 8) : 0);
+    });
+    // ключ: со старого конверта → в новый (на «ключ»), там исчезает под печатью
+    const tk = W('ключ') - .45, ku = M.clamp((t - tk) / .55), ke = M.E.inOutCubic(ku);
+    const kx = M.lerp(S.A[0] - 30, S.B[0] - 30, ke), ky = M.lerp(S.A[1] - 175, S.B[1] + 10, ke) - Math.sin(ke * Math.PI) * 120;
+    S.keyFly.setAttribute('transform', `translate(${M.f1(kx)},${M.f1(ky)}) scale(${(1 - .7 * ke).toFixed(3)})`);
+    M.op(S.keyFly, ku > 0 && ku < 1 ? 1 : 0);
+    M.op(S.oldE, 1 - .55 * M.p(t, tk, .5));
+    M.op(S.newGlow, .22 * M.p(t, W('ключ'), .4) * (.7 + .3 * Math.sin(t * 4)));
+  }
+};
+</script>
+</body></html>

@@ -10,6 +10,8 @@
     # стоп-кадры: ключевые (k1..k6 — середины битов, задаются сценой) или произвольные секунды
     python3 pipeline/mk/motion/render.py a_risovka --stills k1,k3,k5 --outdir /tmp/out --prefix A
     python3 pipeline/mk/motion/render.py a_risovka --stills 4.5,12.2 --outdir /tmp/out
+    # места ролика в стиле A (длительность и тайминг слов зашиты в сцену: SCENE.dur, WORDS)
+    python3 pipeline/mk/motion/render.py a_btc12m --crf 16 --out /tmp/btc12m.mp4
 
 Биты этого места («постквантовая защита», 22 с исходного голоса): 1 новые шифры · 2 стандарты уже есть ·
 3 весь интернет = все квартиры · 4 долго, дорого · 5 дверь в подвал · 6 АНБ торопит.
@@ -47,13 +49,19 @@ class Scene:
         self.page.on("console", lambda m: m.type == "error" and errs.append(m.text))
         self.page.goto("file://" + style_path(style))
         self.page.wait_for_function("window.M && typeof SCENE !== 'undefined'", timeout=10000)
+        if end is None:   # место со своей длительностью (SCENE.dur) — берём её
+            end = self.page.evaluate("typeof SCENE.dur === 'number' ? SCENE.dur : null") or DEF_END
+        self.end = end
         self.keys = self.page.evaluate("cfg => M.boot(cfg)", {"beats": beats, "end": end})
         if errs:
             print("JS:", *errs, sep="\n  ", file=sys.stderr)
         self.errs = errs
 
     def shot(self, t, path=None, fmt="png"):
+        n0 = len(self.errs)
         self.page.evaluate("t => M.frame(t)", t)
+        if len(self.errs) > n0:
+            print(f"JS t={t:.2f}:", *self.errs[n0:], sep="\n  ", file=sys.stderr)
         kw = {"type": fmt}
         if fmt == "jpeg":
             kw["quality"] = 95
@@ -64,10 +72,10 @@ class Scene:
         self._pw.stop()
 
 
-def render_video(sc, t0, t1, fps, out):
-    n = int(round((t1 - t0) * fps))
+def render_video(sc, t0, t1, fps, out, crf=18):
+    n = int((t1 - t0) * fps + .5)
     ff = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "image2pipe", "-framerate", str(fps), "-c:v", "png", "-i", "-",
-                           "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-r", str(fps),
+                           "-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf), "-pix_fmt", "yuv420p", "-r", str(fps),
                            "-movflags", "+faststart", out], stdin=subprocess.PIPE)
     st = time.time()
     for i in range(n):
@@ -83,7 +91,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("style")
     ap.add_argument("--beats", default=",".join(map(str, DEF_BEATS)), help="старты 6 битов, с")
-    ap.add_argument("--end", type=float, default=DEF_END, help="конец места, с")
+    ap.add_argument("--end", type=float, default=None, help="конец места, с (по умолчанию SCENE.dur или 22)")
+    ap.add_argument("--crf", type=int, default=18)
     ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--t0", type=float, default=0.0)
     ap.add_argument("--t1", type=float, default=None)
@@ -104,7 +113,7 @@ def main():
                 sc.shot(t, p)
                 print(f"{p}  t={t:.2f}")
         if a.out:
-            render_video(sc, a.t0, a.t1 if a.t1 is not None else a.end, a.fps, a.out)
+            render_video(sc, a.t0, a.t1 if a.t1 is not None else sc.end, a.fps, a.out, a.crf)
     finally:
         sc.close()
 

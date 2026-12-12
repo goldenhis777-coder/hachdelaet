@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · accum — накопление: больше было только в декабре 2022</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Больше", "t": 0.05}, {"w": "было", "t": 0.49}, {"w": "только", "t": 0.77}, {"w": "в", "t": 1.13}, {"w": "декабре", "t": 1.21}, {"w": "двадцать", "t": 1.61}, {"w": "второго", "t": 1.93}, {"w": "года.", "t": 2.37}, {"w": "Тогда", "t": 3.01}, {"w": "биткоин", "t": 3.37}, {"w": "стоил", "t": 3.73}, {"w": "меньше", "t": 4.05}, {"w": "семнадцати", "t": 4.37}, {"w": "тысяч,", "t": 5.01}, {"w": "и", "t": 5.69}, {"w": "это", "t": 5.81}, {"w": "оказалось", "t": 5.97}, {"w": "недалеко", "t": 6.53}, {"w": "от", "t": 7.09}, {"w": "дна.", "t": 7.21}, {"w": "Не", "t": 7.89}, {"w": "гарантия.", "t": 8.05}, {"w": "Но", "t": 8.85}, {"w": "картина", "t": 9.17}, {"w": "знакомая.", "t": 9.77}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt;
+let world, hud, cam; const S = {};
+const BASE = 650, A = [520, 300], B = [1500, 352];
+
+const SCENE = {
+  dur: 10.55,
+  keys() { return { k1: 2.6, k2: 5.4, k3: 7.6, k4: 10.4 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.write(world, 'покупки за месяц у адресов, которые только копят', { x: 140, y: 120, size: 56, color: DIM, t: 0, dur: .9 });
+    // схема (без шкал): два пика — декабрь 2022 и сейчас
+    CK.stroke(world, s => M.rough.line(130, BASE, 1790, BASE, { seed: s, j: .6 }), { t: 0, dur: .5, w: 5 });
+    const pts = [[150, 600], [230, 560], [300, 585], [380, 470], [450, 380], A, [590, 420], [650, 540], [720, 590], [800, 560], [880, 600], [960, 575], [1040, 610], [1120, 580], [1200, 595], [1280, 560], [1360, 480], [1430, 400], B, [1570, 430], [1640, 520], [1720, 560]];
+    S.curve = CK.stroke(world, s => M.smooth(pts), { t: .05, dur: .9, w: 7, color: CH, ease: 'inOutSine' });
+    // уровень «сейчас» — пунктир влево до 2022
+    S.lvl = [];
+    const n = 26;
+    for (let i = 0; i < n; i++) { const x1 = B[0] - 40 - i * 36; S.lvl.push(CK.stroke(world, s => M.rough.line(x1, B[1], x1 - 18, B[1], { seed: s + i }), { t: W('только') + i * .02, dur: .08, w: 5, color: OR, dbl: false })); }
+    S.dotB = M.el('circle', { cx: B[0], cy: B[1], r: 14, fill: OR }, world); CK.pop(S.dotB, .6, B[0], B[1], .4, .1);
+    S.dotA = M.el('circle', { cx: A[0], cy: A[1], r: 14, fill: OR }, world); CK.pop(S.dotA, W('декабре') - .05, A[0], A[1], .4, .1);
+    CK.write(world, 'сейчас: ≈85 000 BTC', { x: B[0], y: B[1] - 55, size: 64, color: OR, anchor: 'middle', t: .35, dur: .6 });
+    CK.write(world, 'декабрь 2022', { x: A[0] + 50, y: A[1] - 70, size: 68, color: OR, t: W('декабре') - .05, dur: .8 });
+    CK.write(world, 'больше — только тогда', { x: A[0] + 52, y: A[1] - 6, size: 54, color: CH, t: W('года') - .1, dur: .6 });
+    // тогда: цена и «дно»
+    S.then = M.el('g', {}, world);
+    CK.stroke(S.then, s => M.rough.line(A[0], A[1] + 20, A[0], 735, { seed: s }), { t: W('Тогда') - .1, dur: .35, w: 3, color: DIM, dbl: false });
+    CK.write(S.then, 'тогда биткоин стоил', { x: 140, y: 790, size: 62, color: CH, t: W('Тогда'), dur: .8 });
+    CK.heading(S.then, 'МЕНЬШЕ 17 000 $', { x: 140, y: 900, size: 92, anchor: 'start', color: OR, t: W('меньше') - .05, stag: .025 });
+    // мини-эскиз цены с «дном»
+    const mx = 1170, my = 730;
+    const pr = [[mx, my], [mx + 60, my + 40], [mx + 110, my + 30], [mx + 170, my + 110], [mx + 230, my + 150], [mx + 280, my + 130], [mx + 340, my + 90]];
+    CK.stroke(S.then, s => M.smooth(pr), { t: W('и') - .1, dur: .7, w: 6, color: CH });
+    CK.write(S.then, 'цена BTC тогда', { x: mx, y: my - 40, size: 50, color: DIM, t: W('и') - .1, dur: .5 });
+    CK.stroke(S.then, s => M.rough.ellipse(mx + 232, my + 150, 44, 40, { seed: s }), { t: W('дна') - .25, dur: .35, w: 6, color: OR, dbl: false });
+    CK.write(S.then, 'недалеко от дна', { x: mx + 232, y: my + 250, size: 60, color: OR, anchor: 'middle', t: W('недалеко') - .05, dur: .6 });
+    // вывод
+    S.end = M.el('g', {}, world);
+    CK.life(S.then, 0, W('Не') - .25, .01, .4);
+    CK.heading(S.end, 'НЕ ГАРАНТИЯ.', { x: 960, y: 850, size: 104, t: W('Не') - .05, stag: .025 });
+    CK.write(S.end, 'но картина знакомая', { x: 960, y: 965, size: 86, color: OR, anchor: 'middle', t: W('Но') - .05, dur: .9 });
+    // подсветка двух пиков на «знакомая»
+    S.ringA = CK.stroke(world, s => M.rough.ellipse(A[0], A[1] + 10, 70, 62, { seed: s }), { t: W('знакомая') - .2, dur: .35, w: 6, color: OR, dbl: false });
+    S.ringB = CK.stroke(world, s => M.rough.ellipse(B[0], B[1] + 10, 70, 62, { seed: s + 9 }), { t: W('знакомая'), dur: .35, w: 6, color: OR, dbl: false });
+    S.glowA = M.el('circle', { cx: A[0], cy: A[1], r: 60, fill: OR, filter: 'url(#glow)', opacity: 0 }, world);
+    S.glowB = M.el('circle', { cx: B[0], cy: B[1], r: 60, fill: OR, filter: 'url(#glow)', opacity: 0 }, world);
+    world.insertBefore(S.glowA, world.firstChild); world.insertBefore(S.glowB, world.firstChild);
+  },
+  render(t) {
+    cam = M.cam([
+      { t: 0, x: 960, y: 470, s: 1.06 },
+      { t: W('Тогда') + .3, x: 900, y: 560, s: 1.03, d: 1.2, e: 'inOutCubic' },
+      { t: W('Не') + .2, x: 960, y: 560, s: 1.0, d: 1.0, e: 'inOutCubic' },
+      { t: 10.55, x: 960, y: 550, s: 1.03, d: 2.3, e: 'inOutSine' },
+    ], t, { drift: 5, driftS: .005 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t);
+    const pB = .25 + .15 * Math.sin(t * 3), pA = M.p(t, W('декабре'), .4) * (.25 + .15 * Math.sin(t * 3 + 1));
+    M.op(S.glowB, M.p(t, .6, .4) * pB); M.op(S.glowA, pA);
+    S.dotA.setAttribute('r', M.f1(13 + Math.sin(t * 4) * 2)); S.dotB.setAttribute('r', M.f1(13 + Math.sin(t * 4 + 1) * 2));
+  }
+};
+</script>
+</body></html>

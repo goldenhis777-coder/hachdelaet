@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · etf — приток после шести недель оттоков</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "После", "t": 0.05}, {"w": "шести", "t": 0.37}, {"w": "недель,", "t": 0.77}, {"w": "когда", "t": 1.41}, {"w": "деньги", "t": 1.73}, {"w": "оттуда", "t": 2.05}, {"w": "только", "t": 2.53}, {"w": "уходили.", "t": 2.89}, {"w": "Правда,", "t": 3.97}, {"w": "почти", "t": 4.53}, {"w": "всё", "t": 4.85}, {"w": "в", "t": 5.38}, {"w": "один", "t": 5.49}, {"w": "фонд,", "t": 5.81}, {"w": "от", "t": 6.29}, {"w": "Фиде́лити.", "t": 6.45}, {"w": "И", "t": 7.41}, {"w": "аналитики", "t": 7.57}, {"w": "подозревают", "t": 8.09}, {"w": "обычную", "t": 8.85}, {"w": "налоговую", "t": 9.33}, {"w": "хитрость", "t": 9.89}, {"w": "конца", "t": 10.37}, {"w": "года:", "t": 10.69}, {"w": "продал", "t": 11.53}, {"w": "один", "t": 11.89}, {"w": "фонд", "t": 12.21}, {"w": "в", "t": 12.53}, {"w": "минус,", "t": 12.61}, {"w": "купил", "t": 13.25}, {"w": "такой", "t": 13.49}, {"w": "же", "t": 13.81}, {"w": "у", "t": 13.93}, {"w": "соседа.", "t": 14.09}, {"w": "Так", "t": 14.85}, {"w": "что", "t": 15.01}, {"w": "открывать", "t": 15.41}, {"w": "шампанское", "t": 15.85}, {"w": "рано.", "t": 16.45}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt;
+let world, hud, cam; const S = {};
+const BASE = 520, X2 = 1920, X3 = 3840;
+
+const SCENE = {
+  dur: 17.27,
+  keys() { return { k1: 3.4, k2: 6.9, k3: 14.4, k4: 17.1 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    // ---- 1: шесть недель оттоков → приток ----
+    CK.stroke(world, s => M.rough.line(150, BASE, 1780, BASE, { seed: s, j: .6 }), { t: 0, dur: .5, w: 5 });
+    const hs = [150, 230, 190, 260, 210, 240];
+    const tw = [W('После'), W('шести'), W('недель'), W('когда'), W('деньги'), W('только')];
+    S.bars = hs.map((h, i) => {
+      const x = 200 + i * 125, g = M.el('g', {}, world);
+      CK.hatch(g, x, BASE + 6, 84, h, { t: tw[i] + .1, dur: .3, color: RED, gap: 13, sw: 3.5, rx: 0, op: .85 });
+      CK.stroke(g, s => M.rough.rect(x, BASE + 6, 84, h, { seed: s + i }), { t: tw[i], dur: .35, w: 5, color: RED, dbl: false });
+      CK.write(g, `${i + 1}`, { x: x + 42, y: BASE - 22, size: 46, color: DIM, anchor: 'middle', t: tw[i] + .1, dur: .2 });
+      return g;
+    });
+    CK.write(world, '6 недель деньги только уходили', { x: 525, y: 880, size: 62, color: RED, anchor: 'middle', t: W('когда'), dur: 1.2 });
+    // приток
+    const gx = 1010, gw = 140, gh = 330, gt = W('уходили') + .5;
+    S.green = M.el('g', {}, world);
+    CK.hatch(S.green, gx, BASE - gh, gw, gh, { t: gt + .15, dur: .4, color: GRN, gap: 14, sw: 4, rx: 0, op: .9 });
+    CK.stroke(S.green, s => M.rough.rect(gx, BASE - gh, gw, gh, { seed: s }), { t: gt, dur: .4, w: 6, color: GRN, dbl: false });
+    CK.heading(world, '+632 МЛН $', { x: 1195, y: 300, size: 92, anchor: 'start', color: GRN, t: gt, stag: .03 });
+    CK.write(world, 'понедельник + вторник', { x: 1197, y: 380, size: 58, color: CH, t: gt + .3, dur: .6 });
+    // почти всё — в один фонд
+    S.one = M.el('g', {}, world);
+    S.oneSlice = M.el('rect', { x: gx - 6, y: BASE - gh + 22, width: gw + 12, height: gh - 22, fill: 'none', stroke: OR, 'stroke-width': 8, rx: 4, opacity: 0 }, S.one);
+    CK.stroke(S.one, s => M.rough.line(gx - 18, BASE - gh + 22, gx + gw + 18, BASE - gh + 22, { seed: s }), { t: W('почти') - .1, dur: .3, w: 5, color: OR, dbl: false });
+    CK.write(S.one, 'почти всё —', { x: 1197, y: 640, size: 62, color: OR, t: W('почти') - .05, dur: .5 });
+    CK.write(S.one, 'в один фонд', { x: 1197, y: 715, size: 62, color: OR, t: W('один') - .05, dur: .5 });
+    CK.heading(S.one, 'FIDELITY', { x: 1197, y: 830, size: 90, anchor: 'start', color: CH, t: W('Фиделити') - .1, stag: .03 });
+    CK.arrow(S.one, 1180, 690, gx + gw + 12, 480, { t: W('один') + .1, color: OR, w: 5, bend: -40, dur: .4 });
+    // ---- 2: налоговая хитрость ----
+    const LA = [X2 + 520, 650], LB = [X2 + 1400, 650];
+    CK.write(world, 'аналитики подозревают', { x: X2 + 960, y: 160, size: 62, color: DIM, anchor: 'middle', t: W('аналитики') - .05, dur: .7 });
+    CK.heading(world, 'НАЛОГОВАЯ ХИТРОСТЬ', { x: X2 + 960, y: 285, size: 104, t: W('налоговую') - .1, stag: .025 });
+    CK.write(world, 'конца года', { x: X2 + 1470, y: 360, size: 74, color: OR, anchor: 'middle', t: W('конца') - .05, dur: .5, rot: -4 });
+    const fund = (c, t, color) => {
+      const g = M.el('g', {}, world), x = c[0] - 160, y = c[1] - 120;
+      CK.life(M.el('rect', { x, y, width: 320, height: 240, rx: 10, fill: '#18191c' }, g), t, 1e9, .3);
+      CK.stroke(g, s => M.rough.rect(x, y, 320, 240, { seed: s }), { t, dur: .5, w: 6, color });
+      CK.stroke(g, s => M.smooth([[x + 40, y + 190], [x + 100, y + 150], [x + 150, y + 170], [x + 210, y + 110], [x + 280, y + 90]]), { t: t + .3, dur: .5, w: 5, color: DIM, dbl: false });
+      const tx = M.txt(g, 'ФОНД', { x: c[0], y: y + 70, 'text-anchor': 'middle', fill: color, style: 'font-family:Mont;font-weight:900;font-size:52px;letter-spacing:4px' });
+      CK.life(tx, t + .3);
+      return g;
+    };
+    S.fa = fund(LA, W('хитрость'), CH);
+    S.fb = fund(LB, W('года') - .1, CH);
+    S.sell = CK.arrow(world, LA[0], LA[1] + 130, LA[0] + 40, LA[1] + 260, { t: W('минус') - .2, color: RED, w: 7, bend: 30, dur: .35 });
+    CK.write(world, 'продал в минус', { x: LA[0], y: LA[1] + 330, size: 66, color: RED, anchor: 'middle', t: W('продал'), dur: .7 });
+    S.buy = CK.arrow(world, LA[0] + 180, LA[1] - 40, LB[0] - 180, LB[1] - 40, { t: W('купил') - .15, color: GRN, w: 7, bend: -110, dur: .5 });
+    CK.write(world, 'купил такой же у соседа', { x: LB[0], y: LB[1] + 330, size: 66, color: GRN, anchor: 'middle', t: W('купил'), dur: 1.0 });
+    CK.write(world, '=', { x: X2 + 960, y: LA[1] + 40, size: 110, color: DIM, anchor: 'middle', t: W('такой') - .05, dur: .2 });
+    S.coins = [0, 1, 2].map(i => { const g = M.el('g', {}, world); CK.coin(g, 0, 0, 30, { t: 0, dur: .01, color: CH, seed: i + 2 }); return g; });
+    S.LA = LA; S.LB = LB;
+    // ---- 3: шампанское рано ----
+    const BX = X3 + 620, BY = 560;
+    S.bot = M.el('g', {}, world);
+    const body = [[BX - 90, BY + 380], [BX - 90, BY + 40], [BX - 70, BY - 40], [BX - 38, BY - 90], [BX - 36, BY - 230], [BX + 36, BY - 230], [BX + 38, BY - 90], [BX + 70, BY - 40], [BX + 90, BY + 40], [BX + 90, BY + 380]];
+    CK.life(M.el('path', { d: 'M' + body.map(p => p.join(',')).join(' L') + ' Z', fill: '#18191c' }, S.bot), W('Так'), 1e9, .3);
+    CK.stroke(S.bot, s => M.rough.poly(body, { closed: true, seed: s }), { t: W('Так') - .1, dur: .7, w: 6 });
+    CK.hatch(S.bot, BX - 88, BY + 120, 176, 150, { t: W('что') + .1, dur: .4, color: OR, gap: 14, sw: 3.5, rx: 0 });
+    CK.stroke(S.bot, s => M.rough.rect(BX - 88, BY + 120, 176, 150, { seed: s }), { t: W('что'), dur: .35, w: 5, color: OR, dbl: false });
+    S.cork = M.el('g', {}, S.bot);
+    CK.stroke(S.cork, s => M.rough.poly([[BX - 30, BY - 232], [BX - 36, BY - 300], [BX + 36, BY - 300], [BX + 30, BY - 232]], { seed: s }), { t: W('открывать') - .2, dur: .35, w: 6, color: CH });
+    CK.hatch(S.cork, BX - 34, BY - 298, 68, 64, { t: W('открывать'), dur: .3, color: CH, gap: 12, sw: 3, rx: 0, op: .6 });
+    S.cage = CK.stroke(S.bot, s => M.rough.poly([[BX - 38, BY - 214], [BX, BY - 250], [BX + 38, BY - 214]], { seed: s }), { t: W('открывать'), dur: .25, w: 4, color: DIM, dbl: false });
+    S.puffs = [0, 1, 2, 3, 4].map(i => { const a = -Math.PI / 2 + (i - 2) * .42;
+      return CK.stroke(world, s => M.rough.line(BX + Math.cos(a) * 70, BY - 300 + Math.sin(a) * 70, BX + Math.cos(a) * 110, BY - 300 + Math.sin(a) * 110, { seed: s + i }), { t: W('шампанское') + .25, dur: .15, w: 5, color: CH, dbl: false }); });
+    S.B3 = [BX, BY];
+    CK.write(world, 'открывать шампанское', { x: X3 + 830, y: 470, size: 80, color: CH, t: W('открывать') - .05, dur: .8 });
+    CK.heading(world, 'РАНО', { x: X3 + 830, y: 680, size: 200, anchor: 'start', color: OR, t: W('рано') - .1, stag: .05 });
+    CK.under(world, X3 + 836, 735, X3 + 1400, 726, { t: W('рано') + .4, w: 14 });
+  },
+  render(t) {
+    cam = M.cam([
+      { t: 0, x: 960, y: 520, s: 1.0 },
+      { t: W('Правда'), x: 975, y: 540, s: 1.0, d: 3.5, e: 'inOutSine' },
+      { t: W('Фиделити') + .5, x: 990, y: 555, s: 1.02, d: 1.0, e: 'inOutSine' },
+      { t: W('аналитики') + .5, x: X2 + 960, y: 540, s: 1.0, d: 1.0, e: 'inOutQuint' },
+      { t: W('Так') - .1, x: X2 + 970, y: 560, s: 1.03, d: 4, e: 'inOutSine' },
+      { t: W('что') + .5, x: X3 + 960, y: 540, s: 1.0, d: 1.0, e: 'inOutQuint' },
+      { t: 17.27, x: X3 + 980, y: 540, s: 1.04, d: 1.8, e: 'inOutSine' },
+    ], t, { drift: 5, driftS: .005 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t);
+    // приток «вырастает» снизу
+    const gu = M.p(t, W('уходили') + .5, .6, 'outBack');
+    S.green.setAttribute('transform', `translate(0,${BASE}) scale(1,${gu.toFixed(3)}) translate(0,${-BASE})`);
+    M.op(S.oneSlice, M.p(t, W('один'), .3) * (.7 + .3 * Math.sin(t * 5)));
+    // монеты: продал → купил у соседа
+    const tc = W('купил') - .05;
+    S.coins.forEach((g, i) => {
+      const u = M.clamp((t - tc - i * .2) / .8), e = M.E.inOutCubic(u);
+      const x = M.lerp(S.LA[0] + 60, S.LB[0] - 60, e), y = S.LA[1] - 60 - Math.sin(e * Math.PI) * 200;
+      g.setAttribute('transform', `translate(${M.f1(x)},${M.f1(y)})`);
+      M.op(g, u > 0 && u < 1 ? Math.min(1, u * 8, (1 - u) * 8) : 0);
+    });
+    // пробка рвётся, но не вылетает; бутылка трясётся
+    const [BX, BY] = S.B3, t0 = W('шампанское');
+    const tr = t > t0 ? Math.sin((t - t0) * 38) * 3.5 * (1 - .6 * M.p(t, W('рано') + .3, .8)) : 0;
+    S.bot.setAttribute('transform', `rotate(${M.f1(tr * .5)} ${BX} ${BY + 380})`);
+    const lift = t > t0 ? Math.max(0, Math.sin((t - t0) * 6)) * 16 * (1 - M.p(t, W('рано'), .5)) : 0;
+    S.cork.setAttribute('transform', `translate(0,${M.f1(-lift)}) rotate(${M.f1(tr * 1.2)} ${BX} ${BY - 232})`);
+    S.puffs.forEach(p => M.op(p, 1 - M.p(t, W('рано') + .2, .4)));
+  }
+};
+</script>
+</body></html>
