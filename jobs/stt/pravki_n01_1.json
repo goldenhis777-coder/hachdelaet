@@ -1,0 +1,86 @@
+{
+ "engine": "eleven",
+ "lang": "ru",
+ "files": [
+  {
+   "in": "samples/stt/pravki_n01/in/audio_2026-12-12_03-14-08.ogg",
+   "out": "samples/stt/pravki_n01/audio_2026-12-12_03-14-08"
+  },
+  {
+   "in": "samples/stt/pravki_n01/in/audio_2026-12-12_03-14-15.ogg",
+   "out": "samples/stt/pravki_n01/audio_2026-12-12_03-14-15"
+  },
+  {
+   "in": "samples/stt/pravki_n01/in/audio_2026-12-12_03-14-20.ogg",
+   "out": "samples/stt/pravki_n01/audio_2026-12-12_03-14-20"
+  },
+  {
+   "in": "samples/stt/pravki_n01/in/audio_2026-12-12_03-14-43.ogg",
+   "out": "samples/stt/pravki_n01/audio_2026-12-12_03-14-43"
+  },
+  {
+   "in": "samples/stt/pravki_n01/in/audio_2026-12-12_03-14-52.ogg",
+   "out": "samples/stt/pravki_n01/audio_2026-12-12_03-14-52"
+  },
+  {
+   "in": "samples/stt/pravki_n01/in/audio_2026-12-12_03-14-58.ogg",
+   "out": "samples/stt/pravki_n01/audio_2026-12-12_03-14-58"
+  },
+  {
+   "in": "samples/stt/pravki_n01/in/audio_2026-12-12_03-15-02.ogg",
+   "out": "samples/stt/pravki_n01/audio_2026-12-12_03-15-02"
+  },
+  {
+   "in": "samples/stt/pravki_n01/in/audio_2026-12-12_03-15-06.ogg",
+   "out": "samples/stt/pravki_n01/audio_2026-12-12_03-15-06"
+  },
+  {
+   "in": "samples/stt/pravki_n01/in/audio_2026-12-12_03-15-12.ogg",
+   "out": "samples/stt/pravki_n01/audio_2026-12-12_03-15-12"
+  },
+  {
+   "in": "samples/stt/pravki_n01/in/audio_2026-12-12_03-15-15.ogg",
+   "out": "samples/stt/pravki_n01/audio_2026-12-12_03-15-15"
+  },
+  {
+   "in": "samples/stt/pravki_n01/in/audio_2026-12-12_03-15-25.ogg",
+   "out": "samples/stt/pravki_n01/audio_2026-12-12_03-15-25"
+  },
+  {
+   "in": "samples/stt/pravki_n01/in/audio_2026-12-12_03-15-31.ogg",
+   "out": "samples/stt/pravki_n01/audio_2026-12-12_03-15-31"
+  },
+  {
+   "in": "samples/stt/pravki_n01/in/audio_2026-12-12_03-15-35.ogg",
+   "out": "samples/stt/pravki_n01/audio_2026-12-12_03-15-35"
+  },
+  {
+   "in": "samples/stt/pravki_n01/in/audio_2026-12-12_03-15-39.ogg",
+   "out": "samples/stt/pravki_n01/audio_2026-12-12_03-15-39"
+  },
+  {
+   "in": "samples/stt/pravki_n01/in/audio_2026-12-12_03-15-44.ogg",
+   "out": "samples/stt/pravki_n01/audio_2026-12-12_03-15-44"
+  },
+  {
+   "in": "samples/stt/pravki_n01/in/audio_2026-12-12_03-15-50.ogg",
+   "out": "samples/stt/pravki_n01/audio_2026-12-12_03-15-50"
+  },
+  {
+   "in": "samples/stt/pravki_n01/in/audio_2026-12-12_03-15-54.ogg",
+   "out": "samples/stt/pravki_n01/audio_2026-12-12_03-15-54"
+  },
+  {
+   "in": "samples/stt/pravki_n01/in/audio_2026-12-12_03-15-58.ogg",
+   "out": "samples/stt/pravki_n01/audio_2026-12-12_03-15-58"
+  },
+  {
+   "in": "samples/stt/pravki_n01/in/audio_2026-12-12_03-16-02.ogg",
+   "out": "samples/stt/pravki_n01/audio_2026-12-12_03-16-02"
+  },
+  {
+   "in": "samples/stt/pravki_n01/in/audio_2026-12-12_03-16-06.ogg",
+   "out": "samples/stt/pravki_n01/audio_2026-12-12_03-16-06"
+  }
+ ]
+}
