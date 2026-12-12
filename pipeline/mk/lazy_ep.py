@@ -367,6 +367,58 @@ def r_pre(p):
         rd.close()
 
 
+# ---------------- живое видео и связки «видео → статья → видео» внутри одной реплики ----------------
+CLIPS = "samples/clips"
+
+
+def _norm(w):
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFD", w.lower()) if unicodedata.category(c) != "Mn").strip("«»,.!?:;—-\"' ")
+
+
+def r_video(p, ep_name, spec):
+    """Чужое видео на весь экран без звука: медленный наезд, мелкая подпись источника слева внизу."""
+    path = os.path.join(CLIPS, ep_name, "v_" + spec["video"] + ".mp4")
+    n = round(p["dur"] * FPS); rd = Reader(path, spec.get("start", 0)); last = None
+    cr = X.credit_rgba(spec["credit"]) if spec.get("credit") else None
+    for j in range(n):
+        f = rd.get(j)
+        if f is None: f = last
+        last = f
+        g = X.zoom(f, 1.0 + 0.05 * j / max(n, 1))
+        if cr is not None: g = X.over(g, cr, 56, H - 96)
+        if p.get("leak_in") and j < 20: g = X.leak(g, X.leak_env(j / FPS))
+        yield g
+    rd.close()
+
+
+def r_seq(p, res, ep_name, NEWS, TVD):
+    seq = p["spec"]["seq"]; ws = words_in(res, p["v0"], p["v1"]); starts = []
+    for k, el in enumerate(seq):
+        if el.get("at"):
+            m = next((w for w in ws if _norm(w["word"]).startswith(_norm(el["at"]))), None)
+            if m is None: raise SystemExit(f"реплика {p['i']}: нет слова «{el['at']}»")
+            t = m["start"] - 0.05 - p["v0"]
+        elif k == 0: t = 0.0
+        else: t = starts[-1] + seq[k - 1].get("len", 0)
+        starts.append(max(0.0, t))
+    starts[0] = 0.0
+    for k, el in enumerate(seq):
+        t0 = starts[k]; t1 = starts[k + 1] if k + 1 < len(seq) else p["dur"]
+        if t1 - t0 < 0.3: continue
+        sub = dict(p, dur=t1 - t0, spec=el, leak_in=False)
+        nn = round(t1 * FPS) - round(t0 * FPS)
+        if el.get("video"): gen = r_video(sub, ep_name, el)
+        elif el.get("id"): gen = r_news(sub, NEWS)
+        elif el.get("rec"): gen = r_tv(sub, TVD)
+        else: gen = r_card(sub)
+        c = 0; last = None
+        for f in gen:
+            if c >= nn: break
+            last = f; c += 1; yield f
+        while c < nn: c += 1; yield last
+
+
 def encoder(path):
     return subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                              "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-pix_fmt", "yuv420p", path], stdin=subprocess.PIPE)
@@ -390,6 +442,8 @@ def render(ep, od, only=None, still=False):
         path = os.path.join(od, f"p_{k:03d}.mp4"); enc = encoder(path); n = p["n"]; cnt = 0
         kind = p["kind"]
         if p["v0"] is None: gen = r_pre(p)
+        elif p["spec"].get("seq"): gen = r_seq(p, res, name, NEWS, TVD)
+        elif p["spec"].get("video"): gen = r_video(p, name, p["spec"])
         elif kind in ("host", "tg_c"):
             if kind == "tg_c": p["spec"]["tg_card"] = tg_side()
             gen = r_host(p, res, host, plan, still or not host.video)

@@ -465,3 +465,13 @@ def label_on_tv(frame, text, color, y=120, t=1.0):
     g.rounded_rectangle((0, 0, w - 1, 89), 20, fill=color + (235,))
     g.text((w / 2, 45), text, font=f, fill=WHITE, anchor="mm")
     return over(frame, np.asarray(lay), (W - w) / 2, y - 30 * (1 - u), alpha=u)
+
+
+@functools.lru_cache(32)
+def credit_rgba(text):
+    """Подпись источника видео: «Видео: CNBC» — мелко, белым с тенью."""
+    f = inter(26, "Medium"); w = int(text_w(f, text)) + 30
+    im = Image.new("RGBA", (w, 44), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    for dx, dy in [(1, 2), (2, 2), (0, 2)]: d.text((8 + dx, 8 + dy), text, font=f, fill=(0, 0, 0, 170))
+    d.text((8, 8), text, font=f, fill=(255, 255, 255, 235))
+    return np.asarray(im)
