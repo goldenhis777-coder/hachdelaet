@@ -1,0 +1,14 @@
+{
+ "src": "samples/stt/pravki_n01/in/audio_2026-12-12_03-16-02.ogg",
+ "engine": "eleven/scribe_v2",
+ "language": "rus",
+ "duration": 2.64,
+ "text": "Там на 20 секунд надо анимацию охуенную сделать",
+ "segments": [
+  {
+   "start": 0.08,
+   "end": 2.64,
+   "text": "Там на 20 секунд надо анимацию охуенную сделать"
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+{
+ "src": "samples/stt/pravki_n01/in/audio_2026-12-12_03-14-43.ogg",
+ "engine": "eleven/scribe_v2",
+ "language": "rus",
+ "duration": 1.48,
+ "text": "А не как робот ебучий",
+ "segments": [
+  {
+   "start": 0.48,
+   "end": 1.48,
+   "text": "А не как робот ебучий"
+  }
+ ]
+}
