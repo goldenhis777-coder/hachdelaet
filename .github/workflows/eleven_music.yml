@@ -1,0 +1,22 @@
+name: eleven_music
+on:
+  push:
+    paths: ["jobs/eleven_music/**"]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: eleven_music, cancel-in-progress: false }
+jobs:
+  music:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Music (ElevenLabs)
+        env: { ELEVENLABS_API_KEY: "${{ secrets.ELEVENLABS_API_KEY }}" }
+        run: python3 pipeline/eleven_music.py
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add -A samples/music && git commit -q -m "eleven_music: треки" || exit 0
+          for i in 1 2 3 4 5 6; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((i*5 + RANDOM % 7)); done

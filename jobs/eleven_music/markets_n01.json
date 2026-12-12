@@ -1,0 +1,35 @@
+{
+ "out_dir": "samples/music/markets_n01",
+ "tracks": [
+  {
+   "id": "hook_a",
+   "prompt": "Dark cinematic hybrid trailer music for a finance news video intro: tense pulsing synth bass at 120 BPM, ticking clock percussion, rising strings, heavy sub-bass hits and risers building suspense, modern documentary thriller, no vocals, constant forward momentum, ends on a big impact hit",
+   "ms": 60000
+  },
+  {
+   "id": "hook_b",
+   "prompt": "Aggressive modern trap-cinematic instrumental for a crypto market crash news intro: hard 808s, dark piano motif, tense risers, glitchy hi-hats, epic braams, high energy, 140 BPM half-time feel, builds and drops, no vocals",
+   "ms": 60000
+  },
+  {
+   "id": "mid_a",
+   "prompt": "Chill vibey deep house groove for a YouTube finance explainer background: warm Rhodes chords, soft side-chained pads, light shuffling hats, relaxed but confident, 118 BPM, unobtrusive under voice, no vocals",
+   "ms": 75000
+  },
+  {
+   "id": "mid_b",
+   "prompt": "Smooth lo-fi hip hop beat with jazzy electric piano and mellow bass, dusty drums, calm focused vibe for a market analysis video background, 85 BPM, sits under voiceover, no vocals",
+   "ms": 75000
+  },
+  {
+   "id": "outro_a",
+   "prompt": "Uplifting cinematic climax for the ending of a finance video: hopeful piano melody growing into wide strings and warm synths, confident resolution, emotional but modern, final sustained chord, no vocals",
+   "ms": 40000
+  },
+  {
+   "id": "outro_b",
+   "prompt": "Inspiring modern electronic outro: bright arpeggiated synths, euphoric chord progression, punchy drums building to a satisfying final climax and clean ending, tech documentary feel, no vocals",
+   "ms": 40000
+  }
+ ]
+}
