@@ -14,6 +14,7 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(__file__)); sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import lazy_fx as X
+import trans as TR
 from lazy_fx import W, H, ORANGE, WHITE, RED, GREEN
 
 FPS = 30; SR = 44100
@@ -30,6 +31,11 @@ def load(ep):
     T = res["duration_seconds"]
     # границы реплик в голосе: чуть раньше первого слова (склейка ровно на слове)
     bnd = [0.0] + [max(lines[i - 1]["end"] + 0.02, lines[i]["start"] - 0.06) for i in range(1, len(lines))] + [T]
+    # правка владельца 12.12: «звук закончился, а он ещё как будто что-то говорит» → кадр ведущего кончается через 0,10 с после
+    # последнего слова; тишина до следующей фразы уходит в начало вставки
+    for i in range(1, len(lines)):
+        if beats[i - 1]["kind"] in ("host", "tg_c") and beats[i]["kind"] not in ("host", "tg_c"):
+            bnd[i] = min(bnd[i], lines[i - 1]["end"] + 0.10)
     return beats, res, shots, lines, bnd, T
 
 
@@ -406,7 +412,7 @@ def r_video(p, ep_name, spec):
     """Чужое видео на весь экран без звука: медленный наезд, мелкая подпись источника слева внизу."""
     path = os.path.join(CLIPS, ep_name, "v_" + spec["video"] + ".mp4")
     n = round(p["dur"] * FPS); rd = Reader(path, spec.get("start", 0)); last = None
-    cr = X.credit_rgba(spec["credit"]) if spec.get("credit") else None
+    cr = None   # подписи «Видео: …» убраны (владелец 12.12: «глаза режет, выдаёт нейронку»); источники — в описании
     for j in range(n):
         f = rd.get(j)
         if f is None: f = last
@@ -418,7 +424,7 @@ def r_video(p, ep_name, spec):
     rd.close()
 
 
-def r_seq(p, res, ep_name, NEWS, TVD):
+def seq_starts(p, res):
     seq = p["spec"]["seq"]; ws = words_in(res, p["v0"], p["v1"]); starts = []
     for k, el in enumerate(seq):
         if el.get("at"):
@@ -429,6 +435,14 @@ def r_seq(p, res, ep_name, NEWS, TVD):
         else: t = starts[-1] + seq[k - 1].get("len", 0)
         starts.append(max(0.0, t))
     starts[0] = 0.0
+    return starts
+
+
+SEQ_TR = ["zoom_punch", "whip", "push_left", "slide_blur"]
+
+
+def r_seq(p, res, ep_name, NEWS, TVD):
+    seq = p["spec"]["seq"]; starts = seq_starts(p, res); prev = None
     for k, el in enumerate(seq):
         t0 = starts[k]; t1 = starts[k + 1] if k + 1 < len(seq) else p["dur"]
         if t1 - t0 < 0.3: continue
@@ -438,11 +452,20 @@ def r_seq(p, res, ep_name, NEWS, TVD):
         elif el.get("id"): gen = r_news(sub, NEWS)
         elif el.get("rec"): gen = r_tv(sub, TVD)
         else: gen = r_card(sub)
+        if k > 0: gen = TR.apply(prev, gen, SEQ_TR[(p["i"] + k) % len(SEQ_TR)])
         c = 0; last = None
         for f in gen:
             if c >= nn: break
             last = f; c += 1; yield f
         while c < nn: c += 1; yield last
+        prev = last
+
+
+def last_frame(path):
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-sseof", "-0.2", "-i", path, "-vf", f"scale={W}:{H}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                         capture_output=True).stdout
+    k = len(raw) // (W * H * 3)
+    return np.frombuffer(raw[(k - 1) * W * H * 3:k * W * H * 3], np.uint8).reshape(H, W, 3) if k else None
 
 
 def encoder(path):
@@ -456,7 +479,7 @@ def render(ep, od, only=None, still=False):
     name = os.path.basename(ep)
     NEWS, TVD = f"samples/news/{name}", f"samples/tv_scene/{name}"
     host = Host(ep, still); plan = Plan()
-    prev = None
+    prev = None; styles = TR.pick(out); prev_last = None
     for k, p in enumerate(out):
         if p["kind"] in ("host", "tg_c"):
             pass
@@ -464,8 +487,12 @@ def render(ep, od, only=None, still=False):
         prev = p["kind"] if p["v0"] is not None else p["spec"]["kind"]
         if only and k not in only:
             if p["kind"] in ("host", "tg_c"): plan.next()
+            prev_last = None
             continue
-        path = os.path.join(od, f"p_{k:03d}.mp4"); enc = encoder(path); n = p["n"]; cnt = 0
+        path = os.path.join(od, f"p_{k:03d}.mp4"); n = p["n"]; cnt = 0
+        if prev_last is None and k > 0 and os.path.exists(os.path.join(od, f"p_{k - 1:03d}.mp4")):
+            prev_last = last_frame(os.path.join(od, f"p_{k - 1:03d}.mp4"))
+        enc = encoder(path)
         kind = p["kind"]
         if p["v0"] is None: gen = r_pre(p)
         elif p["spec"].get("seq"): gen = r_seq(p, res, name, NEWS, TVD)
@@ -480,13 +507,14 @@ def render(ep, od, only=None, still=False):
         elif kind == "tg":
             p["spec"]["_img"] = tg_big(); gen = r_card(p)
         else: raise SystemExit(kind)
+        gen = TR.apply(prev_last, gen, styles[k])
         for f in gen:
             if cnt >= n: break
             enc.stdin.write(np.ascontiguousarray(f[..., :3]).tobytes()); cnt += 1
         last = f
         while cnt < n: enc.stdin.write(np.ascontiguousarray(last[..., :3]).tobytes()); cnt += 1
-        enc.stdin.close(); enc.wait()
-        print(f"{k:3d} {kind:6s} {p['dur']:5.2f}s  beat {p['i']}", flush=True)
+        enc.stdin.close(); enc.wait(); prev_last = np.ascontiguousarray(last[..., :3])
+        print(f"{k:3d} {kind:6s} {p['dur']:5.2f}s  beat {p['i']}  {styles[k]}", flush=True)
     json.dump([{k: v for k, v in p.items() if k != "spec"} for p in out], open(os.path.join(od, "timeline.json"), "w"), ensure_ascii=False, indent=0)
 
 
@@ -549,32 +577,87 @@ def synth(kind, dur):
     raise ValueError(kind)
 
 
-def final(ep, od):
+SFXD = "samples/music/sfx_markets"
+
+
+def _sfx(name):
+    f = os.path.join(SFXD, name + ".mp3")
+    return read_wav(f) if os.path.exists(f) else None
+
+
+def _music_bed(spec, total, voice):
+    """Музыка (правки владельца 12.12: хук — мощная, пауза, середина — вайбовая, финал — кульминация). episodes/<ep>/music.json:
+    [{"file": "...mp3", "t0": сек ролика (до ускорения), "t1": сек, "db": громкость в паузах голоса, "duck": на сколько дБ ниже под голосом,
+      "fade_in": с, "fade_out": с, "offset": с от начала трека, "loop": true}]"""
+    bed = np.zeros(len(voice), np.float32)
+    env = np.abs(voice); k = int(0.05 * SR)
+    env = np.convolve(env, np.ones(k, np.float32) / k, mode="same")
+    talk = (env > 0.01).astype(np.float32)
+    # сглаживание: быстрое опускание (атака 80 мс), медленный подъём (отпуск 600 мс)
+    g = np.empty_like(talk); a1 = 1 - np.exp(-1 / (0.08 * SR)); a2 = 1 - np.exp(-1 / (0.6 * SR)); y = 0.0
+    for i in range(0, len(talk), 64):
+        x = talk[i]; y += ((a1 if x > y else a2) * 64) * (x - y); y = min(1.0, max(0.0, y)); g[i:i + 64] = y
+    for m in spec:
+        tr = read_wav(m["file"])[int(m.get("offset", 0) * SR):]
+        a, b = int(m["t0"] * SR), int(min(m["t1"], total) * SR); L = b - a
+        if L <= 0: continue
+        if len(tr) < L:
+            if m.get("loop"): tr = np.tile(tr, L // len(tr) + 1)
+            else: L = len(tr); b = a + L
+        x = tr[:L].copy()
+        fi, fo = int(m.get("fade_in", 0.3) * SR), int(m.get("fade_out", 2.0) * SR)
+        if fi: x[:fi] *= np.linspace(0, 1, fi)
+        if fo: x[-fo:] *= np.linspace(1, 0, fo) ** 1.5
+        lvl = 10 ** (m.get("db", -16) / 20); duck = 10 ** (-m.get("duck", 12) / 20)
+        x *= lvl * (1 - (1 - duck) * g[a:b])
+        bed[a:b] += x
+    return bed
+
+
+def final(ep, od, speed=1.2):
     out, beats, res = timeline(ep)
     au = os.path.join(ep, "audio")
     src = os.path.join(au, "voice_chain.wav") if os.path.exists(os.path.join(au, "voice_chain.wav")) else os.path.join(au, "voice_final.wav")
     v = read_wav(src); total = sum(p["dur"] for p in out)
     mix = np.zeros(int(total * SR) + SR, np.float32); sfx = np.zeros_like(mix)
     wh = read_wav("assets/fx/sfx/whoosh.mp3")
-    for p in out:
+    styles = TR.pick(out); cache = {}
+    def put(name, at, vol):
+        if name not in cache: cache[name] = _sfx(name)
+        s = cache[name]
+        if s is None: return
+        a = int(at * SR); s = s[:len(sfx) - a]; sfx[a:a + len(s)] += s * vol
+    for k, p in enumerate(out):
         a = int(p["t0"] * SR)
+        name, vol = TR.SFX.get(styles[k], (None, 0))
+        if name: put(name, max(0, p["t0"] - 0.08), vol)               # звук перехода чуть раньше картинки
+        if p["v0"] is not None and p["spec"].get("seq"):              # связки внутри реплики — тоже со звуком
+            for j, st in enumerate(seq_starts(p, res)[1:], 1):
+                sn, sv = TR.SFX[SEQ_TR[(p["i"] + j) % len(SEQ_TR)]]; put(sn, p["t0"] + st - 0.08, sv)
+        if p["v0"] is not None and p["kind"] == "card":               # карточки/анимации — звук появления
+            put("pop_soft", p["t0"] + 0.25, 0.30)
         if p["v0"] is not None:
             seg = v[int(p["v0"] * SR):int(p["v1"] * SR)]; mix[a:a + len(seg)] += seg
         else:
-            k = p["spec"]["kind"]
-            if k == "sting": s = synth("hit", p["dur"]); sfx[a:a + len(s)] += s * 0.9
-            elif k == "chapter":
+            k2 = p["spec"]["kind"]
+            if k2 == "sting": s = synth("hit", p["dur"]); sfx[a:a + len(s)] += s * 0.9
+            elif k2 == "chapter":
                 s = synth("drone", p["dur"]); sfx[a:a + len(s)] += s
                 if p["spec"].get("whoosh"): sfx[a:a + len(wh)] += wh[:len(sfx) - a] * 0.35
-            elif k == "clip":
+            elif k2 == "clip":
                 c = read_wav(p["spec"]["path"])[int(p["spec"].get("start", 0) * SR):][:int(p["dur"] * SR)]; mix[a:a + len(c)] += c * 0.9
-    write_wav(mix + sfx, os.path.join(od, "_mix.wav"))
+    mj = os.path.join(ep, "music.json")
+    bed = _music_bed(json.load(open(mj, encoding="utf-8")), total, mix) if os.path.exists(mj) else 0
+    write_wav(mix + sfx + bed, os.path.join(od, "_mix.wav"))
     lst = os.path.join(od, "list.txt")
     open(lst, "w").write("".join(f"file 'p_{k:03d}.mp4'\n" for k in range(len(out))))
+    # скорость всего ролика 1.2× (владелец 12.12: «ко всему видео!»): картинка setpts, звук atempo (высота голоса сохраняется)
+    vf = f"setpts=PTS/{speed},fps={FPS}" if speed != 1 else "null"
+    af = (f"atempo={speed}," if speed != 1 else "") + "loudnorm=I=-14:TP=-2:LRA=11,alimiter=limit=0.79:level=false"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-i", os.path.join(od, "_mix.wav"),
-                    "-af", "loudnorm=I=-14:TP=-2:LRA=11,alimiter=limit=0.79:level=false", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-ar", "48000",
-                    "-shortest", os.path.join(od, "final.mp4")], check=True)
-    print(os.path.join(od, "final.mp4"), f"{total / 60:.2f} мин")
+                    "-vf", vf, "-af", af, "-c:v", "libx264", "-preset", "veryfast", "-crf", "15", "-pix_fmt", "yuv420p",
+                    "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-shortest", os.path.join(od, "final.mp4")], check=True)
+    print(os.path.join(od, "final.mp4"), f"{total / speed / 60:.2f} мин (×{speed})")
 
 
 if __name__ == "__main__":
@@ -584,4 +667,4 @@ if __name__ == "__main__":
         only = None
         if "--only" in sys.argv: only = {int(x) for x in sys.argv[sys.argv.index("--only") + 1].split(",")}
         render(ep, sys.argv[3], only, "--still" in sys.argv)
-    elif cmd == "final": final(ep, sys.argv[3])
+    elif cmd == "final": final(ep, sys.argv[3], float(os.environ.get("SPEED", "1.2")))
