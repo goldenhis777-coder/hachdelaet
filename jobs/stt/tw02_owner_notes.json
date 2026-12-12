@@ -1,0 +1,4 @@
+{"lang": "ru", "model": "large-v3",
+ "opts": {"condition_on_previous_text": false, "vad_filter": false},
+ "why": "Трейд Воркер: голосовое владельца 11.12.2026 21:57 — правки к ролику №2",
+ "files": [{"in": "samples/stt/tw02_owner_note1.mp3", "out": "samples/stt/tw02_owner_note1"}]}
