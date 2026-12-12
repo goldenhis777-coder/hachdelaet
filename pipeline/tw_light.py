@@ -84,7 +84,7 @@ class Light:
         cx0, cy0, cx1, cy1 = self.crop
         self.pip_vf = (f"fps={self.fps:g},crop=iw*{cx1 - cx0:.4f}:ih*{cy1 - cy0:.4f}:iw*{cx0:.4f}:ih*{cy0:.4f},"
                        f"scale={self.PW}:{self.PH}:flags=lanczos")
-        self.cards = [Card(c, self) for c in cfg.get("cards", [])]
+        self.cards = [(FGRow if c.get("type") == "fear_greed_row" else Card)(c, self) for c in cfg.get("cards", [])]
 
     # ---------------------------------------------------------------- план кусков
     def segments(self):
@@ -136,11 +136,12 @@ class Light:
         if not zz:
             return fr
         zc, L, T, z = zz
-        # окно интерполируем от полного кадра к целевому (1/z, L, T) — фокус плавно «наезжает»
-        q = (zc - 1) / (z - 1) if z != 1 else 0
+        # окно 1/zc сжимается к якорю: ax = L/(1-1/z). L = 1-1/z → правый край кадра (шкала цен TradingView)
+        # закреплён на всём разгоне — правило владельца 11.12.2026: правую часть с котировками не обрезаем
+        span = 1 - 1 / z if z != 1 else 1
+        ax, ay = min(max(L / span, 0), 1), min(max(T / span, 0), 1)
         w, h = self.W / zc, self.H / zc
-        x0, y0 = L * self.W * q, T * self.H * q
-        x0 = min(max(x0, 0), self.W - w); y0 = min(max(y0, 0), self.H - h)
+        x0, y0 = ax * (self.W - w), ay * (self.H - h)
         M = np.float32([[zc, 0, -x0 * zc], [0, zc, -y0 * zc]])
         return cv2.warpAffine(fr, M, (self.W, self.H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
 
@@ -306,6 +307,105 @@ class Card:
         cx, cy = 0.5 + (self.bx - 0.5) * u, 0.5 + (self.by - 0.5) * u
         w, h = self.W / z, self.H / z
         x0 = min(max(cx * self.W - w / 2, 0), self.W - w); y0 = min(max(cy * self.H - h / 2, 0), self.H - h)
+        M = np.float32([[z, 0, -x0 * z], [0, z, -y0 * z]])
+        return cv2.warpAffine(img, M, (self.W, self.H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+
+
+class FGRow:
+    """fear_greed_row — три реальные карточки страницы CoinMarketCap (рус.) «Индекс страха и жадности» в ряд:
+    шкала с текущим значением, «Исторические значения», «Максимум и минимум года». Карточки выезжают по очереди,
+    затем оранжевые рамки на значениях, которые называет владелец (rings: [[карточка, x0, y0, x1, y1], ...] в px карточки),
+    лёгкий наезд. Ряд — выше окна ведущего (справа снизу)."""
+
+    def __init__(self, c, L):
+        self.t0, self.t1, self.fade = float(c["t0"]), float(c["t1"]), float(c.get("fade", 0.2))
+        W, H, k = L.W, L.H, L.k
+        self.W, self.H, self.k = W, H, k
+        q = 4
+        bg = Image.new("RGB", (W // q, H // q), (11, 14, 22))
+        g = Image.new("L", (W // q, H // q), 0)
+        ImageDraw.Draw(g).ellipse((W * 0.15 / q, H * 0.0 / q, W * 0.85 / q, H * 0.85 / q), fill=110)
+        g = g.filter(ImageFilter.GaussianBlur(220 * k / q))
+        self.bg = cv2.cvtColor(np.asarray(Image.composite(Image.new("RGB", bg.size, (38, 28, 70)), bg, g)
+                                          .resize((W, H), Image.BICUBIC)), cv2.COLOR_RGB2BGR)
+        box = c.get("box", [9, 9, 755, 382])
+        cards = [Image.open(os.path.join(ROOT, pth)).convert("RGB").crop(box) for pth in c["pngs"]]
+        gap = round(30 * k)
+        total = sum(im.width for im in cards) + gap * (len(cards) - 1)
+        s = min(1.0, (W - 2 * round(60 * k)) / total) * float(c.get("scale", 1.0))
+        cards = [im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS) for im in cards]
+        total = sum(im.width for im in cards) + gap * (len(cards) - 1)
+        x, y = (W - total) // 2, round(H * float(c.get("y", 0.40))) - cards[0].height // 2
+        self.items = []
+        rad = round(22 * s)
+        for im in cards:
+            m = rounded(im.width, im.height, rad)
+            sh = Image.new("L", (im.width + 160, im.height + 160), 0)
+            ImageDraw.Draw(sh).rounded_rectangle((80, 95, 80 + im.width, 95 + im.height), rad, fill=170)
+            sh = sh.filter(ImageFilter.GaussianBlur(28 * k))
+            self.items.append(dict(img=cv2.cvtColor(np.asarray(im), cv2.COLOR_RGB2BGR), mask=(np.asarray(m, np.float32) / 255)[..., None],
+                                   sh=(np.asarray(sh, np.float32) / 255)[..., None], x=x, y=y))
+            x += im.width + gap
+        self.rings = []
+        for ci, x0, y0, x1, y1 in c.get("rings", []):
+            it = self.items[ci]
+            pad = 10 * s
+            self.rings.append((it["x"] + x0 * s - pad, it["y"] + y0 * s - pad, it["x"] + x1 * s + pad, it["y"] + y1 * s + pad))
+        ring = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        for r in self.rings:
+            ImageDraw.Draw(ring).rounded_rectangle(r, round((r[3] - r[1]) / 2), outline=(255, 176, 46, 255), width=round(6 * k))
+        gl = ring.filter(ImageFilter.GaussianBlur(10 * k)); gl.alpha_composite(ring)
+        ra = np.asarray(gl, np.float32)
+        self.ring_rgb = cv2.cvtColor(ra[..., :3], cv2.COLOR_RGB2BGR); self.ring_a = ra[..., 3:] / 255.0
+        font = ImageFont.truetype(os.path.join(ROOT, "assets", "fonts", "InterDisplay-Medium.otf"), round(26 * k))
+        cap = Image.new("RGBA", (W, round(60 * k)), (0, 0, 0, 0))
+        txt = "coinmarketcap.com  •  Индекс страха и жадности"
+        d = ImageDraw.Draw(cap); tw = d.textlength(txt, font=font)
+        d.text(((W - tw) / 2, 0), txt, font=font, fill=(150, 156, 175, 255))
+        ca = np.asarray(cap, np.float32)
+        self.cap_rgb, self.cap_a = cv2.cvtColor(ca[..., :3], cv2.COLOR_RGB2BGR), ca[..., 3:] / 255
+        self.cap_y = self.items[0]["y"] + cards[0].height + round(40 * k)
+        self.static = None
+
+    alpha = Card.alpha
+
+    def _paste(self, img, src, a, x, y):
+        h, w = src.shape[:2]
+        x, y = int(round(x)), int(round(y))
+        xa, ya, xb, yb = max(x, 0), max(y, 0), min(x + w, self.W), min(y + h, self.H)
+        if xb <= xa or yb <= ya:
+            return
+        s, aa = src[ya - y:yb - y, xa - x:xb - x], a[ya - y:yb - y, xa - x:xb - x]
+        reg = img[ya:yb, xa:xb].astype(np.float32)
+        img[ya:yb, xa:xb] = (s * aa + reg * (1 - aa)).astype(np.uint8)
+
+    def frame(self, t):
+        u = t - self.t0
+        done = u > 1.9
+        if done and self.static is not None:
+            img = self.static
+        else:
+            img = self.bg.copy()
+            for i, it in enumerate(self.items):
+                p = ease((u - 0.25 * i) / 0.55)
+                if p <= 0:
+                    continue
+                dy = (1 - p) * 60 * self.k
+                sh = it["sh"] * p
+                self._paste(img, np.zeros((sh.shape[0], sh.shape[1], 3), np.float32), sh, it["x"] - 80, it["y"] - 80 + dy)
+                self._paste(img, it["img"], it["mask"] * p, it["x"], it["y"] + dy)
+            pc = ease((u - 0.6) / 0.6)
+            if pc > 0:
+                self._paste(img, self.cap_rgb, self.cap_a * pc, 0, self.cap_y)
+            pr = ease((u - 1.3) / 0.5)
+            if pr > 0:
+                a = self.ring_a * pr
+                img = (img * (1 - a) + self.ring_rgb * a).astype(np.uint8)
+            if done:
+                self.static = img
+        z = 1 + 0.05 * ease(u / (self.t1 - self.t0))
+        w, h = self.W / z, self.H / z
+        x0, y0 = (self.W - w) / 2, (self.H - h) * 0.4
         M = np.float32([[z, 0, -x0 * z], [0, z, -y0 * z]])
         return cv2.warpAffine(img, M, (self.W, self.H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
 
