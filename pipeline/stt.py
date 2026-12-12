@@ -100,7 +100,9 @@ def run_eleven(src, out, lang, models):
     dur = segs[-1]["end"] if segs else 0
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     json.dump({"src": src, "engine": "eleven/" + res["_model"], "language": res.get("language_code"), "duration": dur,
-               "text": res.get("text", ""), "segments": segs}, open(out + ".json", "w"), ensure_ascii=False, indent=1)
+               "text": res.get("text", ""), "segments": segs,
+               "words": [{"w": w["text"].strip(), "s": round(w["start"], 3), "e": round(w["end"], 3)} for w in words]},
+              open(out + ".json", "w"), ensure_ascii=False, indent=1)
     with open(out + ".txt", "w") as f:
         f.write(f"# {src} · {res['_model']} · язык {res.get('language_code')} · {tc(dur)}\n\n")
         for r in segs:

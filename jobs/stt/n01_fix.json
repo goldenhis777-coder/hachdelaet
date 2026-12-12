@@ -14,5 +14,6 @@
    "in": "samples/stt/n01_fix/line27.mp3",
    "out": "samples/stt/n01_fix/line27"
   }
- ]
+ ],
+ "force": true
 }
