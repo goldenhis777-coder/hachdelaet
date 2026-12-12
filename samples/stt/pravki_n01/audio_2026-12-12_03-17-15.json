@@ -1,0 +1,14 @@
+{
+ "src": "samples/stt/pravki_n01/in/audio_2026-12-12_03-17-15.ogg",
+ "engine": "eleven/scribe_v2",
+ "language": "rus",
+ "duration": 3.12,
+ "text": "А если на поебать делать типа, то и результата не будет",
+ "segments": [
+  {
+   "start": 0.38,
+   "end": 3.12,
+   "text": "А если на поебать делать типа, то и результата не будет"
+  }
+ ]
+}

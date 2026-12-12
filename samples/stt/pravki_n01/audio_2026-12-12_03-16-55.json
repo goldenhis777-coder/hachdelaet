@@ -1,0 +1,14 @@
+{
+ "src": "samples/stt/pravki_n01/in/audio_2026-12-12_03-16-55.ogg",
+ "engine": "eleven/scribe_v2",
+ "language": "rus",
+ "duration": 3.26,
+ "text": "Еще бы я на каждый канал уникальную одежду бы сделал",
+ "segments": [
+  {
+   "start": 0.32,
+   "end": 3.26,
+   "text": "Еще бы я на каждый канал уникальную одежду бы сделал"
+  }
+ ]
+}
