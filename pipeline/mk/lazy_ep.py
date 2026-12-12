@@ -145,14 +145,23 @@ class Host:
         if not self.video:
             for j in range(n): yield self.img
             return
-        c = next((c for c in self.cuts if c["ep_t0"] - 0.05 <= v0 <= c["ep_t1"]), None)
+        # кусок голоса может пересекать вырез (voice_edit delete) — тогда HeyGen читается с нового места файла
+        def cut_at(t): return next((c for c in self.cuts if c["ep_t0"] - 0.05 <= t < c["ep_t1"] + 0.05 and not (c.get("cut_after") and t >= c["ep_t1"])), None)
+        c = cut_at(v0)
         if c is None: raise SystemExit(f"нет куска HeyGen для t={v0:.2f}")
-        rd = Reader(self.mp4, c["file_t0"] + (v0 - c["ep_t0"]) + self.off)
+        rd = Reader(self.mp4, c["file_t0"] + (v0 - c["ep_t0"]) + self.off); j0 = 0
         for j in range(n):
-            f = rd.get(j)
+            vt = v0 + j / FPS
+            if c.get("cut_after") and vt >= c["ep_t1"]:
+                rd.close(); c = cut_at(vt); rd = Reader(self.mp4, c["file_t0"] + (vt - c["ep_t0"]) + self.off); j0 = j
+            f = rd.get(j - j0)
             if self.patch is not None: f = (f * self.patch[1] + self.patch[0]).astype(np.uint8)
             yield f
         rd.close()
+
+    def jumps(self, v0, v1):
+        """Времена вырезов внутри куска — там обязательно смена плана (скрывает склейку)."""
+        return [c["ep_t1"] for c in getattr(self, "cuts", []) if c.get("cut_after") and v0 < c["ep_t1"] < v1]
 
     def img_last(self, rd): return rd.cur
 
@@ -211,6 +220,9 @@ class Plan:
 
 def r_host(p, res, host, plan, still):
     n = round(p["dur"] * FPS); bounds = split_host(res, p["v0"], p["v1"]); seg = 0; pl = plan.next()
+    if host.video:
+        for jt in host.jumps(p["v0"], p["v1"]):                  # вырез внутри реплики — склейка с переменой плана ровно там
+            bounds = sorted(set([x for k, x in enumerate(bounds) if k in (0, len(bounds) - 1) or abs(x - jt) > 1.2] + [jt]))
     gen = host.frames(p["v0"], n); bw = p["spec"].get("bw")
     side = p["spec"].get("tg_card")
     for j, fr in zip(range(n), gen):
