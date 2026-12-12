@@ -406,22 +406,45 @@ function renderDoor(t, B) {
   M.op(S.circ, 1 - M.p(t, B[5] + .2, .3) * .0);
 }
 
-// ===== бит 6: АНБ торопит =====
+// ===== бит 6: АНБ торопит — БЕЗ ШТАМПОВ (владелец 12.12: «штампы нигде не делаешь»): секундомер мелом + заголовок =====
 function buildStamp(B) {
+  const t6 = T(5, .45);
   const G = S.stamp = M.el('g', {}, hud);
-  const st = M.el('g', { transform: 'translate(960,520) rotate(-8)' }, G);
-  M.el('rect', { x: -540, y: -120, width: 1080, height: 240, rx: 18, fill: 'rgba(19,20,23,.86)' }, st);
-  M.el('path', { d: M.rough.rect(-520, -105, 1040, 210, { seed: 2, j: 1.5 }), fill: 'none', stroke: RED, 'stroke-width': 12 }, st);
-  M.el('path', { d: M.rough.rect(-500, -88, 1000, 176, { seed: 5 }), fill: 'none', stroke: RED, 'stroke-width': 4 }, st);
-  M.txt(st, 'АНБ ТОРОПИТ', { x: 0, y: 42, 'text-anchor': 'middle', fill: RED, style: 'font-family:Mont;font-weight:900;font-size:108px;letter-spacing:3px' });
-  S.stampIn = st;
+  M.el('rect', { x: 0, y: 0, width: 1920, height: 1080, fill: BG, opacity: .93 }, G);
+  const cx = 600, cy = 560, r = 230;
+  S.swGlow = M.el('circle', { cx, cy, r: r + 30, fill: OR, filter: 'url(#glow)', opacity: 0 }, G);
+  stroke(G, s => M.rough.ellipse(cx, cy, r, r, { seed: s }), { t: t6, dur: .55, w: 7 });
+  stroke(G, s => M.rough.line(cx - 34, cy - r - 46, cx + 34, cy - r - 46, { seed: s }), { t: t6 + .3, dur: .2, w: 7 });
+  stroke(G, s => M.rough.line(cx, cy - r - 46, cx, cy - r, { seed: s }), { t: t6 + .35, dur: .15, w: 7 });
+  stroke(G, s => M.rough.line(cx + r * .72, cy - r * .86, cx + r * .9, cy - r * 1.06, { seed: s }), { t: t6 + .4, dur: .15, w: 6 });
+  for (let i = 0; i < 12; i++) {
+    const a = i / 12 * Math.PI * 2, r1 = r - 22, r2 = r - (i % 3 ? 36 : 54);
+    stroke(G, s => M.rough.line(cx + Math.sin(a) * r1, cy - Math.cos(a) * r1, cx + Math.sin(a) * r2, cy - Math.cos(a) * r2, { seed: s + i }),
+           { t: t6 + .3 + i * .025, dur: .12, w: i % 3 ? 3 : 5, dbl: false });
+  }
+  // сектор «времени мало» — заливается оранжевым
+  S.swArc = M.el('path', { d: '', fill: OR, opacity: .28 }, G);
+  S.swHand = M.el('g', {}, G);
+  M.el('line', { x1: cx, y1: cy + 30, x2: cx, y2: cy - r + 52, stroke: OR, 'stroke-width': 9, 'stroke-linecap': 'round' }, S.swHand);
+  M.el('circle', { cx, cy, r: 14, fill: OR }, G);
+  S.swC = [cx, cy, r];
+  S.h6a = write(G, 'поэтому', { x: 1000, y: 430, size: 76, color: CH, t: t6 + .35, dur: .5 });
+  S.h6b = heading(G, 'АНБ', { x: 1000, y: 590, size: 150, anchor: 'start', color: CH, t: t6 + .55 });
+  S.h6c = heading(G, 'ТОРОПИТ', { x: 1000, y: 750, size: 150, anchor: 'start', color: OR, t: t6 + .75 });
+  stroke(G, s => M.rough.line(1004, 800, 1700, 792, { seed: s }), { t: t6 + 1.25, dur: .45, color: OR, w: 12, dbl: false, filt: false });
 }
 function renderStamp(t, B) {
-  const t6 = T(5, .5);
-  const u = M.p(t, t6, .32, 'inExpo');
-  const s = M.lerp(2.2, 1, u) + (t > t6 + .32 ? Math.exp(-(t - t6 - .32) * 9) * Math.sin((t - t6 - .32) * 30) * .03 : 0);
-  M.op(S.stamp, M.p(t, t6, .12));
-  S.stamp.setAttribute('transform', `translate(960,520) scale(${s}) translate(-960,-520)`);
+  const t6 = T(5, .45);
+  M.op(S.stamp, M.p(t, t6 - .05, .3));
+  const [cx, cy, r] = S.swC;
+  const spin = Math.max(0, t - t6 - .4);
+  const ang = spin * 540 + 40 * Math.exp(-spin * 3) * Math.sin(spin * 25);   // стрелка бежит быстро
+  S.swHand.setAttribute('transform', `rotate(${ang.toFixed(2)} ${cx} ${cy})`);
+  const fr = Math.min(.999, M.p(t, t6 + .5, 1.6, 'inOutCubic') * .82);
+  const a1 = -Math.PI / 2, a2 = a1 + fr * Math.PI * 2, rr = r - 26;
+  const large = fr > .5 ? 1 : 0;
+  S.swArc.setAttribute('d', fr > 0 ? `M${cx},${cy} L${cx + rr * Math.cos(a1)},${cy + rr * Math.sin(a1)} A${rr},${rr} 0 ${large} 1 ${cx + rr * Math.cos(a2)},${cy + rr * Math.sin(a2)} Z` : '');
+  M.op(S.swGlow, .18 * (.6 + .4 * Math.sin((t - t6) * 7)) * M.p(t, t6 + .5, .4));
 }
 </script>
 </body></html>
