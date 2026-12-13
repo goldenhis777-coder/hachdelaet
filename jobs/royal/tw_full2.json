@@ -1,0 +1,61 @@
+{
+ "out_dir": "samples/royal/tw_face",
+ "concurrency": 4,
+ "steps": [
+  {
+   "id": "tw_full2_print_1",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tw_face/face_original.jpg",
+     "samples/royal/tw_face/scene_person_removed.jpg",
+     "samples/royal/tw_face/tee_print.jpg"
+    ],
+    "prompt": "Image 1 shows the man — this exact person must appear in the final photo: his exact face, eyes, eyebrows, nose, lips, jawline, skin, his short dark hair with exactly this hairstyle and hairline, his neck and athletic build; he must be 100% recognizable as the man in image 1, sharp and detailed. Image 2 is the room: the same dark wood-slat office, plant and lamp on the left, bookshelf on the right, dark wooden desk, the same camera angle, framing, warm light and colours. The grey area in image 2 is where he sits: fill it with this man seated in a black leather office chair behind the desk, centered, forearms crossed and resting on the desk, looking straight into the camera with a calm, slightly serious look. He wears a black T-shirt with the exact white print from image 3 — a puppeteer hand holding strings over a price chart, with the word TRADEVOKER under it. Photorealistic, matching the warm room light, high detail."
+   }
+  },
+  {
+   "id": "tw_full2_print_2",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tw_face/face_original.jpg",
+     "samples/royal/tw_face/scene_person_removed.jpg",
+     "samples/royal/tw_face/tee_print.jpg"
+    ],
+    "prompt": "Image 1 shows the man — this exact person must appear in the final photo: his exact face, eyes, eyebrows, nose, lips, jawline, skin, his short dark hair with exactly this hairstyle and hairline, his neck and athletic build; he must be 100% recognizable as the man in image 1, sharp and detailed. Image 2 is the room: the same dark wood-slat office, plant and lamp on the left, bookshelf on the right, dark wooden desk, the same camera angle, framing, warm light and colours. The grey area in image 2 is where he sits: fill it with this man seated in a black leather office chair behind the desk, centered, forearms crossed and resting on the desk, looking straight into the camera with a calm, slightly serious look. He wears a black T-shirt with the exact white print from image 3 — a puppeteer hand holding strings over a price chart, with the word TRADEVOKER under it. Photorealistic, matching the warm room light, high detail."
+   }
+  },
+  {
+   "id": "tw_full2_print_3",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tw_face/face_original.jpg",
+     "samples/royal/tw_face/scene_person_removed.jpg",
+     "samples/royal/tw_face/tee_print.jpg"
+    ],
+    "prompt": "Image 1 shows the man — this exact person must appear in the final photo: his exact face, eyes, eyebrows, nose, lips, jawline, skin, his short dark hair with exactly this hairstyle and hairline, his neck and athletic build; he must be 100% recognizable as the man in image 1, sharp and detailed. Image 2 is the room: the same dark wood-slat office, plant and lamp on the left, bookshelf on the right, dark wooden desk, the same camera angle, framing, warm light and colours. The grey area in image 2 is where he sits: fill it with this man seated in a black leather office chair behind the desk, centered, forearms crossed and resting on the desk, looking straight into the camera with a calm, slightly serious look. He wears a black T-shirt with the exact white print from image 3 — a puppeteer hand holding strings over a price chart, with the word TRADEVOKER under it. Photorealistic, matching the warm room light, high detail."
+   }
+  },
+  {
+   "id": "tw_full2_plain_1",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tw_face/face_original.jpg",
+     "samples/royal/tw_face/scene_person_removed.jpg"
+    ],
+    "prompt": "Image 1 shows the man — this exact person must appear in the final photo: his exact face, eyes, eyebrows, nose, lips, jawline, skin, his short dark hair with exactly this hairstyle and hairline, his neck and athletic build; he must be 100% recognizable as the man in image 1, sharp and detailed. Image 2 is the room: the same dark wood-slat office, plant and lamp on the left, bookshelf on the right, dark wooden desk, the same camera angle, framing, warm light and colours. The grey area in image 2 is where he sits: fill it with this man seated in a black leather office chair behind the desk, centered, forearms crossed and resting on the desk, looking straight into the camera with a calm, slightly serious look. He wears a plain black crew-neck T-shirt. Photorealistic, matching the warm room light, high detail."
+   }
+  }
+ ]
+}
