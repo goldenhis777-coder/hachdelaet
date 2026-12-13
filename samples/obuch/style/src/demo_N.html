@@ -140,6 +140,29 @@ body { font-family: 'Inter'; color: var(--ink); background: var(--bg); }
 .kbt { position:absolute; left:50%; top:872px; transform:translateX(-50%); }
 .kbt .p { width:1250px; background:#fff; border-radius:28px; padding:22px 40px 28px; text-align:center; box-shadow:0 14px 40px rgba(0,0,0,.28); }
 .kbt .h { font:800 44px/1.15 'Mont'; color:#0E1116; } .kbt .d { font:600 31px/1.3 'Mont'; color:#0E1116; margin-top:6px; }
+</style><style>
+.kb .y { color:#FFD60A; }
+.pt { position:absolute; }
+.p1 { left:50%; top:880px; transform:translateX(-50%); }
+.p1 .p { background:rgba(12,14,18,.80); backdrop-filter:blur(14px); border:1.5px solid rgba(255,255,255,.12); border-radius:28px;
+  padding:24px 48px 30px; text-align:center; white-space:nowrap; box-shadow:0 18px 50px rgba(0,0,0,.35); }
+.p1 .h { font:900 46px/1.15 'Mont'; color:#FFD60A; } .p1 .d { font:600 32px/1.3 'Mont'; color:#fff; margin-top:8px; }
+.p2 { left:110px; top:832px; }
+.p2 .p { position:relative; background:#fff; border-radius:22px; padding:22px 46px 28px 54px; box-shadow:0 18px 50px rgba(0,0,0,.35); white-space:nowrap; overflow:hidden; }
+.p2 .bar { position:absolute; left:0; top:0; bottom:0; width:14px; background:#FFD60A; transform-origin:top; }
+.p2 .k { font:700 22px 'Inter'; letter-spacing:.2em; color:#8A929E; } .p2 .h { font:900 50px/1.1 'Mont'; color:#0E1116; margin-top:4px; }
+.p2 .d { font:600 30px/1.3 'Mont'; color:#3A3F47; margin-top:8px; }
+.p3 { left:50%; top:826px; transform:translateX(-50%); text-align:center; }
+.p3 .tag { display:inline-block; background:#FFD60A; color:#0E1116; font:900 40px/1 'Mont'; padding:14px 30px 16px; border-radius:16px; position:relative; z-index:2; box-shadow:0 10px 30px rgba(0,0,0,.3); }
+.p3 .p { margin-top:-18px; background:rgba(12,14,18,.86); border-radius:26px; padding:38px 48px 28px; white-space:nowrap; box-shadow:0 18px 50px rgba(0,0,0,.35); }
+.p3 .d { font:600 33px/1.3 'Mont'; color:#fff; }
+.p4 { left:0; right:0; top:905px; text-align:center; text-shadow:0 2px 6px rgba(0,0,0,.5), 0 6px 26px rgba(0,0,0,.45); }
+.p4 .h { font:900 56px/1 'Mont'; color:#FFD60A; } .p4 .d { font:700 36px/1.3 'Mont'; color:#fff; margin-top:16px; }
+.p5 { left:1300px; top:250px; width:540px; }
+.p5 .p { background:#fff; border-radius:30px; overflow:hidden; box-shadow:0 24px 70px rgba(0,0,0,.45); }
+.p5 .top { background:#FFD60A; font:800 24px 'Inter'; letter-spacing:.22em; color:#0E1116; padding:18px 36px; }
+.p5 .h { font:900 58px/1.05 'Mont'; color:#0E1116; padding:30px 36px 0; }
+.p5 .d { font:600 32px/1.35 'Mont'; color:#3A3F47; padding:16px 36px 36px; }
 </style></head><body>
 
 <!-- 1. ЗАСТАВКА «УРОК 1» (72 к = 2,4 с). Звуковой логотип — файл samples/music/sfx_obuch/logo_<имя>.mp3 (render_demo.py --logo) -->
@@ -147,57 +170,50 @@ body { font-family: 'Inter'; color: var(--ink); background: var(--bg); }
   <div class="badge"><div class="r"><svg width="72" height="72"><circle cx="36" cy="36" r="31" stroke="#E4E8EF" stroke-width="6" fill="none"/>
     <circle cx="36" cy="36" r="31" stroke="#00C2A8" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="194.8" stroke-dashoffset="128.6"/></svg><b>1</b></div>
     <div class="tx"><small>Урок 1</small>Риск на сделку</div></div>
-  <div class="kb"><span data-a="up 8 8 outCubic 36; out 58 6 lin 0">НЕ</span><span data-a="up 17 8 outCubic 36; out 62 6 lin 0">РИСКУЙ</span><span data-a="up 26 8 outCubic 36; out 66 6 lin 0">ВСЕМ</span><span data-a="up 35 8 outCubic 36; out 70 6 lin 0">СЧЁТОМ</span></div>
-  <div class="lab">Как у КриптоБоша<small>надпись на ключевой фразе</small></div>
+  <div class="kb"><span class="" data-a="up 8 8 outCubic 36; out 58 6 lin 0">НЕ</span><span class="" data-a="up 17 8 outCubic 36; out 62 6 lin 0">РИСКУЙ</span><span class="y" data-a="up 26 8 outCubic 36; out 66 6 lin 0">ВСЕМ</span><span class="y" data-a="up 35 8 outCubic 36; out 70 6 lin 0">СЧЁТОМ</span></div>
+  <div class="lab">Надпись<small>главное слово жёлтым · мягкий щелчок</small></div>
 </section>
-<section class="scene" id="k2"><div class="hostbox" style="position:absolute;inset:0" data-a="zoom 0 80 lin 1 1.015"></div>
+<section class="scene" id="p1"><div class="hostbox" style="position:absolute;inset:0" data-a="zoom 0 80 lin 1 1.015"></div>
   <div class="badge"><div class="r"><svg width="72" height="72"><circle cx="36" cy="36" r="31" stroke="#E4E8EF" stroke-width="6" fill="none"/>
     <circle cx="36" cy="36" r="31" stroke="#00C2A8" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="194.8" stroke-dashoffset="128.6"/></svg><b>1</b></div>
     <div class="tx"><small>Урок 1</small>Риск на сделку</div></div>
-  <div class="kbt"><div class="p" data-a="up 8 10 outCubic 30; out 62 8 lin 0"><div class="h">Стоп-лосс —</div><div class="d">заявка, которая сама закроет сделку, если цена пошла против тебя</div></div></div>
-  <div class="lab">Как у КриптоБоша<small>пояснение термина</small></div>
+  <div class="pt p1"><div class="p" data-a="up 8 10 outCubic 30; out 62 8 lin 0"><div class="h">Стоп-лосс —</div><div class="d">заявка, которая сама закроет сделку, если цена пошла против тебя</div></div></div>
+  <div class="lab">Плашка 1<small>тёмное стекло</small></div>
 </section>
-<section class="scene" id="z1"><div class="hostbox" style="position:absolute;inset:0" data-a="zoom 0 80 lin 1 1.015"></div>
+<section class="scene" id="p2"><div class="hostbox" style="position:absolute;inset:0" data-a="zoom 0 80 lin 1 1.015"></div>
   <div class="badge"><div class="r"><svg width="72" height="72"><circle cx="36" cy="36" r="31" stroke="#E4E8EF" stroke-width="6" fill="none"/>
     <circle cx="36" cy="36" r="31" stroke="#00C2A8" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="194.8" stroke-dashoffset="128.6"/></svg><b>1</b></div>
     <div class="tx"><small>Урок 1</small>Риск на сделку</div></div>
-  <div class="kb"><span data-a="up 8 8 outCubic 36; out 58 6 lin 0">НЕ</span><span data-a="up 17 8 outCubic 36; out 62 6 lin 0">РИСКУЙ</span><span data-a="up 26 8 outCubic 36; out 66 6 lin 0">ВСЕМ</span><span data-a="up 35 8 outCubic 36; out 70 6 lin 0">СЧЁТОМ</span></div>
-  <div class="lab">Звук 1<small>«пик» — как у КриптоБоша</small></div>
+  <div class="pt p2"><div class="p" data-a="left 8 10 outCubic 50; out 62 8 lin 0"><div class="bar" data-a="growy 12 8 outCubic"></div><div class="k">ТЕРМИН</div><div class="h">Стоп-лосс</div><div class="d" data-a="fade 16 8">заявка, которая сама закроет сделку, если цена пошла против тебя</div></div></div>
+  <div class="lab">Плашка 2<small>белая слева, как в новостях</small></div>
 </section>
-<section class="scene" id="z2"><div class="hostbox" style="position:absolute;inset:0" data-a="zoom 0 80 lin 1 1.015"></div>
+<section class="scene" id="p3"><div class="hostbox" style="position:absolute;inset:0" data-a="zoom 0 80 lin 1 1.015"></div>
   <div class="badge"><div class="r"><svg width="72" height="72"><circle cx="36" cy="36" r="31" stroke="#E4E8EF" stroke-width="6" fill="none"/>
     <circle cx="36" cy="36" r="31" stroke="#00C2A8" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="194.8" stroke-dashoffset="128.6"/></svg><b>1</b></div>
     <div class="tx"><small>Урок 1</small>Риск на сделку</div></div>
-  <div class="kb"><span data-a="up 8 8 outCubic 36; out 58 6 lin 0">НЕ</span><span data-a="up 17 8 outCubic 36; out 62 6 lin 0">РИСКУЙ</span><span data-a="up 26 8 outCubic 36; out 66 6 lin 0">ВСЕМ</span><span data-a="up 35 8 outCubic 36; out 70 6 lin 0">СЧЁТОМ</span></div>
-  <div class="lab">Звук 2<small>мягкий щелчок</small></div>
+  <div class="pt p3" data-a="out 62 8 lin 0"><div class="tag" data-a="pop 8 9 outBack .6">СТОП-ЛОСС</div><div class="p" data-a="up 12 10 outCubic 24"><div class="d">заявка, которая сама закроет сделку, если цена пошла против тебя</div></div></div>
+  <div class="lab">Плашка 3<small>жёлтый ярлык + тёмная плашка</small></div>
 </section>
-<section class="scene" id="z3"><div class="hostbox" style="position:absolute;inset:0" data-a="zoom 0 80 lin 1 1.015"></div>
+<section class="scene" id="p4"><div class="hostbox" style="position:absolute;inset:0" data-a="zoom 0 80 lin 1 1.015"></div>
   <div class="badge"><div class="r"><svg width="72" height="72"><circle cx="36" cy="36" r="31" stroke="#E4E8EF" stroke-width="6" fill="none"/>
     <circle cx="36" cy="36" r="31" stroke="#00C2A8" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="194.8" stroke-dashoffset="128.6"/></svg><b>1</b></div>
     <div class="tx"><small>Урок 1</small>Риск на сделку</div></div>
-  <div class="kb"><span data-a="up 8 8 outCubic 36; out 58 6 lin 0">НЕ</span><span data-a="up 17 8 outCubic 36; out 62 6 lin 0">РИСКУЙ</span><span data-a="up 26 8 outCubic 36; out 66 6 lin 0">ВСЕМ</span><span data-a="up 35 8 outCubic 36; out 70 6 lin 0">СЧЁТОМ</span></div>
-  <div class="lab">Звук 3<small>мягкий поп</small></div>
+  <div class="pt p4" data-a="out 62 8 lin 0"><div class="h" data-a="up 8 8 outCubic 36">СТОП-ЛОСС —</div><div class="d" data-a="up 16 9 outCubic 24">заявка, которая сама закроет сделку, если цена пошла против тебя</div></div>
+  <div class="lab">Плашка 4<small>без плашки, как надпись</small></div>
 </section>
-<section class="scene" id="z4"><div class="hostbox" style="position:absolute;inset:0" data-a="zoom 0 80 lin 1 1.015"></div>
+<section class="scene" id="p5"><div class="hostbox" style="position:absolute;inset:0" data-a="zoom 0 80 lin 1 1.015"></div>
   <div class="badge"><div class="r"><svg width="72" height="72"><circle cx="36" cy="36" r="31" stroke="#E4E8EF" stroke-width="6" fill="none"/>
     <circle cx="36" cy="36" r="31" stroke="#00C2A8" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="194.8" stroke-dashoffset="128.6"/></svg><b>1</b></div>
     <div class="tx"><small>Урок 1</small>Риск на сделку</div></div>
-  <div class="kb"><span data-a="up 8 8 outCubic 36; out 58 6 lin 0">НЕ</span><span data-a="up 17 8 outCubic 36; out 62 6 lin 0">РИСКУЙ</span><span data-a="up 26 8 outCubic 36; out 66 6 lin 0">ВСЕМ</span><span data-a="up 35 8 outCubic 36; out 70 6 lin 0">СЧЁТОМ</span></div>
-  <div class="lab">Звук 4<small>поп-щелчок</small></div>
-</section>
-<section class="scene" id="z5"><div class="hostbox" style="position:absolute;inset:0" data-a="zoom 0 80 lin 1 1.015"></div>
-  <div class="badge"><div class="r"><svg width="72" height="72"><circle cx="36" cy="36" r="31" stroke="#E4E8EF" stroke-width="6" fill="none"/>
-    <circle cx="36" cy="36" r="31" stroke="#00C2A8" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="194.8" stroke-dashoffset="128.6"/></svg><b>1</b></div>
-    <div class="tx"><small>Урок 1</small>Риск на сделку</div></div>
-  <div class="kb"><span data-a="up 8 8 outCubic 36; out 58 6 lin 0">НЕ</span><span data-a="up 17 8 outCubic 36; out 62 6 lin 0">РИСКУЙ</span><span data-a="up 26 8 outCubic 36; out 66 6 lin 0">ВСЕМ</span><span data-a="up 35 8 outCubic 36; out 70 6 lin 0">СЧЁТОМ</span></div>
-  <div class="lab">Звук 5<small>без звука</small></div>
+  <div class="pt p5"><div class="p" data-a="right 8 11 outCubic 80; out 62 8 lin 0"><div class="top">ТЕРМИН</div><div class="h">Стоп-лосс</div><div class="d" data-a="fade 16 8">заявка, которая сама закроет сделку, если цена пошла против тебя</div></div></div>
+  <div class="lab">Плашка 5<small>карточка сбоку</small></div>
 </section>
 <script src="engine.js"></script>
 <script>
-/* Надписи «как у КриптоБоша» (кадры 1:27–1:30 и 17:03 образца) и звук их появления. Рендер: python3 samples/obuch/style/src/render_demo.py N */
-window.DEMO = [['k1', 80], ['k2', 80], ['z1', 80], ['z2', 80], ['z3', 80], ['z4', 80], ['z5', 80]];
+/* Надпись (главное слово жёлтым, звук — мягкий щелчок) и 5 вариантов плашки-пояснения. Рендер: python3 samples/obuch/style/src/render_demo.py N */
+window.DEMO = [['k1', 80], ['p1', 80], ['p2', 80], ['p3', 80], ['p4', 80], ['p5', 80]];
 window.SFX_GAIN = -2;
-window.SFX = { k1: [[8,'pik',-8,0]], k2: [[8,'pik',-8,0]], z1: [[8,'pik',-8,0]], z2: [[8,'click',2,0]], z3: [[8,'file:txt_pop_soft:0:0.6',-24,0]], z4: [[8,'file:txt_pop_click:0:0.5',-24,0]], z5: [] };
-window.BUILD = { k1(root) { root.querySelector('.hostbox').style.background = "url('../../host/host_v1.jpg') center/cover"; }, k2(root) { root.querySelector('.hostbox').style.background = "url('../../host/host_v1.jpg') center/cover"; }, z1(root) { root.querySelector('.hostbox').style.background = "url('../../host/host_v1.jpg') center/cover"; }, z2(root) { root.querySelector('.hostbox').style.background = "url('../../host/host_v1.jpg') center/cover"; }, z3(root) { root.querySelector('.hostbox').style.background = "url('../../host/host_v1.jpg') center/cover"; }, z4(root) { root.querySelector('.hostbox').style.background = "url('../../host/host_v1.jpg') center/cover"; }, z5(root) { root.querySelector('.hostbox').style.background = "url('../../host/host_v1.jpg') center/cover"; } };
+window.SFX = { k1: [[8,'click',2,0]], p1: [[8,'click',2,0]], p2: [[8,'click',2,0]], p3: [[8,'click',2,0]], p4: [[8,'click',2,0]], p5: [[8,'click',2,0]] };
+window.BUILD = { k1(root) { root.querySelector('.hostbox').style.background = "url('../../host/host_v1.jpg') center/cover"; }, p1(root) { root.querySelector('.hostbox').style.background = "url('../../host/host_v1.jpg') center/cover"; }, p2(root) { root.querySelector('.hostbox').style.background = "url('../../host/host_v1.jpg') center/cover"; }, p3(root) { root.querySelector('.hostbox').style.background = "url('../../host/host_v1.jpg') center/cover"; }, p4(root) { root.querySelector('.hostbox').style.background = "url('../../host/host_v1.jpg') center/cover"; }, p5(root) { root.querySelector('.hostbox').style.background = "url('../../host/host_v1.jpg') center/cover"; } };
 G.run();
 </script></body></html>
