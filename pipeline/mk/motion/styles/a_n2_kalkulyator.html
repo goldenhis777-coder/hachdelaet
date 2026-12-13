@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n2_kalkulyator — калькулятор ипотеки</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Считаем", "t": 0.06}, {"w": "дальше.", "t": 0.54}, {"w": "Та", "t": 1.26}, {"w": "же", "t": 1.42}, {"w": "средняя", "t": 1.58}, {"w": "квартира,", "t": 1.98}, {"w": "первый", "t": 2.9}, {"w": "взнос", "t": 3.14}, {"w": "двадцать", "t": 3.77}, {"w": "процентов.", "t": 4.14}, {"w": "Это", "t": 5.02}, {"w": "миллион", "t": 5.42}, {"w": "шестьсот", "t": 5.82}, {"w": "с", "t": 6.22}, {"w": "лишним", "t": 6.38}, {"w": "тысяч,", "t": 6.7}, {"w": "пятнадцать", "t": 7.3}, {"w": "средних", "t": 7.9}, {"w": "зарплат,", "t": 8.3}, {"w": "которые", "t": 9.02}, {"w": "сначала", "t": 9.38}, {"w": "надо", "t": 9.82}, {"w": "где-то", "t": 10.06}, {"w": "взять.", "t": 10.42}, {"w": "Потом", "t": 11.18}, {"w": "тридцать", "t": 11.74}, {"w": "лет", "t": 12.22}, {"w": "по", "t": 12.54}, {"w": "сто", "t": 12.7}, {"w": "пять", "t": 13.02}, {"w": "тысяч", "t": 13.34}, {"w": "в", "t": 13.66}, {"w": "месяц.", "t": 13.82}, {"w": "И", "t": 14.58}, {"w": "за", "t": 14.7}, {"w": "эти", "t": 14.82}, {"w": "тридцать", "t": 15.1}, {"w": "лет", "t": 15.5}, {"w": "ты", "t": 15.82}, {"w": "отдашь", "t": 15.98}, {"w": "банку", "t": 16.38}, {"w": "больше", "t": 16.78}, {"w": "тридцати", "t": 17.18}, {"w": "семи", "t": 17.82}, {"w": "миллионов.", "t": 18.14}, {"w": "За", "t": 19.18}, {"w": "квартиру,", "t": 19.34}, {"w": "которая", "t": 20.1}, {"w": "стоит", "t": 20.54}, {"w": "восемь.", "t": 21.02}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt;
+let world, hud, cam; const S = {};
+const X = 660;
+function row(parts, y, size) {
+  let x = X; const out = [];
+  for (const [str, t, color] of parts) { const L = CK.heading(world, str, { x, y, size, anchor: 'start', color: color || CH, t, stag: .018 }); out.push({ L, x }); x += L.width + size * .3; }
+  return out;
+}
+function house(parent, cx, base, w, h, { t, color = CH, seed = 1, fill = '#18191c' }) {
+  const g = M.el('g', {}, parent), pts = [[cx - w / 2, base], [cx - w / 2, base - h * .62], [cx, base - h], [cx + w / 2, base - h * .62], [cx + w / 2, base]];
+  CK.life(M.el('path', { d: 'M' + pts.map(p => p.join(',')).join(' L') + ' Z', fill }, g), t, 1e9, .3);
+  CK.stroke(g, s => M.rough.poly(pts, { closed: true, seed: s + seed }), { t, dur: .45, w: 6, color });
+  CK.stroke(g, s => M.rough.rect(cx - w * .14, base - h * .34, w * .28, h * .34, { seed: s + seed + 3 }), { t: t + .3, dur: .2, w: 4, color, dbl: false });
+  return g;
+}
+const SCENE = {
+  dur: 21.84,
+  keys() { return { k1: 9.6, k2: 14.2, k3: 18.6, k4: 21.7 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.write(world, 'считаем дальше: та же средняя квартира', { x: 150, y: 150, size: 64, color: DIM, t: W('Считаем'), dur: 1.4 });
+    // калькулятор
+    S.calc = M.el('g', {}, world);
+    CK.life(M.el('rect', { x: 150, y: 220, width: 420, height: 650, rx: 30, fill: '#18191c' }, S.calc), W('Та'), 1e9, .3);
+    CK.stroke(S.calc, s => M.rough.rect(150, 220, 420, 650, { seed: s }), { t: W('Та') - .2, dur: .6, w: 6 });
+    CK.stroke(S.calc, s => M.rough.rect(185, 255, 350, 130, { seed: s + 3 }), { t: W('же'), dur: .35, w: 5, color: OR, dbl: false });
+    S.disp = M.txt(S.calc, '0', { x: 510, y: 345, 'text-anchor': 'end', fill: OR, style: 'font-family:Mont;font-weight:800;font-size:56px' });
+    CK.life(S.disp, W('средняя') - .1);
+    S.btn = [];
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) {
+      const e = M.el('rect', { x: 192 + c * 116, y: 420 + r * 108, width: 92, height: 84, rx: 14, fill: 'none', stroke: CH, 'stroke-width': 4, opacity: 0, filter: 'url(#chalk)' }, S.calc);
+      S.btn.push({ e, t: W('средняя') + (r * 3 + c) * .03 });
+    }
+    // строки расчёта
+    row([['ВЗНОС 20 %', W('первый') - .05], ['= 1,67 МЛН', W('миллион') - .1, OR]], 300, 72);
+    CK.write(world, '= 15 средних зарплат', { x: X + 4, y: 395, size: 74, color: OR, t: W('пятнадцать') - .05, dur: .9 });
+    CK.write(world, 'которые сначала надо где-то взять', { x: X + 4, y: 470, size: 58, color: DIM, t: W('которые') - .05, dur: 1.2 });
+    row([['30 ЛЕТ', W('тридцать') - .05], ['× ≈105 000 ₽', W('по') - .1]], 610, 72);
+    CK.write(world, 'в месяц', { x: X + 4, y: 690, size: 62, color: DIM, t: W('в') - .05, dur: .4 });
+    row([['ИТОГО БАНКУ', W('отдашь') - .1], ['≈ 37,7 МЛН', W('тридцати') - .1, OR]], 830, 74);
+    CK.under(world, X, 875, X + 1100, 866, { t: W('миллионов') + .2, w: 12 });
+    // домики: квартира 8,3 и ещё почти четыре — сверху банку
+    const B = 1230;
+    S.h0 = house(world, 400, B, 230, 220, { t: W('За', 1) - .1, seed: 1 });
+    CK.heading(world, '8,3 МЛН', { x: 400, y: B + 90, size: 64, t: W('восемь') - .1 });
+    CK.write(world, 'квартира', { x: 400, y: B - 260, size: 58, color: CH, anchor: 'middle', t: W('квартиру'), dur: .4 });
+    S.hx = [];
+    for (let i = 0; i < 4; i++) {
+      const cx = 760 + i * 290, g = M.el('g', {}, world);
+      if (i === 3) { const cp = M.el('clipPath', { id: 'half' }, world); M.el('rect', { x: cx - 140, y: B - 260, width: 140 * .9, height: 300 }, cp); g.setAttribute('clip-path', 'url(#half)'); }
+      house(g, cx, B, 230, 220, { t: W('которая') + i * .2, color: OR, seed: 5 + i });
+      CK.hatch(g, cx - 113, B - 135, 226, 133, { t: W('которая') + i * .2 + .2, dur: .3, color: OR, gap: 16, sw: 3, rx: 0, op: .5 });
+      S.hx.push(g);
+    }
+    CK.heading(world, 'СВЕРХУ — БАНКУ', { x: 1150, y: B + 90, size: 64, color: OR, t: W('стоит') - .1, stag: .02 });
+  },
+  render(t) {
+    cam = M.cam([
+      { t: 0, x: 960, y: 520, s: 1.0 },
+      { t: W('месяц') + .3, x: 980, y: 560, s: 1.02, d: 4, e: 'inOutSine' },
+      { t: W('За', 1) + .5, x: 960, y: 830, s: .98, d: 1.2, e: 'inOutCubic' },
+      { t: 21.84, x: 980, y: 840, s: 1.02, d: 2.5, e: 'inOutSine' },
+    ], t, { drift: 5, driftS: .005 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t);
+    for (const b of S.btn) M.op(b.e, M.p(t, b.t, .2) * .8);
+    // дисплей
+    let v = '0';
+    if (t > W('тридцати') - .1) v = Math.round(M.lerp(0, 37.7, M.p(t, W('тридцати') - .1, 1.2)) * 10) / 10 + ' МЛН';
+    else if (t > W('сто')) v = '105 000';
+    else if (t > W('тридцать')) v = '30 ЛЕТ';
+    else if (t > W('миллион')) v = '1 670 000';
+    else if (t > W('двадцать')) v = '20 %';
+    S.disp.textContent = v.replace('.', ',');
+    // кнопки «нажимаются»
+    const keys = [W('двадцать'), W('миллион'), W('тридцать'), W('сто'), W('тридцати')];
+    S.btn.forEach((b, i) => { const k = keys.find(k => t > k && t < k + .25 && (i * 7 + Math.round(k * 10)) % 5 === 0); b.e.setAttribute('fill', k ? 'rgba(255,138,31,.35)' : 'none'); });
+    S.hx.forEach((g, i) => g.setAttribute('transform', `translate(0,${M.f1(Math.sin(t * 2 + i) * 4)})`));
+  }
+};
+
+</script>
+</body></html>

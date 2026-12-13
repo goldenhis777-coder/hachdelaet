@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n2_63goda — 6,3 года зарплат на квартиру</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Шесть", "t": 0.25}, {"w": "с", "t": 0.73}, {"w": "лишним", "t": 0.89}, {"w": "лет.", "t": 1.29}, {"w": "Столько", "t": 2.01}, {"w": "среднему", "t": 2.45}, {"w": "россиянину", "t": 2.89}, {"w": "надо", "t": 3.57}, {"w": "отдавать", "t": 3.85}, {"w": "всю", "t": 4.25}, {"w": "зарплату,", "t": 4.65}, {"w": "чтобы", "t": 5.37}, {"w": "купить", "t": 5.69}, {"w": "квартиру", "t": 5.93}, {"w": "в", "t": 6.37}, {"w": "новостройке.", "t": 6.49}, {"w": "Всю,", "t": 7.53}, {"w": "до", "t": 8.33}, {"w": "рубля.", "t": 8.53}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt;
+let world, hud, cam; const S = {};
+const WC = [1120, 700], HC = [1640, 880];   // кошелёк, новостройка (низ)
+const SCENE = {
+  dur: 9.31,
+  keys() { return { k1: 1.8, k2: 4.9, k3: 7.0, k4: 9.2 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.write(world, 'шесть с лишним лет', { x: 150, y: 190, size: 70, color: DIM, t: W('Шесть') - .1, dur: .9 });
+    CK.heading(world, '6,3', { x: 140, y: 490, size: 320, anchor: 'start', color: OR, t: W('Шесть'), stag: .09 });
+    CK.heading(world, 'ГОДА', { x: 150, y: 700, size: 150, anchor: 'start', t: W('лишним') });
+    CK.under(world, 150, 745, 620, 737, { t: W('лет') + .1 });
+    CK.write(world, 'всю зарплату', { x: 152, y: 845, size: 80, color: OR, t: W('всю') - .05, dur: .5 });
+    CK.write(world, 'всю, до рубля', { x: 152, y: 945, size: 80, color: CH, t: W('Всю', 1) - .05, dur: .7 });
+    CK.under(world, 150, 970, 600, 963, { t: W('рубля') + .2, color: OR, w: 9 });
+    // кошелёк
+    S.wal = M.el('g', {}, world);
+    CK.life(M.el('rect', { x: WC[0] - 160, y: WC[1] - 100, width: 320, height: 200, rx: 22, fill: '#18191c' }, S.wal), W('надо'), 1e9, .3);
+    CK.stroke(S.wal, s => M.rough.rect(WC[0] - 160, WC[1] - 100, 320, 200, { seed: s }), { t: W('надо') - .2, dur: .55, w: 6 });
+    CK.stroke(S.wal, s => M.rough.poly([[WC[0] + 160, WC[1] - 38], [WC[0] + 60, WC[1] - 38], [WC[0] + 60, WC[1] + 38], [WC[0] + 160, WC[1] + 38]], { seed: s }), { t: W('отдавать') - .1, dur: .3, w: 5, dbl: false });
+    CK.stroke(S.wal, s => M.rough.ellipse(WC[0] + 100, WC[1], 12, 12, { seed: s }), { t: W('отдавать') + .15, dur: .2, w: 5, color: OR, dbl: false });
+    CK.write(world, 'зарплата', { x: WC[0], y: WC[1] + 175, size: 60, color: DIM, anchor: 'middle', t: W('отдавать'), dur: .4 });
+    // новостройка
+    S.bld = M.el('g', {}, world);
+    const bx = HC[0] - 130, by = HC[1] - 560;
+    CK.life(M.el('rect', { x: bx, y: by, width: 260, height: 560, fill: '#18191c' }, S.bld), W('квартиру'), 1e9, .3);
+    CK.stroke(S.bld, s => M.rough.poly([[bx, HC[1]], [bx, by], [bx + 260, by], [bx + 260, HC[1]]], { seed: s }), { t: W('купить'), dur: .5, w: 6 });
+    S.wins = [];
+    for (let r = 0; r < 9; r++) for (let c = 0; c < 3; c++) {
+      const e = M.el('rect', { x: bx + 30 + c * 74, y: by + 30 + r * 56, width: 46, height: 34, rx: 3, fill: 'none', stroke: CH, 'stroke-width': 3, opacity: 0 }, S.bld);
+      S.wins.push({ e, t: W('квартиру') + (r * 3 + c) * .02 });
+    }
+    CK.stroke(S.bld, s => M.rough.line(bx - 60, HC[1], bx + 320, HC[1], { seed: s }), { t: W('купить') + .2, dur: .3, w: 5, dbl: false });
+    CK.write(world, 'квартира в новостройке', { x: HC[0], y: HC[1] + 80, size: 56, color: CH, anchor: 'middle', t: W('новостройке') - .2, dur: .6 });
+    // купюры
+    S.bills = [];
+    for (let i = 0; i < 9; i++) {
+      const g = M.el('g', {}, world);
+      M.el('rect', { x: -150, y: -62, width: 300, height: 124, rx: 10, fill: '#1d1f22', stroke: GRN, 'stroke-width': 5 }, g);
+      M.el('rect', { x: -132, y: -46, width: 264, height: 92, rx: 6, fill: 'none', stroke: GRN, 'stroke-width': 2, opacity: .6 }, g);
+      M.txt(g, 'ЗАРПЛАТА', { x: 0, y: 16, 'text-anchor': 'middle', fill: CH, style: 'font-family:Mont;font-weight:900;font-size:46px' });
+      S.bills.push({ g, t0: W('всю') + i * .5, r: (i % 2 ? 1 : -1) * (8 + i * 3) });
+    }
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 540, s: 1.0 }, { t: 9.31, x: 990, y: 560, s: 1.05, d: 9.3, e: 'inOutSine' }], t, { drift: 6, driftS: .006 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t);
+    for (const w of S.wins) M.op(w.e, M.p(t, w.t, .2) * .75);
+    // купюры вылетают из кошелька и улетают в новостройку
+    S.bills.forEach((b, i) => {
+      const u = M.clamp((t - b.t0) / 1.25), e = M.E.inOutCubic(u);
+      const x0 = WC[0], y0 = WC[1] - 40, x1 = HC[0] + (i % 3 - 1) * 40, y1 = HC[1] - 360 + (i % 4) * 50;
+      const x = M.lerp(x0, x1, e), y = M.lerp(y0, y1, e) - Math.sin(e * Math.PI) * 260;
+      const sc = (.55 + .45 * Math.sin(Math.min(1, u * 4) * Math.PI / 2)) * (1 - .55 * e);
+      b.g.setAttribute('transform', `translate(${M.f1(x)},${M.f1(y)}) rotate(${M.f1(b.r * e * 2)}) scale(${sc.toFixed(3)})`);
+      M.op(b.g, u > 0 && u < 1 ? Math.min(1, u * 8, (1 - u) * 5) : 0);
+    });
+    // кошелёк вздрагивает при каждой купюре, к концу «пустеет»
+    const k = S.bills.reduce((a, b) => a + (t > b.t0 ? Math.exp(-(t - b.t0) * 9) * Math.sin((t - b.t0) * 40) : 0), 0);
+    S.wal.setAttribute('transform', `translate(${M.f1(k * 5)},${M.f1(-Math.abs(k) * 3)}) rotate(${M.f1(k * 1.5)} ${WC[0]} ${WC[1]})`);
+  }
+};
+
+</script>
+</body></html>

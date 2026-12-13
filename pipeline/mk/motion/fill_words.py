@@ -14,6 +14,6 @@ for p in places:
     s = open(f, encoding="utf-8").read()
     words = json.dumps([{"w": w["w"], "t": w["t"]} for w in p["words"]], ensure_ascii=False)
     s = re.sub(r"const WORDS = .*?;\n", lambda m: f"const WORDS = {words};\n", s, count=1)
-    s = re.sub(r"dur: [0-9.]+,", f"dur: {p['dur']},", s, count=1)
+    s = re.sub(r"(const SCENE = \{\s*)dur: [0-9.]+,", lambda m: m.group(1) + f"dur: {p['dur']},", s, count=1)
     open(f, "w", encoding="utf-8").write(s)
     print("ok", f)

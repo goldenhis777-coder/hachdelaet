@@ -196,6 +196,29 @@
   CK.under = (parent, x1, y1, x2, y2, { t, color = OR, w = 12, dur = .35 } = {}) =>
     S_(parent, s => R.line(x1, y1, x2, y2, { seed: s, j: 1.2 }), { t, dur, color, w, dbl: false, filt: false });
 
+  /** человечек мелом; позу задаёт CK.pose каждый кадр */
+  CK.figure = (parent, { color = CH, s = 1, w = 6 } = {}) => {
+    const g = M.el('g', { filter: 'url(#chalk)' }, parent), st = { fill: 'none', stroke: color, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+    const f = { g, s, head: M.el('circle', { r: 22 * s, ...st }, g), body: M.el('path', st, g), arms: M.el('path', st, g), legs: M.el('path', st, g) };
+    return f;
+  };
+  /** x,y — точка опоры (ступни); ph — фаза шага (рад); amp — размах; lean — наклон корпуса вперёд (рад) */
+  CK.pose = (f, x, y, ph = 0, { amp = .5, lean = 0, armUp = 0 } = {}) => {
+    const s = f.s, hip = [x, y - 62 * s], sh = [x + Math.sin(lean) * 70 * s, y - 62 * s - Math.cos(lean) * 70 * s];
+    const hd = [sh[0] + Math.sin(lean) * 30 * s, sh[1] - Math.cos(lean) * 30 * s];
+    const P = (o, a, L) => [o[0] + Math.sin(a) * L, o[1] + Math.cos(a) * L];
+    const th = Math.sin(ph) * amp, k1 = P(hip, th, 34 * s), k2 = P(hip, -th, 34 * s);
+    const f1 = P(k1, th - Math.max(0, -Math.cos(ph)) * amp * .9, 32 * s), f2 = P(k2, -th - Math.max(0, Math.cos(ph)) * amp * .9, 32 * s);
+    const a1 = P(sh, -th * 1.1 + lean - armUp, 30 * s), a2 = P(sh, th * 1.1 + lean - armUp, 30 * s);
+    const h1 = P(a1, -th * .6 + lean - .6 - armUp, 28 * s), h2 = P(a2, th * .6 + lean - .6 - armUp, 28 * s);
+    const F = q => M.f1(q[0]) + ',' + M.f1(q[1]);
+    M.set(f.head, { cx: M.f1(hd[0]), cy: M.f1(hd[1]) });
+    f.body.setAttribute('d', `M${F(hip)} L${F(sh)}`);
+    f.legs.setAttribute('d', `M${F(f1)} L${F(k1)} L${F(hip)} L${F(k2)} L${F(f2)}`);
+    f.arms.setAttribute('d', `M${F(h1)} L${F(a1)} L${F(sh)} L${F(a2)} L${F(h2)}`);
+    return { hip, sh, hd };
+  };
+
   CK.WORLD_SHIFT = 0;
   window.CK = CK;
 })();

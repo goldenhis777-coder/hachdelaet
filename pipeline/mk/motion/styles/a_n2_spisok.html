@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n2_spisok — список: сначала себе</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "С", "t": 0.3}, {"w": "любой", "t": 0.5}, {"w": "зарплаты,", "t": 0.78}, {"w": "даже", "t": 1.54}, {"w": "с", "t": 1.82}, {"w": "самой", "t": 1.94}, {"w": "первой,", "t": 2.38}, {"w": "часть", "t": 3.02}, {"w": "сразу", "t": 3.46}, {"w": "уходит", "t": 3.9}, {"w": "в", "t": 4.3}, {"w": "то,", "t": 4.46}, {"w": "что", "t": 4.7}, {"w": "дорожает", "t": 5.02}, {"w": "или", "t": 5.58}, {"w": "приносит", "t": 5.82}, {"w": "доход.", "t": 6.3}, {"w": "Не", "t": 7.1}, {"w": "«что", "t": 7.42}, {"w": "останется»", "t": 7.74}, {"w": "в", "t": 8.75}, {"w": "конце", "t": 8.86}, {"w": "месяца", "t": 9.18}, {"w": "не", "t": 9.58}, {"w": "остаётся", "t": 9.74}, {"w": "ничего.", "t": 10.22}, {"w": "В", "t": 11.1}, {"w": "день", "t": 11.26}, {"w": "зарплаты,", "t": 11.5}, {"w": "первым", "t": 12.3}, {"w": "платежом.", "t": 12.7}, {"w": "Себе.", "t": 13.58}, {"w": "Пусть", "t": 14.38}, {"w": "десять", "t": 14.78}, {"w": "процентов,", "t": 15.18}, {"w": "пусть", "t": 15.94}, {"w": "пять.", "t": 16.22}, {"w": "Сначала", "t": 16.94}, {"w": "привычка,", "t": 17.42}, {"w": "сумма", "t": 18.3}, {"w": "потом", "t": 18.86}, {"w": "догонит.", "t": 19.22}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt;
+let world, hud, cam; const S = {};
+const X = 260;
+function item(str, y, tIn, tChk, size = 78) {
+  const g = M.el('g', {}, world);
+  CK.stroke(g, s => M.rough.rect(X - 105, y - 58, 64, 64, { seed: s + y }), { t: tIn - .1, dur: .3, w: 5, color: CH, dbl: false });
+  CK.heading(g, str, { x: X, y, size, anchor: 'start', t: tIn, stag: .015 });
+  CK.stroke(g, s => M.rough.poly([[X - 95, y - 30], [X - 72, y - 4], [X - 25, y - 72]], { seed: s }), { t: tChk, dur: .3, w: 11, color: OR, dbl: false, filt: false });
+  return g;
+}
+const SCENE = {
+  dur: 20.16,
+  keys() { return { k1: 6.4, k2: 10.4, k3: 16.3, k4: 20.0 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    const T = CK.heading(world, 'С ЛЮБОЙ ЗАРПЛАТЫ', { x: X - 105, y: 200, size: 100, anchor: 'start', t: W('С') - .05, stag: .02 });
+    CK.write(world, 'даже с самой первой', { x: X - 100, y: 285, size: 64, color: DIM, t: W('даже') - .05, dur: .7 });
+    item('СНАЧАЛА — СЕБЕ', 430, W('часть') - .3, W('Себе'));
+    CK.write(world, 'в день зарплаты, первым платежом', { x: X + 4, y: 510, size: 62, color: OR, t: W('день') - .1, dur: 1.4 });
+    CK.write(world, 'пусть 10 %, пусть 5 %', { x: X + 4, y: 585, size: 62, color: OR, t: W('Пусть') - .05, dur: 1.6 });
+    item('ЧАСТЯМИ — ТОЛЬКО ТО, ЧТО КОРМИТ', 720, W('то') - .05, W('доход') + .1, 70);
+    CK.write(world, 'то, что дорожает или приносит доход', { x: X + 4, y: 795, size: 62, color: CH, t: W('дорожает') - .1, dur: 1.2 });
+    // «что останется» — перечёркнуто
+    S.left = CK.write(world, 'не «что останется»', { x: X + 4, y: 895, size: 66, color: DIM, t: W('Не') - .05, dur: .7 });
+    CK.stroke(world, s => M.rough.line(X + 60, 878, X + 4 + S.left.bb.width, 872, { seed: s }), { t: W('в', 1) - .1, dur: .3, w: 9, color: OR, dbl: false, filt: false });
+    CK.write(world, '— в конце месяца не остаётся ничего', { x: X + 30 + S.left.bb.width, y: 895, size: 60, color: DIM, t: W('в', 1), dur: 1.3 });
+    item('ПОДУШКА 3–6 МЕС.', 1035, W('Сначала') - .1, W('Сначала') + .5);
+    item('НАВЫК', 1150, W('привычка'), W('привычка') + .5);
+    item('ВРЕМЯ', 1265, W('сумма'), W('сумма') + .5);
+    CK.write(world, 'сначала привычка — сумма потом догонит', { x: X + 470, y: 1195, size: 70, color: OR, t: W('Сначала'), dur: 1.6 });
+    // плашка
+    const P = M.el('g', {}, hud);
+    M.el('rect', { x: 960 - 520, y: 994, width: 1040, height: 68, rx: 34, fill: 'rgba(10,11,13,.85)', stroke: 'rgba(239,232,220,.25)', 'stroke-width': 2 }, P);
+    M.txt(P, 'Не является инвестиционной рекомендацией', { x: 960, y: 1043, 'text-anchor': 'middle', fill: '#b9b4ab', style: 'font-family:Inter;font-weight:500;font-size:44px' });
+    CK.life(P, .2, 1e9, .4);
+  },
+  render(t) {
+    cam = M.cam([
+      { t: 0, x: 960, y: 470, s: 1.0 },
+      { t: W('часть') + .6, x: 960, y: 560, s: 1.0, d: 1.0, e: 'inOutCubic' },
+      { t: W('Не') + .5, x: 960, y: 650, s: 1.0, d: 1.0, e: 'inOutCubic' },
+      { t: W('В', 0) > 10 ? W('день') + .3 : W('день') + .3, x: 960, y: 520, s: 1.0, d: 1.0, e: 'inOutCubic' },
+      { t: W('Сначала') + .7, x: 960, y: 920, s: 1.0, d: 1.1, e: 'inOutCubic' },
+      { t: 20.16, x: 975, y: 940, s: 1.02, d: 3, e: 'inOutSine' },
+    ], t, { drift: 5, driftS: .005 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t);
+  }
+};
+
+</script>
+</body></html>

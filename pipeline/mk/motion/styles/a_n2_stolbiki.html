@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n2_stolbiki — вклад vs зарплаты молодых</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "А", "t": 0.01}, {"w": "теперь", "t": 0.07}, {"w": "сравни.", "t": 0.35}, {"w": "Вклад", "t": 1.23}, {"w": "на", "t": 1.63}, {"w": "год", "t": 1.79}, {"w": "в", "t": 1.99}, {"w": "конце", "t": 2.11}, {"w": "двадцать", "t": 2.35}, {"w": "четвёртого", "t": 2.67}, {"w": "давал", "t": 3.47}, {"w": "в", "t": 3.71}, {"w": "среднем", "t": 3.79}, {"w": "почти", "t": 4.31}, {"w": "двадцать", "t": 4.67}, {"w": "один", "t": 5.15}, {"w": "процент.", "t": 5.39}, {"w": "Зарплаты", "t": 6.35}, {"w": "молодых", "t": 6.79}, {"w": "за", "t": 7.23}, {"w": "двадцать", "t": 7.35}, {"w": "пятый", "t": 7.71}, {"w": "плюс", "t": 8.27}, {"w": "тринадцать.", "t": 8.55}, {"w": "Деньги,", "t": 9.63}, {"w": "которые", "t": 9.95}, {"w": "просто", "t": 10.47}, {"w": "лежали,", "t": 10.83}, {"w": "росли", "t": 11.63}, {"w": "в", "t": 11.95}, {"w": "полтора", "t": 12.15}, {"w": "раза", "t": 12.59}, {"w": "быстрее,", "t": 12.99}, {"w": "чем", "t": 13.71}, {"w": "зарплата", "t": 13.87}, {"w": "тех,", "t": 14.55}, {"w": "кто", "t": 14.81}, {"w": "работал.", "t": 15.11}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt;
+let world, hud, cam; const S = {};
+const BASE = 860, U = 26, BW = 300, XL = 400, XR = 1160;
+function bar(x, pct, color, id) {
+  const g = M.el('g', {}, world), h = pct * U;
+  const cp = M.el('clipPath', { id }, world); const r = M.el('rect', { x: x - 30, y: BASE, width: BW + 60, height: 0 }, cp);
+  g.setAttribute('clip-path', `url(#${id})`);
+  M.el('rect', { x, y: BASE - h, width: BW, height: h, fill: '#1b1c20' }, g);
+  CK.hatch(g, x, BASE - h, BW, h, { t: 0, dur: .01, color, gap: 16, sw: 4, rx: 0, op: .5 });
+  CK.stroke(g, s => M.rough.rect(x, BASE - h, BW, h, { seed: s + x }), { t: 0, dur: .01, w: 7, color, dbl: false });
+  return { g, r, h };
+}
+const SCENE = {
+  dur: 15.93,
+  keys() { return { k1: 5.9, k2: 9.3, k3: 13.2, k4: 15.8 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.write(world, 'а теперь сравни', { x: 150, y: 165, size: 76, color: DIM, t: W('А'), dur: .5 });
+    CK.stroke(world, s => M.rough.line(200, BASE, 1720, BASE, { seed: s, j: .6 }), { t: .1, dur: .5, w: 6 });
+    // вклад (справа)
+    CK.heading(world, 'ВКЛАД НА ГОД', { x: XR + BW / 2, y: BASE + 80, size: 58, t: W('Вклад') - .05, stag: .02 });
+    CK.write(world, 'конец 2024', { x: XR + BW / 2, y: BASE + 150, size: 58, color: DIM, anchor: 'middle', t: W('конце') - .05, dur: .5 });
+    S.v = bar(XR, 21, OR, 'bv');
+    S.vNum = M.txt(world, '', { x: XR + BW / 2, y: 0, 'text-anchor': 'middle', fill: OR, style: 'font-family:Mont;font-weight:900;font-size:104px' });
+    // зарплаты (слева)
+    CK.heading(world, 'ЗАРПЛАТЫ МОЛОДЫХ', { x: XL + BW / 2, y: BASE + 80, size: 58, t: W('Зарплаты') - .05, stag: .02 });
+    CK.write(world, 'за 2025', { x: XL + BW / 2, y: BASE + 150, size: 58, color: DIM, anchor: 'middle', t: W('пятый') - .1, dur: .4 });
+    S.z = bar(XL, 13, CH, 'bz');
+    S.zNum = M.txt(world, '', { x: XL + BW / 2, y: 0, 'text-anchor': 'middle', fill: CH, style: 'font-family:Mont;font-weight:900;font-size:104px' });
+    // разница
+    S.diff = M.el('g', {}, world);
+    const yz = BASE - 13 * U, yv = BASE - 21 * U;
+    for (let i = 0; i < 22; i++) CK.stroke(S.diff, s => M.rough.line(XL + BW + 10 + i * 26, yz, XL + BW + 24 + i * 26, yz, { seed: s + i }), { t: W('росли') - .1 + i * .015, dur: .08, w: 5, color: OR, dbl: false });
+    S.dGlow = M.el('rect', { x: XR - 10, y: yv - 10, width: BW + 20, height: yz - yv + 20, fill: OR, filter: 'url(#glow)', opacity: 0 }, S.diff);
+    CK.hatch(S.diff, XR, yv, BW, yz - yv, { t: W('росли'), dur: .5, color: OR, gap: 10, sw: 5, rx: 0 });
+    CK.stroke(S.diff, s => M.rough.rect(XR, yv, BW, yz - yv, { seed: s }), { t: W('росли') - .1, dur: .4, w: 9, color: OR, dbl: false });
+    CK.write(world, 'в 1,5 раза', { x: XR + BW + 40, y: yv + 70, size: 80, color: OR, t: W('полтора') - .1, dur: .45 });
+    CK.write(world, 'быстрее', { x: XR + BW + 40, y: yv + 150, size: 80, color: OR, t: W('быстрее') - .1, dur: .4 });
+    // «просто лежали» — стопка монет у вклада; «кто работал» — человечек у зарплаты
+    S.coins = [[-44, -42], [44, -42], [0, -118]].map(([dx, dy], i) => { const g = M.el('g', {}, world); CK.coin(g, XR + BW + 120 + dx, BASE + dy, 40, { t: W('Деньги') + i * .12, color: CH, seed: i + 1, dur: .3 }); return g; });
+    CK.write(world, 'просто лежали', { x: XR + BW + 120, y: BASE - 195, size: 54, color: DIM, anchor: 'middle', t: W('лежали') - .2, dur: .5 });
+    S.fig = CK.figure(world, { s: 1.15, w: 6 });
+    CK.life(S.fig.g, W('зарплата') - .2, 1e9, .3);
+    CK.write(world, 'кто работал', { x: 100, y: BASE - 275, size: 54, color: DIM, anchor: 'start', t: W('тех') - .1, dur: .5 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 560, s: 1.0 }, { t: W('росли'), x: 990, y: 570, s: 1.02, d: 4, e: 'inOutSine' }, { t: 15.93, x: 1000, y: 580, s: 1.05, d: 3, e: 'inOutSine' }], t, { drift: 5, driftS: .005 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t);
+    const uv = M.p(t, W('почти') - .1, 1.2, 'inOutCubic'), uz = M.p(t, W('плюс') - .1, .8, 'inOutCubic');
+    [[S.v, uv, S.vNum, 21, '≈ +'], [S.z, uz, S.zNum, 13, '+']].forEach(([b, u, n, pct, pre]) => {
+      const pad = u > 0 ? 20 : 0; b.r.setAttribute('y', M.f1(BASE - b.h * u - pad)); b.r.setAttribute('height', M.f1(b.h * u + pad * 2));
+      n.setAttribute('y', M.f1(BASE - b.h * u - 30)); n.textContent = u > 0 ? `${pre}${Math.round(pct * u)} %` : '';
+    });
+    M.op(S.dGlow, M.p(t, W('росли'), .4) * (.25 + .12 * Math.sin(t * 5)));
+    S.diff.setAttribute('transform', `translate(0,${M.f1(-Math.abs(Math.sin(t * 2.2)) * 4 * M.p(t, W('росли'), .3))})`);
+    CK.pose(S.fig, 250, BASE, t * 7, { amp: .45, lean: .12 });
+  }
+};
+
+</script>
+</body></html>

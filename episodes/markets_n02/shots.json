@@ -73,5 +73,71 @@
  },
  "65": {
   "anim": "n2_spisok"
+ },
+ "2": {
+  "video": "st_stroyka",
+  "start": 0.5
+ },
+ "6": {
+  "seq": [
+   {
+    "video": "st_kurer",
+    "start": 2.0,
+    "len": 1.9
+   },
+   {
+    "video": "st_barista",
+    "start": 0.5,
+    "len": 1.9
+   },
+   {
+    "video": "st_cowork",
+    "start": 1.0
+   },
+   {
+    "video": "st_stroyka",
+    "start": 5.5,
+    "at": "Просто"
+   }
+  ]
+ },
+ "13": {
+  "seq": [
+   {
+    "video": "st_studentki",
+    "start": 0.5
+   },
+   {
+    "video": "st_oficiantka",
+    "start": 0.3,
+    "at": "работают",
+    "len": 1.6
+   },
+   {
+    "video": "st_mx_kofe",
+    "start": 4.0
+   },
+   {
+    "video": "st_skaner",
+    "start": 0.5,
+    "at": "Прямо"
+   }
+  ]
+ },
+ "37": {
+  "video": "n2_90e",
+  "start": 0.3
+ },
+ "50": {
+  "video": "n2_cb2024",
+  "start": 1.0
+ },
+ "56": {
+  "video": "n2_piketty",
+  "start": 1.5
+ },
+ "70": {
+  "video": "n2_cb2026",
+  "start": 0.5
  }
 }

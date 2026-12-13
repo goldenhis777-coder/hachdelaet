@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n2_arifmetika — арифметика: владеть дорожает быстрее</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Всё,", "t": 0.38}, {"w": "чем", "t": 0.78}, {"w": "можно", "t": 1.06}, {"w": "владеть,", "t": 1.26}, {"w": "дорожает", "t": 1.98}, {"w": "быстрее", "t": 2.46}, {"w": "зарплат.", "t": 2.94}, {"w": "Деньги", "t": 3.98}, {"w": "дорогие.", "t": 4.54}, {"w": "Жизнь", "t": 5.66}, {"w": "продают", "t": 5.98}, {"w": "в", "t": 6.34}, {"w": "рассрочку,", "t": 6.42}, {"w": "как", "t": 7.18}, {"w": "будто", "t": 7.34}, {"w": "бесплатно.", "t": 7.58}, {"w": "А", "t": 8.62}, {"w": "родительское", "t": 8.7}, {"w": "«учись,", "t": 9.58}, {"w": "работай,", "t": 10.14}, {"w": "копи»", "t": 10.62}, {"w": "это", "t": 11.39}, {"w": "правила", "t": 11.58}, {"w": "из", "t": 12.06}, {"w": "другой", "t": 12.22}, {"w": "игры.", "t": 12.62}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt;
+let world, hud, cam; const S = {};
+const X = 210;
+const SCENE = {
+  dur: 13.52,
+  keys() { return { k1: 3.4, k2: 7.9, k3: 11.0, k4: 13.4 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    const dot = (y, t) => { const c = M.el('circle', { cx: X - 55, cy: y - 30, r: 13, fill: OR }, world); CK.pop(c, t, X - 55, y - 30, .4, .1); };
+    // 1
+    dot(260, W('Всё'));
+    const L1 = CK.heading(world, 'ВСЁ, ЧЕМ МОЖНО ВЛАДЕТЬ', { x: X, y: 260, size: 92, anchor: 'start', t: W('Всё') - .05, stag: .02 });
+    S.up = M.el('g', {}, world);
+    const ax = X + L1.width + 70;
+    CK.stroke(S.up, s => M.rough.line(ax, 270, ax, 170, { seed: s }), { t: W('дорожает') - .1, dur: .25, w: 10, color: OR, dbl: false });
+    CK.stroke(S.up, s => M.rough.poly([[ax - 30, 200], [ax, 165], [ax + 30, 200]], { seed: s }), { t: W('дорожает') + .1, dur: .15, w: 10, color: OR, dbl: false });
+    S.upX = ax;
+    CK.write(world, 'дорожает быстрее зарплат', { x: X + 4, y: 350, size: 72, color: OR, t: W('дорожает') - .05, dur: 1.0 });
+    // 2
+    dot(510, W('Деньги'));
+    CK.heading(world, 'ДЕНЬГИ ДОРОГИЕ', { x: X, y: 510, size: 92, anchor: 'start', t: W('Деньги') - .05, stag: .025 });
+    // 3
+    dot(700, W('Жизнь'));
+    const L3 = CK.heading(world, 'ЖИЗНЬ В РАССРОЧКУ', { x: X, y: 700, size: 92, anchor: 'start', t: W('Жизнь') - .05, stag: .025 });
+    for (let i = 0; i < 4; i++) { const w = L3.width / 4; CK.stroke(world, s => M.rough.line(X + i * w + 6, 742, X + (i + 1) * w - 14, 738, { seed: s + i }), { t: W('рассрочку') + i * .12, dur: .15, w: 9, color: OR, dbl: false, filt: false }); }
+    CK.write(world, 'как будто бесплатно', { x: X + 4, y: 820, size: 66, color: DIM, t: W('как') - .05, dur: .6 });
+    // 4 — правила из другой игры
+    CK.write(world, 'родительское:', { x: X, y: 950, size: 62, color: DIM, t: W('родительское') - .1, dur: .5 });
+    const ws = [['«учись,', 'учись'], ['работай,', 'работай'], ['копи»', 'копи']];
+    let x = X;
+    S.rule = M.el('g', {}, world);
+    ws.forEach(([str, key]) => { const g = CK.write(S.rule, str, { x, y: 1065, size: 100, color: CH, t: W(key) - .05, dur: .35 }); x += g.bb.width + 28; });
+    S.ruleW = x - X;
+    CK.stroke(world, s => M.rough.line(X - 20, 1045, X + S.ruleW, 1030, { seed: s, j: 1.5 }), { t: W('это') - .1, dur: .35, w: 14, color: OR, dbl: false, filt: false });
+    CK.write(world, '— правила из другой игры', { x: X + 4, y: 1170, size: 74, color: OR, t: W('правила') - .1, dur: .9 });
+  },
+  render(t) {
+    cam = M.cam([
+      { t: 0, x: 960, y: 520, s: 1.0 },
+      { t: W('Жизнь') + .6, x: 960, y: 600, s: 1.0, d: 1.2, e: 'inOutCubic' },
+      { t: W('учись') + .2, x: 960, y: 790, s: 1.0, d: 1.2, e: 'inOutCubic' },
+      { t: 13.52, x: 980, y: 820, s: 1.04, d: 2.5, e: 'inOutSine' },
+    ], t, { drift: 6, driftS: .006 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t);
+    S.up.setAttribute('transform', `translate(0,${M.f1(-Math.abs(Math.sin(t * 3)) * 10 * M.p(t, W('дорожает'), .3))})`);
+  }
+};
+
+</script>
+</body></html>

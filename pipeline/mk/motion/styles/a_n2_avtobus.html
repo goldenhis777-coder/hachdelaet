@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n2_avtobus — бежишь за автобусом</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Представь,", "t": 0.02}, {"w": "что", "t": 0.46}, {"w": "ты", "t": 0.62}, {"w": "бежишь", "t": 0.78}, {"w": "за", "t": 1.18}, {"w": "автобусом.", "t": 1.34}, {"w": "Ты", "t": 2.14}, {"w": "ускорился,", "t": 2.3}, {"w": "молодец.", "t": 3.06}, {"w": "Но", "t": 3.94}, {"w": "автобус", "t": 4.18}, {"w": "ускорился", "t": 4.78}, {"w": "сильнее.", "t": 5.34}, {"w": "В", "t": 6.3}, {"w": "девятнадцатом", "t": 6.42}, {"w": "году", "t": 7.02}, {"w": "на", "t": 7.3}, {"w": "квартиру", "t": 7.42}, {"w": "нужно", "t": 7.9}, {"w": "было", "t": 8.22}, {"w": "пять", "t": 8.54}, {"w": "и", "t": 8.78}, {"w": "семь", "t": 8.98}, {"w": "десятых", "t": 9.18}, {"w": "года", "t": 9.74}, {"w": "зарплат.", "t": 9.98}, {"w": "Сейчас", "t": 10.86}, {"w": "шесть", "t": 11.66}, {"w": "и", "t": 11.98}, {"w": "три.", "t": 12.14}, {"w": "А", "t": 12.66}, {"w": "в", "t": 12.78}, {"w": "Москве", "t": 12.86}, {"w": "двенадцать", "t": 13.61}, {"w": "с", "t": 14.22}, {"w": "лишним.", "t": 14.3}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt;
+let world, hud, cam; const S = {};
+const G = 830, BW = 440, BH = 220, PX = 1610;
+const SCENE = {
+  dur: 15.04,
+  keys() { return { k1: 3.4, k2: 6.2, k3: 10.4, k4: 14.9 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.write(world, 'представь: ты бежишь за автобусом', { x: 150, y: 170, size: 72, color: DIM, t: W('Представь'), dur: 1.3 });
+    CK.stroke(world, s => M.rough.line(80, G, 1840, G, { seed: s, j: .6 }), { t: 0, dur: .5, w: 6 });
+    S.dash = []; for (let i = 0; i < 16; i++) S.dash.push(M.el('line', { y1: G + 34, y2: G + 34, stroke: DIM, 'stroke-width': 6, 'stroke-linecap': 'round', opacity: 0 }, world));
+    // автобус «КВАРТИРА»
+    S.bus = M.el('g', {}, world);
+    const bx = 0, by = G - BH - 34;
+    CK.life(M.el('rect', { x: bx, y: by, width: BW, height: BH, rx: 26, fill: '#18191c' }, S.bus), W('бежишь'), 1e9, .3);
+    CK.stroke(S.bus, s => M.rough.poly([[bx, by + BH], [bx, by + 20], [bx + 20, by], [bx + BW - 60, by], [bx + BW, by + 60], [bx + BW, by + BH], [bx, by + BH]], { seed: s }), { t: W('бежишь'), dur: .6, w: 6 });
+    for (let i = 0; i < 4; i++) CK.stroke(S.bus, s => M.rough.rect(bx + 24 + i * 92, by + 22, 72, 58, { seed: s + i }), { t: W('за') + i * .06, dur: .2, w: 4, dbl: false });
+    const lab = M.txt(S.bus, 'КВАРТИРА', { x: bx + BW / 2 - 10, y: by + 150, 'text-anchor': 'middle', fill: OR, style: 'font-family:Mont;font-weight:900;font-size:62px' }); CK.life(lab, W('автобусом'));
+    S.wheels = [bx + 90, bx + BW - 90].map((x, i) => { const g = M.el('g', {}, S.bus);
+      M.el('circle', { cx: 0, cy: 0, r: 34, fill: BG, stroke: CH, 'stroke-width': 6 }, g);
+      M.el('path', { d: 'M-22,0 H22 M0,-22 V22', stroke: CH, 'stroke-width': 4 }, g);
+      CK.life(g, W('бежишь') + .3); return { g, x, y: by + BH }; });
+    S.speed = [0, 1, 2].map(i => M.el('line', { stroke: CH, 'stroke-width': 4, 'stroke-linecap': 'round', opacity: 0 }, world));
+    // человечек
+    S.man = CK.figure(world, { s: 1.7, w: 7 });
+    S.manLbl = M.el('g', {}, world);
+    CK.heading(S.manLbl, '+123 %', { x: 0, y: 0, size: 74, color: CH, t: W('ускорился') - .1 });
+    S.busLbl = M.el('g', {}, world);
+    CK.heading(S.busLbl, '+151 %', { x: 0, y: 0, size: 84, color: RED, t: W('ускорился', 1) - .1 });
+    // остановка
+    S.stop = M.el('g', {}, world);
+    CK.stroke(S.stop, s => M.rough.line(PX, G, PX, 250, { seed: s }), { t: W('В') - .2, dur: .4, w: 7 });
+    S.b1 = M.el('g', {}, S.stop);
+    CK.life(M.el('rect', { x: PX - 265, y: 240, width: 530, height: 190, rx: 12, fill: '#18191c' }, S.b1), W('девятнадцатом'), 1e9, .3);
+    CK.stroke(S.b1, s => M.rough.rect(PX - 265, 240, 530, 190, { seed: s }), { t: W('девятнадцатом') - .1, dur: .45, w: 6 });
+    CK.write(S.b1, 'лет зарплат на квартиру', { x: PX, y: 290, size: 46, color: DIM, anchor: 'middle', t: W('квартиру') - .1, dur: .6 });
+    S.v1 = M.el('g', {}, S.b1); S.v2 = M.el('g', {}, S.b1);
+    CK.heading(S.v1, '2019: 5,7', { x: PX, y: 395, size: 74, t: W('пять') - .05, stag: .03 });
+    CK.heading(S.v2, 'СЕЙЧАС: 6,3', { x: PX, y: 395, size: 62, color: OR, t: W('шесть') - .05, stag: .025 });
+    S.b2 = M.el('g', {}, S.stop);
+    CK.life(M.el('rect', { x: PX - 265, y: 455, width: 530, height: 130, rx: 12, fill: '#18191c' }, S.b2), W('Москве') - .1, 1e9, .3);
+    CK.stroke(S.b2, s => M.rough.rect(PX - 265, 455, 530, 130, { seed: s + 4 }), { t: W('Москве') - .2, dur: .4, w: 6, color: OR });
+    CK.heading(S.b2, 'МОСКВА 12,2', { x: PX, y: 545, size: 64, color: OR, t: W('двенадцать') - .1, stag: .03 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 540, s: .97 }, { t: W('В') + .2, x: 1010, y: 540, s: .99, d: 1.5, e: 'inOutSine' }, { t: 15.04, x: 1040, y: 540, s: 1.02, d: 6, e: 'inOutSine' }], t, { drift: 5, driftS: .005 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t);
+    const ta = W('ускорился'), tb = W('ускорился', 1);
+    const mx = 330 + 110 * M.p(t, ta, .9, 'inOutCubic'), bxp = 700 + 200 * M.p(t, tb, 1.1, 'inOutCubic');
+    const sp = 1 + .6 * M.p(t, ta, .6) + 1.0 * M.p(t, tb, .6);
+    // человечек бежит
+    const ph = t * (11 + 5 * M.p(t, ta, .6));
+    const bob = Math.abs(Math.sin(ph)) * 10;
+    CK.pose(S.man, mx, G - bob, ph, { amp: .9, lean: .32 });
+    M.op(S.man.g, M.p(t, .1, .4));
+    S.manLbl.setAttribute('transform', `translate(${M.f1(mx + 30)},${M.f1(G - 345 - bob * .5)})`);
+    // автобус едет, колёса крутятся, покачивается
+    const sway = Math.sin(t * 9) * 2.5;
+    S.bus.setAttribute('transform', `translate(${M.f1(bxp)},${M.f1(sway)})`);
+    M.op(S.bus, M.p(t, W('бежишь') - .1, .3));
+    S.wheels.forEach(w => w.g.setAttribute('transform', `translate(${w.x},${w.y}) rotate(${M.f1(t * 360 * sp)})`));
+    S.busLbl.setAttribute('transform', `translate(${M.f1(bxp + BW / 2)},${M.f1(G - BH - 90 + sway)})`);
+    S.speed.forEach((l, i) => { const y = G - 60 - i * 55, x2 = bxp - 30, L = 60 + 50 * sp; M.set(l, { x1: M.f1(x2 - L - (t * 300 + i * 40) % 40), x2: M.f1(x2 - (t * 300 + i * 40) % 40), y1: y, y2: y }); M.op(l, M.p(t, tb, .4) * .7); });
+    // разметка бежит влево
+    S.dash.forEach((d, i) => { const x = ((i * 130 - t * 260 * sp) % 2080 + 2080) % 2080 - 80; M.set(d, { x1: M.f1(x), x2: M.f1(x + 60) }); M.op(d, M.p(t, .3, .5) * .6); });
+    // табличка переворачивается 5,7 → 6,3
+    const fl = M.p(t, W('шесть') - .35, .3, 'inOutCubic');
+    const sy = Math.abs(Math.cos(fl * Math.PI));
+    S.b1.setAttribute('transform', `translate(0,335) scale(1,${Math.max(.02, sy).toFixed(3)}) translate(0,-335)`);
+    M.op(S.v1, fl < .5 ? 1 : 0); M.op(S.v2, fl >= .5 ? 1 : 0);
+    M.op(S.b1, M.p(t, W('девятнадцатом') - .15, .2));
+  }
+};
+
+</script>
+</body></html>

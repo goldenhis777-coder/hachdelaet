@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n2_rassrochka — рассрочки: башня падает на зарплату</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "По", "t": 0.02}, {"w": "отдельности", "t": 0.1}, {"w": "копейки.", "t": 0.9}, {"w": "Кроссовки", "t": 1.78}, {"w": "на", "t": 2.34}, {"w": "четыре", "t": 2.5}, {"w": "платежа,", "t": 2.86}, {"w": "наушники,", "t": 3.46}, {"w": "телефон,", "t": 4.26}, {"w": "куртка.", "t": 4.98}, {"w": "А", "t": 5.94}, {"w": "потом", "t": 6.02}, {"w": "в", "t": 6.53}, {"w": "один", "t": 6.58}, {"w": "день", "t": 6.94}, {"w": "списывается", "t": 7.3}, {"w": "сразу", "t": 7.98}, {"w": "пять", "t": 8.42}, {"w": "кусков,", "t": 8.66}, {"w": "и", "t": 9.3}, {"w": "ты", "t": 9.38}, {"w": "не", "t": 9.54}, {"w": "понимаешь,", "t": 9.7}, {"w": "куда", "t": 10.34}, {"w": "делась", "t": 10.74}, {"w": "зарплата.", "t": 11.06}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt;
+let world, hud, cam; const S = {};
+const IY = 450, IX = [300, 720, 1140, 1560], BASE = 960, TX = 900;
+const ICONS = [
+  [ // кроссовок
+    [[-125, 45], [-122, -15], [-62, -28], [-25, -80], [22, -82], [32, -30], [105, -5], [128, 30], [125, 45], [-125, 45]],
+    [[-125, 62], [128, 62]], [[-10, -60], [20, -45]], [[-20, -40], [12, -25]]],
+  [ // наушники
+    'M-92,20 C-95,-120 95,-120 92,20', [[-120, 0], [-72, 0], [-72, 90], [-120, 90], [-120, 0]], [[72, 0], [120, 0], [120, 90], [72, 90], [72, 0]]],
+  [ // телефон
+    [[-62, -110], [62, -110], [62, 110], [-62, 110], [-62, -110]], [[-46, -85], [46, -85], [46, 70], [-46, 70], [-46, -85]], [[-12, 90], [12, 90]]],
+  [ // куртка
+    [[-58, -95], [-18, -105], [0, -72], [18, -105], [58, -95], [125, -20], [95, 15], [72, -15], [72, 105], [-72, 105], [-72, -15], [-95, 15], [-125, -20], [-58, -95]],
+    [[0, -72], [0, 105]]],
+];
+const NAMES = ['кроссовки', 'наушники', 'телефон', 'куртка'];
+const KEYW = ['Кроссовки', 'наушники', 'телефон', 'куртка'];
+const SCENE = {
+  dur: 12.24,
+  keys() { return { k1: 3.1, k2: 5.7, k3: 7.6, k4: 11.9 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    const defs = document.querySelector('defs');
+    const h1 = CK.write(world, 'по отдельности — копейки', { x: 150, y: 170, size: 74, color: DIM, t: W('По'), dur: .8 }); CK.life(h1, 0, W('потом'), .01, .3);
+    S.sl = [];
+    ICONS.forEach((parts, i) => {
+      const src = M.el('g', { id: 'ic' + i }, defs), t0 = W(KEYW[i]) - .15;
+      parts.forEach((p, j) => CK.stroke(src, s => typeof p === 'string' ? p : M.rough.poly(p, { seed: s + j + i * 5 }), { t: t0 + j * .12, dur: .4, w: 7, color: i === 0 ? OR : CH, dbl: false, filt: false }));
+      const nm = CK.write(world, NAMES[i], { x: IX[i], y: IY + 250, size: 60, color: CH, anchor: 'middle', t: t0 + .2, dur: .4 }); CK.life(nm, 0, W('потом') - .2, .01, .3);
+      for (let k = 0; k < 4; k++) {
+        const cid = `c${i}_${k}`, cp = M.el('clipPath', { id: cid }, defs);
+        M.el('rect', { x: -135 + k * 67.5, y: -140, width: 67.5, height: 280 }, cp);
+        const u = M.el('g', {}, world);
+        const card = M.el('rect', { x: -135 + k * 67.5 + 3, y: -128, width: 61.5, height: 250, rx: 8, fill: '#1d1f23', stroke: i === 0 ? OR : DIM, 'stroke-width': 3 }, u);
+        CK.life(card, t0 + .5, 1e9, .25);
+        M.el('use', { href: '#ic' + i, 'clip-path': `url(#${cid})` }, u);
+        S.sl.push({ u, i, k, sx: -135 + k * 67.5 + 33.75, tc: t0 + .55 });
+      }
+    });
+    S.lbl = [0, 1, 2, 3].map(k => { const g = CK.write(world, `${k + 1}/4`, { x: IX[0] + 1.1 * (-101 + k * 67.5 + (k - 1.5) * 16), y: IY + 205, size: 44, color: OR, anchor: 'middle', t: W('платежа') + k * .1, dur: .2 }); return g; });
+    S.lblG = M.el('g', {}, world); S.lbl.forEach(g => S.lblG.appendChild(g));
+    // башня → падает на «ЗАРПЛАТУ»
+    S.tow = M.el('g', {}, world);
+    S.sl.forEach(s => S.tow.appendChild(s.u));
+    const order = [...S.sl].sort((a, b) => (a.k - b.k) || (a.i - b.i));
+    order.forEach((s, j) => { s.j = j; s.tf = W('потом') - .1 + j * .045; });
+    S.fig = CK.figure(world, { s: 1.25, w: 7, color: CH });
+    S.figL = M.el('g', {}, world); CK.heading(S.figL, 'ЗАРПЛАТА', { x: 0, y: 0, size: 50, color: GRN, t: W('потом') });
+    CK.life(S.fig.g, W('потом') - .2, 1e9, .3);
+    CK.write(world, 'в один день — сразу пять кусков', { x: 150, y: 170, size: 74, color: OR, anchor: 'start', t: W('один') - .05, dur: 1.2 });
+    CK.write(world, 'куда делась зарплата?', { x: 1480, y: 1035, size: 70, color: CH, anchor: 'middle', t: W('куда') - .2, dur: .8 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 520, s: 1.0 }, { t: W('потом') + .5, x: 1010, y: 600, s: 1.0, d: 1.2, e: 'inOutCubic' }, { t: 12.24, x: 1060, y: 640, s: 1.06, d: 4, e: 'inOutSine' }], t, { drift: 5, driftS: .006 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t);
+    M.op(S.lblG, 1 - M.p(t, W('потом') - .2, .3));
+    const tFall = W('списывается') - .1;
+    for (const s of S.sl) {
+      const cut = M.p(t, s.tc, .35, 'outBack');
+      const ox = IX[s.i] + 1.1 * (s.sx + (s.k - 1.5) * 16 * cut), oy = IY + (s.k % 2 ? -10 : 10) * cut;
+      const u = M.p(t, s.tf, .55, 'inOutCubic');
+      const tx = TX, ty = BASE - 22 - s.j * 40;
+      const x = M.lerp(ox, tx, u), y = M.lerp(oy, ty, u) - Math.sin(u * Math.PI) * 120;
+      const rot = M.lerp(0, 90, u), sc = M.lerp(1.1, .62, u);
+      s.u.setAttribute('transform', `translate(${M.f1(x)},${M.f1(y)}) rotate(${M.f1(rot)}) scale(${sc.toFixed(3)}) translate(${M.f1(-s.sx)},0)`);
+    }
+    // башня качается и падает вправо
+    const wob = t > W('один') ? Math.sin((t - W('один')) * 14) * 2.5 * (1 - M.p(t, tFall, .1)) : 0;
+    const fall = M.p(t, tFall, .55, 'inCubic') * 90;
+    const bounce = t > tFall + .55 ? Math.exp(-(t - tFall - .55) * 7) * Math.sin((t - tFall - .55) * 30) * 3 : 0;
+    S.tow.setAttribute('transform', `rotate(${M.f1(wob + fall - bounce)} ${TX + 62} ${BASE})`);
+    // человечек «ЗАРПЛАТА»
+    const hit = M.p(t, tFall + .5, .15);
+    const fx = 1480, sy = 1 - .68 * hit;
+    CK.pose(S.fig, fx, BASE, t * 2, { amp: .08 * (1 - hit), armUp: hit * .0 });
+    S.fig.g.setAttribute('transform', `translate(0,${BASE}) scale(1,${sy.toFixed(3)}) translate(0,${-BASE})`);
+    S.figL.setAttribute('transform', `translate(${fx},${M.f1(BASE - 270)})`);
+  }
+};
+
+</script>
+</body></html>

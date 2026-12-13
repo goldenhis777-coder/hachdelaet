@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n2_kofe — кофе: 76 лет</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Хорошо,", "t": 0.02}, {"w": "считаем.", "t": 0.74}, {"w": "Допустим,", "t": 1.62}, {"w": "кофе", "t": 2.26}, {"w": "за", "t": 2.58}, {"w": "триста", "t": 2.86}, {"w": "рублей", "t": 3.14}, {"w": "каждый", "t": 3.58}, {"w": "день.", "t": 3.98}, {"w": "За", "t": 4.58}, {"w": "год", "t": 4.9}, {"w": "сто", "t": 5.14}, {"w": "девять", "t": 5.46}, {"w": "с", "t": 5.74}, {"w": "половиной", "t": 5.82}, {"w": "тысяч.", "t": 6.34}, {"w": "Средняя", "t": 7.02}, {"w": "квартира", "t": 7.42}, {"w": "в", "t": 7.81}, {"w": "новостройке", "t": 7.86}, {"w": "восемь", "t": 8.74}, {"w": "с", "t": 9.14}, {"w": "третью", "t": 9.25}, {"w": "миллиона.", "t": 9.54}, {"w": "Делим.", "t": 10.42}, {"w": "Бросаешь", "t": 11.06}, {"w": "кофе", "t": 11.62}, {"w": "и", "t": 12.1}, {"w": "через", "t": 12.26}, {"w": "семьдесят", "t": 12.54}, {"w": "шесть", "t": 13.06}, {"w": "лет", "t": 13.3}, {"w": "квартира", "t": 13.62}, {"w": "твоя.", "t": 14.22}, {"w": "Если", "t": 14.98}, {"w": "цены", "t": 15.3}, {"w": "всё", "t": 15.58}, {"w": "это", "t": 15.74}, {"w": "время", "t": 15.98}, {"w": "будут", "t": 16.26}, {"w": "стоять", "t": 16.5}, {"w": "на", "t": 16.82}, {"w": "месте.", "t": 17.06}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt;
+let world, hud, cam; const S = {};
+const CX = 330, CY = 560, X = 640;
+function row(parts, y, size) {         // [str, word, color] — части строки встают на своих словах
+  let x = X; const out = [];
+  for (const [str, t, color] of parts) { const L = CK.heading(world, str, { x, y, size, anchor: 'start', color: color || CH, t, stag: .02 }); out.push({ L, x }); x += L.width + size * .35; }
+  return out;
+}
+const SCENE = {
+  dur: 17.6,
+  keys() { return { k1: 6.6, k2: 11.2, k3: 14.3, k4: 17.4 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.write(world, 'хорошо, считаем', { x: 140, y: 170, size: 70, color: DIM, t: W('Хорошо'), dur: .7 });
+    // стаканчик
+    S.cup = M.el('g', {}, world);
+    const cup = [[CX - 110, CY - 150], [CX + 110, CY - 150], [CX + 85, CY + 170], [CX - 85, CY + 170]];
+    CK.life(M.el('path', { d: 'M' + cup.map(p => p.join(',')).join(' L') + ' Z', fill: '#18191c' }, S.cup), W('кофе'), 1e9, .3);
+    CK.stroke(S.cup, s => M.rough.poly(cup, { closed: true, seed: s }), { t: W('Допустим'), dur: .6, w: 6 });
+    CK.stroke(S.cup, s => M.rough.poly([[CX - 125, CY - 150], [CX - 118, CY - 190], [CX + 118, CY - 190], [CX + 125, CY - 150]], { seed: s }), { t: W('Допустим') + .4, dur: .35, w: 6 });
+    CK.hatch(S.cup, CX - 102, CY - 40, 204, 110, { t: W('кофе'), dur: .4, color: OR, gap: 13, sw: 3.5, rx: 0, clip: `M${CX - 101},${CY - 40} L${CX + 101},${CY - 40} L${CX + 94},${CY + 70} L${CX - 94},${CY + 70} Z` });
+    S.steam = [0, 1, 2].map(i => M.el('path', { fill: 'none', stroke: CH, 'stroke-width': 5, 'stroke-linecap': 'round', opacity: 0, filter: 'url(#chalk)' }, S.cup));
+    CK.write(world, 'каждый день', { x: CX, y: CY + 260, size: 64, color: CH, anchor: 'middle', t: W('каждый') - .05, dur: .5 });
+    // строка 1: 300 ₽ × 365 = 109 500 ₽
+    row([['300 ₽', W('триста') - .05], ['× 365', W('каждый') + .1], ['= 109 500 ₽', W('За') - .05, OR]], 330, 78);
+    CK.write(world, 'в год', { x: 1810, y: 410, size: 64, color: OR, anchor: 'end', t: W('год') - .05, dur: .3 });
+    // строка 2: квартира ÷ кофе
+    CK.write(world, 'средняя квартира в новостройке', { x: X, y: 520, size: 60, color: DIM, t: W('Средняя') - .05, dur: .9 });
+    row([['8 333 541 ₽', W('восемь') - .05], ['÷ 109 500 ₽', W('Делим') - .05]], 620, 78);
+    // итог
+    S.res = row([['=', W('семьдесят') - .3, OR], ['76', W('семьдесят') - .1, OR], ['ЛЕТ', W('лет') - .1, OR]], 850, 180);
+    const n76 = S.res[1];
+    CK.stroke(world, s => M.rough.ellipse(n76.x + n76.L.width / 2, 790, n76.L.width / 2 + 40, 105, { seed: s }), { t: W('лет') + .1, dur: .45, w: 8, color: OR, dbl: false });
+    CK.write(world, 'бросаешь кофе — и квартира твоя', { x: X, y: 960, size: 62, color: CH, t: W('Бросаешь') - .05, dur: 1.2 });
+    // цены вверх — перечёркивают расчёт
+    S.calcDim = [];
+    S.arr = CK.arrow(world, 560, 1010, 1800, 200, { t: W('Если') + .05, color: RED, w: 16, bend: 60, dur: .7, head: 50 });
+    CK.write(world, 'если цены будут стоять на месте…', { x: 1660, y: 175, size: 66, color: RED, anchor: 'end', t: W('Если'), dur: 1.6 });
+  },
+  render(t) {
+    cam = M.cam([
+      { t: 0, x: 960, y: 520, s: 1.0 },
+      { t: W('Средняя'), x: 990, y: 560, s: 1.02, d: 2, e: 'inOutSine' },
+      { t: W('семьдесят') + .3, x: 1010, y: 640, s: 1.04, d: 1.2, e: 'inOutCubic' },
+      { t: W('Если') + .6, x: 980, y: 600, s: .98, d: 1.0, e: 'inOutCubic' },
+      { t: 17.6, x: 975, y: 600, s: 1.0, d: 2, e: 'inOutSine' },
+    ], t, { drift: 6, driftS: .006 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t);
+    // пар над стаканом
+    const sv = M.p(t, W('кофе') + .3, .5);
+    S.steam.forEach((p, i) => {
+      const pts = []; const x0 = CX - 50 + i * 50;
+      for (let k = 0; k <= 8; k++) { const y = CY - 210 - k * 16; pts.push([x0 + Math.sin(k * .9 - t * 4 + i) * 12, y]); }
+      p.setAttribute('d', M.smooth(pts)); M.op(p, sv * (.5 + .3 * Math.sin(t * 2 + i)));
+    });
+    S.cup.setAttribute('transform', `rotate(${M.f1(Math.sin(t * 1.4) * 1.5)} ${CX} ${CY + 170})`);
+  }
+};
+
+</script>
+</body></html>
