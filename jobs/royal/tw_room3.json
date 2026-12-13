@@ -1,0 +1,62 @@
+{
+ "out_dir": "samples/royal/tw_face",
+ "concurrency": 4,
+ "steps": [
+  {
+   "id": "tw_room3_1",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tw_face/face_original.jpg",
+     "samples/royal/tw_face/scene2_silhouette.jpg",
+     "samples/royal/tw_face/tee_print2.jpg"
+    ],
+    "prompt": "Image 2 is the final photo to complete. Everything outside the grey silhouette in image 2 must stay EXACTLY as it is, pixel for pixel: the room, light wall, vertical lamp, golden bear, dark shelves, floor, and the black tufted leather armchair. Do not redraw, move or restyle anything outside the grey area. Fill ONLY the grey silhouette with the man from image 1 — his exact face, eyes, eyebrows, nose, lips, jaw, skin, his short dark hair with exactly this hairstyle, his neck and athletic build, 100% recognizable as the man in image 1 — sitting in that armchair, centered, leaning slightly forward, forearms on his thighs, hands together between his knees, looking straight into the camera, calm and slightly serious. He wears a black T-shirt with the exact white print from image 3 (puppeteer hand over a price chart, word TRADEVOKER). Light him with the same warm room light so he looks naturally photographed in this room, not pasted. Photorealistic, sharp, high detail."
+   }
+  },
+  {
+   "id": "tw_room3_2",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tw_face/face_original.jpg",
+     "samples/royal/tw_face/scene2_silhouette.jpg",
+     "samples/royal/tw_face/tee_print2.jpg"
+    ],
+    "prompt": "Image 2 is the final photo to complete. Everything outside the grey silhouette in image 2 must stay EXACTLY as it is, pixel for pixel: the room, light wall, vertical lamp, golden bear, dark shelves, floor, and the black tufted leather armchair. Do not redraw, move or restyle anything outside the grey area. Fill ONLY the grey silhouette with the man from image 1 — his exact face, eyes, eyebrows, nose, lips, jaw, skin, his short dark hair with exactly this hairstyle, his neck and athletic build, 100% recognizable as the man in image 1 — sitting in that armchair, centered, leaning slightly forward, forearms on his thighs, hands together between his knees, looking straight into the camera, calm and slightly serious. He wears a black T-shirt with the exact white print from image 3 (puppeteer hand over a price chart, word TRADEVOKER). Light him with the same warm room light so he looks naturally photographed in this room, not pasted. Photorealistic, sharp, high detail."
+   }
+  },
+  {
+   "id": "tw_room3_3",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tw_face/face_original.jpg",
+     "samples/royal/tw_face/scene2_silhouette.jpg",
+     "samples/royal/tw_face/tee_print2.jpg"
+    ],
+    "prompt": "Image 2 is the final photo to complete. Everything outside the grey silhouette in image 2 must stay EXACTLY as it is, pixel for pixel: the room, light wall, vertical lamp, golden bear, dark shelves, floor, and the black tufted leather armchair. Do not redraw, move or restyle anything outside the grey area. Fill ONLY the grey silhouette with the man from image 1 — his exact face, eyes, eyebrows, nose, lips, jaw, skin, his short dark hair with exactly this hairstyle, his neck and athletic build, 100% recognizable as the man in image 1 — sitting in that armchair, centered, leaning slightly forward, forearms on his thighs, hands together between his knees, looking straight into the camera, calm and slightly serious. He wears a black T-shirt with the exact white print from image 3 (puppeteer hand over a price chart, word TRADEVOKER). Light him with the same warm room light so he looks naturally photographed in this room, not pasted. Photorealistic, sharp, high detail."
+   }
+  },
+  {
+   "id": "tw_room3_4",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tw_face/face_original.jpg",
+     "samples/royal/tw_face/scene2_silhouette.jpg",
+     "samples/royal/tw_face/tee_print2.jpg"
+    ],
+    "prompt": "Image 2 is the final photo to complete. Everything outside the grey silhouette in image 2 must stay EXACTLY as it is, pixel for pixel: the room, light wall, vertical lamp, golden bear, dark shelves, floor, and the black tufted leather armchair. Do not redraw, move or restyle anything outside the grey area. Fill ONLY the grey silhouette with the man from image 1 — his exact face, eyes, eyebrows, nose, lips, jaw, skin, his short dark hair with exactly this hairstyle, his neck and athletic build, 100% recognizable as the man in image 1 — sitting in that armchair, centered, leaning slightly forward, forearms on his thighs, hands together between his knees, looking straight into the camera, calm and slightly serious. He wears a black T-shirt with the exact white print from image 3 (puppeteer hand over a price chart, word TRADEVOKER). Light him with the same warm room light so he looks naturally photographed in this room, not pasted. Photorealistic, sharp, high detail."
+   }
+  }
+ ]
+}
