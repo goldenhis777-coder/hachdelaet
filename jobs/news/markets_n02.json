@@ -1,0 +1,113 @@
+{
+ "out_dir": "samples/news/markets_n02",
+ "items": [
+  {
+   "id": "mk_63",
+   "url": "https://www.mirkvartir.ru/journal/analytics/2026/08/20/srednij-rossiyanin/",
+   "highlight": [
+    "6,3 года"
+   ]
+  },
+  {
+   "id": "bezrab",
+   "url": "https://finance.mail.ru/article/v-rossii-snizilsya-uroven-bezrabotitsyi-sredi-muzhchin-69232160/",
+   "highlight": [
+    "2,2%",
+    "2,2 %"
+   ]
+  },
+  {
+   "id": "sber_zp",
+   "url": "https://finance.mail.ru/article/sberanalitika-v-rf-molodezh-v-srednem-poluchaet-zarplatu-955-tys-rublej-69143479/",
+   "highlight": [
+    "13%",
+    "на 13 %"
+   ]
+  },
+  {
+   "id": "vshe35",
+   "url": "https://snob.ru/news/v-rossii-nazvali-doliu-izbytochno-obrazovannykh-vypusknikov/",
+   "highlight": [
+    "35%",
+    "35 %"
+   ]
+  },
+  {
+   "id": "mk_rost",
+   "url": "https://www.mirkvartir.ru/journal/analytics/2026/08/20/srednij-rossiyanin/",
+   "highlight": [
+    "123%",
+    "151%"
+   ]
+  },
+  {
+   "id": "domrf_stavki",
+   "url": "https://xn--h1alcedd.xn--d1aqf.xn--p1ai/news/obzor-stavok-po-ipoteke-v-bankakh-na-2-dekabrya-2026-goda/",
+   "highlight": [
+    "18,76%",
+    "18,76 %"
+   ]
+  },
+  {
+   "id": "domrf_semeynaya",
+   "url": "https://xn--h1alcedd.xn--d1aqf.xn--p1ai/news/chto-izmenitsya-v-semeynoy-ipoteke-s-1-oktyabrya-2026-goda/",
+   "highlight": [
+    "10%",
+    "12%",
+    "7 лет"
+   ]
+  },
+  {
+   "id": "kom_bnpl",
+   "url": "https://kommersant.ru/doc/8673464",
+   "highlight": [
+    "940 млрд",
+    "2,5 раза"
+   ]
+  },
+  {
+   "id": "kom_lamoda",
+   "url": "https://kommersant.ru/doc/8673464",
+   "highlight": [
+    "Lamoda",
+    "четверть"
+   ]
+  },
+  {
+   "id": "expert_bankr",
+   "url": "https://expert.ru/news/v-rossii-zafiksirovali-rost-doli-molodezhi-sredi-bankrotov-v-neskolko-raz/",
+   "highlight": [
+    "1,5%",
+    "14%",
+    "21,2%"
+   ]
+  },
+  {
+   "id": "expert_vtb",
+   "url": "https://expert.ru/news/v-vtb-otsenili-dokhody-rossiyan-po-vkladam-po-itogam-goda-vyshe-9-5-trln-rubley",
+   "highlight": [
+    "9,5 трлн"
+   ]
+  },
+  {
+   "id": "wall_fed",
+   "url": "https://247wallst.com/personal-finance/2026/11/13/americans-55-to-69-hold-41-of-u-s-household-wealth-those-under-40-hold-6-5/",
+   "translate": "ru",
+   "highlight": [
+    "6,5%",
+    "6.5%",
+    "12%"
+   ]
+  },
+  {
+   "id": "nar_150",
+   "url": "https://www.nar.realtor/news/real-estate-news/median-first-time-buyer-age-is-still-40-the-costs-of-delaying-are-adding-up",
+   "translate": "ru",
+   "highlight": [
+    "150 000",
+    "$150,000",
+    "150 000 долларов"
+   ]
+  }
+ ]
+}
