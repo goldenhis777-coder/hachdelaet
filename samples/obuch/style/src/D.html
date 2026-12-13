@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>D — Тёплый премиум</title>
+<link rel="stylesheet" href="common.css">
+<style>
+:root { --bg:#F2EBDF; --pap:#FBF7F0; --sand:#E4D7C2; --navy:#14213D; --navy2:#4E576E; --navy3:#8D8676; --hair:rgba(20,33,61,.16);
+        --or:#E2672F; --orL:#F08A4B; --grn:#2E7D5B; --red:#B9412E; }
+body { font-family:'Inter'; color:var(--navy); font-variant-numeric: lining-nums; }
+* { font-feature-settings: 'lnum' 1 !important; }
+.bg { position:absolute; inset:0; background:radial-gradient(ellipse 90% 80% at 40% 30%, #F7F1E7 0%, #F1E9DB 60%, #E9DFCD 100%); }
+.bg::after { content:''; position:absolute; inset:-64px; background:url('../../../../pipeline/mk/motion/lib/grain.png'); opacity:.12; mix-blend-mode:multiply; }
+.lab { font:700 22px 'Mont'; letter-spacing:.32em; text-transform:uppercase; color:var(--or); }
+.lab.n { color:var(--navy3); }
+.it { font-family:'Play'; font-style:italic; }
+.rule { position:absolute; height:1.5px; background:var(--navy); opacity:.85; transform-origin:left; }
+.hair { position:absolute; height:1px; background:var(--hair); transform-origin:left; }
+.run { position:absolute; top:70px; left:140px; right:140px; display:flex; justify-content:space-between; align-items:baseline; }
+
+/* цифры */
+.tr { display:flex; justify-content:space-between; align-items:baseline; padding:26px 0 22px; border-bottom:1px solid var(--hair); }
+.tr .l { font:500 38px 'Inter'; color:var(--navy2); }
+.tr .v { font:600 80px/1 'Play'; font-style:italic; color:var(--navy); }
+.giant { font:700 420px/.82 'Play'; font-style:italic; letter-spacing:-.02em; color:var(--navy); }
+.giant .d { color:var(--or); font-weight:600; }
+.split { display:flex; border-top:1.5px solid var(--navy); }
+.split > div { flex:1; padding:28px 0 0; }
+.split > div + div { border-left:1px solid var(--hair); padding-left:44px; }
+.split .n { font:700 96px/1 'Play'; font-style:italic; }
+.split .s { font:500 32px/1.3 'Inter'; color:var(--navy2); margin-top:10px; }
+
+/* заставка */
+#zastavka .one { position:absolute; left:120px; top:40px; font:700 1000px/1 'Play'; font-style:italic; color:var(--or); letter-spacing:-.04em; }
+#zastavka .blk { position:absolute; left:860px; top:330px; width:960px; }
+#zastavka .t { font:800 132px/.98 'Mont'; letter-spacing:-.01em; color:var(--navy); margin-top:28px; }
+#zastavka .sub { font:500 56px/1.25 'Play'; font-style:italic; color:var(--navy2); margin-top:34px; }
+
+/* ведущий */
+.cap { position:absolute; left:0; right:0; top:806px; text-align:center; font:800 98px/1 'Mont'; letter-spacing:.01em; color:#FBF7F0;
+  text-shadow:0 2px 3px rgba(0,0,0,.3), 0 10px 40px rgba(0,0,0,.55); }
+.cap span { display:inline-block; margin:0 .13em; }
+.cap .o { color:#F39A5E; }
+.capr { position:absolute; left:50%; top:930px; width:120px; margin-left:-60px; height:3px; background:#F39A5E; transform-origin:center; }
+.badge { position:absolute; right:56px; top:50px; display:flex; align-items:center; gap:20px; background:var(--pap); padding:12px 30px 12px 12px; border-radius:6px;
+  box-shadow:0 14px 40px rgba(0,0,0,.35); }
+.badge .r { position:relative; width:76px; height:76px; }
+.badge .r svg { position:absolute; inset:0; transform:rotate(-90deg); }
+.badge .r b { position:absolute; inset:0; display:grid; place-items:center; font:700 46px/1 'Play'; font-style:italic; color:var(--navy); padding-bottom:4px; }
+.badge .tx { font:600 34px/1.1 'Play'; font-style:italic; color:var(--navy); }
+.badge .tx small { display:block; font:700 17px 'Mont'; font-style:normal; letter-spacing:.3em; color:var(--or); margin-bottom:6px; }
+.term { position:absolute; left:50%; bottom:80px; width:max-content; max-width:1720px; background:var(--pap); border-radius:6px; padding:30px 48px 32px 56px;
+  box-shadow:0 20px 60px rgba(0,0,0,.4); }
+.term::before { content:''; position:absolute; left:0; top:0; bottom:0; width:8px; background:var(--or); border-radius:6px 0 0 6px; }
+.term .w { font:400 44px/1.25 'Inter'; color:var(--navy2); margin-top:8px; }
+.term .w b { font:700 60px 'Play'; font-style:italic; color:var(--navy); }
+
+/* план */
+#plan .head { position:absolute; left:140px; top:300px; width:540px; }
+#plan .list { position:absolute; left:700px; top:260px; width:1100px; border-top:1.5px solid var(--navy); }
+.pr { position:relative; display:flex; align-items:center; gap:40px; height:176px; border-bottom:1px solid var(--hair); padding:0 30px; }
+.pr .nn { font:700 100px/1 'Play'; font-style:italic; color:#C4B597; width:90px; }
+.pr .tx { font:500 46px/1.15 'Inter'; color:var(--navy2); white-space:nowrap; }
+.pr .tc { margin-left:auto; font:500 30px 'Inter'; color:var(--navy3); font-variant-numeric:tabular-nums; }
+.pr.done .tx { color:var(--navy3); }
+.pr.done .nn { color:#D3C7B1; }
+.pr.act { background:var(--pap); box-shadow:0 18px 50px -20px rgba(20,33,61,.35); }
+.pr.act::before { content:''; position:absolute; left:0; top:0; bottom:0; width:6px; background:var(--or); }
+.pr.act .nn { color:var(--or); }
+.pr.act .tx { color:var(--navy); font:700 54px 'Mont'; letter-spacing:-.01em; }
+.pr.act .tc { color:var(--or); font-weight:700; }
+
+/* статья */
+.cam { position:absolute; inset:0; transform-origin:800px 700px; }
+.win { position:absolute; left:140px; top:100px; width:1300px; height:900px; border-radius:8px; overflow:hidden; background:#fff;
+  box-shadow:0 1px 0 rgba(20,33,61,.08), 0 30px 70px -20px rgba(60,40,10,.35); border:1px solid rgba(20,33,61,.12); }
+.win .top { height:62px; background:#F4EFE6; display:flex; align-items:center; gap:11px; padding:0 22px; border-bottom:1px solid rgba(20,33,61,.1); }
+.win .top i { width:14px; height:14px; border-radius:50%; background:#DCD3C3; }
+.win .url { margin-left:24px; flex:1; height:38px; border-radius:8px; background:#fff; display:flex; align-items:center; gap:12px; padding:0 16px; font:500 21px 'Inter'; color:#8A8272; }
+.art { padding:60px 110px 0; }
+.art .kk { font:700 22px 'Inter'; letter-spacing:.14em; color:#3B5BDB; }
+.art h1 { font:700 60px/1.12 'Inter'; letter-spacing:-.02em; margin:16px 0; color:#16181d; }
+.art .meta { font:500 24px 'Inter'; color:#8A919C; padding-bottom:28px; border-bottom:1px solid #EceFF3; margin-bottom:32px; }
+.art p { font:400 37px/1.58 'Inter'; color:#2A2E35; margin:0 0 24px; }
+.mk { background-image:linear-gradient(transparent 10%, rgba(226,103,47,.20) 10%, rgba(226,103,47,.20) 88%, #E2672F 88%, #E2672F 94%, transparent 94%);
+  background-repeat:no-repeat; background-size:0 100%; color:#14213D; }
+.side { position:absolute; left:1490px; top:600px; width:330px; }
+.side .q { font:600 50px/1.12 'Play'; font-style:italic; color:var(--navy); margin-top:14px; }
+</style></head><body>
+
+<!-- 1. ЦИФРЫ -->
+<section class="scene" id="cifry"><div class="bg"></div>
+  <div class="run" data-a="fade 0 10"><span class="lab">Пример · расчёт риска</span><span class="lab n">№ 01</span></div>
+  <div class="rule" style="left:140px;right:140px;top:124px" data-a="growx 0 16 outCubic"></div>
+  <div class="abs" style="left:140px;top:190px;width:720px">
+    <div class="it" style="font:600 92px/1.02 Play;font-style:italic" data-a="up 6 14 outCubic 30">Сколько стоит одна ошибка</div>
+    <div style="margin-top:44px;border-top:1px solid var(--hair)">
+      <div class="tr" data-a="up 14 12 outCubic 24"><span class="l">Депозит</span><span class="v tnum" data-pre="$" data-a="count 14 22 outQuart 0 1000">$1 000</span></div>
+      <div class="tr" data-a="up 22 12 outCubic 24"><span class="l">Риск на сделку</span><span class="v" style="color:var(--or)">1%</span></div>
+    </div>
+    <div style="font:400 36px/1.4 Inter;color:var(--navy2);margin-top:34px" data-a="fade 30 12">Риск считаем от всего счёта, а&nbsp;не&nbsp;от&nbsp;суммы в&nbsp;сделке.</div>
+  </div>
+  <div class="hair" style="left:940px;top:190px;width:1px;height:790px;background:var(--hair)"></div>
+  <div class="abs" style="left:1020px;top:190px;width:760px">
+    <div class="lab n" data-a="fade 34 10">Максимальный убыток</div>
+    <div class="giant tnum" style="margin-top:40px" data-a="up 34 14 outQuint 40"><span class="d">$</span><span data-a="count 38 28 outQuart 0 10">10</span></div>
+    <div class="split" style="margin-top:60px">
+      <div data-a="up 80 14 outCubic 30"><div class="n tnum" style="color:var(--red)">−$10</div><div class="s">сработал стоп,<br>на счёте $990</div></div>
+      <div data-a="up 88 14 outCubic 30"><div class="n tnum" style="color:var(--grn)">+$20</div><div class="s">взята цель 2R,<br>на счёте $1&nbsp;020</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. ГРАФИК -->
+<section class="scene" id="grafik"><div class="bg"></div>
+  <div class="abs" style="left:140px;top:70px" data-a="up 0 12 outCubic 24"><div style="width:64px;height:6px;background:var(--or);margin-bottom:26px"></div>
+    <div style="font:600 78px/1 Play;font-style:italic">Стоп — 1R, цель — 2R</div>
+    <div style="font:400 34px Inter;color:var(--navy2);margin-top:16px">Учебная сделка: вход 100, стоп 95, цель 110</div></div>
+  <svg id="gsvg" class="abs" style="left:0;top:0" width="1920" height="1080"></svg>
+</section>
+
+<!-- 3. ЗАСТАВКА -->
+<section class="scene" id="zastavka"><div class="bg"></div>
+  <div class="run" data-a="fade 0 10"><span class="lab n">макс обуч</span><span class="lab n">Глава 1 из 6</span></div>
+  <div class="hair" style="left:140px;right:140px;top:124px;background:var(--navy);opacity:.5" data-a="growx 0 18 outCubic"></div>
+  <div class="hair" style="left:140px;right:140px;bottom:120px;background:var(--navy);opacity:.5" data-a="growx 4 18 outCubic"></div>
+  <div class="one" data-a="up 0 20 outQuint 80">1</div>
+  <div class="blk">
+    <div class="lab" style="font-size:36px;letter-spacing:.3em" data-a="fade 8 10">Урок 1</div>
+    <div class="t" data-a="up 10 16 outQuint 40">РИСК НА<br>СДЕЛКУ</div>
+    <div style="width:120px;height:1.5px;background:var(--navy);margin-top:44px" data-a="growx 22 14 outCubic"></div>
+    <div class="sub" data-a="up 24 14 outCubic 24">Сколько можно терять, чтобы остаться в&nbsp;игре</div>
+  </div>
+</section>
+
+<!-- 4a. НАДПИСЬ -->
+<section class="scene" id="nadpis"><div class="hostbox" style="position:absolute;inset:0"></div>
+  <div class="badge" data-a="pop 0 10"><div class="r"><svg width="76" height="76"><circle cx="38" cy="38" r="33" stroke="#E4D7C2" stroke-width="4" fill="none"/>
+    <circle cx="38" cy="38" r="33" stroke="#E2672F" stroke-width="4" fill="none" data-len="207.3" data-a="ring 4 20 outCubic .34"/></svg><b>1</b></div>
+    <div class="tx"><small>УРОК 1</small>Риск на сделку</div></div>
+  <div class="cap"><span data-a="up 5 8 outCubic 26">НЕ</span><span data-a="up 8 8 outCubic 26">РИСКУЙ</span><span class="o" data-a="up 12 8 outCubic 26">ВСЕМ</span><span class="o" data-a="up 15 8 outCubic 26">СЧЁТОМ</span></div>
+  <div class="capr" data-a="growx 18 12 outCubic"></div>
+</section>
+
+<!-- 4b. ТЕРМИН -->
+<section class="scene" id="termin"><div class="hostbox" style="position:absolute;inset:0"></div>
+  <div class="badge"><div class="r"><svg width="76" height="76"><circle cx="38" cy="38" r="33" stroke="#E4D7C2" stroke-width="4" fill="none"/>
+    <circle cx="38" cy="38" r="33" stroke="#E2672F" stroke-width="4" fill="none" data-len="207.3" data-a="ring 0 1 lin .42"/></svg><b>1</b></div>
+    <div class="tx"><small>УРОК 1</small>Риск на сделку</div></div>
+  <div class="term" data-t="translateX(-50%)" data-a="up 0 12 outCubic 30">
+    <div class="lab">Термин</div>
+    <div class="w"><b>Стоп-лосс</b> — заявка, которая закроет сделку при&nbsp;убытке</div>
+  </div>
+</section>
+
+<!-- 5. ПЛАН -->
+<section class="scene" id="plan"><div class="bg"></div>
+  <div class="head" data-a="up 0 14 outCubic 30"><div class="lab">Содержание урока</div>
+    <div style="font:600 150px/1 Play;font-style:italic;margin-top:24px">План</div>
+    <div style="font:400 38px/1.4 Inter;color:var(--navy2);margin-top:26px">Четыре шага · 9&nbsp;минут</div></div>
+  <div class="list" data-a="growx 0 1 lin">
+    <div class="pr done" data-a="up 4 12 outCubic 30"><div class="nn">1</div><div class="tx">Почему новички сливают депозит</div><div class="tc">✓ 0:40</div></div>
+    <div class="pr act" data-a="up 8 12 outCubic 30"><div class="nn">2</div><div class="tx">Правило 1% на сделку</div><div class="tc">сейчас</div></div>
+    <div class="pr" data-a="up 12 12 outCubic 30"><div class="nn">3</div><div class="tx">Где ставить стоп-лосс</div><div class="tc">4:30</div></div>
+  </div>
+</section>
+
+<!-- 6. СТАТЬЯ -->
+<section class="scene" id="statya"><div class="bg"></div>
+  <div class="cam" data-a="zoom 30 40 inOutCubic 1 1.04">
+  <div class="win" data-a="up 0 12 outCubic 50">
+    <div class="top"><i></i><i></i><i></i><div class="url"><svg width="16" height="20" viewBox="0 0 16 20"><rect x="1" y="8" width="14" height="11" rx="3" fill="#A79F8E"/><path d="M4 8V5a4 4 0 0 1 8 0v3" stroke="#A79F8E" stroke-width="2.4" fill="none"/></svg>finobzor.example/stati/risk-dlya-novichkov</div></div>
+    <div class="art">
+      <div class="kk">ОБУЧЕНИЕ · ТРЕЙДИНГ</div>
+      <h1>Почему новички теряют депозит в&nbsp;первые же месяцы</h1>
+      <div class="meta">Редакция · 12 декабря 2026 · 6 минут чтения</div>
+      <p>Новички часто ищут «ту самую» монету и идеальную точку входа. Опытные трейдеры начинают с другого вопроса — сколько они готовы потерять.</p>
+      <p><span class="mk" data-a="mark 46 30 inOutSine">Главная причина слива — не выбор монеты, а слишком большой риск в&nbsp;одной сделке.</span> Одна неудачная позиция на весь счёт перечёркивает месяцы аккуратной работы.</p>
+    </div>
+  </div>
+  <div class="side" data-a="up 78 14 outCubic 24"><div style="width:64px;height:4px;background:var(--or)"></div><div class="q">Считай риск<br>до входа,<br>а&nbsp;не после</div></div>
+  </div>
+</section>
+
+<script>window.MID = { cifry: 44, grafik: 70 };</script>
+<script src="shots.js"></script>
+<script src="engine.js"></script>
+<script>
+window.BUILD = {
+  grafik(root) {
+    const svg = root.querySelector('#gsvg');
+    const x0 = 230, x1 = 1450, yT = 330, yB = 960, pMin = 93, pMax = 112;
+    const X = x => x0 + (x1 - x0) * x, Y = p => yB - (p - pMin) / (pMax - pMin) * (yB - yT);
+    const s = G.series(); const d = G.pathD(s.pts, X, Y);
+    const ex = X(s.entryX), zx1 = X(.99), xe = X(s.endX);
+    let grid = '';
+    for (const p of [95, 100, 105, 110]) grid += `<line x1="${x0 - 90}" x2="${x1}" y1="${Y(p)}" y2="${Y(p)}" stroke="rgba(20,33,61,.13)" stroke-width="1.5"/>
+      <text x="${x0 - 90}" y="${Y(p) - 12}" style="font:500 26px Inter" fill="#8D8676">${p}</text>`;
+    const lab = (y, cap, r, col, st) => `<g data-a="left ${st} 12 outCubic 24"><text x="${x1 + 40}" y="${y - 6}" style="font:700 22px Mont;letter-spacing:.28em" fill="${col}">${cap}</text>
+      ${r ? `<text x="${x1 + 40}" y="${y + 52}" style="font:700 58px Play;font-style:italic" fill="${col}">${r}</text>` : ''}</g>`;
+    svg.innerHTML = `
+      <g data-a="fade 4 16">${grid}</g>
+      <line x1="${x0 - 90}" x2="${x1}" y1="${yB + 40}" y2="${yB + 40}" stroke="#14213D" stroke-width="1.5" data-a="wipe 4 16 outCubic"/>
+      <rect x="${ex}" y="${Y(110)}" width="${zx1 - ex}" height="${Y(100) - Y(110)}" fill="#2E7D5B" fill-opacity=".08" data-a="wipe 104 16 outCubic"/>
+      <rect x="${ex}" y="${Y(100)}" width="${zx1 - ex}" height="${Y(95) - Y(100)}" fill="#B9412E" fill-opacity=".08" data-a="wipe 100 16 outCubic"/>
+      <line x1="${ex}" x2="${x1 + 20}" y1="${Y(100)}" y2="${Y(100)}" stroke="#14213D" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round" data-a="wipe 78 14 outCubic"/>
+      <line x1="${ex}" x2="${x1 + 20}" y1="${Y(95)}" y2="${Y(95)}" stroke="#B9412E" stroke-width="3" data-a="wipe 90 14 outCubic"/>
+      <line x1="${ex}" x2="${x1 + 20}" y1="${Y(110)}" y2="${Y(110)}" stroke="#2E7D5B" stroke-width="3" data-a="wipe 98 14 outCubic"/>
+      ${lab(Y(110), 'ЦЕЛЬ · 110', '+2R', '#2E7D5B', 100)}
+      ${lab(Y(100), 'ВХОД · 100', '', '#14213D', 82)}
+      ${lab(Y(95), 'СТОП · 95', '−1R', '#B9412E', 92)}
+      <path id="pl" d="${d}" fill="none" stroke="#14213D" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" data-dot="tip"/>
+      <g id="tip"><circle r="9" fill="#14213D"/></g>
+      <g transform="translate(${ex},${Y(100)})"><g data-a="pop 74 10 outBack .3"><circle r="15" fill="#F2EBDF" stroke="#E2672F" stroke-width="5"/></g></g>
+      <g transform="translate(${xe},${Y(110)})"><g data-a="pop 168 10 outBack .3"><circle r="15" fill="#2E7D5B" stroke="#F2EBDF" stroke-width="5"/></g></g>
+      <g data-a="up 172 12 outCubic 16"><line x1="${xe}" y1="${Y(110) - 26}" x2="${xe}" y2="${Y(110) - 80}" stroke="#2E7D5B" stroke-width="1.5"/>
+        <text x="${xe - 14}" y="${Y(110) - 96}" text-anchor="end" style="font:600 48px Play;font-style:italic" fill="#2E7D5B">цель взята</text></g>
+      <text x="${x0 - 90}" y="${yB + 92}" style="font:500 24px Inter" fill="#8D8676" data-a="fade 20 10">Учебный пример. Цена условная, без привязки к монете.</text>`;
+    const pl = svg.querySelector('#pl'), fe = G.fracAt(pl, ex).toFixed(4);
+    pl.dataset.a = `draw 14 60 inOutSine 0 ${fe}; draw 118 50 inOutSine ${fe} 1`;
+  },
+  nadpis(root) { G.host(root.querySelector('.hostbox'), '#ffbf86', '#c9a77f'); },
+  termin(root) { G.host(root.querySelector('.hostbox'), '#ffbf86', '#c9a77f'); },
+};
+G.run();
+</script></body></html>

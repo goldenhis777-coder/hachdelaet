@@ -1,0 +1,32 @@
+/* «макс обуч» — общая база стилевых проб: шрифты (только assets/fonts), холст 1920×1080, заглушка ведущего. */
+@font-face { font-family: 'Mont'; src: url('../../../../assets/fonts/Montserrat-VF.ttf'); font-weight: 100 900; }
+@font-face { font-family: 'Inter'; src: url('../../../../assets/fonts/InterDisplay-Light.otf'); font-weight: 300; }
+@font-face { font-family: 'Inter'; src: url('../../../../assets/fonts/InterDisplay-Regular.otf'); font-weight: 400; }
+@font-face { font-family: 'Inter'; src: url('../../../../assets/fonts/InterDisplay-Medium.otf'); font-weight: 500; }
+@font-face { font-family: 'Inter'; src: url('../../../../assets/fonts/InterDisplay-SemiBold.otf'); font-weight: 600; }
+@font-face { font-family: 'Inter'; src: url('../../../../assets/fonts/InterDisplay-Bold.otf'); font-weight: 700; }
+@font-face { font-family: 'Hand'; src: url('../../../../assets/fonts/Caveat.ttf'); font-weight: 400 700; }
+@font-face { font-family: 'Nunito'; src: url('../../../../assets/fonts/Nunito.ttf'); font-weight: 200 1000; }
+@font-face { font-family: 'Osw'; src: url('../../../../assets/fonts/Oswald-VF.ttf'); font-weight: 200 700; }
+@font-face { font-family: 'Rob'; src: url('../../../../assets/fonts/Roboto-VF.ttf'); font-weight: 100 900; font-stretch: 75% 100%; }
+@font-face { font-family: 'RobC'; src: url('../../../../assets/fonts/RobotoCondensed-VF.ttf'); font-weight: 100 900; }
+@font-face { font-family: 'Play'; src: url('../../../../assets/fonts/PlayfairDisplay-Italic-VF.ttf'); font-weight: 400 900; font-style: italic; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; width: 1920px; height: 1080px; overflow: hidden; }
+body { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; font-kerning: normal; }
+.scene { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; display: none; }
+.abs { position: absolute; }
+.tnum { font-variant-numeric: tabular-nums lining-nums; }
+
+/* ---------- заглушка ведущего: тёмная студия, размытый свет, мягкий силуэт по плечи ---------- */
+.host { position: absolute; inset: 0; overflow: hidden;
+  background: radial-gradient(ellipse 60% 70% at 50% 42%, #2a2d33 0%, #17191d 55%, #0b0c0e 100%); }
+.host .bokeh { position: absolute; border-radius: 50%; filter: blur(34px); }
+.host .soft { position: absolute; border-radius: 50%; filter: blur(90px); }
+.host svg.sil { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+.host .ph { position: absolute; left: 50%; top: 46px; transform: translateX(-50%); font: 500 22px 'Inter';
+  letter-spacing: .18em; text-transform: uppercase; color: rgba(255,255,255,.34); }
+.host .grain { position: absolute; inset: -64px; background: url('../../../../pipeline/mk/motion/lib/grain.png'); opacity: .10; mix-blend-mode: overlay; }
+.host .vig { position: absolute; inset: 0; background: radial-gradient(ellipse 80% 75% at 50% 45%, rgba(0,0,0,0) 50%, rgba(0,0,0,.6) 100%); }
+svg [data-a] { transform-box: fill-box; transform-origin: center; }
