@@ -1,0 +1,47 @@
+{
+ "out_dir": "samples/music/sfx_obuch",
+ "tracks": [
+  {
+   "id": "logo_glass_chime",
+   "prompt": "Elegant two-note glass marimba chime, bright and warm, rising interval, short premium sound logo for the chapter title of an educational finance YouTube channel, clean, soft attack, short natural tail, no whoosh, no bass boom",
+   "sec": 1.6,
+   "sfx": true,
+   "influence": 0.7
+  },
+  {
+   "id": "logo_felt_piano",
+   "prompt": "Soft felt piano major chord stab with a delicate airy shimmer on top, calm and confident, minimal premium sound logo for a lesson title card, clean studio sound, short tail, no whoosh",
+   "sec": 1.8,
+   "sfx": true,
+   "influence": 0.7
+  },
+  {
+   "id": "logo_app_sparkle",
+   "prompt": "Short clean modern app success sound: quick soft synth sparkle rising into a gentle bell tone, fintech product UI, friendly and premium, crisp, no whoosh, no bass",
+   "sec": 1.3,
+   "sfx": true,
+   "influence": 0.7
+  },
+  {
+   "id": "logo_wood_pluck",
+   "prompt": "Warm wooden kalimba pluck motif of three quick ascending notes with a subtle soft low thump under the last note, tasteful minimal sound logo for an educational video chapter, dry and clean",
+   "sec": 1.4,
+   "sfx": true,
+   "influence": 0.7
+  },
+  {
+   "id": "logo_split_flap",
+   "prompt": "Mechanical split-flap display flutter, quick crisp flipping cards that settle with one clean soft click, like an airport departure board, short and satisfying, no reverb",
+   "sec": 1.2,
+   "sfx": true,
+   "influence": 0.7
+  },
+  {
+   "id": "logo_paper_card",
+   "prompt": "Crisp thick paper card sliding onto a table and landing with a soft muted tap, then a tiny bright high bell ping, clean foley for a title card in a premium explainer, no whoosh",
+   "sec": 1.4,
+   "sfx": true,
+   "influence": 0.7
+  }
+ ]
+}
