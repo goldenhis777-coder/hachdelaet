@@ -1,0 +1,58 @@
+{
+ "out_dir": "samples/royal/crowd",
+ "concurrency": 4,
+ "steps": [
+  {
+   "id": "crowd2_1",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/crowd/base.jpg",
+     "samples/royal/crowd/ref_style.jpg"
+    ],
+    "prompt": "Edit image 1. The main man stays in the center with both hands covering his ears, same face, hair, torn hoodie with holes, same size and position. 1) He looks STRAIGHT INTO THE CAMERA, eyes on the viewer, with a pained, annoyed expression. 2) Rebuild the crowd behind him exactly like the crowd in image 2: about 15 people in only two rows standing CLOSE behind him, right at his shoulders, big and near the camera — their heads almost as large as in image 2 (about two thirds of the main man's head), shoulder to shoulder from the left edge to the right edge, the front-row people cut off at the chest by the frame bottom and partly hidden behind him. No small far-away people, no third row. Keep the same kind of people as in image 1 — punks and goths with red and yellow hair, piercings, chokers, leather jackets, denim jacket, a courier in a green-yellow jacket — with tense, disapproving, shouting faces looking at him. Do NOT add any new hats or caps: only the beanie and the courier cap from image 1 are allowed. 3) Hoodie colour: dark burnt orange (rust orange), clearly darker than in image 1. 4) Bright overcast sky with clouds like image 2. No text, no signs, no letters. Photorealistic, sharp."
+   }
+  },
+  {
+   "id": "crowd2_2",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/crowd/base.jpg",
+     "samples/royal/crowd/ref_style.jpg"
+    ],
+    "prompt": "Edit image 1. The main man stays in the center with both hands covering his ears, same face, hair, torn hoodie with holes, same size and position. 1) He looks STRAIGHT INTO THE CAMERA, eyes on the viewer, with a pained, annoyed expression. 2) Rebuild the crowd behind him exactly like the crowd in image 2: about 15 people in only two rows standing CLOSE behind him, right at his shoulders, big and near the camera — their heads almost as large as in image 2 (about two thirds of the main man's head), shoulder to shoulder from the left edge to the right edge, the front-row people cut off at the chest by the frame bottom and partly hidden behind him. No small far-away people, no third row. Keep the same kind of people as in image 1 — punks and goths with red and yellow hair, piercings, chokers, leather jackets, denim jacket, a courier in a green-yellow jacket — with tense, disapproving, shouting faces looking at him. Do NOT add any new hats or caps: only the beanie and the courier cap from image 1 are allowed. 3) Hoodie colour: dark burnt orange (rust orange), clearly darker than in image 1. 4) Bright overcast sky with clouds like image 2. No text, no signs, no letters. Photorealistic, sharp."
+   }
+  },
+  {
+   "id": "crowd2_3",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/crowd/base.jpg",
+     "samples/royal/crowd/ref_style.jpg"
+    ],
+    "prompt": "Edit image 1. The main man stays in the center with both hands covering his ears, same face, hair, torn hoodie with holes, same size and position. 1) He looks STRAIGHT INTO THE CAMERA, eyes on the viewer, with a pained, annoyed expression. 2) Rebuild the crowd behind him exactly like the crowd in image 2: about 15 people in only two rows standing CLOSE behind him, right at his shoulders, big and near the camera — their heads almost as large as in image 2 (about two thirds of the main man's head), shoulder to shoulder from the left edge to the right edge, the front-row people cut off at the chest by the frame bottom and partly hidden behind him. No small far-away people, no third row. Keep the same kind of people as in image 1 — punks and goths with red and yellow hair, piercings, chokers, leather jackets, denim jacket, a courier in a green-yellow jacket — with tense, disapproving, shouting faces looking at him. Do NOT add any new hats or caps: only the beanie and the courier cap from image 1 are allowed. 3) Hoodie colour: dark burnt orange (rust orange), clearly darker than in image 1. 4) Bright overcast sky with clouds like image 2. No text, no signs, no letters. Photorealistic, sharp."
+   }
+  },
+  {
+   "id": "crowd2_4",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/crowd/base.jpg",
+     "samples/royal/crowd/ref_style.jpg"
+    ],
+    "prompt": "Edit image 1. The main man stays in the center with both hands covering his ears, same face, hair, torn hoodie with holes, same size and position. 1) He looks STRAIGHT INTO THE CAMERA, eyes on the viewer, with a pained, annoyed expression. 2) Rebuild the crowd behind him exactly like the crowd in image 2: about 15 people in only two rows standing CLOSE behind him, right at his shoulders, big and near the camera — their heads almost as large as in image 2 (about two thirds of the main man's head), shoulder to shoulder from the left edge to the right edge, the front-row people cut off at the chest by the frame bottom and partly hidden behind him. No small far-away people, no third row. Keep the same kind of people as in image 1 — punks and goths with red and yellow hair, piercings, chokers, leather jackets, denim jacket, a courier in a green-yellow jacket — with tense, disapproving, shouting faces looking at him. Do NOT add any new hats or caps: only the beanie and the courier cap from image 1 are allowed. 3) Hoodie colour: dark burnt orange (rust orange), clearly darker than in image 1. 4) Bright overcast sky with clouds like image 2. No text, no signs, no letters. Photorealistic, sharp."
+   }
+  }
+ ]
+}
