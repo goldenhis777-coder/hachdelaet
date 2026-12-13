@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>B — Тёмный терминал · видео-проба</title>
+<link rel="stylesheet" href="common.css">
+<!-- Видео-проба стиля B: те же элементы, что в B.html, но таймлайн от пустого экрана до финала, выходы, дрейф камеры и звуки.
+     Рендер: python3 samples/obuch/style/src/render_demo.py B -->
+<style>
+:root { --bg0:#05080F; --bg1:#0A1220; --pan:rgba(13,22,38,.82); --bd:rgba(120,170,255,.16); --tx:#E8EEF8; --tx2:#8D9CB5; --tx3:#55627A;
+        --cy:#3DD9FF; --gr:#2CF5A6; --rd:#FF4D6D; }
+body { font-family:'Inter'; color:var(--tx); background:var(--bg0); }
+.bg { position:absolute; inset:0; background:
+   linear-gradient(rgba(120,170,255,.055) 1px, transparent 1px) 0 0/60px 60px,
+   linear-gradient(90deg, rgba(120,170,255,.055) 1px, transparent 1px) 0 0/60px 60px,
+   radial-gradient(ellipse 70% 60% at 50% 40%, #0E1A30 0%, #070C16 70%, #04070D 100%); }
+.bg::after { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 80% 80% at 50% 50%, transparent 55%, rgba(0,0,0,.55) 100%); }
+.grain { position:absolute; inset:-64px; background:url('../../../../pipeline/mk/motion/lib/grain.png'); opacity:.06; mix-blend-mode:overlay; }
+.mono { font:600 24px 'Rob'; letter-spacing:.22em; text-transform:uppercase; color:var(--tx2); }
+.mono.cy { color:var(--cy); }
+.ttl { font:700 64px/1.05 'RobC'; letter-spacing:.005em; color:var(--tx); }
+.pan { position:absolute; background:linear-gradient(180deg, rgba(20,32,54,.86), rgba(10,17,30,.86)); border:1px solid var(--bd); border-radius:18px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 30px 80px rgba(0,0,0,.5); }
+.pan::before, .pan::after { content:''; position:absolute; width:26px; height:26px; border-color:var(--cy); border-style:solid; opacity:.9; }
+.pan::before { left:-1px; top:-1px; border-width:2px 0 0 2px; border-top-left-radius:18px; }
+.pan::after { right:-1px; bottom:-1px; border-width:0 2px 2px 0; border-bottom-right-radius:18px; }
+.ph { display:flex; align-items:center; gap:14px; padding:24px 34px; border-bottom:1px solid var(--bd); }
+.dot { width:12px; height:12px; border-radius:50%; background:var(--cy); box-shadow:0 0 12px var(--cy); }
+.glow-c { color:var(--cy); text-shadow:0 0 28px rgba(61,217,255,.55), 0 0 2px rgba(61,217,255,.8); }
+.glow-g { color:var(--gr); text-shadow:0 0 24px rgba(44,245,166,.5); }
+.glow-r { color:var(--rd); text-shadow:0 0 24px rgba(255,77,109,.5); }
+
+/* цифры */
+.trow { display:flex; align-items:baseline; justify-content:space-between; padding:30px 36px; border-bottom:1px dashed rgba(120,170,255,.14); }
+.trow .v { font:700 84px/1 'RobC'; letter-spacing:-.01em; }
+.slider { margin:40px 36px 0; }
+.track { position:relative; height:10px; border-radius:5px; background:rgba(120,170,255,.14); margin-top:26px; }
+.fill { position:absolute; left:0; top:0; bottom:0; border-radius:5px; background:var(--cy); box-shadow:0 0 16px var(--cy); }
+.knob { position:absolute; top:50%; width:34px; height:34px; margin:-17px 0 0 -17px; border-radius:50%; background:#fff; box-shadow:0 0 0 6px rgba(61,217,255,.35), 0 0 24px var(--cy); }
+.ticks { display:flex; justify-content:space-between; margin-top:22px; font:500 26px 'Rob'; color:var(--tx3); }
+.bigN { font:800 290px/.9 'RobC'; letter-spacing:-.02em; }
+.dbar { position:relative; height:44px; border-radius:10px; background:linear-gradient(90deg, rgba(61,217,255,.22), rgba(61,217,255,.12)); border:1px solid rgba(61,217,255,.3); overflow:hidden; }
+.dbar i { position:absolute; right:0; top:0; bottom:0; width:2.2%; background:var(--rd); box-shadow:0 0 18px var(--rd); }
+.tiles { display:flex; gap:22px; }
+.tile { flex:1; border-radius:14px; padding:22px 26px; border:1px solid; }
+.tile .n { font:800 76px/1 'RobC'; margin-top:10px; }
+.tile .s { font:500 30px 'Inter'; color:var(--tx2); margin-top:10px; }
+.tile.r { border-color:rgba(255,77,109,.45); background:rgba(255,77,109,.08); box-shadow: inset 0 0 30px rgba(255,77,109,.08); }
+.tile.g { border-color:rgba(44,245,166,.45); background:rgba(44,245,166,.07); box-shadow: inset 0 0 30px rgba(44,245,166,.08); }
+
+/* заставка */
+#zastavka .bigo { position:absolute; left:50%; top:50%; transform:translate(-50%,-52%); font:800 980px/1 'RobC'; color:transparent; -webkit-text-stroke:2px rgba(61,217,255,.13); letter-spacing:-.02em; }
+#zastavka .lab { position:absolute; left:0; right:0; top:330px; text-align:center; }
+#zastavka .lab span { font:700 40px 'RobC'; letter-spacing:.34em; color:var(--cy); padding:10px 8px 10px 24px; border:1px solid rgba(61,217,255,.45); border-radius:8px; background:rgba(61,217,255,.06); box-shadow:0 0 30px rgba(61,217,255,.15); }
+#zastavka .t { position:absolute; left:0; right:0; top:420px; text-align:center; font:800 200px/1 'RobC'; letter-spacing:.01em; color:#F4F8FF; text-shadow:0 0 50px rgba(61,217,255,.25); }
+#zastavka .ln { position:absolute; left:560px; width:800px; top:680px; height:3px; background:linear-gradient(90deg, transparent, var(--cy), transparent); box-shadow:0 0 20px var(--cy); }
+#zastavka .sub { position:absolute; left:0; right:0; top:722px; text-align:center; font:400 44px 'Inter'; color:var(--tx2); }
+#zastavka .prog { position:absolute; left:0; right:0; bottom:96px; display:flex; justify-content:center; gap:12px; align-items:center; }
+#zastavka .prog i { width:70px; height:6px; border-radius:3px; background:rgba(120,170,255,.18); }
+#zastavka .prog i.on { background:var(--cy); box-shadow:0 0 12px var(--cy); }
+#zastavka .prog span { font:600 24px 'Rob'; letter-spacing:.22em; color:var(--tx3); margin-left:16px; }
+
+/* ведущий */
+.cap { position:absolute; left:0; right:0; top:800px; text-align:center; font:800 116px/1 'RobC'; letter-spacing:.01em; color:#fff;
+  text-shadow: 0 4px 30px rgba(0,0,0,.6), 0 0 2px rgba(0,0,0,.4); }
+.cap span { display:inline-block; margin:0 .12em; }
+.cap .w { color:#FF5A77; text-shadow: 0 0 34px rgba(255,77,109,.55), 0 4px 30px rgba(0,0,0,.5); }
+.capline { position:absolute; left:50%; top:938px; width:760px; margin-left:-380px; height:3px; background:linear-gradient(90deg, transparent, #FF4D6D, transparent); box-shadow:0 0 14px #FF4D6D; transform-origin:center; }
+.badge { position:absolute; right:56px; top:50px; display:flex; align-items:center; gap:18px; padding:10px 30px 10px 10px; border-radius:999px;
+  background:rgba(8,14,26,.72); border:1px solid rgba(120,170,255,.22); backdrop-filter:blur(14px); box-shadow:0 10px 40px rgba(0,0,0,.45); }
+.badge .r { position:relative; width:76px; height:76px; }
+.badge .r svg { position:absolute; inset:0; transform:rotate(-90deg); overflow:visible; }
+.badge .r b { position:absolute; inset:0; display:grid; place-items:center; font:800 34px 'RobC'; color:#fff; }
+.badge .tx { font:700 30px 'RobC'; color:#fff; letter-spacing:.04em; text-transform:uppercase; }
+.badge .tx small { display:block; font:600 18px 'Rob'; letter-spacing:.24em; color:var(--cy); margin-bottom:3px; }
+.term { position:absolute; left:50%; bottom:80px; width:max-content; max-width:1760px; padding:28px 44px 30px 54px; border-radius:16px;
+  background:rgba(8,14,26,.80); border:1px solid rgba(120,170,255,.22); backdrop-filter:blur(16px); box-shadow:0 20px 60px rgba(0,0,0,.5); }
+.term::before { content:''; position:absolute; left:0; top:18px; bottom:18px; width:5px; border-radius:3px; background:var(--rd); box-shadow:0 0 16px var(--rd); }
+.term .k { font:600 20px 'Rob'; letter-spacing:.26em; color:var(--cy); margin-bottom:10px; }
+.term .w { font:400 44px/1.2 'Inter'; color:rgba(232,238,248,.86); }
+.term .w b { font:800 50px 'RobC'; color:#FF6A84; letter-spacing:.02em; text-transform:uppercase; text-shadow:0 0 20px rgba(255,77,109,.4); }
+
+/* план */
+#plan .pan { left:280px; top:170px; width:1360px; }
+.prow { position:relative; display:flex; align-items:center; gap:30px; height:150px; padding:0 44px; border-bottom:1px solid rgba(120,170,255,.10); }
+.prow .ix { font:700 44px 'RobC'; color:var(--tx3); width:70px; }
+.prow .cb { width:44px; height:44px; border-radius:8px; border:2px solid var(--tx3); display:grid; place-items:center; flex:none; }
+.prow .tx { font:500 48px 'Inter'; color:var(--tx2); }
+.prow.done .cb { border-color:var(--gr); background:rgba(44,245,166,.12); box-shadow:0 0 14px rgba(44,245,166,.35); }
+.prow.done .tx { color:var(--tx3); text-decoration:line-through; text-decoration-color:rgba(141,156,181,.45); text-decoration-thickness:2px; }
+.prow.act { background:linear-gradient(90deg, rgba(61,217,255,.16), rgba(61,217,255,.02)); }
+.prow.act::before { content:''; position:absolute; left:0; top:0; bottom:0; width:5px; background:var(--cy); box-shadow:0 0 18px var(--cy); }
+.prow.act .ix { color:var(--cy); }
+.prow.act .cb { border-color:var(--cy); }
+.prow.act .tx { color:#fff; font:700 54px 'RobC'; letter-spacing:.01em; }
+.prow .st { margin-left:auto; font:600 22px 'Rob'; letter-spacing:.22em; color:var(--cy); display:flex; align-items:center; gap:12px; }
+
+/* статья */
+.cam { position:absolute; inset:0; transform-origin:900px 720px; }
+.win { position:absolute; left:200px; top:90px; width:1520px; height:900px; border-radius:18px; overflow:hidden; background:#0E1420;
+  border:1px solid rgba(120,170,255,.18); box-shadow:0 40px 120px rgba(0,0,0,.6); }
+.win .top { height:66px; background:#151C2A; display:flex; align-items:center; gap:12px; padding:0 24px; border-bottom:1px solid rgba(120,170,255,.12); }
+.win .top i { width:15px; height:15px; border-radius:50%; background:#2A3346; }
+.win .url { margin-left:26px; flex:1; height:40px; border-radius:10px; background:#0C111B; display:flex; align-items:center; gap:12px; padding:0 18px; font:500 22px 'Inter'; color:#6E7B92; }
+.art { padding:66px 130px 0; }
+.art .kk { font:600 22px 'Rob'; letter-spacing:.2em; color:#7FA4FF; }
+.art h1 { font:700 64px/1.12 'Inter'; letter-spacing:-.02em; margin:18px 0; color:#EDF2FA; }
+.art .meta { font:500 24px 'Inter'; color:#5E6B82; padding-bottom:30px; border-bottom:1px solid rgba(120,170,255,.12); margin-bottom:34px; }
+.art p { font:400 37px/1.58 'Inter'; color:#AEB9CB; margin:0 0 26px; }
+.dim { opacity:1; }
+.mk { color:#fff; font-weight:500; background-image:linear-gradient(transparent 6%, rgba(61,217,255,.22) 6%, rgba(61,217,255,.22) 90%, var(--cy) 90%, var(--cy) 96%, transparent 96%);
+  background-repeat:no-repeat; background-size:0 100%; }
+.callout { position:absolute; right:60px; top:640px; width:330px; padding:22px 26px; border-radius:14px; background:rgba(8,14,26,.9); border:1px solid rgba(61,217,255,.5);
+  box-shadow:0 0 30px rgba(61,217,255,.25); }
+.callout .mono { font-size:20px; color:var(--cy); }
+.callout div:last-child { font:700 40px/1.1 'RobC'; color:#fff; margin-top:8px; text-transform:uppercase; }
+/* ---- видео-проба: доп. стили ---- */
+.cam { position:absolute; inset:0; transform-origin:50% 50%; }
+.fx { display:flex; align-items:baseline; gap:22px; margin-top:16px; font:700 64px/1 'RobC'; color:var(--tx); }
+.fx .o { color:var(--tx3); font-weight:600; }
+#cifry .bigN { font-size:256px; margin-top:4px; }
+#plan .pan { left:280px; top:182px; width:1360px; }
+.prow .lay { position:absolute; inset:0; pointer-events:none; }
+.prow .hlbg { position:absolute; inset:0; background:linear-gradient(90deg, rgba(61,217,255,.16), rgba(61,217,255,.02)); transform-origin:left center; }
+.prow .bar { position:absolute; left:0; top:0; bottom:0; width:5px; background:var(--cy); box-shadow:0 0 18px var(--cy); transform-origin:center top; }
+.prow .cbw { position:relative; width:44px; height:44px; flex:none; }
+.prow .cbw > * { position:absolute; inset:0; }
+.prow .cb2 { width:44px; height:44px; border-radius:8px; border:2px solid var(--gr); background:rgba(44,245,166,.12); box-shadow:0 0 14px rgba(44,245,166,.35); display:grid; place-items:center; }
+.prow .cb3 { width:44px; height:44px; border-radius:8px; border:2px solid var(--cy); display:grid; place-items:center; }
+.prow .txw { position:relative; }
+.prow .txw .tx2 { position:absolute; left:0; top:0; white-space:nowrap; font:500 48px 'Inter'; color:#fff; text-shadow:0 0 24px rgba(61,217,255,.45); }
+.prow .ixw { position:relative; width:70px; }
+.prow .ixw .ix2 { position:absolute; left:0; top:0; font:700 44px 'RobC'; color:var(--cy); }
+.prow .strike { position:absolute; left:-4px; right:-4px; top:54%; height:3px; background:rgba(141,156,181,.75); transform-origin:left center; }
+.prow .tx { white-space:nowrap; }
+.term .k { font-size:24px; }
+.badge .tx small { font-size:20px; }
+</style></head><body>
+
+<!-- 1. ЗАСТАВКА «УРОК 1» (72 к = 2,4 с) -->
+<section class="scene" id="zastavka"><div class="bg"></div><div class="grain"></div>
+ <div class="cam" data-a="zoom 0 72 lin 1 1.035; blurout 62 9 inCubic 14">
+  <svg class="abs" style="left:0;top:0" width="1920" height="1080" id="zsvg"></svg>
+  <div class="bigo" data-t="translate(-50%,-52%)" data-a="blurin 0 16 outCubic 30">01</div>
+  <div class="lab" data-a="down 3 10 outCubic 30"><span>УРОК 01</span></div>
+  <div class="t" data-a="blurin 7 12 outCubic 24">РИСК НА СДЕЛКУ</div>
+  <div class="ln" data-a="growx 13 12 outCubic"></div>
+  <div class="sub" data-a="up 18 10 outCubic 20">Сколько можно терять, чтобы остаться в игре</div>
+  <div class="prog" data-a="fade 22 8"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><span>01 / 06</span></div>
+ </div>
+</section>
+
+<!-- 2. ВЕДУЩИЙ + НАДПИСЬ + ЗНАЧОК (120 к) -->
+<section class="scene" id="nadpis"><div class="hostbox" style="position:absolute;inset:0" data-a="zoom 0 120 lin 1 1.02"></div>
+  <div class="badge" data-a="pop 6 10"><div class="r"><svg width="76" height="76"><circle cx="38" cy="38" r="32" stroke="rgba(120,170,255,.2)" stroke-width="5" fill="none"/>
+    <circle cx="38" cy="38" r="32" stroke="#3DD9FF" stroke-width="5" fill="none" stroke-linecap="round" style="filter:drop-shadow(0 0 6px #3DD9FF)" data-len="201" data-a="ring 10 20 outCubic .17"/></svg><b>01</b></div>
+    <div class="tx"><small>Урок 01</small>Риск на сделку</div></div>
+  <div data-a="blurout 106 8 outCubic 10">
+  <div class="cap"><span data-a="blurin 16 6 outCubic 14">НЕ</span><span data-a="blurin 23 6 outCubic 14">РИСКУЙ</span><span class="w" data-a="blurin 33 6 outCubic 14">ВСЕМ</span><span class="w" data-a="blurin 40 6 outCubic 14">СЧЁТОМ</span></div>
+  <div class="capline" data-a="growx 44 12 outCubic"></div>
+  </div>
+</section>
+
+<!-- 3. РАСЧЁТ (220 к) -->
+<section class="scene" id="cifry"><div class="bg"></div><div class="grain"></div>
+ <div class="cam" style="transform-origin:62% 55%" data-a="zoom 0 220 inOutSine 1 1.03">
+  <div class="abs" style="left:120px;top:74px" data-a="up 4 12 outCubic 30"><div class="mono cy">Модуль 01 · Риск-менеджмент</div>
+    <div class="ttl" style="margin-top:14px">Сколько можно потерять в одной сделке</div></div>
+  <div class="pan" style="left:120px;top:246px;width:760px;height:770px" data-a="left 12 12 outCubic 60">
+    <div class="ph"><div class="dot"></div><div class="mono">Параметры сделки</div></div>
+    <div class="trow" data-a="up 22 10 outCubic 24"><div class="mono">Депозит</div><div class="v tnum" data-pre="$" data-a="count 22 20 outQuart 0 1000">$1 000</div></div>
+    <div class="trow" data-a="up 38 10 outCubic 24"><div class="mono">Риск на сделку</div><div class="v glow-c tnum" data-suf="%" data-a="count 38 14 outQuart 0 1">1%</div></div>
+    <div class="slider" data-a="fade 42 10"><div class="mono" style="font-size:24px">Шкала риска · 0–5%</div>
+      <div class="track"><div class="fill" style="width:20%;transform-origin:left center" data-a="growx 44 18 outCubic" data-t=""></div><div class="knob" style="left:20%" data-a="pop 56 10 outBack .4"></div></div>
+      <div class="ticks"><span>0</span><span>1%</span><span>2%</span><span>3%</span><span>4%</span><span>5%</span></div></div>
+    <div class="trow" style="border:0;margin-top:44px" data-a="up 68 10 outCubic 24"><div class="mono">Сделок до −10%</div><div class="v tnum" style="font-size:72px">10&nbsp;<span style="font:500 34px Inter;color:var(--tx2)">стопов подряд</span></div></div>
+  </div>
+  <div class="pan" style="left:920px;top:246px;width:880px;height:770px;padding:38px 46px" data-a="right 80 12 outCubic 60">
+    <div class="mono cy">Максимальный убыток в сделке</div>
+    <div class="fx tnum"><span data-a="left 92 8 outCubic 24">$1&nbsp;000</span><span class="o" data-a="pop 100 6 outBack .5">×</span><span class="glow-c" data-a="left 104 8 outCubic 24">1%</span><span class="o" data-a="pop 112 6 outBack .5">=</span></div>
+    <div class="bigN glow-c tnum" data-pre="$" data-a="fade 118 4; count 118 26 outQuart 0 10">$10</div>
+    <div class="mono" style="margin:22px 0 16px;font-size:24px;display:flex;justify-content:space-between" data-a="fade 124 10"><span>Депозит $1 000</span><span style="color:var(--rd)">1% = $10</span></div>
+    <div class="dbar" data-a="wipe 124 18 outCubic"><i></i></div>
+    <div class="tiles" style="margin-top:30px">
+      <div class="tile r" data-a="up 158 12 outCubic 30"><div class="mono" style="color:var(--rd)">Стоп</div><div class="n glow-r tnum">−$10</div><div class="s">счёт → $990</div></div>
+      <div class="tile g" data-a="up 172 12 outCubic 30"><div class="mono" style="color:var(--gr)">Цель 2R</div><div class="n glow-g tnum">+$20</div><div class="s">счёт → $1&nbsp;020</div></div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- 4. ГРАФИК (252 к) -->
+<section class="scene" id="grafik"><div class="bg"></div><div class="grain"></div>
+ <div class="cam" style="transform-origin:72% 40%" data-a="zoom 0 252 inOutSine 1 1.035">
+  <svg id="gsvg" class="abs" style="left:0;top:0" width="1920" height="1080"></svg>
+  <div class="abs" style="left:110px;top:76px" data-a="up 4 12 outCubic 30"><div class="mono cy">Схема сделки</div><div class="ttl" style="margin-top:12px">Стоп — 1R, цель — 2R</div></div>
+  <div class="pan" style="left:110px;top:250px;width:380px;padding:24px 28px" data-a="left 150 12 outCubic 40">
+    <div class="mono" style="font-size:24px">Риск / прибыль</div><div style="font:800 76px/1.1 'RobC'" class="glow-c">1 : 2</div>
+    <div style="display:flex;justify-content:space-between;margin-top:12px;font:600 30px RobC"><span class="glow-r">РИСК $10</span><span class="glow-g">ЦЕЛЬ $20</span></div></div>
+ </div>
+</section>
+
+<!-- 5. ВЕДУЩИЙ + ТЕРМИН (150 к): вход 15, держится 3 с, уход 112–120 -->
+<section class="scene" id="termin"><div class="hostbox" style="position:absolute;inset:0" data-a="zoom 0 150 lin 1.02 1.04"></div>
+  <div class="badge"><div class="r"><svg width="76" height="76"><circle cx="38" cy="38" r="32" stroke="rgba(120,170,255,.2)" stroke-width="5" fill="none"/>
+    <circle cx="38" cy="38" r="32" stroke="#3DD9FF" stroke-width="5" fill="none" stroke-linecap="round" style="filter:drop-shadow(0 0 6px #3DD9FF)" data-len="201" data-a="ring 0 1 lin .17"/></svg><b>01</b></div>
+    <div class="tx"><small>Урок 01</small>Риск на сделку</div></div>
+  <div class="term" data-t="translateX(-50%)" data-a="up 15 10 outCubic 30; blurout 112 8 inCubic 10">
+    <div class="k">Термин</div>
+    <div class="w"><b>Стоп-лосс</b> — заявка, которая закроет сделку при&nbsp;убытке</div>
+  </div>
+</section>
+
+<!-- 6. ПЛАН (165 к) -->
+<section class="scene" id="plan"><div class="bg"></div><div class="grain"></div>
+ <div class="cam" data-a="zoom 0 165 inOutSine 1 1.025">
+  <div class="pan" data-a="pop 2 10 outCubic .96">
+    <div class="ph" style="padding:30px 44px"><div class="dot"></div><div class="mono">План урока</div>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:16px"><div class="mono" style="font-size:24px">Прогресс</div>
+        <div style="width:240px;height:8px;border-radius:4px;background:rgba(120,170,255,.15);position:relative"><div style="position:absolute;left:0;top:0;bottom:0;width:25%;border-radius:4px;background:var(--cy);box-shadow:0 0 12px var(--cy);transform-origin:left center" data-a="growx 84 16 outCubic"></div></div>
+        <div class="mono cy" style="font-size:22px;width:70px"><span data-a="out 84 4 outCubic">0 / 4</span><span style="position:absolute;margin-left:-70px" data-a="fade 86 6">1 / 4</span></div></div></div>
+    <div class="prow" data-a="left 16 10 outCubic 40">
+      <div class="cbw"><div class="cb"></div><div class="cb2" data-a="pop 76 8 outBack .6"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M5 13.5l5 5 11-12" stroke="#2CF5A6" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round" data-a="draw 78 8 outCubic"/></svg></div></div>
+      <div class="ix">01</div><div class="txw"><div class="tx" data-a="out 82 10 outCubic .55">Почему новички сливают депозит</div><div class="strike" data-a="growx 82 10 outCubic"></div></div></div>
+    <div class="prow" data-a="left 28 10 outCubic 40">
+      <div class="lay"><div class="hlbg" data-a="fade 100 8; growx 100 10 outCubic"></div><div class="bar" data-a="growy 100 8 outCubic"></div></div>
+      <div class="cbw"><div class="cb"></div><div class="cb3" data-a="fade 102 6"><svg width="18" height="20" viewBox="0 0 18 20"><path d="M3 2l13 8-13 8z" fill="#3DD9FF"/></svg></div></div>
+      <div class="ixw"><div class="ix">02</div><div class="ix2" data-a="fade 100 8">02</div></div>
+      <div class="txw"><div class="tx">Правило 1% на сделку</div><div class="tx2" data-a="fade 100 8">Правило 1% на сделку</div></div>
+      <div class="st" data-a="left 108 8 outCubic 20"><span class="dot"></span>Сейчас</div></div>
+    <div class="prow" data-a="left 40 10 outCubic 40"><div class="cb"></div><div class="ix">03</div><div class="tx">Где ставить стоп-лосс</div></div>
+    <div class="prow" style="border-bottom:0" data-a="left 52 10 outCubic 40"><div class="cb"></div><div class="ix">04</div><div class="tx">Риск и прибыль: 1 к 2</div></div>
+  </div>
+ </div>
+</section>
+
+<!-- 7. СТАТЬЯ (180 к) -->
+<section class="scene" id="statya"><div class="bg"></div><div class="grain"></div>
+  <div class="cam" style="transform-origin:900px 720px" data-a="zoom 22 40 inOutCubic 1 1.08; zoom 62 118 lin 1.08 1.11">
+  <div class="win" data-a="up 0 12 outCubic 60">
+    <div class="top"><i></i><i></i><i></i><div class="url"><svg width="16" height="20" viewBox="0 0 16 20"><rect x="1" y="8" width="14" height="11" rx="3" fill="#6E7B92"/><path d="M4 8V5a4 4 0 0 1 8 0v3" stroke="#6E7B92" stroke-width="2.4" fill="none"/></svg>finobzor.example/stati/risk-dlya-novichkov</div></div>
+    <div class="art">
+      <div class="kk">ОБУЧЕНИЕ · ТРЕЙДИНГ</div>
+      <h1 class="dim">Почему новички теряют депозит в&nbsp;первые же месяцы</h1>
+      <div class="meta">Редакция · 12 декабря 2026 · 6 минут чтения</div>
+      <p class="dim">Новички часто ищут «ту самую» монету и идеальную точку входа. Опытные трейдеры начинают с другого вопроса — сколько они готовы потерять.</p>
+      <div class="mono cy" style="font-size:24px;margin:0 0 10px" data-a="left 50 10 outCubic 20">▸ Ключевая мысль</div>
+      <p><span class="mk" data-a="mark 56 34 inOutSine">Главная причина слива — не выбор монеты, а слишком большой риск в&nbsp;одной сделке.</span> <span class="dim">Одна неудачная позиция на весь счёт перечёркивает месяцы аккуратной работы.</span></p>
+    </div>
+  </div></div>
+</section>
+
+<script src="engine.js"></script>
+<script>
+/* Монтаж пробы: сцена → длительность (кадры, 30 к/с). Склейки прямые. */
+window.DEMO = [['zastavka', 72], ['nadpis', 120], ['cifry', 220], ['grafik', 252], ['termin', 150], ['plan', 165], ['statya', 180]];
+/* Звуки: [кадр сцены, вид (pipeline/mk/sfx.py), дБ, панорама]. Кадр = кадр появления элемента (+1). */
+const ticks = (st, du, n, db, pan) => Array.from({ length: n }, (_, j) => [st + du * (1 - Math.pow(1 - j / n, 1.7)), 'tick', db, pan]);
+window.SFX = {
+  zastavka: [[0, 'whoosh', -3, 0], [8, 'thud', -7, 0]],
+  nadpis: [[7, 'pik', -4, .6], [16, 'whoosh', -9, 0]],
+  cifry: [[13, 'bloop', 0, -.4], [23, 'pik', -7, -.3], ...ticks(23, 16, 8, -12, -.3), [39, 'pik', -7, -.3], [57, 'tick', -2, -.3], [69, 'pik', -8, -.3],
+          [81, 'bloop', 0, .4], [93, 'pik', -8, .2], [105, 'pik', -8, .3], ...ticks(119, 24, 12, -7, .3), [144, 'pik', -1, .3],
+          [159, 'thud', -9, .2], [173, 'pik', -2, .45], [177, 'pik', -8, .45]],
+  grafik: [[79, 'pik', -3, 0], [85, 'pik', -6, .7], [101, 'thud', -11, .7], [103, 'pik', -6, .7], [117, 'pik', -6, .7],
+           [137, 'bloop', 0, .3], [143, 'bloop', 0, .1], [151, 'bloop', -2, -.6], [205, 'pik', -2, .5], [209, 'bloop', 0, .4]],
+  termin: [[16, 'bloop', 0, 0]],
+  plan: [[3, 'bloop', 0, 0], [17, 'click', 3, -.2], [29, 'click', 3, -.2], [41, 'click', 3, -.2], [53, 'click', 3, -.2],
+         [77, 'pik', -4, -.3], [101, 'bloop', 0, -.2], [109, 'tick', -6, .4]],
+  statya: [[1, 'whoosh', -7, 0], [51, 'pik', -7, -.3], [57, 'whoosh', -10, 0]],
+};
+document.querySelectorAll('#statya .dim').forEach(e => e.dataset.a = 'out 42 14 outCubic .3');
+window.BUILD = {
+  grafik(root) {
+    const svg = root.querySelector('#gsvg');
+    const x0 = 110, x1 = 1580, yT = 210, yB = 980, pMin = 92.5, pMax = 113;
+    const X = x => x0 + (x1 - x0) * x, Y = p => yB - (p - pMin) / (pMax - pMin) * (yB - yT);
+    const s = G.series(); const d = G.pathD(s.pts, X, Y);
+    const ex = X(s.entryX), zx1 = X(.99);
+    let grid = '';
+    for (let p = 95; p <= 112.5; p += 2.5) grid += `<line x1="${x0}" x2="${x1}" y1="${Y(p)}" y2="${Y(p)}" stroke="rgba(120,170,255,.08)" stroke-width="1.5"/>
+      <text x="${x1+24}" y="${Y(p)+9}" style="font:500 24px Rob" fill="#55627A">${p.toFixed(1).replace('.', ',')}</text>`;
+    for (let i = 1; i < 10; i++) grid += `<line y1="${yT-20}" y2="${yB}" x1="${x0+(x1-x0)*i/10}" x2="${x0+(x1-x0)*i/10}" stroke="rgba(120,170,255,.05)" stroke-width="1.5"/>`;
+    const tag = (y, txt, col, st) => `<g data-a="left ${st} 10 outCubic 30"><rect x="${x1+10}" y="${y-28}" width="226" height="56" rx="8" fill="${col}" style="filter:drop-shadow(0 0 12px ${col})"/>
+      <text x="${x1+123}" y="${y+11}" text-anchor="middle" style="font:700 30px RobC;letter-spacing:.06em" fill="#05080F">${txt}</text></g>`;
+    svg.innerHTML = `
+      <defs><linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3DD9FF" stop-opacity=".28"/><stop offset="1" stop-color="#3DD9FF" stop-opacity="0"/></linearGradient>
+        <clipPath id="ac"><rect id="acr" x="0" y="0" width="0" height="1080"/></clipPath>
+        <filter id="gl" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="9"/></filter></defs>
+      <g data-a="fade 2 16">${grid}</g>
+      <rect x="${ex}" y="${Y(110)}" width="${zx1-ex}" height="${Y(100)-Y(110)}" fill="#2CF5A6" fill-opacity=".10" stroke="#2CF5A6" stroke-opacity=".35" data-a="fade 130 14"/>
+      <rect x="${ex}" y="${Y(100)}" width="${zx1-ex}" height="${Y(95)-Y(100)}" fill="#FF4D6D" fill-opacity=".10" stroke="#FF4D6D" stroke-opacity=".35" data-a="fade 126 14"/>
+      <text x="${ex+34}" y="${Y(107.5)+24}" style="font:800 72px RobC;filter:drop-shadow(0 0 14px rgba(44,245,166,.6))" fill="#2CF5A6" data-a="up 142 10 outCubic 20">+2R</text>
+      <text x="${zx1-30}" y="${Y(97.5)+22}" text-anchor="end" style="font:800 60px RobC;filter:drop-shadow(0 0 14px rgba(255,77,109,.6))" fill="#FF4D6D" data-a="up 136 10 outCubic 20">−1R</text>
+      <line x1="${ex}" x2="${x1}" y1="${Y(100)}" y2="${Y(100)}" stroke="#E8EEF8" stroke-width="2.5" stroke-dasharray="10 9" data-a="fade 80 10; wipe 80 12 outCubic"/>
+      <line x1="${ex}" x2="${x1}" y1="${Y(95)}" y2="${Y(95)}" stroke="#FF4D6D" stroke-width="3" style="filter:drop-shadow(0 0 8px #FF4D6D)" data-a="fade 98 6; wipe 98 12 outCubic"/>
+      <line x1="${ex}" x2="${x1}" y1="${Y(110)}" y2="${Y(110)}" stroke="#2CF5A6" stroke-width="3" style="filter:drop-shadow(0 0 8px #2CF5A6)" data-a="fade 112 6; wipe 112 12 outCubic"/>
+      ${tag(Y(100), 'ВХОД 100', '#E8EEF8', 84)}${tag(Y(95), 'СТОП 95', '#FF4D6D', 102)}${tag(Y(110), 'ЦЕЛЬ 110', '#2CF5A6', 116)}
+      <path d="${d} L${X(s.endX)},${yB} L${X(0)},${yB} Z" fill="url(#ar)" clip-path="url(#ac)"/>
+      <path id="plg" d="${d}" fill="none" stroke="#3DD9FF" stroke-width="10" stroke-opacity=".55" filter="url(#gl)"/>
+      <path id="pl" d="${d}" fill="none" stroke="#9FEBFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" data-dot="tip"/>
+      <g id="tip"><circle r="20" fill="#3DD9FF" opacity=".25"/><circle r="9" fill="#fff" style="filter:drop-shadow(0 0 8px #3DD9FF)"/></g>
+      <g transform="translate(${ex},${Y(100)})"><g data-a="pop 78 10 outBack .3"><circle r="28" fill="none" stroke="#3DD9FF" stroke-width="2" opacity=".6"/><circle r="11" fill="#3DD9FF" style="filter:drop-shadow(0 0 10px #3DD9FF)"/></g></g>
+      <g transform="translate(${X(s.endX)},${Y(110)})"><g data-a="pop 204 10 outBack .3"><circle r="44" fill="none" stroke="#2CF5A6" stroke-width="2" opacity=".5"/><circle r="26" fill="none" stroke="#2CF5A6" stroke-width="2" opacity=".8"/><circle r="11" fill="#2CF5A6" style="filter:drop-shadow(0 0 10px #2CF5A6)"/></g></g>
+      <g transform="translate(${X(s.endX)},${Y(110)})"><circle r="30" fill="none" stroke="#2CF5A6" stroke-width="3" data-a="fade 206 1; zoom 206 26 outCubic .6 3; out 206 26 outQuad"/></g>
+      <g data-a="up 208 12 outCubic 20"><rect x="${X(s.endX)-330}" y="${Y(110)-118}" width="360" height="70" rx="10" fill="rgba(8,14,26,.9)" stroke="#2CF5A6" stroke-opacity=".7"/>
+        <text x="${X(s.endX)-150}" y="${Y(110)-71}" text-anchor="middle" style="font:700 36px RobC;letter-spacing:.06em" fill="#2CF5A6">ЦЕЛЬ ВЗЯТА · +2R</text></g>`;
+    const pl = svg.querySelector('#pl'), fe = G.fracAt(pl, ex).toFixed(4);
+    const a = `draw 14 62 inOutSine 0 ${fe}; draw 156 48 inOutSine ${fe} 1`;
+    pl.dataset.a = a; svg.querySelector('#plg').dataset.a = a;
+  },
+  zastavka(root) {
+    const svg = root.querySelector('#zsvg'); const s = G.series();
+    const d = G.pathD(s.pts, x => -40 + 2000 * x, p => 1090 - (p - 95) * 26);
+    svg.innerHTML = `<defs><filter id="zg"><feGaussianBlur stdDeviation="10"/></filter></defs>
+      <path d="${d}" fill="none" stroke="#3DD9FF" stroke-width="12" opacity=".14" filter="url(#zg)" data-a="draw 0 36 inOutSine"/>
+      <path d="${d}" fill="none" stroke="#3DD9FF" stroke-width="2.5" opacity=".28" data-a="draw 0 36 inOutSine"/>`;
+  },
+  nadpis(root) { G.host(root.querySelector('.hostbox'), '#ffb37a', '#4f8dff'); },
+  termin(root) { G.host(root.querySelector('.hostbox'), '#ffb37a', '#4f8dff'); },
+};
+window.POST = {
+  grafik(root) { const t = root.querySelector('#tip'); const m = /translate\(([\d.]+)/.exec(t.getAttribute('transform') || '');
+    const pl = root.querySelector('#pl'); const done = parseFloat(pl.style.strokeDashoffset) < 3;
+    root.querySelector('#acr').setAttribute('width', done ? 1920 : (m ? m[1] : 0)); }
+};
+G.run();
+</script></body></html>

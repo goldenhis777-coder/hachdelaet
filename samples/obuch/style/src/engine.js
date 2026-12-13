@@ -4,10 +4,14 @@
 (function () {
   const Q = new URLSearchParams(location.search);
   const S = Q.get('s') || 'cifry';
-  const F = parseFloat(Q.get('f') || '999');
+  let F = parseFloat(Q.get('f') || '999');
+  const OPK = new Set(['fade', 'out', 'pop', 'up', 'down', 'left', 'right', 'blurin', 'blurout', 'outdown', 'outup']);
+  const BLK = new Set(['pop', 'up', 'left', 'right', 'blurin', 'blurout']);
   const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const E = {
     lin: u => u,
+    inCubic: u => u * u * u,
+    inQuad: u => u * u,
     outCubic: u => 1 - Math.pow(1 - u, 3),
     outQuart: u => 1 - Math.pow(1 - u, 4),
     outQuint: u => 1 - Math.pow(1 - u, 5),
@@ -25,6 +29,7 @@
   };
 
   function apply(el) {
+    if (el.dataset.f0 === undefined) el.dataset.f0 = el.style.filter || '';
     const specs = el.dataset.a.split(';').map(s => s.trim()).filter(Boolean).map(s => {
       const [k, st, du, ea, ...rest] = s.split(/\s+/);
       return { k, st: +st, du: +du, ea, rest };
@@ -32,7 +37,7 @@
     let op = 1, tx = 0, ty = 0, sc = 1, scx = 1, scy = 1, blur = 0, rot = 0, clip = null, hasT = false;
     const byK = {};
     specs.forEach(sp => { (byK[sp.k] = byK[sp.k] || []).push(sp); });
-    for (const k in byK) {
+    for (const k of Object.keys(byK).sort((a, b) => (a === 'unwipe') - (b === 'unwipe'))) {
       const list = byK[k];
       let sp = list[0];
       for (const x of list) if (F >= x.st) sp = x;
@@ -49,6 +54,12 @@
         case 'right': op *= cl(e * 1.5); tx += (amt ?? 60) * (1 - e); blur += 4 * (1 - e); hasT = true; break;
         case 'rot': rot += (amt ?? -4) * (1 - e); hasT = true; break;
         case 'blurin': op *= cl(e * 2); blur += (amt ?? 16) * (1 - e); break;
+        // выходы и камера (видео-пробы): blurout — размытие+прозрачность, outdown/outup — уход вниз/вверх, unwipe — стирание справа налево
+        case 'blurout': op *= 1 - e; blur += (amt ?? 12) * e; break;
+        case 'outdown': op *= 1 - e; ty += (amt ?? 12) * e; hasT = true; break;
+        case 'outup': op *= 1 - e; ty -= (amt ?? 12) * e; hasT = true; break;
+        case 'drift': tx += (amt ?? 0) * e; ty += (r[1] ?? 0) * e; hasT = true; break;
+        case 'unwipe': if (F >= sp.st) clip = `inset(-20% ${e * 112 - 8}% -20% -4%)`; break;
         case 'growx': scx *= e; hasT = true; break;
         case 'growy': scy *= e; hasT = true; break;
         case 'wipe': clip = `inset(-20% ${(1 - e) * 108 - 8}% -20% -4%)`; break;
@@ -79,10 +90,12 @@
         case 'svgfade': el.setAttribute('opacity', e); break;
       }
     }
-    if (op !== 1 || el.dataset.a.includes('fade') || el.dataset.a.includes('out')) el.style.opacity = op;
+    if (op !== 1 || specs.some(sp => OPK.has(sp.k))) el.style.opacity = op;
     const base = el.dataset.t || '';
     if (hasT) el.style.transform = `${base} translate(${tx}px,${ty}px) scale(${sc * scx},${sc * scy}) rotate(${rot}deg)`;
-    if (blur > 0.05) el.style.filter = `blur(${blur}px)`; else if (hasT) el.style.filter = 'none';
+    const f0 = el.dataset.f0;
+    if (blur > 0.05) el.style.filter = `blur(${blur.toFixed(2)}px) ${f0}`;
+    else if (hasT || specs.some(sp => BLK.has(sp.k))) el.style.filter = f0;
     if (clip) { el.style.clipPath = clip; el.style.webkitClipPath = clip; }
   }
 
@@ -154,6 +167,9 @@
         if (window.BUILD && BUILD[S]) BUILD[S](root);
         root.querySelectorAll('[data-a]').forEach(apply);
         if (window.POST && POST[S]) POST[S](root);
+        const els = [...root.querySelectorAll('[data-a]')];
+        /** видео: перейти к кадру f без перезагрузки страницы (кадр — чистая функция f) */
+        G.seek = f => { F = f; G.F = f; els.forEach(apply); if (window.POST && POST[S]) POST[S](root); };
         requestAnimationFrame(() => { document.body.dataset.ready = '1'; });
       });
     }
