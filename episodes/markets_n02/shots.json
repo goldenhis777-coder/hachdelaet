@@ -134,10 +134,42 @@
  },
  "56": {
   "video": "n2_piketty",
-  "start": 1.5
+  "start": 0.0,
+  "end": 14.4
  },
  "70": {
   "video": "n2_cb2026",
   "start": 0.5
+ },
+ "23": {
+  "seq": [
+   {
+    "video": "n2_vyp_shapki",
+    "start": 0.5,
+    "len": 3.0
+   },
+   {
+    "video": "n2_vyp_zal",
+    "start": 0.5
+   }
+  ]
+ },
+ "45": {
+  "seq": [
+   {
+    "video": "n2_duma2",
+    "start": 0.3,
+    "len": 3.6
+   },
+   {
+    "video": "n2_duma3",
+    "start": 0.2,
+    "len": 3.4
+   },
+   {
+    "video": "n2_duma1",
+    "start": 3.6
+   }
+  ]
  }
 }
