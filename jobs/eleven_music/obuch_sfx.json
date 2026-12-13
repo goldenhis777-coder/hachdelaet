@@ -42,6 +42,55 @@
    "sec": 1.4,
    "sfx": true,
    "influence": 0.7
+  },
+  {
+   "id": "money_cash",
+   "prompt": "Short clean modern cash register cha-ching, bright and pleasant, subtle, for a money amount appearing on screen in a finance explainer video, no music, short tail",
+   "sec": 0.9,
+   "sfx": true,
+   "influence": 0.7
+  },
+  {
+   "id": "money_coins",
+   "prompt": "A few small metal coins dropping onto a wooden table, short, crisp, clean close-up foley, no reverb",
+   "sec": 0.9,
+   "sfx": true,
+   "influence": 0.7
+  },
+  {
+   "id": "money_coin_ping",
+   "prompt": "Single bright small coin ping, short and clean, pleasant UI reward sound",
+   "sec": 0.5,
+   "sfx": true,
+   "influence": 0.7
+  },
+  {
+   "id": "keyboard_typing",
+   "prompt": "Short burst of soft laptop keyboard typing, six quick keystrokes, clean close microphone, no room noise",
+   "sec": 1.0,
+   "sfx": true,
+   "influence": 0.7
+  },
+  {
+   "id": "keyboard_key",
+   "prompt": "Single soft keyboard key press, clean and short",
+   "sec": 0.5,
+   "sfx": true,
+   "influence": 0.7
+  },
+  {
+   "id": "marker_swipe",
+   "prompt": "Highlighter marker swipe across paper, one quick smooth stroke left to right, close and crisp",
+   "sec": 0.7,
+   "sfx": true,
+   "influence": 0.7
+  },
+  {
+   "id": "marker_circle",
+   "prompt": "Felt-tip marker quickly drawing a circle around a word on paper, short scribble, close foley",
+   "sec": 0.9,
+   "sfx": true,
+   "influence": 0.7
   }
  ]
 }
