@@ -1,0 +1,3 @@
+{"out": "samples/broll/obuch_test", "per_query": 3, "max_per_item": 6, "sources": ["pixabay"],
+ "items": [{"id": "t01", "phrase": "новичок смотрит на график и не понимает, сколько можно потерять",
+            "queries": ["man looking at stock chart on laptop confused", "trader worried looking at trading screen"]}]}
