@@ -1,10 +1,18 @@
 name: broll
 # Подбор b-roll со стоков (Pexels, Pixabay, Mixkit) под фразы сценария: jobs/broll/*.json → samples/broll/<name>/
 # (листы кандидатов sheet_<id>.jpg + candidates.json; выбранные клипы — в ветку media/broll-<run>). См. pipeline/broll.py.
+# push — обрабатываются ТОЛЬКО задания jobs/broll/*.json, изменённые в этом push (раньше — все задания всех каналов,
+# и каждый запуск заново качал и перекодировал ~90 уже выбранных клипов чужих каналов: 25–38 мин вместо минут).
+# Вручную (workflow_dispatch) — все задания или указанные в поле jobs.
 on:
   push:
     paths: ["jobs/broll/**"]
   workflow_dispatch:
+    inputs:
+      jobs:
+        description: "Задания через пробел (например jobs/broll/obuch_test.json); пусто — все jobs/broll/*.json"
+        required: false
+        default: ""
 permissions: { contents: write }
 concurrency: { group: broll, cancel-in-progress: false }
 jobs:
@@ -12,8 +20,41 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
+      # репозиторий ~1,7 ГБ; для стока нужны только скрипт, задания и samples/broll — частичный checkout (blob по запросу)
       - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            pipeline
+            jobs/broll
+            samples/broll
+            data/ext
+      - name: Which jobs
+        id: which
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          INPUT_JOBS: ${{ github.event.inputs.jobs }}
+        run: |
+          shopt -s nullglob
+          all=$(ls jobs/broll/*.json)
+          if [ "${{ github.event_name }}" = "push" ]; then
+            # файлы этого push (before..sha) через API: без догрузки истории в частичный клон
+            if cmp=$(gh api "repos/${{ github.repository }}/compare/$BEFORE...${{ github.sha }}" \
+                       --jq '(.files | length | tostring), (.files[] | select(.status != "removed") | .filename)' 2>/dev/null) \
+               && [ "$(echo "$cmp" | head -1)" -lt 300 ]; then
+              files=$(echo "$cmp" | tail -n +2 | grep -E '^jobs/broll/[^/]+\.json$' || true)
+            else
+              files="$all"   # не удалось сравнить (новая ветка, force-push, >300 файлов) — как раньше: все задания
+            fi
+          else
+            files="${INPUT_JOBS:-$all}"
+          fi
+          files=$(echo $files)
+          echo "::notice::задания: ${files:-нет}"
+          echo "files=$files" >> "$GITHUB_OUTPUT"
       - name: Tools
+        if: steps.which.outputs.files != ''
         run: |
           which ffmpeg || (sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y ffmpeg >/dev/null)
           python3 -m pip install -q pillow
@@ -23,19 +64,24 @@ jobs:
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
       - name: Search / pick
+        if: steps.which.outputs.files != ''
+        # своё ограничение шага (меньше таймаута задания), чтобы при зависании стока готовые листы всё равно закоммитились
+        timeout-minutes: 32
         env:
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
-        run: python3 pipeline/broll.py jobs/broll/*.json
+          FILES: ${{ steps.which.outputs.files }}
+        run: python3 -u pipeline/broll.py $FILES
       - name: Commit sheets
-        if: always()
+        if: always() && steps.which.outputs.files != ''
         run: |
           git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
           git add samples/broll data/ext/mixkit_licenses.json 2>/dev/null; git commit -q -m "broll: кандидаты" || echo nothing
           for i in 1 2 3 4 5 6; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((i*5 + RANDOM % 7)); done
       - name: Push clips to a branch (mp4 в .gitignore)
-        if: always()
+        if: always() && steps.which.outputs.files != ''
         run: |
-          shopt -s globstar nullglob; f=(samples/broll/**/clips/*.mp4); [ ${#f[@]} -gt 0 ] || exit 0
-          b=media/broll-${{ github.run_id }}; git checkout -q --orphan "$b"; git rm -rq --cached . >/dev/null; git add -f "${f[@]}"; git commit -q -m "broll clips"
+          shopt -s globstar nullglob; f=(); for x in samples/broll/**/clips/*.mp4; do [[ $x == *.tmp.mp4 ]] || f+=("$x"); done  # .tmp.mp4 — недокодированный при обрыве
+          [ ${#f[@]} -gt 0 ] || exit 0
+          b=media/broll-${{ github.run_id }}; git checkout -q --orphan "$b"; git read-tree --empty; git add -f "${f[@]}"; git commit -q -m "broll clips"
           git push -q origin "$b"; echo "::notice::clips → $b (${#f[@]} шт.)"

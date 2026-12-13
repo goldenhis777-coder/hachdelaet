@@ -5,6 +5,7 @@
     python3 samples/obuch/style/src/render_demo.py B --audio-only        # только звук; если mp4 уже есть — подменить в нём дорожку
     python3 samples/obuch/style/src/render_demo.py A --audio-only --logo felt_piano   # другой звуковой логотип заставки, картинка та же
     python3 samples/obuch/style/src/render_demo.py A --logo-previews     # заставка+надпись (6,4 с) с каждым logo_*.mp3 → video/logo_previews/
+    python3 samples/obuch/style/src/render_demo.py A --jobs 1            # кадры одним браузером (по умолчанию — ядра + 1)
 
 Монтаж и звуки задаёт сам html: window.DEMO = [[сцена, кадров], ...] (прямые склейки),
 window.SFX = {сцена: [[кадр, вид, дБ, панорама, высота?], ...]} — виды из pipeline/mk/sfx.py (CC0-семплы assets/fx/sfx), плюс
@@ -13,6 +14,8 @@ window.SFX = {сцена: [[кадр, вид, дБ, панорама, высот
   'file:<имя>:<от>:<до>' — кусок samples/music/sfx_obuch/<имя>.mp3 (сек) с мягким затуханием, дБ — его пик в dBFS.
 window.SFX_GAIN (если есть) — общий уровень семплов sfx.py вместо SFX_GAIN_DB.
 Кадр — чистая функция номера: страница сцены грузится один раз, дальше G.seek(f) + скриншот JPEG.
+Кадры снимают --jobs браузеров параллельно, каждый — свои сцены целиком (сцена всегда с кадра 0 в свежей странице, как при
+одном браузере); кадры те же байт в байт, видео кодируется из них одним ffmpeg, как раньше (проверено 13.12.2026).
 """
 import json, os, shutil, subprocess, sys, time
 from playwright.sync_api import sync_playwright
@@ -28,6 +31,36 @@ SFX_GAIN_DB = -2.0      # общий уровень эффектов (без г�
 SFXO = os.path.join(ROOT, "samples", "music", "sfx_obuch")
 LOGO_LUFS, LOGO_PEAK = -28.0, -15.0     # звуковой логотип: громкость (LUFS, на коротком файле) и потолок пика (dBFS)
 PREVIEW_SCENES = 2                      # --logo-previews: сколько первых сцен (заставка + ведущий с надписью)
+
+
+def new_page(br):
+    return br.new_page(viewport={"width": 1920, "height": 1080}, device_scale_factor=1)
+
+
+def shoot(src, tasks, fdir, br=None, log=None):
+    """Снять кадры tasks = [(№ куска монтажа, сцена, кадр в сцене, имя файла), ...]. Каждый кусок — со свежей загрузки
+    страницы, как раньше (даже если та же сцена стоит в монтаже дважды подряд). Возвращает ошибки JS по сценам."""
+    own = br is None
+    if own:
+        pw = sync_playwright().start(); br = pw.chromium.launch(executable_path="/usr/bin/google-chrome", args=ARGS)
+    page = new_page(br); errs, out, cur = [], [], None
+    page.on("pageerror", lambda e: errs.append(str(e)))
+    page.on("console", lambda m: m.type == "error" and errs.append(m.text))
+    for idx, scene, f, name in tasks:
+        if idx != cur:
+            if errs: out.append((scene, list(errs))); errs.clear()
+            load_scene(page, src, scene); cur = idx
+        page.evaluate(f"G.seek({f})")
+        page.screenshot(path=os.path.join(fdir, name), type="jpeg", quality=92)
+        if log: log(scene)
+    if errs: out.append((tasks[-1][1], list(errs)))
+    page.close()
+    if own: br.close(); pw.stop()
+    return out
+
+
+def _shoot_part(args):
+    return shoot(*args)
 
 
 def load_scene(page, src, scene):
@@ -140,14 +173,14 @@ def main():
     logo_cli = None
     if "--logo" in a:
         i = a.index("--logo"); logo_cli = a[i + 1]; del a[i:i + 2]
+    jobs = max(1, min(8, (os.cpu_count() or 1) + 1))   # на 2 ядрах 3 браузера быстрее 2 (замер 13.12.2026)
+    if "--jobs" in a:
+        i = a.index("--jobs"); jobs = max(1, int(a[i + 1])); del a[i:i + 2]
     vs = [x for x in a if not x.startswith("--")] or ["B", "C"]
     os.makedirs(OUT, exist_ok=True)
     with sync_playwright() as pw:
         br = pw.chromium.launch(executable_path="/usr/bin/google-chrome", args=ARGS)
-        page = br.new_page(viewport={"width": 1920, "height": 1080}, device_scale_factor=1)
-        errs = []
-        page.on("pageerror", lambda e: errs.append(str(e)))
-        page.on("console", lambda m: m.type == "error" and errs.append(m.text))
+        page = new_page(br)
         for v in vs:
             src = os.path.join(HERE, f"demo_{v}.html")
             demo, sfx, gain, logo = timeline(page, src)
@@ -174,19 +207,34 @@ def main():
                 fdir = os.path.join(OUT, f"check_{v}"); os.makedirs(fdir, exist_ok=True)
             else:
                 fdir = f"/tmp/obuch_demo_{v}"; shutil.rmtree(fdir, ignore_errors=True); os.makedirs(fdir)
-            t0, off, done = time.time(), 0, 0
-            for scene, n in demo:
+            t0, off, plan = time.time(), 0, []
+            for idx, (scene, n) in enumerate(demo):
                 want = range(n) if stills is None else [g - off for g in stills if off <= g < off + n]
-                if want:
-                    load_scene(page, src, scene)
-                    for f in want:
-                        page.evaluate(f"G.seek({f})")
-                        name = f"{off + f:05d}.jpg" if stills is None else f"{off + f:05d}_{scene}_{f}.jpg"
-                        page.screenshot(path=os.path.join(fdir, name), type="jpeg", quality=92)
-                        done += 1
-                    if errs: print(v, scene, "JS:", errs, file=sys.stderr); errs.clear()
-                print(f"{v} {scene}: {n} к, начало {off / FPS:.2f} с, готово {done}/{total} ({time.time() - t0:.0f} с)", flush=True)
+                plan.append([(idx, scene, f, f"{off + f:05d}.jpg" if stills is None else f"{off + f:05d}_{scene}_{f}.jpg") for f in want])
                 off += n
+            plan = [p for p in plan if p]
+            nfr = sum(len(p) for p in plan)
+            # сцены целиком: каждая сцена — со своего кадра 0 в свежей странице, как при одном браузере, иначе Chrome
+            # растеризует текст под зумом камеры чуть иначе (проверено: деление сцены на куски даёт отличия в 1–2 уровня);
+            # на пару кадров лишние браузеры не запускаем
+            w = min(jobs, len(plan), max(1, nfr // 20))
+            if w == 1:
+                cnt = [0]
+                def log(scene):
+                    cnt[0] += 1
+                    if cnt[0] % 150 == 0: print(f"{v}: {cnt[0]}/{nfr} к ({time.time() - t0:.0f} с)", flush=True)
+                errors = shoot(src, [t for p in plan for t in p], fdir, br, log)
+            else:
+                import multiprocessing as mp
+                # сцены раскладываются по браузерам «самая длинная — в наименее загруженный» (порядок кадров внутри сцены прежний)
+                load, parts = [0] * w, [[] for _ in range(w)]
+                for p in sorted(plan, key=len, reverse=True):
+                    k = load.index(min(load)); parts[k] += p; load[k] += len(p)
+                print(f"{v}: {nfr} кадров, {w} браузера параллельно", flush=True)
+                with mp.get_context("spawn").Pool(w) as pool:
+                    errors = [e for r in pool.map(_shoot_part, [(src, part, fdir) for part in parts]) for e in r]
+            for scene, e in errors: print(v, scene, "JS:", e, file=sys.stderr)
+            print(f"{v}: кадры {nfr}/{total} за {time.time() - t0:.0f} с", flush=True)
             if stills is not None: continue
             subprocess.run(["ffmpeg", "-y", "-v", "error", "-framerate", str(FPS), "-i", os.path.join(fdir, "%05d.jpg"), "-i", wav,
                             "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-r", str(FPS),

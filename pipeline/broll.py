@@ -24,9 +24,11 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -97,22 +99,40 @@ _STOP = {"a", "an", "the", "of", "on", "in", "into", "with", "and", "dark", "moo
          "closeup", "shot", "slow", "motion", "view", "his", "her", "at", "to", "from", "for", "by"}
 
 
+# Лимит на ожидания Mixkit из-за 429/ошибок (с, на весь запуск). Обычные запросы (пауза 1,5 с) в лимит не входят.
+# Когда лимит исчерпан, Mixkit больше не опрашивается, а фразы, где он нужен, ОТКЛАДЫВАЮТСЯ (лист не пишется) —
+# следующий запуск доищет их целиком; так шаг успевает закоммитить готовые листы, а неполных листов не бывает.
+MIXKIT_WAIT_BUDGET = float(os.environ.get("MIXKIT_WAIT_BUDGET", 420))
+MIXKIT_TIMEOUT = float(os.environ.get("MIXKIT_TIMEOUT", 20))  # с на один запрос страницы Mixkit
+_mixkit_waited = 0.0
+
+
+class MixkitThrottled(Exception):
+    pass
+
+
 def get_slow(url, tries=4):
     """Mixkit режет частые запросы (429) — пауза между запросами, при 429 ждём Retry-After или 45–90 с."""
-    import time
+    global _mixkit_waited
+    if _mixkit_waited >= MIXKIT_WAIT_BUDGET:
+        raise MixkitThrottled(url)
     time.sleep(1.5)
     for k in range(tries):
         try:
-            return get(url).decode("utf-8", "ignore")
+            return get(url, timeout=MIXKIT_TIMEOUT).decode("utf-8", "ignore")
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 return None
-            wait = int(e.headers.get("Retry-After") or 0) or 45 * (k + 1)
-            print(f"::warning::mixkit {e.code} {url} — жду {wait} с")
-            time.sleep(min(wait, 120))
+            wait = min(int(e.headers.get("Retry-After") or 0) or 45 * (k + 1), 120)
         except Exception as e:
+            wait = 5
             print(f"::warning::mixkit {type(e).__name__} {url}")
-            time.sleep(5)
+        if _mixkit_waited + wait > MIXKIT_WAIT_BUDGET:
+            _mixkit_waited = MIXKIT_WAIT_BUDGET
+            raise MixkitThrottled(url)
+        print(f"::warning::mixkit {url} — жду {wait} с")
+        _mixkit_waited += wait
+        time.sleep(wait)
     return None
 
 
@@ -202,6 +222,27 @@ def sheet(item, cands, out_path):
     img.save(out_path, quality=84)
 
 
+PREVIEW_WORKERS = int(os.environ.get("BROLL_WORKERS", 6))
+
+
+def preview(c, td):
+    p = f"{td}/{c['src']}_{c['vid']}.mp4"
+    try:
+        for u in [c["preview"]] + c.get("hd_alt", []):
+            try:
+                open(p, "wb").write(get(u, timeout=60))
+                break
+            except Exception:
+                continue
+        dur, ims = probe_frames(p)
+        c["dur"] = c.get("dur") or round(dur, 1)
+        c["_frames"] = ims
+        c["bright"] = sum(sum(im.convert("L").getdata()) / (im.width * im.height) for im in ims) / max(1, len(ims))
+    except Exception as e:
+        print(f"::warning::превью {c['src']}:{c['vid']}: {type(e).__name__}")
+        c["_frames"] = []
+
+
 def search(job, out):
     per_q = job.get("per_query", 3)
     max_i = job.get("max_per_item", 9)
@@ -211,13 +252,17 @@ def search(job, out):
         sp = f"{out}/sheet_{item['id']}.jpg"
         if os.path.exists(sp) and not job.get("force"):
             continue
-        cands, seen = [], set()
+        t0 = time.time()
+        cands, seen, deferred = [], set(), False
         for q in item["queries"]:
             for s in srcs:
                 if s == "mixkit" and item.get("mixkit") and q != item["queries"][0]:
                     continue  # свои теги Mixkit задаются один раз на фразу
                 try:
                     res = mixkit(q, per_q * 2, item.get("mixkit")) if s == "mixkit" else SOURCES[s](q, per_q)
+                except MixkitThrottled:
+                    deferred = True
+                    res = []
                 except Exception as e:
                     print(f"::warning::{s} «{q}»: {type(e).__name__} {e}")
                     res = []
@@ -228,24 +273,16 @@ def search(job, out):
                     seen.add(k)
                     c["q"] = q
                     cands.append(c)
+        if deferred:
+            print(f"::warning::{item['id']}: Mixkit не отвечает (лимит ожиданий {MIXKIT_WAIT_BUDGET:.0f} с исчерпан) — "
+                  f"фраза отложена до следующего запуска, лист не пишется")
+            continue
         cands = cands[:max_i]
+        t1 = time.time()
         with tempfile.TemporaryDirectory() as td:
-            for c in cands:
-                p = f"{td}/{c['src']}_{c['vid']}.mp4"
-                try:
-                    for u in [c["preview"]] + c.get("hd_alt", []):
-                        try:
-                            open(p, "wb").write(get(u, timeout=60))
-                            break
-                        except Exception:
-                            continue
-                    dur, ims = probe_frames(p)
-                    c["dur"] = c.get("dur") or round(dur, 1)
-                    c["_frames"] = ims
-                    c["bright"] = sum(sum(im.convert("L").getdata()) / (im.width * im.height) for im in ims) / max(1, len(ims))
-                except Exception as e:
-                    print(f"::warning::превью {c['src']}:{c['vid']}: {type(e).__name__}")
-                    c["_frames"] = []
+            # превью качаются и режутся параллельно (сеть + ffmpeg); порядок кандидатов и содержимое те же
+            with ThreadPoolExecutor(PREVIEW_WORKERS) as ex:
+                list(ex.map(lambda c: preview(c, td), cands))
             # правило владельца 06.12.2026: футажи на зелёном фоне (хромакей) не берём вообще
             for c in cands:
                 if c["_frames"] and max(green_share(im) for im in c["_frames"]) > 0.25:
@@ -254,14 +291,37 @@ def search(job, out):
             cands = [c for c in cands if c["_frames"]]
             sheet(item, cands, sp)
         allc[item["id"]] = [{k: v for k, v in c.items() if not k.startswith("_")} for c in cands]
-        print(f"::notice::{item['id']}: {len(cands)} кандидатов → {sp}")
+        print(f"::notice::{item['id']}: {len(cands)} кандидатов → {sp} "
+              f"(поиск {t1 - t0:.0f} с, превью и лист {time.time() - t1:.0f} с)")
         json.dump(allc, open(f"{out}/candidates.json", "w"), ensure_ascii=False, indent=1)
+
+
+PICK_WORKERS = int(os.environ.get("BROLL_PICK_WORKERS", 3))
+
+
+def fetch_hd(c, dst):
+    for u in [c["hd"]] + c.get("hd_alt", []):
+        try:
+            open(dst, "wb").write(get(u, timeout=180))
+            break
+        except Exception as e:
+            print("miss", u, type(e).__name__)
+    if not os.path.exists(dst):
+        return False
+    # облегчить: первые 15 с, до 1920 по ширине, без звука — иначе GitHub не примет файлы >100 МБ
+    tmp = dst + ".tmp.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", dst, "-t", "15", "-vf", "scale='min(1920,iw)':-2",
+                    "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-pix_fmt", "yuv420p", "-an", tmp])
+    if os.path.exists(tmp) and os.path.getsize(tmp) > 10000:
+        os.replace(tmp, dst)
+    return True
 
 
 def pick(job, out):
     allc = json.load(open(f"{out}/candidates.json")) if os.path.exists(f"{out}/candidates.json") else {}
     os.makedirs(f"{out}/clips", exist_ok=True)
     picked = json.load(open(f"{out}/picked.json")) if os.path.exists(f"{out}/picked.json") else {}
+    tasks = []
     for item in job["items"]:
         for key in ([item["pick"]] if isinstance(item.get("pick"), str) else item.get("pick") or []):
             src, vid = key.split(":")
@@ -272,21 +332,14 @@ def pick(job, out):
             dst = f"{out}/clips/{item['id']}__{src}_{vid}.mp4"
             if os.path.exists(dst):
                 continue
-            for u in [c["hd"]] + c.get("hd_alt", []):
-                try:
-                    open(dst, "wb").write(get(u, timeout=180))
-                    break
-                except Exception as e:
-                    print("miss", u, type(e).__name__)
-            if os.path.exists(dst):
-                # облегчить: первые 15 с, до 1920 по ширине, без звука — иначе GitHub не примет файлы >100 МБ
-                tmp = dst + ".tmp.mp4"
-                subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", dst, "-t", "15", "-vf", "scale='min(1920,iw)':-2",
-                                "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-pix_fmt", "yuv420p", "-an", tmp])
-                if os.path.exists(tmp) and os.path.getsize(tmp) > 10000:
-                    os.replace(tmp, dst)
-                picked.setdefault(item["id"], {})[key] = {**c, "file": os.path.basename(dst)}
-                print(f"::notice::{dst} ({os.path.getsize(dst) // 1024} КБ)")
+            tasks.append((item["id"], key, c, dst))
+    # скачивание HD и облегчение — параллельно (пока один клип кодируется, другие качаются); итог в прежнем порядке
+    with ThreadPoolExecutor(PICK_WORKERS) as ex:
+        done = list(ex.map(lambda t: fetch_hd(*t[2:]), tasks))
+    for (iid, key, c, dst), ok in zip(tasks, done):
+        if ok:
+            picked.setdefault(iid, {})[key] = {**c, "file": os.path.basename(dst)}
+            print(f"::notice::{dst} ({os.path.getsize(dst) // 1024} КБ)")
     json.dump(picked, open(f"{out}/picked.json", "w"), ensure_ascii=False, indent=1)
 
 
