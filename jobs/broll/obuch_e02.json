@@ -1,0 +1,11 @@
+{"out": "samples/broll/obuch_e02", "per_query": 3, "max_per_item": 9, "sources": ["pixabay", "mixkit"],
+ "items": [
+  {"id": "e02_laptop", "phrase": "закрываешь биржу — человек за столом закрывает крышку ноутбука и отодвигается",
+   "queries": ["closing laptop lid desk", "man closes laptop", "close laptop end work"], "mixkit": ["laptop", "office"]},
+  {"id": "e02_card", "phrase": "плечо похоже на лимит по кредитке — рука прикладывает карту к платёжному терминалу",
+   "queries": ["contactless card payment terminal close up", "credit card payment terminal", "tap card pay"], "mixkit": ["payment", "credit card"]},
+  {"id": "e02_water", "phrase": "минимальный ордер как вода упаковками по шесть — полка супермаркета, рука берёт упаковку воды",
+   "queries": ["water bottles pack supermarket shelf", "six pack water bottles", "supermarket shelf hand takes bottles"], "mixkit": ["supermarket", "shopping"]},
+  {"id": "e02_courier", "phrase": "доставка еды — курьер с термосумкой передаёт пакет у двери квартиры",
+   "queries": ["food delivery courier door handing bag", "delivery man door package food", "courier delivers food"], "mixkit": ["delivery", "courier"]}
+ ]}
