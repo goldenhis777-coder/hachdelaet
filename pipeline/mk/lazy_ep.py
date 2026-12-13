@@ -689,7 +689,8 @@ def _music_bed(spec, total, voice, clips=()):
       file, t0/t1 — с ролика (до ускорения); db — уровень в паузах голоса; duck — на сколько дБ ниже под голосом;
       carve — доп. провал 1–4 кГц под голосом, дБ (разборчивость, по умолчанию 3); fade_in/fade_out — с (0 — обрыв 10 мс);
       offset — с от начала трека, ИЛИ hit + hit_at: момент трека hit (удар/дроп) ставится на время ролика hit_at;
-      loop — повторять трек; gain — [[t_a, t_b, дБ(, рампа)]] — подъём/спад на участке (напр. «ложный финал»);
+      loop — повторять трек; jump — [b, a]: дойдя до b (с трека), продолжить с a (монтаж музыки на тактовый повтор, склейка 60 мс —
+      удлиняет трек без шва); gain — [[t_a, t_b, дБ(, рампа)]] — подъём/спад на участке (напр. «ложный финал»);
       clip_db — насколько глушить под клипами со своим звуком (по умолчанию 30 дБ), role — hook/mid/outro (для отчётов)."""
     from scipy import signal
     n_all = len(voice)
@@ -698,6 +699,10 @@ def _music_bed(spec, total, voice, clips=()):
     vb = signal.butter(2, [900, 4500], "bandpass", fs=SR, output="sos")
     for m in spec:
         tr = read_stereo(m["file"])
+        if m.get("jump"):                                             # музыкальная склейка: b → a, кроссфейд 60 мс
+            jb, ja = int(m["jump"][0] * SR), int(m["jump"][1] * SR); xf = int(0.06 * SR)
+            w = np.linspace(0, 1, xf, dtype=np.float32)[:, None]
+            tr = np.concatenate([tr[:jb], tr[jb:jb + xf] * (1 - w) + tr[ja:ja + xf] * w, tr[ja + xf:]])
         off = m["hit"] - (m["hit_at"] - m["t0"]) if "hit" in m else m.get("offset", 0)
         a = int(m["t0"] * SR); b = min(int(min(m["t1"], total) * SR), n_all)
         if off < 0: tr = np.r_[np.zeros((int(-off * SR), 2), np.float32), tr]; off = 0

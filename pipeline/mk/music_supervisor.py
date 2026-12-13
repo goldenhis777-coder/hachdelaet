@@ -4,10 +4,12 @@
 
     python3 pipeline/mk/music_supervisor.py analyze samples/music/<ep>/*.mp3            # отчёт по трекам
     python3 pipeline/mk/music_supervisor.py voice episodes/<ep>                           # отчёт по голосу и таймлайну
-    python3 pipeline/mk/music_supervisor.py propose episodes/<ep> samples/music/<ep> [--mid T0,T1] [--mid-drop T] [--fake-end] [--write]
+    python3 pipeline/mk/music_supervisor.py propose episodes/<ep> samples/music/<ep> [--mid T0,T1] [--mid-drop T] [--fake-end] [--hook-break T0,T1] [--write]
         # выбор треков по числам + расстановка: хук (удар → заставка канала, обрыв на клип), середина (отрезок --mid выбирает
         # супервайзер по смыслу, дроп — на смену кадра --mid-drop, --fake-end — «ложный финал» и обрыв), финал (последний аккорд →
         # последняя фраза); уровни — от громкости голоса (TARGET LU ниже). №1: --mid 249.55,306.2 --mid-drop 257.75 --fake-end
+        # №2: --mid 461.82,534.62 --mid-drop 463.70 --hook-break 33.95,36.27
+    python3 pipeline/mk/music_supervisor.py calibrate episodes/<ep>                       # подгонка db по замеру на миксе
     python3 pipeline/mk/music_supervisor.py check episodes/<ep> <out_dir>                 # микс без видео, уровни, true peak, фрагменты
 
 Правила (владелец 12.12): хук (до заставки канала) — мощная, нагнетающая; потом пауза без музыки; середина — «вайбовая»
@@ -235,7 +237,9 @@ def score_roles(A):
         imp = max([q[1] for q in a["impacts"]] + [0]); late_imp = max([q[1] for q in a["impacts"] if q[0] > a["dur"] * 0.5] + [0])
         build = sum(b[2] for b in a["builds"])
         rise = float(np.mean(st[n // 2:]) - np.mean(st[:n // 3]))          # вторая половина громче начала
-        hook = 1.0 * late_imp + 0.3 * imp + 0.8 * build + 1.0 * rise + 0.5 * (a["lufs"] + 14) - 15 * a["voice_band"]
+        fin = max([q[1] for q in a["impacts"] if q[0] > a["dur"] * 0.8] + [0])     # финальный удар в последних 20 % (под заставку)
+        # хук: финальный удар + сплошное нарастание; частые «стоп-дропы» (много коротких нарастаний) ценятся меньше
+        hook = 2.0 * fin + 2.0 * rise + 0.3 * build + 0.3 * late_imp + 0.5 * (a["lufs"] + 14) - 15 * a["voice_band"]
         steady = -a["st_std"] - 0.5 * a["lra"]
         mid = 3 * steady + 4 * a["bpm_conf"] - 25 * a["voice_band"] - 0.5 * len(a["quiet"]) - 0.3 * max(0, imp - 10)
         climax_late = a["peak_t"] / a["dur"]
@@ -269,6 +273,36 @@ def onset_at(path, t, win=0.6):
     return round(j * 0.01 - 0.025, 2)
 
 
+def last_hit(path, frac=0.7, min_jump=10.0):
+    """Отдельный финальный удар/аккорд после провала в последних 30 % трека (скачок ≥ min_jump дБ), иначе None."""
+    x = load(path); c = curve(kpow(x), 0.05, 0.01); n = len(c); top = np.max(c)
+    best = None
+    for j in range(max(40, int(n * frac)), n - 15):
+        jump = np.mean(c[j:j + 15]) - np.mean(c[j - 40:j])
+        if jump >= min_jump and np.max(c[j:j + 15]) >= top - 12: best = (j * 0.01 - 0.025, jump)
+    return round(best[0], 2) if best else None
+
+
+def find_jump(path, need, lo, hi):
+    """Музыкальная склейка для удлинения на ≈need с: ищем повтор (период цикла) по спектру и место склейки b → a=b−L внутри
+    ровной части [lo, hi], где звучание до и после совпадает лучше всего. Возвращает (b, a, L, сходство)."""
+    x = load(path); f, t, S = spectro(x, 2048, 512)
+    B = np.log1p(S[(f > 30) & (f < 8000)] * 100); B = B / (np.linalg.norm(B, axis=0, keepdims=True) + 1e-9)
+    fr = SR / 512; i0, i1 = int(lo * fr), int(hi * fr)
+    best = None
+    for L in range(int((need - 0.5) * fr), int((need + 6) * fr)):
+        if i1 - L - i0 < fr * 2: break
+        sim = float(np.mean(np.sum(B[:, i0 + L:i1] * B[:, i0:i1 - L], axis=0)))
+        if best is None or sim > best[1] + 0.002: best = (L, sim)
+    L = best[0]; w = int(1.5 * fr)
+    cand = []
+    for b in range(i0 + L + w, i1 - w, 4):
+        sim = float(np.mean(np.sum(B[:, b - w:b + w] * B[:, b - L - w:b - L + w], axis=0)))
+        cand.append((sim, b))
+    sim, b = max(cand)
+    return round(b / fr, 3), round((b - L) / fr, 3), round(L / fr, 3), round(sim, 3)
+
+
 def final_chord(a):
     """Последний сильный аккорд перед затуханием: последний момент, где моментальная громкость ≥ пик−3, после него — спад."""
     m = a["mom"]; top = np.max(m)
@@ -288,7 +322,7 @@ DUCK = {"hook": 8.0, "mid": 8.0, "outro": 8.0}          # в паузах муз
 STING_UP = 7.0                                          # удар хука на заставке канала (голоса нет) — громче, почти вровень с голосом
 
 
-def propose(ep, mdir, write=False, mid=None, mid_drop=None, mid_fake_end=False):
+def propose(ep, mdir, write=False, mid=None, mid_drop=None, mid_fake_end=False, breaks=()):
     files = sorted(f for f in os.listdir(mdir) if f.endswith(".mp3"))
     A = {f[:-4]: analyze_track(os.path.join(mdir, f)) for f in files}
     for a in A.values(): print_track(a)
@@ -299,23 +333,25 @@ def propose(ep, mdir, write=False, mid=None, mid_drop=None, mid_fake_end=False):
     total = sum(p["dur"] for p in out)
     sting = next(p for p in out if p["v0"] is None and p["spec"]["kind"] == "sting")
     clips = [(p["t0"], p["t0"] + p["dur"]) for p in out if p["v0"] is None and p["spec"]["kind"] == "clip" and p["t0"] < sting["t0"]]
+    clips += list(breaks)                                # ручной обрыв хука (--hook-break T0,T1: музыка молчит на фразе-ударе)
     spec = []
     # --- хук: главный поздний удар — на заставку канала; клип со своим звуком — музыка обрывается с картинкой и возвращается после
     h = A[best["hook"]]; hf = h["file"]
-    hit = onset_at(hf, max((q for q in h["impacts"] if q[0] > h["dur"] * 0.5), key=lambda q: q[1])[0])
+    late = [q for q in h["impacts"] if q[0] > h["dur"] * 0.8]                      # финальный удар — в последних 20 % трека
+    hit = onset_at(hf, (max(late, key=lambda q: q[0]) if late else max((q for q in h["impacts"] if q[0] > h["dur"] * 0.5), key=lambda q: q[1]))[0])
     st0 = round(sting["t0"], 2); end = round(st0 + (h["dur"] - hit), 2)
     db = level_for(h, 8, hit, vI, TARGET["hook"], DUCK["hook"])
     base = dict(file=hf, db=db, duck=DUCK["hook"], role="hook")
     if clips:
         c0, c1 = clips[0]
-        spec.append(dict(base, t0=0.0, t1=round(c0, 2), offset=0.0, fade_in=0.02, fade_out=0.0, note="обрыв с картинкой на мем",
+        spec.append(dict(base, t0=0.0, t1=round(c0, 2), offset=0.0, fade_in=0.02, fade_out=0.0, note="обрыв с картинкой",
                          db=level_for(h, 0, c0, vI, TARGET["hook"], DUCK["hook"])))
         # трек возвращается после мема: если рядом удар трека — ставим вход на него
         tt = hit - (st0 - c1)
         near = [onset_at(hf, q[0]) for q in h["impacts"] if abs(q[0] - tt) < 1.0]
         hm = c1 - (tt - near[0]) if near else -1                   # где этот удар окажется в ролике
         t0 = round(hm - 0.04, 2) if hm >= c1 - 0.15 else round(c1, 2)
-        spec.append(dict(base, t0=t0, t1=end, hit=hit, hit_at=st0, fade_in=0.02, fade_out=1.0, clip_db=0,
+        spec.append(dict(base, t0=t0, t1=end, hit=hit, hit_at=st0, fade_in=0.02 if hm >= c1 - 0.15 else 0.3, fade_out=1.0, clip_db=0,
                          gain=[[st0 - 0.2, end, STING_UP, 0.2]], note="удар трека = заставка канала"))
     else:
         spec.append(dict(base, t0=0.0, t1=end, hit=hit, hit_at=st0, fade_in=0.02, fade_out=1.0, gain=[[st0 - 0.2, end, STING_UP, 0.2]]))
@@ -332,13 +368,27 @@ def propose(ep, mdir, write=False, mid=None, mid_drop=None, mid_fake_end=False):
              duck=DUCK["mid"], fade_in=1.5, fade_out=0.0 if mid_fake_end else 2.5, role="mid", note=f"дроп трека {drop} с → {round(at, 2)}")
     if mid_fake_end:                                      # «ложный финал»: музыка поднимается на последней фразе и обрывается
         e["gain"] = [[round(m1 - 2.6, 2), round(m1, 2), 6.0, 0.4]]
+    else:                                                 # трек сам доигрывает свою концовку к концу отрезка; не хватает — склейка
+        st = m["st"]; steady = float(np.median(st[int(drop / HOP):int(m["dur"] * 0.85 / HOP)]))
+        o_st = max(i for i in range(len(st)) if st[i] >= steady - 3) * HOP          # начало концовки трека
+        done = next((i * HOP for i in range(int(o_st / HOP), len(st)) if st[i] < steady - 18), m["dur"])
+        reach = max(0.0, off) + (m1 - m0)
+        if reach > o_st:
+            need = reach - done
+            if need > 1.0:
+                b, a, L, sim = find_jump(mf, need, drop + 2, o_st - 1)
+                e["jump"] = [b, a]; reach -= L
+                print(f"середина: склейка трека {b} → {a} с (повтор {L} с, сходство {sim}); трек доигрывает концовку к {m1}")
+            e["fade_out"] = 1.0
+        e["note"] += f"; в конце отрезка трек на {reach:.1f} с (концовка трека {o_st:.1f}–{done:.1f})"
     spec.append(e)
-    # --- финал: последний аккорд трека — на начало последней фразы (за ≥4 с до конца), оркестр/кульминация — перед ней,
+    # --- финал: последний аккорд трека — на начало последней фразы (за ≥3,5 с до конца), оркестр/кульминация — перед ней,
     #     хвост аккорда звучит под прощанием до конца ролика; естественная динамика трека = нарастание к концу
     o = A[best["outro"]]; of = o["file"]
-    ch = onset_at(of, final_chord(o) - 0.2, 0.5)
+    lh = last_hit(of)                                     # отдельный финальный аккорд после провала — он и ставится на фразу
+    ch = lh if lh else onset_at(of, final_chord(o) - 0.2, 0.5)
     sent = [v2t(out, w["start"]) for k, w in enumerate(res["words"]) if k == 0 or res["words"][k - 1]["word"].rstrip("»\"").endswith((".", "!", "?"))]
-    sent = [t for t in sent if t is not None and total - t >= 4.0]
+    sent = [t for t in sent if t is not None and total - t >= 3.5]
     target = max(sent)
     t0 = round(target - 0.05 - ch, 2)
     ent = [q for q in o["impacts"] if o["dur"] * 0.3 < q[0] < ch - 3 and q[3] > o["lufs"]]
@@ -401,6 +451,31 @@ def check(ep, od, speed=1.1):
     return rows, meas
 
 
+def calibrate(ep, iters=2):
+    """Подгонка db в music.json по замеру на реальном миксе: музыка под речью на TARGET LU ниже голоса
+    (хук/середина — по всему отрезку, финал — по кульминации: от входа кульминации до конца). Ведь карв, приглушение
+    и форма трека дают погрешность 1–3 LU относительно оценки по треку."""
+    sys.path.insert(0, os.path.dirname(__file__))
+    import lazy_ep as L
+    out, beats, res = L.timeline(ep)
+    mix, sfx, total = L.voice_track(ep, out, res)
+    mj = os.path.join(ep, "music.json"); spec = json.load(open(mj, encoding="utf-8"))
+    Iv = integrated(kpow(np.stack([mix, mix], 1))); tm = talk_mask(mix)
+    for it in range(iters):
+        bed = L._music_bed(spec, total, mix, L.clip_spans(out)); mm = curve(kpow(bed), 0.4)
+        for m in spec:
+            role = m.get("role")
+            if role not in TARGET: continue
+            a, b = m["t0"] + m.get("fade_in", 0.3) + 0.5, min(m["t1"], total) - m.get("fade_out", 2) - 0.5
+            if role == "outro": a = max(a, b - 0.45 * (b - a))                   # финал — по кульминации
+            sl = slice(int(a / HOP), int(b / HOP)); n = min(len(mm), len(tm))
+            talk = tm[sl.start:min(sl.stop, n)]; mt = _pmean(mm[sl.start:min(sl.stop, n)][talk])
+            err = (Iv - mt) - TARGET[role]
+            m["db"] = round(m["db"] + err, 1)
+            print(f"{role} {m['t0']:.1f}–{m['t1']:.1f}: было {Iv - mt:.1f} LU ниже голоса → db {m['db']} (поправка {err:+.1f})")
+    json.dump(spec, open(mj, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+
 def fragments(spec, out):
     """Фрагменты 25 с готового видео: начало хука; хук — до конца удара на заставке, середина — с входа музыки, финал — последние 25 с."""
     sting = next(p for p in out if p["v0"] is None and p["spec"]["kind"] == "sting")
@@ -433,5 +508,7 @@ if __name__ == "__main__":
         ar = sys.argv; mid = drop = None
         if "--mid" in ar: mid = tuple(float(v) for v in ar[ar.index("--mid") + 1].split(","))
         if "--mid-drop" in ar: drop = float(ar[ar.index("--mid-drop") + 1])
-        propose(ar[2].rstrip("/"), ar[3], "--write" in ar, mid, drop, "--fake-end" in ar)
+        brk = [tuple(float(v) for v in ar[ar.index("--hook-break") + 1].split(","))] if "--hook-break" in ar else []
+        propose(ar[2].rstrip("/"), ar[3], "--write" in ar, mid, drop, "--fake-end" in ar, brk)
+    elif cmd == "calibrate": calibrate(sys.argv[2].rstrip("/"))
     elif cmd == "check": check(sys.argv[2].rstrip("/"), sys.argv[3])
