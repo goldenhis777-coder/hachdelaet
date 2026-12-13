@@ -2,7 +2,7 @@
 Маска кожи — MediaPipe selfie multiclass (лицо + кожа тела, без волос). Сглаживание — частотное разделение: средняя полоса
 (поры/ямки, σ≈1,5–8 px на 2,6K) ослабляется; крупная форма лица и самые мелкие детали (резкость) остаются; на сильных контурах
 (глаза, брови, губы) сглаживание гасится. Плюс лёгкое зерно, чтобы кожа не была «пластиковой».
-    python3 samples/obuch/host/skin_smooth.py <in.jpg> <out_prefix>   → <out>_{1,2,3}.jpg"""
+    python3 samples/obuch/host/skin_smooth.py <in.jpg> <out_prefix>   → <out>_{1,2,3}.png (PNG без сжатия, разрешение исходника; вне кожи пиксели не меняются)"""
 import sys, numpy as np, cv2, mediapipe as mp
 from mediapipe.tasks import python as mpt
 from mediapipe.tasks.python import vision
@@ -15,7 +15,7 @@ cm = [m.numpy_view().astype(np.float32).copy() for m in seg.segment(mp.Image(ima
 up = lambda m: cv2.resize(m, (W, H), interpolation=cv2.INTER_LINEAR)
 skin = np.clip(up(cm[2]) + up(cm[3]), 0, 1)                       # кожа тела + лицо, без волос и одежды
 skin = cv2.erode((skin > .5).astype(np.float32), np.ones((5, 5)), iterations=2)
-skin = cv2.GaussianBlur(skin, (0, 0), 6)
+skin = cv2.GaussianBlur(skin, (0, 0), 6); skin[skin < 2e-3] = 0
 
 f = img.astype(np.float32)
 lo = cv2.GaussianBlur(f, (0, 0), 8)        # форма лица, свет
@@ -35,6 +35,7 @@ pre = sys.argv[2]
 for k, (cut, fine_keep) in {1: (.45, .85), 2: (.68, .7), 3: (.85, .55)}.items():
     m = (skin * (1 - protect))[..., None]
     out = lo + band * (1 - cut * m) + fine * (1 - (1 - fine_keep) * m) + grain * m * .6
-    cv2.imwrite(f"{pre}_{k}.jpg", np.clip(out, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 95])
+    o = np.clip(np.rint(out), 0, 255).astype(np.uint8); o[(m[..., 0] <= 0)] = img[(m[..., 0] <= 0)]   # вне кожи — исходные пиксели без изменений
+    cv2.imwrite(f"{pre}_{k}.png", o)   # без сжатия, исходное разрешение
 cv2.imwrite(f"{pre}_mask.png", (np.clip(skin * (1 - protect), 0, 1) * 255).astype(np.uint8))
 import os; os._exit(0)
