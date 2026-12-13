@@ -1,0 +1,7 @@
+{
+ "out_dir": "samples/news/obuch_p01",
+ "items": [
+  {"id": "bybit_slippage", "url": "https://www.bybit.com/en/help-center/article/FAQ-Order-Execution-and-Liquidation",
+   "highlight": ["the final execution price may differ from your trigger price"], "full": true}
+ ]
+}

@@ -1,0 +1,7 @@
+{
+ "out_dir": "samples/tv_live/obuch_p01b",
+ "items": [
+  {"id": "btc_1h_fill", "symbol": "BITSTAMP:BTCUSD", "interval": "60", "range": "5D", "theme": "dark", "locale": "ru",
+   "script": ["pan"]}
+ ]
+}
