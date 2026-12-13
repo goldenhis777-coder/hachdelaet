@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A — Чистый светлый · видео-проба</title>
+<link rel="stylesheet" href="common.css">
+<!-- Видео-проба утверждённого стиля A (13.12.2026): элементы A.html, таймлайн от пустого экрана до финала, выходы, дрейф камеры, звуки.
+     Сценарий и тайминги — как demo_B/C. Движение — README раздел A. Рендер: python3 samples/obuch/style/src/render_demo.py A [--logo glass_chime] -->
+<style>
+:root { --bg:#F4F6FA; --card:#FFFFFF; --ink:#0E1116; --ink2:#5B6472; --ink3:#98A1AE; --line:#E4E8EF;
+        --ac:#00C2A8; --acd:#00957F; --act:#E3F8F4; --plus:#22C55E; --plusd:#15924A; --minus:#EF4444; --minusd:#C92A2A; --neu:#6D5EF6; }
+body { font-family: 'Inter'; color: var(--ink); background: var(--bg); }
+.bg { position:absolute; inset:0; background:
+  radial-gradient(circle at 1px 1px, rgba(14,17,22,.075) 1.3px, transparent 1.8px) 0 0/34px 34px,
+  radial-gradient(ellipse 55% 60% at 8% 0%, rgba(0,194,168,.13), transparent 70%),
+  radial-gradient(ellipse 50% 60% at 100% 100%, rgba(109,94,246,.08), transparent 70%), var(--bg); }
+.cam { position:absolute; inset:0; transform-origin:50% 50%; }
+.card { position:absolute; background:var(--card); border-radius:28px;
+  box-shadow: 0 1px 2px rgba(14,17,22,.05), 0 10px 30px rgba(14,17,22,.07), 0 40px 90px -30px rgba(14,17,22,.18); }
+.kick { display:inline-block; font:700 24px 'Mont'; letter-spacing:.16em; color:var(--acd); background:var(--act);
+  padding:10px 18px 9px; border-radius:999px; }
+.h { font:800 60px/1.05 'Mont'; letter-spacing:-.01em; }
+.lbl { font:500 32px 'Inter'; color:var(--ink2); }
+.big { font:800 140px/1 'Mont'; letter-spacing:-.03em; }
+
+/* цифры */
+#cifry .card { left:170px; top:76px; width:1580px; height:928px; padding:70px 84px; }
+.eq { position:absolute; left:84px; right:84px; top:232px; display:flex; align-items:center; justify-content:space-between; }
+.blk { display:flex; flex-direction:column; gap:18px; }
+.op { font:300 110px 'Inter'; color:var(--ink3); margin-top:52px; }
+.res { background:var(--act); border:3px solid rgba(0,194,168,.55); border-radius:26px; padding:30px 44px 34px; min-width:400px; }
+.res .big { color:var(--acd); font-size:150px; }
+.res .lbl { color:var(--acd); font-weight:600; }
+.dep { position:absolute; left:84px; right:84px; top:572px; }
+.dep .row1 { display:flex; justify-content:space-between; align-items:baseline; font:500 32px 'Inter'; color:var(--ink2); margin-bottom:16px; }
+.dep .row1 b { font:800 34px 'Mont'; color:var(--minusd); letter-spacing:.01em; }
+.dbar { position:relative; height:40px; border-radius:12px; background:linear-gradient(90deg, #BFEFE6, #E3F8F4); overflow:hidden; }
+.dbar i { position:absolute; right:0; top:0; bottom:0; width:22px; background:var(--minus); border-radius:0 12px 12px 0; }
+.chips { position:absolute; left:84px; right:84px; bottom:70px; display:flex; gap:28px; }
+.chip { flex:1; display:flex; align-items:center; gap:28px; border-radius:22px; padding:26px 34px; }
+.chip .n { font:800 68px/1 'Mont'; letter-spacing:-.02em; }
+.chip .d { font:500 34px/1.25 'Inter'; color:var(--ink2); white-space:nowrap; } .chip .d b { font-weight:700; color:var(--ink); }
+.chip .ic { width:64px; height:64px; border-radius:50%; display:grid; place-items:center; flex:none; }
+.chip.m { background:#FDEEEE; } .chip.m .n { color:var(--minusd); } .chip.m .ic { background:var(--minus); }
+.chip.p { background:#E9F9EF; } .chip.p .n { color:var(--plusd); } .chip.p .ic { background:var(--plus); }
+
+/* график */
+#grafik .card { left:110px; top:80px; width:1700px; height:920px; overflow:visible; }
+#grafik .ttl { position:absolute; left:80px; top:64px; }
+#grafik svg { position:absolute; left:0; top:0; overflow:visible; }
+.tag { font:700 32px 'Inter'; }
+
+/* заставка */
+#zastavka .gridc { position:absolute; left:1100px; top:150px; width:660px; padding:44px; background:#fff; border-radius:32px;
+  box-shadow: 0 1px 2px rgba(14,17,22,.05), 0 10px 30px rgba(14,17,22,.07), 0 40px 90px -30px rgba(14,17,22,.18); }
+#zastavka .gg { display:grid; grid-template-columns:repeat(10,1fr); gap:10px; }
+#zastavka .gg i { aspect-ratio:1; border-radius:9px; background:#E3F8F4; }
+#zastavka .gg i.hot { background:#EF4444; box-shadow:0 0 0 5px rgba(239,68,68,.22); }
+#zastavka .gcap { margin-top:34px; font:500 34px/1.35 'Inter'; color:var(--ink2); }
+#zastavka .gcap b { color:var(--ink); font-weight:700; } #zastavka .gcap span { color:#C92A2A; font-weight:700; }
+#zastavka .pill { position:absolute; left:150px; top:300px; font:800 36px 'Mont'; letter-spacing:.16em; color:#fff; background:var(--ink);
+  padding:16px 30px 14px; border-radius:999px; }
+#zastavka .t { position:absolute; left:144px; top:392px; font:900 150px/.94 'Mont'; letter-spacing:-.025em; color:var(--ink); }
+#zastavka .bar { position:absolute; left:150px; top:740px; width:150px; height:12px; border-radius:6px; background:var(--ac); transform-origin:left; }
+#zastavka .sub { position:absolute; left:150px; top:790px; font:500 42px 'Inter'; color:var(--ink2); }
+#zastavka .segs { position:absolute; left:150px; bottom:90px; display:flex; gap:10px; align-items:center; }
+#zastavka .segs i { width:56px; height:8px; border-radius:4px; background:#D9DEE6; }
+#zastavka .segs i.on { background:var(--ink); }
+#zastavka .segs span { font:600 26px 'Inter'; color:var(--ink3); margin-left:14px; letter-spacing:.04em; }
+
+/* ведущий */
+.cap { position:absolute; left:0; right:0; top:806px; text-align:center; font:900 100px/1 'Mont'; letter-spacing:-.01em; color:#fff;
+  text-shadow: 0 2px 4px rgba(0,0,0,.35), 0 8px 40px rgba(0,0,0,.55); }
+.cap span { display:inline-block; margin:0 .13em; }
+.cap .ac { color:#2FE6CB; }
+.badge { position:absolute; right:56px; top:52px; display:flex; align-items:center; gap:16px; background:rgba(255,255,255,.94);
+  border-radius:999px; padding:10px 28px 10px 10px; box-shadow:0 10px 30px rgba(0,0,0,.3); }
+.badge .r { position:relative; width:72px; height:72px; }
+.badge .r svg { position:absolute; inset:0; transform:rotate(-90deg); }
+.badge .r b { position:absolute; inset:0; display:grid; place-items:center; font:800 34px 'Mont'; color:var(--ink); }
+.badge .tx { font:700 28px 'Inter'; color:var(--ink); }
+.badge .tx small { display:block; font:600 20px 'Inter'; color:var(--ink3); letter-spacing:.12em; text-transform:uppercase; margin-bottom:2px; }
+.term { position:absolute; left:50%; bottom:84px; width:max-content; max-width:1700px; background:#fff; border-radius:24px;
+  padding:26px 44px 28px 40px; display:flex; gap:28px; align-items:center; box-shadow:0 20px 60px rgba(0,0,0,.35); }
+.term .ico { width:76px; height:76px; border-radius:20px; background:var(--act); display:grid; place-items:center; flex:none; }
+.term .w { font:500 44px/1.2 'Inter'; color:var(--ink2); }
+.term .w b { font:800 46px 'Mont'; color:var(--ink); }
+.term .k { position:absolute; left:40px; top:-48px; font:700 22px 'Mont'; letter-spacing:.18em; color:#fff; background:var(--acd); padding:8px 14px; border-radius:10px; }
+
+/* план */
+#plan .left { position:absolute; left:150px; top:368px; width:560px; }
+#plan .left .h { font-size:104px; margin:26px 0 26px; }
+#plan .list { position:absolute; left:760px; top:232px; width:1010px; }
+.row { position:relative; height:136px; margin-bottom:24px; border-radius:24px; background:#fff; display:flex; align-items:center; gap:30px; padding:0 36px;
+  box-shadow:0 1px 2px rgba(14,17,22,.05), 0 10px 30px rgba(14,17,22,.06); }
+.row .ring { position:absolute; inset:0; border-radius:24px; box-shadow:0 0 0 3px var(--ac), 0 24px 60px -10px rgba(0,149,127,.35); }
+.row .nw { position:relative; width:66px; height:66px; flex:none; }
+.row .nw > * { position:absolute; inset:0; }
+.row .no { width:66px; height:66px; border-radius:50%; display:grid; place-items:center; font:800 32px 'Mont'; border:3px solid var(--line); color:var(--ink3); background:#fff; }
+.row .no.ok { background:var(--ac); border-color:var(--ac); color:#fff; }
+.row .no.on { background:var(--ink); border-color:var(--ink); color:#fff; }
+.row .tw { position:relative; }
+.row .tx { font:600 44px 'Inter'; color:var(--ink2); white-space:nowrap; }
+.row .tx.dn { position:absolute; left:0; top:0; color:var(--ink3); }
+.row .tx.ac2 { position:absolute; left:0; top:-2px; color:var(--ink); font:800 48px 'Mont'; letter-spacing:-.01em; }
+.row .now { position:absolute; right:36px; font:700 24px 'Mont'; letter-spacing:.14em; color:var(--acd); background:var(--act); padding:10px 16px; border-radius:999px; }
+
+/* статья */
+.win { position:absolute; left:230px; top:96px; width:1460px; height:900px; border-radius:22px; background:#fff; overflow:hidden;
+  box-shadow: 0 2px 4px rgba(14,17,22,.06), 0 30px 80px -10px rgba(14,17,22,.25); }
+.win .top { height:70px; background:#EEF1F5; display:flex; align-items:center; padding:0 26px; gap:12px; border-bottom:1px solid #E2E6EC; }
+.win .top i { width:16px; height:16px; border-radius:50%; background:#D3D8DF; }
+.win .url { margin-left:28px; flex:1; height:42px; border-radius:12px; background:#fff; display:flex; align-items:center; gap:12px; padding:0 18px;
+  font:500 22px 'Inter'; color:#6B7380; }
+.art { padding:70px 130px 0; }
+.art .kk { font:700 22px 'Inter'; letter-spacing:.14em; color:#3B5BDB; }
+.art h1 { font:700 64px/1.12 'Inter'; letter-spacing:-.02em; margin:18px 0 18px; color:#16181d; }
+.art .meta { font:500 24px 'Inter'; color:#8A919C; padding-bottom:30px; border-bottom:1px solid #ECEFF3; margin-bottom:34px; }
+.art p { font:400 37px/1.55 'Inter'; color:#2A2E35; margin:0 0 26px; }
+.mk { background-image:linear-gradient(transparent 8%, rgba(0,194,168,.30) 8%, rgba(0,194,168,.30) 92%, transparent 92%);
+  background-repeat:no-repeat; background-size:0 100%; color:#0E1116; font-weight:500; padding:0 2px; }
+</style></head><body>
+
+<!-- 1. ЗАСТАВКА «УРОК 1» (72 к = 2,4 с). Звуковой логотип — файл samples/music/sfx_obuch/logo_<имя>.mp3 (render_demo.py --logo) -->
+<section class="scene" id="zastavka"><div class="bg"></div>
+ <div class="cam" style="transform-origin:30% 50%" data-a="zoom 0 72 lin 1 1.025">
+  <div class="gridc" data-a="pop 0 14 outCubic .94"><div class="gg" id="gg"></div>
+    <div class="gcap" data-a="up 30 12 outCubic 20"><b>$1&nbsp;000</b> = 100 клеток по $10<br>в одной сделке рискуем <span>одной</span></div></div>
+  <div class="pill" data-a="left 6 12 outCubic 50">УРОК 1</div>
+  <div class="t" data-a="up 10 14 outQuint 50">РИСК НА<br>СДЕЛКУ</div>
+  <div class="bar" data-a="growx 22 12 outCubic"></div>
+  <div class="sub" data-a="up 26 12 outCubic 24">Сколько можно терять, чтобы остаться в игре</div>
+  <div class="segs" data-a="fade 30 10"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><span>УРОК 1 ИЗ 6</span></div>
+ </div>
+</section>
+
+<!-- 2. ВЕДУЩИЙ + НАДПИСЬ ПО СЛОВАМ + ЗНАЧОК ГЛАВЫ (120 к) -->
+<section class="scene" id="nadpis"><div class="hostbox" style="position:absolute;inset:0" data-a="zoom 0 120 lin 1 1.02"></div>
+  <div class="badge" data-a="pop 6 10"><div class="r"><svg width="72" height="72"><circle cx="36" cy="36" r="31" stroke="#E4E8EF" stroke-width="6" fill="none"/>
+    <circle cx="36" cy="36" r="31" stroke="#00C2A8" stroke-width="6" fill="none" stroke-linecap="round" data-len="194.8" data-a="ring 10 20 outCubic .34"/></svg><b>1</b></div>
+    <div class="tx"><small>Урок 1</small>Риск на сделку</div></div>
+  <div data-a="outdown 108 6 outCubic 12">
+   <div class="cap"><span data-a="up 16 7 outCubic 34">НЕ</span><span data-a="up 23 7 outCubic 34">РИСКУЙ</span><span class="ac" data-a="up 33 7 outCubic 34">ВСЕМ</span><span class="ac" data-a="up 40 7 outCubic 34">СЧЁТОМ</span></div>
+  </div>
+</section>
+
+<!-- 3. РАСЧЁТ ОТ ПУСТОГО ЭКРАНА (220 к) -->
+<section class="scene" id="cifry"><div class="bg"></div>
+ <div class="cam" style="transform-origin:60% 58%" data-a="zoom 0 220 inOutSine 1 1.03">
+  <div class="card" data-a="pop 4 10 outCubic .94">
+    <div data-a="up 8 12 outCubic 24"><span class="kick">РАСЧЁТ НА ПРИМЕРЕ</span></div>
+    <div class="h" style="margin-top:22px" data-a="up 12 12 outCubic 30">Сколько можно потерять в одной сделке</div>
+    <div class="eq">
+      <div class="blk" data-a="up 22 12 outCubic 40"><div class="lbl">Депозит</div><div class="big tnum" data-pre="$" data-a="count 22 24 outQuart 0 1000">$1 000</div></div>
+      <div class="op" data-a="pop 34 8">×</div>
+      <div class="blk" data-a="up 38 12 outCubic 40"><div class="lbl">Риск на сделку</div><div class="big tnum" style="color:var(--neu)" data-suf="%" data-a="count 38 14 outQuart 0 1">1%</div></div>
+      <div class="op" data-a="pop 54 8">=</div>
+      <div class="blk res" data-a="pop 58 10 outCubic .9"><div class="lbl">Максимальный убыток</div><div class="big tnum" data-pre="$" data-a="count 62 26 outQuart 0 10">$10</div></div>
+    </div>
+    <div class="dep">
+      <div class="row1" data-a="up 112 12 outCubic 24"><span>Депозит = 100 частей по $10</span><span>в одной сделке рискуем одной частью: <b>1% = $10</b></span></div>
+      <div class="dbar" data-a="wipe 116 18 outCubic"><i data-a="pop 132 10 outBack .4"></i></div>
+    </div>
+    <div class="chips">
+      <div class="chip m" data-a="up 158 12 outCubic 40"><div class="ic"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M15 5v19M7 16l8 8 8-8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="n tnum">−$10</div><div class="d">сработал стоп<br><b>счёт $990</b></div></div>
+      <div class="chip p" data-a="up 172 12 outCubic 40"><div class="ic"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M15 25V6M7 14l8-8 8 8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="n tnum">+$20</div><div class="d">цель 2R взята<br><b>счёт $1&nbsp;020</b></div></div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- 4. ГРАФИК (252 к) -->
+<section class="scene" id="grafik"><div class="bg"></div>
+ <div class="cam" style="transform-origin:70% 42%" data-a="zoom 0 252 inOutSine 1 1.03">
+  <div class="card" data-a="pop 0 10 outCubic .95">
+    <svg id="gsvg" width="1700" height="920"></svg>
+    <div class="ttl" data-a="up 6 12 outCubic 24"><span class="kick">СХЕМА СДЕЛКИ</span>
+      <div class="h" style="margin-top:18px;font-size:56px">Стоп — 1R, цель — 2R</div></div>
+  </div>
+ </div>
+</section>
+
+<!-- 5. ВЕДУЩИЙ + ТЕРМИН (150 к): вход 15, держится ~3,2 с, уход 112–118 -->
+<section class="scene" id="termin"><div class="hostbox" style="position:absolute;inset:0" data-a="zoom 0 150 lin 1.02 1.04"></div>
+  <div class="badge"><div class="r"><svg width="72" height="72"><circle cx="36" cy="36" r="31" stroke="#E4E8EF" stroke-width="6" fill="none"/>
+    <circle cx="36" cy="36" r="31" stroke="#00C2A8" stroke-width="6" fill="none" stroke-linecap="round" data-len="194.8" data-a="ring 0 1 lin .42"/></svg><b>1</b></div>
+    <div class="tx"><small>Урок 1</small>Риск на сделку</div></div>
+  <div class="term" data-t="translateX(-50%)" data-a="up 15 10 outCubic 40; outdown 112 6 outCubic 12">
+    <div class="k">ТЕРМИН</div>
+    <div class="ico"><svg width="44" height="44" viewBox="0 0 44 44"><path d="M15 4h14l11 11v14L29 40H15L4 29V15z" fill="#EF4444"/><rect x="11" y="19" width="22" height="6" rx="3" fill="#fff"/></svg></div>
+    <div class="w"><b>Стоп-лосс</b> — заявка, которая закроет сделку при&nbsp;убытке</div>
+  </div>
+</section>
+
+<!-- 6. ПЛАН (165 к) -->
+<section class="scene" id="plan"><div class="bg"></div>
+ <div class="cam" style="transform-origin:62% 50%" data-a="zoom 0 165 inOutSine 1 1.025">
+  <div class="left" data-a="up 2 12 outCubic 30"><span class="kick">ПЛАН УРОКА</span><div class="h">Что<br>разберём</div><div class="lbl" style="font-size:38px">4 шага · около 9 минут</div></div>
+  <div class="list">
+    <div class="row" data-a="left 16 10 outCubic 50">
+      <div class="nw"><div class="no">1</div><div class="no ok" data-a="pop 76 8 outBack .5">✓</div></div>
+      <div class="tw"><div class="tx" data-a="out 78 10 outCubic 0">Почему новички сливают депозит</div><div class="tx dn" data-a="fade 78 10">Почему новички сливают депозит</div></div></div>
+    <div class="row" data-a="left 28 10 outCubic 50; zoom 100 10 outCubic 1 1.035">
+      <div class="ring" data-a="fade 100 8"></div>
+      <div class="nw"><div class="no">2</div><div class="no on" data-a="fade 100 6">2</div></div>
+      <div class="tw"><div class="tx" data-a="out 100 8 outCubic 0">Правило 1% на сделку</div><div class="tx ac2" data-a="fade 100 8">Правило 1% на сделку</div></div>
+      <div class="now" data-a="left 108 10 outCubic 24">СЕЙЧАС</div></div>
+    <div class="row" data-a="left 40 10 outCubic 50"><div class="nw"><div class="no">3</div></div><div class="tw"><div class="tx">Где ставить стоп-лосс</div></div></div>
+    <div class="row" data-a="left 52 10 outCubic 50"><div class="nw"><div class="no">4</div></div><div class="tw"><div class="tx">Риск и прибыль: 1 к 2</div></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- 7. СТАТЬЯ (180 к): окно, наезд 100→110% за 40 к, маркер 30 к, дальше медленный дрейф -->
+<section class="scene" id="statya"><div class="bg"></div>
+  <div class="cam" style="transform-origin:960px 720px" data-a="zoom 22 40 inOutCubic 1 1.10; zoom 62 118 lin 1.10 1.125">
+  <div class="win" data-a="up 0 12 outCubic 60">
+    <div class="top"><i></i><i></i><i></i>
+      <div class="url"><svg width="16" height="20" viewBox="0 0 16 20"><rect x="1" y="8" width="14" height="11" rx="3" fill="#8A919C"/><path d="M4 8V5a4 4 0 0 1 8 0v3" stroke="#8A919C" stroke-width="2.4" fill="none"/></svg>finobzor.example/stati/risk-dlya-novichkov</div></div>
+    <div class="art">
+      <div class="kk">ОБУЧЕНИЕ · ТРЕЙДИНГ</div>
+      <h1>Почему новички теряют депозит в&nbsp;первые же месяцы</h1>
+      <div class="meta">Редакция · 12 декабря 2026 · 6 минут чтения</div>
+      <p>Новички часто ищут «ту самую» монету и идеальную точку входа. Опытные трейдеры начинают с другого вопроса — сколько они готовы потерять.</p>
+      <p><span class="mk" data-a="mark 56 30 inOutSine">Главная причина слива — не выбор монеты, а слишком большой риск в&nbsp;одной сделке.</span> Одна неудачная позиция на весь счёт перечёркивает месяцы аккуратной работы.</p>
+    </div>
+  </div></div>
+</section>
+
+<script src="engine.js"></script>
+<script>
+/* Монтаж пробы: сцена → длительность (кадры, 30 к/с). Склейки прямые. Те же блоки и тайминги, что demo_B/C. */
+window.DEMO = [['zastavka', 72], ['nadpis', 120], ['cifry', 220], ['grafik', 252], ['termin', 150], ['plan', 165], ['statya', 180]];
+/* Звуки: [кадр сцены, вид, дБ, панорама, высота]. Виды: pik/click/tick из pipeline/mk/sfx.py (без whoosh/bloop/thud — решение 13.12);
+   'logo' — звуковой логотип заставки (файл выбирается render_demo.py --logo), дБ — поправка к норме −24 LUFS;
+   'file:<имя>:<от>:<до>' — кусок файла samples/music/sfx_obuch/<имя>.mp3 (сек), дБ — его пик в dBFS. */
+const ticks = (st, du, n, db, pan) => Array.from({ length: n }, (_, j) => [st + du * (1 - Math.pow(1 - j / n, 1.7)), 'tick', db, pan]);
+const SLIDE = 'file:logo_paper_card:0:0.58';   // мягкий «бумажный» скольз вместо whoosh
+window.SFX_GAIN = -2;
+window.LOGO = 'glass_chime';
+window.SFX = {
+  zastavka: [[0, 'logo', 0, 0]],
+  nadpis: [[7, 'pik', -8, .6], [16, 'click', 2, 0], [33, 'pik', -10, 0]],
+  cifry: [[5, 'pik', -6, 0], [9, 'click', 0, -.2], [13, 'click', 0, -.2], [23, 'click', 2, -.4], ...ticks(23, 22, 8, -13, -.4),
+          [39, 'click', 2, 0], ...ticks(39, 12, 3, -13, 0), [59, 'pik', -7, .4], ...ticks(63, 24, 10, -12, .4), [88, 'pik', -2, .4, 1.12],
+          [113, 'click', 0, 0], [133, 'pik', -6, .5, .85], [159, 'pik', -4, -.3, .8], [173, 'pik', -3, .3, 1.15], [177, 'pik', -10, .3, 1.35]],
+  grafik: [[1, 'pik', -8, 0], [7, 'click', 0, -.4], [77, 'tick', -8, -.1], [81, 'click', 2, .6], [85, 'click', 0, .7],
+           [99, 'pik', -6, .6, .8], [113, 'pik', -6, .6, 1.2], [207, 'pik', -5, .4, 1.1], [211, 'pik', -2, .4, 1.25]],
+  termin: [[16, 'pik', -5, 0]],
+  plan: [[3, 'click', 0, -.5], [17, 'click', 2, .2], [29, 'click', 2, .2], [41, 'click', 2, .2], [53, 'click', 2, .2],
+         [77, 'pik', -7, .1, 1.1], [101, 'click', 3, .2], [109, 'pik', -9, .5, 1.15]],
+  statya: [[0, SLIDE, -27, 0], [56, SLIDE, -33, .2]],
+};
+window.BUILD = {
+  grafik(root) {
+    const svg = root.querySelector('#gsvg');
+    const x0 = 80, x1 = 1420, yT = 210, yB = 850, pMin = 93, pMax = 113;
+    const X = x => x0 + (x1 - x0) * x, Y = p => yB - (p - pMin) / (pMax - pMin) * (yB - yT);
+    const s = G.series(); const d = G.pathD(s.pts, X, Y);
+    const ex = X(s.entryX), zx1 = X(.985);
+    let grid = '';
+    for (const p of [95, 100, 105, 110]) grid += `<line x1="${x0}" x2="${x1+40}" y1="${Y(p)}" y2="${Y(p)}" stroke="#EEF1F5" stroke-width="2"/>`;
+    const tag = (y, txt, bg, fg, st) => `<g data-a="left ${st} 10 outCubic 30"><rect x="${x1+52}" y="${y-32}" width="200" height="64" rx="16" fill="${bg}"/>
+      <text x="${x1+152}" y="${y+11}" text-anchor="middle" class="tag" fill="${fg}">${txt}</text></g>`;
+    svg.innerHTML = `
+      <defs><filter id="sh" x="-5%" y="-5%" width="110%" height="120%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#0E1116" flood-opacity=".18"/></filter></defs>
+      <g data-a="fade 4 14">${grid}</g>
+      <rect x="${ex}" y="${Y(110)}" width="${zx1-ex}" height="${Y(100)-Y(110)}" fill="#22C55E" fill-opacity=".09" data-a="wipe 130 14 outCubic"/>
+      <rect x="${ex}" y="${Y(100)}" width="${zx1-ex}" height="${Y(95)-Y(100)}" fill="#EF4444" fill-opacity=".09" data-a="wipe 126 14 outCubic"/>
+      <text x="${ex+34}" y="${Y(107.5)+22}" text-anchor="start" style="font:800 64px Mont" fill="#15924A" fill-opacity=".85" data-a="up 142 10 outCubic 20">+2R</text>
+      <text x="${zx1-28}" y="${Y(97.5)+20}" text-anchor="end" style="font:800 52px Mont" fill="#C92A2A" fill-opacity=".85" data-a="up 136 10 outCubic 20">−1R</text>
+      <line x1="${ex}" x2="${x1+40}" y1="${Y(100)}" y2="${Y(100)}" stroke="#0E1116" stroke-width="3" stroke-dasharray="12 10" data-a="wipe 80 14 outCubic"/>
+      <line x1="${ex}" x2="${x1+40}" y1="${Y(95)}" y2="${Y(95)}" stroke="#EF4444" stroke-width="4" data-a="wipe 98 12 outCubic"/>
+      <line x1="${ex}" x2="${x1+40}" y1="${Y(110)}" y2="${Y(110)}" stroke="#22C55E" stroke-width="4" data-a="wipe 112 12 outCubic"/>
+      ${tag(Y(100), 'Вход 100', '#0E1116', '#fff', 84)}
+      ${tag(Y(95), 'Стоп 95', '#EF4444', '#fff', 102)}
+      ${tag(Y(110), 'Цель 110', '#22C55E', '#fff', 116)}
+      <path id="pl" d="${d}" fill="none" stroke="#0E1116" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" filter="url(#sh)" data-dot="tip"/>
+      <g id="tip"><circle r="13" fill="#0E1116"/><circle r="6" fill="#fff"/></g>
+      <g transform="translate(${ex},${Y(100)})"><g data-a="pop 76 10 outBack .3"><circle r="26" fill="#00C2A8" fill-opacity=".2"/><circle r="13" fill="#00C2A8" stroke="#fff" stroke-width="4"/></g></g>
+      <g transform="translate(${X(s.endX)},${Y(110)})"><g data-a="pop 206 10 outBack .3"><circle r="34" fill="#22C55E" fill-opacity=".18"/><circle r="15" fill="#22C55E" stroke="#fff" stroke-width="4"/></g></g>
+      <g data-a="up 210 12 outCubic 20"><rect x="${X(s.endX)-250}" y="${Y(110)-112}" width="300" height="72" rx="18" fill="#15924A"/>
+        <text x="${X(s.endX)-100}" y="${Y(110)-64}" text-anchor="middle" style="font:800 36px Mont" fill="#fff">Цель взята</text></g>`;
+    const pl = svg.querySelector('#pl');
+    const fe = G.fracAt(pl, ex);
+    pl.dataset.a = `draw 14 60 inOutSine 0 ${fe.toFixed(4)}; draw 156 50 inOutSine ${fe.toFixed(4)} 1`;
+  },
+  zastavka(root) { const g = root.querySelector('#gg'); let h = '';
+    for (let i = 0; i < 100; i++) { const r = Math.floor(i / 10), c = i % 10, st = 6 + (r + c) * 1.1;
+      h += `<i class="${i === 99 ? 'hot' : ''}" data-a="${i === 99 ? 'pop 34 10 outBack .4' : 'pop ' + st.toFixed(1) + ' 8 outCubic .6'}"></i>`; }
+    g.innerHTML = h; },
+  nadpis(root) { G.host(root.querySelector('.hostbox'), '#ffc79a', '#6fe0d0'); },
+  termin(root) { G.host(root.querySelector('.hostbox'), '#ffc79a', '#6fe0d0'); },
+};
+G.run();
+</script></body></html>
