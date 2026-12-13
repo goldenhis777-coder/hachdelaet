@@ -1,0 +1,6 @@
+{"out": "samples/broll/obuch_p01", "per_query": 3, "max_per_item": 9, "sources": ["pixabay", "mixkit"],
+ "items": [
+  {"id": "p01_avtomat", "phrase": "стоп-лосс — как автомат в щитке: выбивает раньше, чем загорится проводка",
+   "queries": ["circuit breaker switch off", "electrical panel breaker hand", "fuse box switch flip"],
+   "mixkit": ["electricity", "electric"]}
+ ]}
