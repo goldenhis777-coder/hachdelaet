@@ -19,7 +19,7 @@ jobs:
         run: |
           # только задания из этого пуша (иначе каждый запуск заново качал все старые ролики и пуш падал по размеру)
           if [ "${{ github.event_name }}" = "push" ]; then
-            J=$(git diff --name-only ${{ github.event.before }} ${{ github.sha }} -- jobs/bigvideo | grep '\.json$' || true)
+            J=$(git diff --name-only --diff-filter=AM ${{ github.event.before }} ${{ github.sha }} -- jobs/bigvideo | grep '\.json$' || true)
           else J=$(ls jobs/bigvideo/*.json); fi
           echo "jobs: $J"; [ -n "$J" ] || exit 0
           python3 pipeline/fetch_media.py $J
