@@ -1,0 +1,43 @@
+{
+ "provider": "elevenlabs",
+ "note": "голос Макса — вариант 4 (владелец 12.12: stability 0.65, similarity 0.6); главами",
+ "groups": [
+  [
+   0,
+   10
+  ],
+  [
+   11,
+   21
+  ],
+  [
+   22,
+   39
+  ],
+  [
+   40,
+   52
+  ],
+  [
+   53,
+   60
+  ],
+  [
+   61,
+   76
+  ]
+ ],
+ "chain": false,
+ "tts_settings": {
+  "voice_id": "G9CZk7BKVOkHBPVXjmfi",
+  "model_id": "eleven_v4",
+  "language_code": "ru",
+  "voice_settings": {
+   "stability": 0.65,
+   "similarity_boost": 0.6,
+   "style": 0.0,
+   "use_speaker_boost": false,
+   "speed": 1.0
+  }
+ }
+}
