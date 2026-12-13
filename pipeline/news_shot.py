@@ -29,6 +29,17 @@ JS_PREP = r"""
     }
   }
   for (const f of document.querySelectorAll('iframe')) f.style.setProperty('visibility', 'hidden', 'important');
+  // реклама/промо/баннеры (правило канала: рекламы бирж, сервисов и баннеров в кадре нет) — убираем из потока
+  const AD = /(^|[-_\s])(ad|ads|adv|advert|advertising|adfox|adriver|banner|promo|sponsor|sponsored|partner|teaser|smi2|rtb|yandex_rtb|direct|commercial|marketing|native)([-_\s\d]|$)/i;
+  const art = document.querySelector('article, [itemprop=articleBody], main');
+  for (const el of document.querySelectorAll('body *')) {
+    const id = (el.id || '') + ' ' + (typeof el.className === 'string' ? el.className : '');
+    if (AD.test(id) && !(art && (el === art || el.contains(art)))) { el.style.setProperty('display', 'none', 'important'); continue; }
+    const t = (el.innerText || '').trim();
+    if (t.length < 400 && /^(реклама|advertisement|ad)\b/i.test(t) && el.getBoundingClientRect().height < 900 && !(art && el.contains(art)))
+      el.style.setProperty('display', 'none', 'important');
+  }
+  for (const el of document.querySelectorAll('aside, ins, [data-ad], [data-advertising], [id^=yandex_rtb], [id^=adfox]')) el.style.setProperty('display', 'none', 'important');
   document.documentElement.style.setProperty('scroll-behavior', 'auto', 'important');
   return true;
 }
