@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>MaksFX · премиум-подача графики — 4 варианта × 6 блоков</title>
+<link rel="stylesheet" href="../../style/src/common.css">
+<!-- ?v=<1..4>&b=<compare|bignum|formula|chart|list|growth>&t=<сек>&label=1. Кадр — чистая функция t: window.SEEK(t).
+     Компоненты — kit.js (KIT.make(root, вариант, блок, данные)); данные блоков — DEMO ниже (выпуск 2 + учебный BTC). -->
+<style>
+html, body { background:#F4F6FA; }
+.stage { position:absolute; inset:0; overflow:hidden; font-family:'Inter'; color:var(--ink);
+  --ink:#0E1116; --ink2:#3A3F47; --mut:#5B6472; --pnl:#fff; --ac:#00C2A8; --acd:#00957F; --act:#E3F8F4; --red:#EF4444; --redt:#FDEEEE;
+  --plus:#22C55E; --plusd:#15924A; --plust:#E9F9EF; --neu:#6D5EF6; --y:#FFD60A; --trk:#EEF1F5; --grid:#E9EDF2; }
+.stage.v2 { --ink:#fff; --ink2:rgba(255,255,255,.86); --mut:rgba(255,255,255,.62); --ac:#2FE6CB; --acd:#2FE6CB; --act:rgba(47,230,203,.17);
+  --red:#FF6363; --redt:rgba(255,99,99,.18); --plus:#4ADE80; --plusd:#4ADE80; --plust:rgba(74,222,128,.16); --neu:#A69BFF; --trk:rgba(255,255,255,.14); --grid:rgba(255,255,255,.12); }
+.bgl, .fgl { position:absolute; inset:0; } .fgl { pointer-events:none; }
+.persp { position:absolute; inset:0; }
+.cam { position:absolute; inset:0; transform-origin:960px 540px; }
+.light { position:absolute; inset:0; pointer-events:none; mix-blend-mode:soft-light;
+  background:radial-gradient(ellipse 60% 55% at 18% 6%, rgba(255,255,255,.75), transparent 70%), radial-gradient(ellipse 70% 60% at 90% 100%, rgba(0,0,0,.10), transparent 70%); }
+.grain { position:absolute; inset:0; background:url('../../../../pipeline/mk/motion/lib/grain.png'); opacity:.085; mix-blend-mode:overlay; pointer-events:none; }
+.v2 .grain { opacity:.13; }
+.vig { position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse 85% 85% at 50% 50%, transparent 60%, rgba(14,17,22,.10) 100%); }
+.v2 .vig { background:radial-gradient(ellipse 80% 80% at 50% 50%, transparent 50%, rgba(0,0,0,.45) 100%); }
+.vlab { position:absolute; left:40px; bottom:30px; display:flex; align-items:center; gap:14px; font:800 26px 'Mont'; letter-spacing:.12em; color:#fff;
+  background:rgba(14,17,22,.82); padding:10px 22px 10px 10px; border-radius:999px; z-index:50; }
+.vlab b { display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:#FFD60A; color:#0E1116; font:900 26px 'Mont'; letter-spacing:0; }
+
+/* фоны */
+.v1 .bgl { background:#F2F4F8; }
+.b1grid { position:absolute; inset:-80px; background:radial-gradient(circle at 1px 1px, rgba(14,17,22,.09) 1.4px, transparent 1.9px) 0 0/38px 38px; filter:blur(1.3px); }
+.blob { position:absolute; border-radius:50%; filter:blur(110px); }
+.bok { position:absolute; border-radius:50%; filter:blur(22px); }
+.v2 .bgl { background:#111; }
+.room { position:absolute; inset:0; background:url('../../host/host_v1.jpg') 50% 40%/cover; filter:blur(24px) brightness(.78) saturate(1.2); transform-origin:50% 40%; }
+.roomtint { position:absolute; inset:0; background:linear-gradient(180deg, rgba(8,10,14,.22), rgba(8,10,14,.42)), radial-gradient(ellipse 50% 50% at 15% 10%, rgba(47,230,203,.14), transparent 70%); }
+.v3 .bgl { background:#F4F6FA; }
+.b3grid { position:absolute; inset:-120px; background:radial-gradient(circle at 1px 1px, rgba(14,17,22,.075) 1.3px, transparent 1.8px) 0 0/34px 34px; }
+.cyc { position:absolute; inset:0; background:linear-gradient(180deg, #F7F8FB 0%, #EEF1F6 58%, #E3E8EF 74%, #E8ECF2 100%); }
+.floorlight { position:absolute; left:160px; right:160px; top:700px; height:420px; border-radius:50%; background:radial-gradient(ellipse at 50% 40%, rgba(255,255,255,.95), rgba(255,255,255,0) 70%); }
+
+/* панели */
+.pnl { position:absolute; border-radius:28px; background:var(--pnl); }
+.v1 .pnl { background:linear-gradient(180deg,#fff 0%,#FBFCFE 100%);
+  box-shadow:0 1px 1px rgba(14,17,22,.04), 0 6px 14px rgba(14,17,22,.05), 0 26px 50px -14px rgba(14,17,22,.14), 0 70px 130px -40px rgba(14,17,22,.30), inset 0 1px 0 #fff; }
+.v2 .pnl { background:linear-gradient(140deg, rgba(255,255,255,.17) 0%, rgba(255,255,255,.07) 45%, rgba(255,255,255,.04) 100%);
+  backdrop-filter:blur(30px) saturate(1.5); -webkit-backdrop-filter:blur(30px) saturate(1.5);
+  border:1.5px solid rgba(255,255,255,.26); box-shadow:inset 0 1px 0 rgba(255,255,255,.5), inset 0 -1px 0 rgba(255,255,255,.08), 0 30px 80px rgba(0,0,0,.35); }
+.v2 .pnl::before { content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  background:linear-gradient(115deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 28%, rgba(255,255,255,0) 70%, rgba(255,255,255,.07) 100%); }
+.v3 .pnl { box-shadow:0 1px 2px rgba(14,17,22,.05), 0 10px 30px rgba(14,17,22,.07), 0 40px 90px -30px rgba(14,17,22,.18); }
+.v4 .pnl { background:linear-gradient(180deg,#fff,#F8FAFC);
+  box-shadow:0 1px 0 #E7EBF0, 0 2px 0 #E2E6EC, 0 3px 0 #DDE2E9, 0 4px 0 #D8DEE6, 0 5px 0 #D3D9E2, 0 6px 0 #CDD4DE, 0 7px 0 #C8D0DA, 0 8px 0 #C3CBD6,
+    0 30px 40px -10px rgba(14,17,22,.22), 0 60px 90px -30px rgba(14,17,22,.25), inset 0 1px 0 #fff; }
+
+.hd { position:absolute; left:120px; top:76px; display:flex; gap:16px; align-items:center; }
+.kick { display:inline-block; font:700 28px 'Mont'; letter-spacing:.16em; color:var(--acd); background:var(--act); padding:12px 22px 11px; border-radius:999px; white-space:nowrap; }
+.ex { display:inline-block; font:700 26px 'Mont'; letter-spacing:.12em; color:var(--mut); background:rgba(91,100,114,.10); padding:11px 20px 10px; border-radius:999px; white-space:nowrap; }
+.v2 .ex { background:rgba(255,255,255,.12); }
+.v2 .kick { border:1px solid rgba(47,230,203,.35); }
+.ttl { position:absolute; left:120px; top:148px; font:800 54px 'Mont'; letter-spacing:-.01em; white-space:nowrap; color:var(--ink); }
+.tnum { font-variant-numeric:tabular-nums lining-nums; }
+.r { color:var(--red); } .g { color:var(--plusd); } .mut { color:var(--mut); }
+.abs { position:absolute; }
+
+/* 1. сравнение */
+.cmp { padding:50px 56px; }
+.cmp .nm, .cmp4 .nm { font:800 46px 'Mont'; letter-spacing:.02em; }
+.cmp .num, .cmp4 .num { font:800 150px/1 'Mont'; letter-spacing:-.03em; margin-top:26px; }
+.cnt { display:inline-block; transform-origin:0 60%; }
+.cmp .rk { font:500 42px 'Inter'; color:var(--ink2); margin-top:22px; } .cmp .rk b { font-weight:700; }
+.mks { display:flex; gap:14px; margin-top:38px; }
+.mk { display:grid; place-items:center; width:118px; height:66px; border-radius:16px; background:var(--red); color:#fff; font:800 30px 'Mont'; font-style:normal; box-shadow:0 8px 20px rgba(239,68,68,.28); }
+.v4 .mk { box-shadow:0 1px 0 #D33131, 0 2px 0 #C92B2B, 0 3px 0 #BE2626, 0 4px 0 #B42222, 0 12px 18px rgba(180,34,34,.30); }
+.cmp .res { font:800 52px 'Mont'; margin-top:46px; white-space:nowrap; }
+.cmp .res.mut { font:600 44px 'Inter'; }
+.cmp4 { position:absolute; text-align:center; } .cmp4 .num { margin-top:10px; font-size:130px; } .cmp4 .mks { justify-content:center; margin-top:18px; gap:10px; }
+.cmp4 .mk { width:104px; height:58px; font-size:27px; }
+.res4 { position:absolute; top:950px; text-align:center; font:800 46px 'Mont'; white-space:nowrap; } .res4.mut { font:600 42px 'Inter'; }
+.stamp { position:absolute; font:900 140px/1 'Mont'; color:var(--red); border:13px solid var(--red); border-radius:30px; padding:20px 54px 10px; letter-spacing:.06em; background:rgba(255,255,255,.92); z-index:5; box-shadow:0 30px 70px -20px rgba(239,68,68,.35); }
+.v1 .stamp { text-shadow:0 18px 40px rgba(239,68,68,.25); }
+.v2 .stamp { background:rgba(30,10,12,.55); backdrop-filter:blur(14px); box-shadow:0 0 60px rgba(255,99,99,.35); }
+.v4 .stamp { background:#fff; box-shadow:0 1px 0 #E2E6EC, 0 2px 0 #D8DEE6, 0 3px 0 #CDD4DE, 0 4px 0 #C3CBD6, 0 30px 50px -12px rgba(14,17,22,.3); }
+.stk { position:absolute; left:0; top:0; } .stkw { position:absolute; }
+.cshadow { position:absolute; width:520px; height:70px; border-radius:50%; background:radial-gradient(ellipse at 50% 50%, rgba(14,17,22,.20), rgba(14,17,22,0) 70%); }
+.cshadow.s { width:300px; height:50px; }
+
+/* 2. большая цифра */
+.ringw { position:absolute; width:660px; height:660px; }
+.trk { stroke:var(--trk); }
+.v1 .ringw { filter:drop-shadow(0 24px 30px rgba(14,17,22,.12)); }
+.big { position:absolute; text-align:center; font:800 136px/1 'Mont'; letter-spacing:-.03em; color:var(--ink); }
+.big.ext3d { font-size:190px; color:#0E1116;
+  text-shadow:0 1px 0 #2A2F38, 0 2px 0 #2A2F38, 0 3px 0 #2A2F38, 0 4px 0 #262A32, 0 5px 0 #23272E, 0 6px 0 #20232A, 0 7px 0 #1D2026, 0 8px 0 #1A1C21,
+    0 30px 40px rgba(14,17,22,.25); }
+.cap { position:absolute; left:0; right:0; text-align:center; font:600 46px 'Inter'; color:var(--ink2); }
+
+/* 3. формула */
+.frow { position:absolute; left:0; right:0; top:300px; display:flex; justify-content:center; align-items:center; gap:18px; }
+.tile { display:inline-block; font:800 48px 'Mont'; padding:20px 26px 16px; border-radius:20px; background:var(--act); color:var(--ink); white-space:nowrap; }
+.tile.red { background:var(--redt); color:var(--red); }
+.v2 .tile { border:1px solid rgba(255,255,255,.18); }
+.v4 .tile { background:linear-gradient(180deg,#fff,#F3F6F9); box-shadow:0 1px 0 #DCE2E9, 0 2px 0 #D5DCE4, 0 3px 0 #CED6DF, 0 4px 0 #C7D0DA, 0 5px 0 #C0C9D4, 0 6px 0 #B9C3CF, 0 7px 0 #B2BCC9, 0 20px 26px -6px rgba(14,17,22,.25); }
+.v4 .tile.red { background:linear-gradient(180deg,#FFF1F1,#FFE3E3); box-shadow:0 1px 0 #F3C4C4, 0 2px 0 #EDB5B5, 0 3px 0 #E7A7A7, 0 4px 0 #E09999, 0 5px 0 #DA8B8B, 0 6px 0 #D37E7E, 0 7px 0 #CC7171, 0 20px 26px -6px rgba(180,34,34,.25); }
+.op, .xop { display:inline-block; font:800 60px 'Mont'; color:var(--acd); }
+.xop { font-size:80px; color:var(--mut); }
+.xrow { position:absolute; left:0; right:0; top:450px; height:140px; }
+.xflex { display:flex; justify-content:center; align-items:center; gap:26px; }
+.xv { font:800 96px/1.1 'Mont'; white-space:nowrap; color:var(--ink); letter-spacing:-.02em; }
+.xv.red { color:var(--red); } .xv.res { color:var(--neu); }
+.ghost { position:absolute; display:grid; place-items:center; border-radius:20px; background:var(--act); font:800 48px 'Mont'; color:var(--ink); white-space:nowrap; }
+.ghost.red { background:var(--redt); color:var(--red); }
+.term { position:absolute; left:360px; top:660px; width:1200px; border-radius:26px; overflow:hidden; background:#fff;
+  box-shadow:0 1px 2px rgba(14,17,22,.06), 0 18px 40px rgba(14,17,22,.12), 0 50px 100px -40px rgba(14,17,22,.3); }
+.term .tt { background:var(--y); font:800 24px 'Inter'; letter-spacing:.22em; color:#0E1116; padding:16px 36px; }
+.term .tw { font:600 44px/1.3 'Inter'; color:#3A3F47; padding:26px 36px 32px; } .term .tw b { font:900 50px 'Mont'; color:#EF4444; }
+.v2 .term { background:rgba(255,255,255,.14); backdrop-filter:blur(28px) saturate(1.4); border:1.5px solid rgba(255,255,255,.28); }
+.v2 .term .tw { color:#fff; } .v2 .term .tw b { color:#FF6363; } .v2 .term .tt { background:rgba(255,214,10,.92); }
+.v4 .term { box-shadow:0 1px 0 #E2E6EC, 0 2px 0 #DDE2E9, 0 3px 0 #D8DEE6, 0 4px 0 #D3D9E2, 0 5px 0 #CDD4DE, 0 6px 0 #C8D0DA, 0 30px 40px -10px rgba(14,17,22,.25); }
+
+/* 4. график */
+.chw { overflow:visible; }
+.chh { position:absolute; left:60px; top:44px; display:flex; gap:18px; align-items:center; }
+.sym { font:800 40px 'Mont'; color:var(--ink); }
+.chs { position:absolute; overflow:visible; }
+.gl { stroke:var(--grid); stroke-width:2; } .gt { font:600 32px 'Inter'; fill:var(--ink2); }
+.chip { position:absolute; font:800 32px 'Mont'; padding:13px 20px 11px; border-radius:14px; white-space:nowrap; }
+.chip.g { background:var(--plusd); color:#fff; } .chip.r { background:var(--red); color:#fff; } .chip.n { background:var(--ink); color:var(--pnl); }
+.v2 .chip.n { background:#fff; color:#0E1116; } .v2 .chip.g { background:#22C55E; } .v2 .chip.r { background:#EF4444; }
+.okp { position:absolute; font:900 46px 'Mont'; color:#fff; background:var(--plusd); padding:14px 26px 12px; border-radius:18px; box-shadow:0 12px 30px rgba(21,146,74,.35); }
+.v2 .okp { background:#22C55E; }
+.cd { transform-box:view-box; }
+.slab { }
+.refl { position:absolute; height:220px; border-radius:28px; background:linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0)); opacity:.6; filter:blur(4px); }
+
+/* 5. список */
+.lt { position:absolute; font:900 60px 'Mont'; color:var(--ink); white-space:nowrap; }
+.li { position:absolute; width:1400px; height:114px; display:flex; align-items:center; gap:28px; padding:0 30px; border-radius:22px; }
+.li .no { width:66px; height:66px; flex:none; display:grid; place-items:center; border-radius:50%; background:var(--y); font:800 32px 'Mont'; color:#0E1116; }
+.li .lx { font:700 44px 'Inter'; color:var(--ink); white-space:nowrap; }
+.lic { width:1420px; }
+.v1 .lic.on, .v4 .lic.on { background:linear-gradient(180deg,#F1FCF9,#E3F8F4); }
+.v1 .lic.on .lx, .v4 .lic.on .lx, .li.on .lx { color:var(--ink); }
+.li:not(.on) .lx { color:var(--ink2); }
+.hl { position:absolute; width:1396px; border-radius:22px; background:var(--act); transform-origin:50% 50%; }
+.v2 .hl { background:rgba(47,230,203,.16); border:1.5px solid rgba(47,230,203,.45); }
+
+/* 6. рост */
+.glab { position:absolute; text-align:right; font:800 84px 'Mont'; color:var(--neu); letter-spacing:-.02em; white-space:nowrap; }
+.slab2 { position:absolute; font:700 36px/1.2 'Inter'; color:var(--mut); white-space:nowrap; background:var(--pnl); padding:8px 16px; border-radius:12px; }
+.v2 .slab2 { background:rgba(0,0,0,.25); }
+.leg { position:absolute; left:340px; top:225px; display:flex; gap:44px; font:600 38px 'Inter'; color:var(--ink2); }
+.leg i { display:inline-block; width:30px; height:30px; border-radius:8px; margin-right:14px; vertical-align:-4px; }
+.v4 .leg { left:120px; top:200px; gap:30px; font:700 38px 'Inter'; }
+.clab { position:absolute; text-align:center; font:800 38px 'Mont'; color:var(--ink); white-space:nowrap; }
+.clab.last { font-size:68px; color:var(--neu); }
+.mlab { position:absolute; width:200px; text-align:center; font:600 34px 'Inter'; color:var(--ink2); }
+
+/* удары */
+.fx { position:absolute; width:0; height:0; z-index:20; pointer-events:none; }
+.fx .spark { position:absolute; left:0; top:-3px; height:6px; border-radius:3px; transform-origin:0 50%; }
+.fx .star { position:absolute; left:-7px; top:-7px; width:14px; height:14px; clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%); }
+.fx .ring { position:absolute; left:0; top:0; width:180px; height:180px; border-radius:50%; border:6px solid; }
+.fx .glow1 { position:absolute; left:0; top:0; width:420px; height:420px; border-radius:50%; background:radial-gradient(circle, rgba(255,255,255,.95), rgba(0,194,168,.25) 40%, transparent 70%); mix-blend-mode:screen; }
+.fx .glow2 { position:absolute; left:0; top:0; width:460px; height:460px; border-radius:50%; background:radial-gradient(circle, rgba(255,255,255,.55), rgba(47,230,203,.25) 35%, transparent 70%); mix-blend-mode:screen; }
+</style></head><body>
+<div id="root" style="position:absolute;inset:0"></div>
+<script src="kit.js"></script>
+<script>
+/* данные блоков: выпуск 2 «разгон маленького депозита» + учебный BTC. beats — секунды от начала блока (в ролике — времена слов). */
+const DEMO = {
+  compare: { dur: 3.9, kick: 'МИФ 1', ex: 'ПРИМЕР', title: '«Маленький счёт — можно рисковать больше»', start: 100, n: 5, stamp: 'МИФ',
+    a: { name: 'СЧЁТ А', risk: '2 $', loss: '−2 $', end: 90, res: '90 $ → 100 $ = <span class="g">+11,1 %</span>' },
+    b: { name: 'СЧЁТ Б', risk: '20 $', loss: '−20 $', end: 0, res: '0 $ — отыгрывать нечем' },
+    beats: { a: .3, b: .5, m: .85, mstep: .14, cnt: 1.55, cntd: .6, res: 2.2, stamp: 2.75 } },
+  bignum: { dur: 2.8, kick: 'ПОСЧИТАЛ ТОЧНО', ex: 'ПРИМЕР: 40 ИЗ 100 В ПЛЮС', value: 97.6, dec: 1, suf: ' %', col: 'red',
+    cap: 'серия из 5+ минусов подряд — за 100 сделок', beats: { cnt: .3, cntd: 1.3, cap: 1.15 } },
+  formula: { dur: 3.7, kick: 'ФОРМУЛА', ex: 'ПРИМЕР',
+    parts: [{ t: 'СУММА СДЕЛКИ', v: '200 $' }, { op: '=' }, { t: 'РИСК', v: '1 $', c: 'red' }, { op: '÷' }, { t: 'ДО СТОПА, %', v: '0,5' }, { op: '×' }, { t: '100', v: '100' }],
+    example: [['1 $', 2, 'red'], ['÷'], ['0,5', 4], ['×'], ['100', 6], ['='], ['200 $', 0, 'res']], term: { w: 'РИСК', d: 'сколько потеряешь, если сделка закроется по стопу' },
+    beats: { f0: .2, fstep: .13, x0: 1.25, xstep: .3, term: 2.55 } },
+  chart: { dur: 3.5, label: 'BTCUSDT · 1 ч', ex: 'УЧЕБНЫЙ ПРИМЕР', entry: 64000, stop: 62400, target: 68000, stopTxt: '−2,5 %', tgtTxt: '+6,25 %',
+    lo: 61500, hi: 68900, grid: [62000, 64000, 66000, 68000], n: 46, entryI: 27, noise: 380,
+    path: [[0, 63300], [.12, 64400], [.25, 63000], [.38, 63900], [.5, 62900], [.59, 64000], [.68, 64800], [.76, 64300], [.86, 66300], [.93, 66900], [1, 68150]],
+    beats: { draw: .1, drawd: .9, entry: .95, stop: 1.2, target: 1.45, zone: 1.65, run: 2.0, rund: .85 } },
+  list: { dur: 3.0, kick: 'ШПАРГАЛКА', ex: 'СДЕЛАЙ СКРИН', title: 'ПЛАН МАЛЕНЬКОГО СЧЁТА',
+    items: ['Риск на сделку — тот же %, что и на большом счёте', 'Сумма сделки — по формуле от риска и стопа', 'Плечо — только чтобы уместить эту сумму',
+      'Минус не отыгрываешь: лимит минусов на день', 'Счёт до 1 000 $ растят пополнения'],
+    beats: { i0: .3, istep: .36 } },
+  growth: { dur: 3.3, kick: 'СЧЁТ 100 $ ЗА ГОД', ex: 'ПРИМЕР: +5 % В МЕСЯЦ И +50 $ ПОПОЛНЕНИЙ', start: 100, r: .05, add: 50, months: 12, max: 1050, grid: [0, 500, 1000], coin: 50,
+    legA: 'сделки +5 % в месяц', legB: 'пополнения 50 $', beats: { cols: .25, step: .08, curve: .35, lab: 1.75, leg: 2.0 } },
+};
+const Q = new URLSearchParams(location.search);
+const V = +(Q.get('v') || 1), BK = Q.get('b') || 'compare';
+window.BLOCKS = Object.keys(DEMO); window.DEMO = DEMO;
+Promise.all([...document.fonts].map(f => f.load().catch(() => null))).then(() => document.fonts.ready).then(() => {
+  const b = KIT.make(document.getElementById('root'), V, BK, DEMO[BK], { label: Q.get('label') === '1', exit: Q.get('exit') !== '0' });
+  window.INFO = { dur: b.dur, strong: b.strong, sfx: b.sfx };
+  window.SEEK = t => b.update(t);
+  b.update(+(Q.get('t') ?? b.strong));
+  const imgs = [...document.images]; if (V === 2) { const im = new Image(); im.src = '../../host/host_v1.jpg'; imgs.push(im); }
+  Promise.all(imgs.map(i => i.complete ? 1 : new Promise(r => { i.onload = i.onerror = r; }))).then(() => requestAnimationFrame(() => { document.body.dataset.ready = '1'; }));
+});
+</script></body></html>
