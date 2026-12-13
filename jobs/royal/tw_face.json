@@ -1,0 +1,48 @@
+{
+ "out_dir": "samples/royal/tw_face",
+ "concurrency": 3,
+ "steps": [
+  {
+   "id": "tw_face_1",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tw_face/scene_blurry.jpg",
+     "samples/royal/tw_face/face_original.jpg",
+     "samples/royal/tw_face/face_crop.jpg"
+    ],
+    "prompt": "Image 1 is the photo to keep EXACTLY as it is: the same dark wood-slat office, plant, lamp, bookshelf, black leather chair, wooden desk, the same pose with folded arms on the desk, the same black T-shirt with the white puppeteer-hand-over-chart print and the word TRADEVOKER, the same framing, light and colours. Only fix the face: the face in image 1 became soft and smeared after many regenerations. Replace it with the face of the man in images 2 and 3, exactly as he looks there — the same identity, eyes, eyebrows, nose, lips, jawline, cheekbones, stubble and hairline — crisp and sharp with natural skin texture and pores, the same calm, slightly serious look straight into the camera. Light the face with the warm interior light of image 1 so it matches the scene. Photorealistic, high detail, no text changes."
+   }
+  },
+  {
+   "id": "tw_face_2",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tw_face/scene_blurry.jpg",
+     "samples/royal/tw_face/face_original.jpg",
+     "samples/royal/tw_face/face_crop.jpg"
+    ],
+    "prompt": "Image 1 is the photo to keep EXACTLY as it is: the same dark wood-slat office, plant, lamp, bookshelf, black leather chair, wooden desk, the same pose with folded arms on the desk, the same black T-shirt with the white puppeteer-hand-over-chart print and the word TRADEVOKER, the same framing, light and colours. Only fix the face: the face in image 1 became soft and smeared after many regenerations. Replace it with the face of the man in images 2 and 3, exactly as he looks there — the same identity, eyes, eyebrows, nose, lips, jawline, cheekbones, stubble and hairline — crisp and sharp with natural skin texture and pores, the same calm, slightly serious look straight into the camera. Light the face with the warm interior light of image 1 so it matches the scene. Photorealistic, high detail, no text changes."
+   }
+  },
+  {
+   "id": "tw_face_3",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tw_face/scene_blurry.jpg",
+     "samples/royal/tw_face/face_original.jpg",
+     "samples/royal/tw_face/face_crop.jpg"
+    ],
+    "prompt": "Image 1 is the photo to keep EXACTLY as it is: the same dark wood-slat office, plant, lamp, bookshelf, black leather chair, wooden desk, the same pose with folded arms on the desk, the same black T-shirt with the white puppeteer-hand-over-chart print and the word TRADEVOKER, the same framing, light and colours. Only fix the face: the face in image 1 became soft and smeared after many regenerations. Replace it with the face of the man in images 2 and 3, exactly as he looks there — the same identity, eyes, eyebrows, nose, lips, jawline, cheekbones, stubble and hairline — crisp and sharp with natural skin texture and pores, the same calm, slightly serious look straight into the camera. Light the face with the warm interior light of image 1 so it matches the scene. Photorealistic, high detail, no text changes."
+   }
+  }
+ ]
+}
