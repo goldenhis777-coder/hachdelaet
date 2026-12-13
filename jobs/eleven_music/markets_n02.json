@@ -1,0 +1,35 @@
+{
+ "out_dir": "samples/music/markets_n02",
+ "tracks": [
+  {
+   "id": "hook_a",
+   "prompt": "Tense modern documentary intro music for a video about a generation priced out of housing: pulsing low synth, ticking hi-hat, minor piano motif, rising strings, builds suspense and ends on a deep impact hit, no vocals",
+   "ms": 60000
+  },
+  {
+   "id": "hook_b",
+   "prompt": "Dark cinematic hip-hop instrumental for a social economics video intro: heavy slow drums, gritty bass, eerie piano, tension risers, serious and confident, 85 BPM, ends with a big hit, no vocals",
+   "ms": 60000
+  },
+  {
+   "id": "mid_a",
+   "prompt": "Chill warm lo-fi house groove for the middle of a YouTube money explainer: soft keys, mellow bass, light shuffled drums, optimistic but calm, 112 BPM, sits under voiceover, no vocals",
+   "ms": 75000
+  },
+  {
+   "id": "mid_b",
+   "prompt": "Smooth jazzy lo-fi hip hop beat with rhodes and vinyl texture, relaxed thoughtful vibe for a finance video background, 82 BPM, no vocals",
+   "ms": 75000
+  },
+  {
+   "id": "outro_a",
+   "prompt": "Hopeful uplifting cinematic ending: gentle piano growing into warm strings and soft pulses, a feeling of a way forward and a new start, emotional but modern, clean final chord, no vocals",
+   "ms": 45000
+  },
+  {
+   "id": "outro_b",
+   "prompt": "Inspiring modern indie-electronic outro: bright plucks, warm pads, steady drums building to an optimistic climax and clean ending, young and forward-looking, no vocals",
+   "ms": 45000
+  }
+ ]
+}
