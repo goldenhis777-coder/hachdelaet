@@ -273,3 +273,35 @@ def auto_box(im, y0=210, y1=1000, margin=70, thr=140):
     else: nw = h * 16 / 9; x0 -= (nw - w) / 2; w = nw
     x0 = max(0, min(1920 - w, x0)); yy0 = max(0, min(1080 - h, yy0))
     return (int(x0), int(yy0), int(x0 + w), int(yy0 + h))
+
+
+PJ = json.load(open("/tmp/mi/pieces.json"))
+PIECES = PJ["pieces"]
+_s = open(f"{ROOT}/samples/obuch/e02/words.js").read()
+WORDS, _ = json.JSONDecoder().raw_decode(_s[_s.index("["):])
+
+
+def final_to_voice(t):
+    p = t * 1.1
+    for q in PIECES:
+        if q["p0"] <= p < q["p1"]:
+            return None if q["gap"] else q["v0"] + (p - q["p0"]), q
+    return None, None
+
+
+def voice_to_final(v):
+    gaps = sorted(PJ["gaps"], key=lambda g: g[0])
+    return (v + sum(dur for a, dur, gid in gaps if a <= v + 1e-6)) / 1.1
+
+
+def hs_at_voice(v):
+    s = next(s for s in PJ["segs"] if s["voice_final"][0] - .3 <= v <= s["voice_final"][1] + .3)
+    return max(0.0, s["heygen"][0] + (v - s["voice_final"][0]) / 1.1 + 0.80)
+
+
+def words_between(t0, t1):
+    out = []
+    for w in WORDS:
+        f = voice_to_final(w[2])
+        if t0 <= f <= t1: out.append((round(f, 2), w[1]))
+    return out
