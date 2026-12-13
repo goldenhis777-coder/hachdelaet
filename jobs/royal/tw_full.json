@@ -1,0 +1,58 @@
+{
+ "out_dir": "samples/royal/tw_face",
+ "concurrency": 4,
+ "steps": [
+  {
+   "id": "tw_full_print_1",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tw_face/scene_blurry.jpg",
+     "samples/royal/tw_face/face_original.jpg"
+    ],
+    "prompt": "Image 1 is the scene and pose to keep exactly: the same dark wood-slat office, plant and lamp on the left, bookshelf on the right, black leather office chair, dark wooden desk, the same camera angle, framing, warm lighting and colours, and the same pose — seated, centered, forearms crossed on the desk, looking straight into the camera. Remove the man from image 1 completely and put in his place the man from image 2 — the WHOLE person as in image 2: his exact face, eyes, eyebrows, nose, lips, jaw, skin, his short dark hair and hairline, his neck, shoulders and athletic build, 100% recognizable as the man in image 2, sharp and detailed with natural skin texture. He wears the black T-shirt from image 1 with the same white print — a puppeteer hand holding strings over a price chart — and the word TRADEVOKER under it, exactly as in image 1. Calm, confident, slightly serious look into the camera. Photorealistic, high detail, no extra text."
+   }
+  },
+  {
+   "id": "tw_full_print_2",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tw_face/scene_blurry.jpg",
+     "samples/royal/tw_face/face_original.jpg"
+    ],
+    "prompt": "Image 1 is the scene and pose to keep exactly: the same dark wood-slat office, plant and lamp on the left, bookshelf on the right, black leather office chair, dark wooden desk, the same camera angle, framing, warm lighting and colours, and the same pose — seated, centered, forearms crossed on the desk, looking straight into the camera. Remove the man from image 1 completely and put in his place the man from image 2 — the WHOLE person as in image 2: his exact face, eyes, eyebrows, nose, lips, jaw, skin, his short dark hair and hairline, his neck, shoulders and athletic build, 100% recognizable as the man in image 2, sharp and detailed with natural skin texture. He wears the black T-shirt from image 1 with the same white print — a puppeteer hand holding strings over a price chart — and the word TRADEVOKER under it, exactly as in image 1. Calm, confident, slightly serious look into the camera. Photorealistic, high detail, no extra text."
+   }
+  },
+  {
+   "id": "tw_full_print_3",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tw_face/scene_blurry.jpg",
+     "samples/royal/tw_face/face_original.jpg"
+    ],
+    "prompt": "Image 1 is the scene and pose to keep exactly: the same dark wood-slat office, plant and lamp on the left, bookshelf on the right, black leather office chair, dark wooden desk, the same camera angle, framing, warm lighting and colours, and the same pose — seated, centered, forearms crossed on the desk, looking straight into the camera. Remove the man from image 1 completely and put in his place the man from image 2 — the WHOLE person as in image 2: his exact face, eyes, eyebrows, nose, lips, jaw, skin, his short dark hair and hairline, his neck, shoulders and athletic build, 100% recognizable as the man in image 2, sharp and detailed with natural skin texture. He wears the black T-shirt from image 1 with the same white print — a puppeteer hand holding strings over a price chart — and the word TRADEVOKER under it, exactly as in image 1. Calm, confident, slightly serious look into the camera. Photorealistic, high detail, no extra text."
+   }
+  },
+  {
+   "id": "tw_full_plain_1",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tw_face/scene_blurry.jpg",
+     "samples/royal/tw_face/face_original.jpg"
+    ],
+    "prompt": "Image 1 is the scene and pose to keep exactly: the same dark wood-slat office, plant and lamp on the left, bookshelf on the right, black leather office chair, dark wooden desk, the same camera angle, framing, warm lighting and colours, and the same pose — seated, centered, forearms crossed on the desk, looking straight into the camera. Remove the man from image 1 completely and put in his place the man from image 2 — the WHOLE person as in image 2: his exact face, eyes, eyebrows, nose, lips, jaw, skin, his short dark hair and hairline, his neck, shoulders and athletic build, 100% recognizable as the man in image 2, sharp and detailed with natural skin texture. He wears his plain black crew-neck T-shirt from image 2, no print. Calm, confident, slightly serious look into the camera. Photorealistic, high detail, no extra text."
+   }
+  }
+ ]
+}
