@@ -4,5 +4,74 @@
  },
  "75": {
   "type": "tg_d"
+ },
+ "1": {
+  "id": "mk_63"
+ },
+ "12": {
+  "id": "bezrab"
+ },
+ "15": {
+  "id": "sber_zp"
+ },
+ "24": {
+  "id": "vshe35"
+ },
+ "27": {
+  "id": "mk_rost"
+ },
+ "32": {
+  "id": "domrf_stavki"
+ },
+ "35": {
+  "id": "domrf_semeynaya"
+ },
+ "42": {
+  "id": "kom_bnpl"
+ },
+ "43": {
+  "id": "kom_lamoda"
+ },
+ "47": {
+  "id": "expert_bankr"
+ },
+ "53": {
+  "id": "expert_vtb"
+ },
+ "57": {
+  "id": "wall_fed"
+ },
+ "62": {
+  "id": "nar_150"
+ },
+ "0": {
+  "anim": "n2_63goda"
+ },
+ "3": {
+  "anim": "n2_platezh"
+ },
+ "8": {
+  "anim": "n2_arifmetika"
+ },
+ "18": {
+  "anim": "n2_kofe"
+ },
+ "28": {
+  "anim": "n2_avtobus"
+ },
+ "33": {
+  "anim": "n2_kalkulyator"
+ },
+ "41": {
+  "anim": "n2_rassrochka"
+ },
+ "54": {
+  "anim": "n2_stolbiki"
+ },
+ "59": {
+  "anim": "n2_eskalator"
+ },
+ "65": {
+  "anim": "n2_spisok"
  }
 }
