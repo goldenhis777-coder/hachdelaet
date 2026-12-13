@@ -1,0 +1,8 @@
+{
+ "models": ["nano-banana-pro", "nano-banana-2", "gemini-3-pro-image-preview"],
+ "out_dir": "samples/images/face_swap_01",
+ "steps": [
+  {"id": "result", "refs": ["samples/images/face_swap_01/scene.jpg", "samples/images/face_swap_01/face.jpg"],
+   "prompt": "Face replacement. Take the FIRST image (man in black TRADEVOKER t-shirt in a black leather armchair, warm-lit room) and keep absolutely everything in it unchanged: same pose, hair, ears, neck, body, arms, t-shirt with its print and TRADEVOKER text, armchair, background, gold bear figure, shelves, lighting, camera framing, composition, aspect ratio 16:9. Change ONLY the face: replace it with the exact face of the man from the SECOND image — identical facial features, eyes, eye shape, eyebrows, nose, lips, jawline, chin, cheekbones, skin texture and stubble, same calm neutral expression, looking straight at the camera. The face must be a 1:1 match of the second image's identity, not an average of the two. Relight the new face naturally with the warm light of the first image (no purple or blue light on the face). Photorealistic, natural skin, no other changes."}
+ ]
+}
