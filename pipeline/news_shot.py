@@ -189,6 +189,7 @@ def shoot(page, item, out_dir):
     m = page.evaluate(JS_MEASURE, arg)
     if not m["h1"]: raise RuntimeError("не нашёл заголовок")
     ends = [m["h1"]["y"] + m["h1"]["h"]] + [p["y"] + p["h"] for p in (m.get("paras") or [])]
+    ends += [r["y"] + r["h"] + 200 for r in (m.get("marks") or [])]   # правка 13.12: абзацы не нашлись («Эксперт») — кадр обрывался под заголовком, маркеры не попадали
     H = int(min(max(ends) + 160, 12000 if item.get("full") else 5200))
     page.set_viewport_size({"width": VIEW["width"], "height": max(VIEW["height"], H)})
     page.evaluate("window.scrollTo(0, 0)"); page.wait_for_timeout(600); page.evaluate(JS_PREP)
