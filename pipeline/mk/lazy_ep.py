@@ -469,7 +469,7 @@ ANIM = "samples/anim"
 
 def r_anim(p, ep_name, spec):
     """Готовая моушн-анимация (pipeline/mk/motion, стиль владельца — «Рисовалка»): samples/anim/<ep>/<name>.mp4, на весь экран."""
-    rd = Reader(os.path.join(ANIM, ep_name, spec["anim"] + ".mp4")); last = None
+    rd = Reader(os.path.join(ANIM, ep_name, spec["anim"] + ".mp4"), spec.get("start", 0)); last = None   # start — с какой секунды анимации (повтор-отсылка)
     for j in range(round(p["dur"] * FPS)):
         f = rd.get(j)
         if f is None: f = last

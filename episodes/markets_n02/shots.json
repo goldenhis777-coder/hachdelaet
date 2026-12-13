@@ -30,7 +30,10 @@
   "id": "kom_bnpl"
  },
  "43": {
-  "id": "kom_lamoda"
+  "id": "kom_lamoda",
+  "marks": [
+   "четверть"
+  ]
  },
  "47": {
   "id": "expert_bankr"
@@ -142,17 +145,8 @@
   "start": 0.5
  },
  "23": {
-  "seq": [
-   {
-    "video": "n2_vyp_shapki",
-    "start": 0.5,
-    "len": 3.0
-   },
-   {
-    "video": "n2_vyp_zal",
-    "start": 0.5
-   }
-  ]
+  "video": "n2_vyp_shapki",
+  "start": 0.3
  },
  "45": {
   "seq": [
@@ -171,5 +165,97 @@
     "start": 3.6
    }
   ]
+ },
+ "9": {
+  "seq": [
+   {
+    "anim": "n2_eskalator"
+   },
+   {
+    "video": "st_studentki",
+    "start": 0.5,
+    "at": "Даже"
+   }
+  ]
+ },
+ "22": {
+  "seq": [
+   {
+    "video": "st_cowork",
+    "start": 1.0
+   },
+   {
+    "video": "n2_vyp_zal",
+    "start": 3.0,
+    "at": "Учись"
+   },
+   {
+    "video": "st_kurer",
+    "start": 2.0,
+    "at": "Работай"
+   },
+   {
+    "video": "st_stroyka",
+    "start": 5.5,
+    "at": "Копи"
+   }
+  ]
+ },
+ "40": {
+  "seq": [
+   {
+    "video": "st_mx_kofe",
+    "start": 1.0
+   },
+   {
+    "video": "st_skaner",
+    "start": 0.5,
+    "at": "Оплатить"
+   }
+  ]
+ },
+ "68": {
+  "seq": [
+   {
+    "video": "st_cowork",
+    "start": 1.0
+   },
+   {
+    "video": "st_studentki",
+    "start": 2.0,
+    "at": "Пока"
+   }
+  ]
+ },
+ "72": {
+  "seq": [
+   {
+    "video": "st_studentki",
+    "start": 0.5
+   },
+   {
+    "video": "n2_90e",
+    "start": 2.0,
+    "at": "Квартиру"
+   },
+   {
+    "video": "n2_cb2024",
+    "start": 1.0,
+    "at": "деньги"
+   },
+   {
+    "video": "st_skaner",
+    "start": 0.5,
+    "at": "рассрочку"
+   },
+   {
+    "anim": "n2_stolbiki",
+    "at": "Злиться",
+    "start": 9.0
+   }
+  ]
+ },
+ "73": {
+  "anim": "n2_eskalator"
  }
 }
