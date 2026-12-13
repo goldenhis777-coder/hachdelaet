@@ -32,14 +32,18 @@ JS_PREP = r"""
   // реклама/промо/баннеры (правило канала: рекламы бирж, сервисов и баннеров в кадре нет) — убираем из потока
   const AD = /(^|[-_\s])(ad|ads|adv|advert|advertising|adfox|adriver|banner|promo|sponsor|sponsored|partner|teaser|smi2|rtb|yandex_rtb|direct|commercial|marketing|native)([-_\s\d]|$)/i;
   const art = document.querySelector('article, [itemprop=articleBody], main');
+  // правка 13.12: у элемента сетки/флекса (колонки сайта, напр. «Лента» Коммерсанта) — только прятать, не вынимать из потока,
+  // иначе статья съезжает в узкую колонку (на «Ъ» текст встал по одному слову в строке)
+  const hide = el => { const pd = el.parentElement ? getComputedStyle(el.parentElement).display : '';
+    if (/grid|flex/.test(pd)) el.style.setProperty('visibility', 'hidden', 'important'); else el.style.setProperty('display', 'none', 'important'); };
   for (const el of document.querySelectorAll('body *')) {
     const id = (el.id || '') + ' ' + (typeof el.className === 'string' ? el.className : '');
-    if (AD.test(id) && !(art && (el === art || el.contains(art)))) { el.style.setProperty('display', 'none', 'important'); continue; }
+    if (AD.test(id) && !(art && (el === art || el.contains(art)))) { hide(el); continue; }
     const t = (el.innerText || '').trim();
-    if (t.length < 400 && /^(реклама|advertisement|ad)\b/i.test(t) && el.getBoundingClientRect().height < 900 && !(art && el.contains(art)))
-      el.style.setProperty('display', 'none', 'important');
+    if (t.length < 400 && /^(реклама|advertisement|ad|продолжение после рекламы)\b/i.test(t) && el.getBoundingClientRect().height < 900 && !(art && el.contains(art)))
+      hide(el);
   }
-  for (const el of document.querySelectorAll('aside, ins, [data-ad], [data-advertising], [id^=yandex_rtb], [id^=adfox]')) el.style.setProperty('display', 'none', 'important');
+  for (const el of document.querySelectorAll('aside, ins, [data-ad], [data-advertising], [id^=yandex_rtb], [id^=adfox]')) if (!(art && (el === art || el.contains(art)))) hide(el);
   document.documentElement.style.setProperty('scroll-behavior', 'auto', 'important');
   return true;
 }
