@@ -17,7 +17,8 @@ TMP = "/tmp/prem"
 FPS = 30
 BLOCKS = ["compare", "bignum", "formula", "chart", "list", "growth"]
 BNAME = {"compare": "А против Б", "bignum": "большая цифра", "formula": "формула по частям", "chart": "график: вход/стоп/цель", "list": "шпаргалка", "growth": "рост (сложный %)"}
-VNAME = {0: "СЕЙЧАС (стиль A)", 1: "1 · ГЛУБИНА 2.5D", 2: "2 · СТЕКЛО ПОВЕРХ КОМНАТЫ", 3: "3 · КИНЕТИКА", 4: "4 · 3D-ОБЪЕКТЫ"}
+VNAME = {0: "СЕЙЧАС (стиль A)", 1: "1 · ГЛУБИНА 2.5D", 2: "2 · СТЕКЛО ПОВЕРХ КОМНАТЫ", 3: "3 · КИНЕТИКА", 4: "4 · 3D-ОБЪЕКТЫ",
+         5: "5 · ТЁМНЫЙ ФИНТЕХ", 6: "6 · МАРКЕР ОТ РУКИ", 7: "7 · ИЗОМЕТРИЯ", 8: "8 · БУМАЖНЫЙ КОЛЛАЖ", 9: "9 · ПОЛНЫЙ 3D-МИР"}
 ARGS = ["--disable-gpu", "--font-render-hinting=none", "--no-first-run", "--hide-scrollbars", "--force-color-profile=srgb",
         "--proxy-server=127.0.0.1:9", "--proxy-bypass-list=<-loopback>", "--allow-file-access-from-files"]
 X264 = ["-c:v", "libx264", "-preset", "slow", "-crf", "16", "-pix_fmt", "yuv420p", "-r", str(FPS), "-g", "60", "-profile:v", "high", "-level", "4.2"]
@@ -87,11 +88,11 @@ def label(im, txt, sub=None, size=34):
     return f
 
 
-def sheets():
+def sheets(vs=(1, 2, 3, 4), rows=(0, 1, 2, 3, 4), allname="premium_all.jpg"):
     from PIL import Image, ImageDraw, ImageFont
     fnt = lambda s, w=800: (lambda f: (f.set_variation_by_axes([w]), f)[1])(ImageFont.truetype(os.path.join(ROOT, "assets/fonts/Montserrat-VF.ttf"), s))
     # лист варианта: 3 × 2 кадра по 960×540 + подписи
-    for v in (1, 2, 3, 4):
+    for v in vs:
         W, H, pad, top = 960, 540, 24, 110
         sh = Image.new("RGB", (3 * W + 4 * pad, top + 2 * (H + 60) + pad), (16, 18, 22))
         d = ImageDraw.Draw(sh); d.text((pad, 30), f"ВАРИАНТ {VNAME[v]}", font=fnt(52, 900), fill=(255, 255, 255))
@@ -102,7 +103,7 @@ def sheets():
         p = os.path.join(OUT, f"premium_{v}.jpg"); sh.save(p, quality=90); print(p)
     # общий лист: строки — текущая + 4 варианта, столбцы — 6 блоков
     W, H, pad, lw, top = 560, 315, 14, 300, 80
-    rows = [0, 1, 2, 3, 4]
+    rows = list(rows)
     sh = Image.new("RGB", (lw + 6 * (W + pad) + pad, top + len(rows) * (H + pad) + pad), (16, 18, 22))
     d = ImageDraw.Draw(sh)
     for i, b in enumerate(BLOCKS): d.text((lw + i * (W + pad) + 6, 26), f"{i + 1}. {BNAME[b]}", font=fnt(28, 700), fill=(200, 206, 214))
@@ -120,7 +121,7 @@ def sheets():
         for i, b in enumerate(BLOCKS):
             p = os.path.join(TMP, f"s_{v}_{b}.jpg")
             if os.path.exists(p): sh.paste(Image.open(p).convert("RGB").resize((W, H), Image.LANCZOS), (lw + i * (W + pad), y))
-    p = os.path.join(OUT, "premium_all.jpg"); sh.save(p, quality=90); print(p)
+    p = os.path.join(OUT, allname); sh.save(p, quality=90); print(p)
 
 
 def frames_variant(br, v, fdir, k0):
@@ -141,7 +142,7 @@ def frames_variant(br, v, fdir, k0):
     return k - k0, ev, 1000 * tt / max(1, nn)
 
 
-def video(vs, build=True):
+def video(vs, build=True, order=(1, 2, 3, 4), outname="premium_variants.mp4"):
     """кадры вариантов vs → /tmp/prem/frames/v<N>/ (+ звук и мс/кадр в json); затем сборка всех готовых вариантов подряд"""
     if build:
         pw, br = browser()
@@ -155,9 +156,9 @@ def video(vs, build=True):
     # сборка
     sys.path.insert(0, os.path.join(ROOT, "pipeline", "mk"))
     import sfx as S
-    lst, ev, k = os.path.join(TMP, "frames", "list.txt"), [], 0
+    lst, ev, k = os.path.join(TMP, "frames", f"list_{outname}.txt"), [], 0
     with open(lst, "w") as f:
-        for v in (1, 2, 3, 4):
+        for v in order:
             fdir = os.path.join(TMP, "frames", f"v{v}"); mp = os.path.join(fdir, "meta.json")
             if not os.path.exists(mp): continue
             m = json.load(open(mp))
@@ -165,16 +166,16 @@ def video(vs, build=True):
             ev += [dict(e, t=e["t"] + k / FPS) for e in m["ev"]]; k += m["n"]
     dur = k / FPS
     st = S.render(ev, dur, gain_db=4.0)
-    wav = os.path.join(TMP, "sfx.wav")
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(S.SR), "-ac", "2", "-i", "-", "-af", "alimiter=limit=0.89:level=false", "-c:a", "pcm_s16le", wav],
+    wav = os.path.join(TMP, f"sfx_{outname}.wav")
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(S.SR), "-ac", "2", "-i", "-", "-af", "volume=6dB,alimiter=limit=0.89:level=false", "-c:a", "pcm_s16le", wav],
                    input=np.ascontiguousarray(st, np.float32).tobytes(), check=True)
-    out = os.path.join(OUT, "premium_variants.mp4")
+    out = os.path.join(OUT, outname)
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst, "-i", wav, "-map", "0:v", "-map", "1:a", "-vf", f"fps={FPS}",
                     *X264, "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out], check=True)
     print(out, f"{dur:.1f} с")
 
 
-def bench():
+def bench(vs=(1, 2, 3, 4)):
     """мс на кадр (скриншот после SEEK) — текущая сцена e02 vs варианты; по 30 кадров середины блока «А против Б»"""
     res = {}
     pw, br = browser()
@@ -184,7 +185,7 @@ def bench():
     ts = time.time()
     for j in range(30): pg.evaluate(f"G.seek({240 + j})"); pg.screenshot(path="/tmp/prem_b.jpg", type="jpeg", quality=94)
     res[0] = 1000 * (time.time() - ts) / 30; pg.close()
-    for v in (1, 2, 3, 4):
+    for v in vs:
         tot, nn = 0.0, 0
         for b in BLOCKS:
             pg, info, _ = open_block(br, v, b)
@@ -194,11 +195,13 @@ def bench():
         res[v] = 1000 * tot / nn
     br.close(); pw.stop()
     for v, ms in res.items(): print(f"{VNAME[v]}: {ms:.0f} мс/кадр ({ms / res[0]:.1f}×)")
-    json.dump(res, open(os.path.join(TMP, "bench.json"), "w"))
+    json.dump(res, open(os.path.join(TMP, "bench_%s.json" % "".join(map(str, vs))), "w"))
 
 
 if __name__ == "__main__":
     a = sys.argv[1:]
     cmd = a[0] if a else "stills"
     vs = [int(x) for x in a[1:]] or [1, 2, 3, 4]
-    {"stills": lambda: stills(vs), "current": current, "sheets": sheets, "video": lambda: video(vs), "assemble": lambda: video([], False), "bench": bench}[cmd]()
+    {"stills": lambda: stills(vs), "current": current, "sheets": sheets, "video": lambda: video(vs), "assemble": lambda: video([], False), "bench": lambda: bench(vs),
+     "video2": lambda: video(vs, True, (5, 6, 7, 8, 9), "premium_variants_2.mp4"), "assemble2": lambda: video([], False, (5, 6, 7, 8, 9), "premium_variants_2.mp4"),
+     "sheets2": lambda: sheets((5, 6, 7, 8, 9), (0, 2, 5, 6, 7, 8, 9), "premium_all_2.jpg")}[cmd]()

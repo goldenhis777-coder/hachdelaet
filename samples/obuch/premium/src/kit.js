@@ -26,17 +26,17 @@
   /* ---------- анимация: элемент + функции состояния ---------- */
   function Anim(pre) {
     const L = [], M = new Map();
-    const on = (el, ...fns) => { if (!el) return el; if (M.has(el)) M.get(el).push(...fns); else { const a = [...fns]; M.set(el, a); L.push([el, a]); } return el; };
+    const on = (el, ...fns) => { if (!el) return el; for (const f of fns) if (f && f._t0 !== undefined && el._t0 === undefined) el._t0 = f._t0; if (M.has(el)) M.get(el).push(...fns); else { const a = [...fns]; M.set(el, a); L.push([el, a]); } return el; };
     const apply = t => {
       for (const [el, fns] of L) {
-        let o = 1, x = 0, y = 0, z = 0, s = 1, sx = 1, sy = 1, rx = 0, ry = 0, rz = 0, b = 0, by = 0, any = false, any3 = false;
+        let o = 1, x = 0, y = 0, z = 0, s = 1, sx = 1, sy = 1, rx = 0, ry = 0, rz = 0, b = 0, by = 0, wx = 1, wy = 1, any = false, any3 = false;
         for (const f of fns) {
           const q = f(t); if (!q) continue;
           if (q.o !== undefined) o *= q.o;
           if (q.x) x += q.x; if (q.y) y += q.y; if (q.z) { z += q.z; any3 = true; }
           if (q.s !== undefined) s *= q.s; if (q.sx !== undefined) sx *= q.sx; if (q.sy !== undefined) sy *= q.sy;
           if (q.rx) { rx += q.rx; any3 = true; } if (q.ry) { ry += q.ry; any3 = true; } if (q.rz) rz += q.rz;
-          if (q.b) b += q.b; if (q.by) by += q.by;
+          if (q.b) b += q.b; if (q.by) by += q.by; if (q.wx !== undefined) wx *= q.wx; if (q.wy !== undefined) wy *= q.wy;
           any = true;
         }
         if (!any) continue;
@@ -44,7 +44,8 @@
         const base = el.dataset.t || '';
         el.style.transform = `${pre ? pre(el) : ''} ${base} translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,${z.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotate(${rz.toFixed(2)}deg) scale(${(s * sx).toFixed(4)},${(s * sy).toFixed(4)})`;
         if (by > .2 && el._mb) { el._mb.setAttribute('stdDeviation', `0 ${by.toFixed(1)}`); el.style.filter = `url(#${el._mbid})` + (b > .05 ? ` blur(${b.toFixed(1)}px)` : ''); }
-        else el.style.filter = b > .05 ? `blur(${b.toFixed(2)}px)` : (el.dataset.f || '');
+        else el.style.filter = b > .05 ? `blur(${b.toFixed(2)}px) ${el.dataset.f || ''}` : (el.dataset.f || '');
+        if (wx < 1 || wy < 1 || el._wc) { el._wc = 1; el.style.clipPath = wx >= 1 && wy >= 1 ? 'none' : `inset(${((1 - wy) * 104 - 2).toFixed(1)}% ${((1 - wx) * 104 - 2).toFixed(1)}% -4% -4%)`; }
       }
     };
     return { on, apply, L };
@@ -79,14 +80,14 @@
   /* ---------- сцена ---------- */
   function stage(root, sid, o = {}) {
     const sk = SK[sid], cr = { rx: 0, ry: 0 };
-    const A = Anim(sid === 1 ? (el => el.parentElement && el.parentElement.classList.contains('cam') ? `perspective(1900px) rotateX(${cr.rx.toFixed(3)}deg) rotateY(${cr.ry.toFixed(3)}deg)` : 'perspective(1900px)') : null);
+    const A = Anim(sk.pre ? (el => sk.pre(st, el)) : sid === 1 ? (el => el.parentElement && el.parentElement.classList.contains('cam') ? `perspective(1900px) rotateX(${cr.rx.toFixed(3)}deg) rotateY(${cr.ry.toFixed(3)}deg)` : 'perspective(1900px)') : null);
     root.innerHTML = `<div class="stage v${sid}">
       <svg width="0" height="0" style="position:absolute"><defs class="mbdefs"></defs></svg>
       <div class="bgl"></div><div class="persp"><div class="cam"></div></div><div class="fgl"></div>
       <div class="light"></div><div class="grain"></div><div class="vig"></div>
       ${o.label ? `<div class="vlab"><b>${sid}</b>${sk.name}</div>` : ''}</div>`;
     const S = root.firstElementChild, bgl = S.querySelector('.bgl'), fgl = S.querySelector('.fgl'), cam = S.querySelector('.cam');
-    const st = { sid, sk, A, root: S, cam, bgl, fgl, defs: S.querySelector('.mbdefs'), dur: 4, fx: [] };
+    const st = { sid, sk, A, root: S, cam, bgl, fgl, defs: S.querySelector('.mbdefs'), dur: 4, fx: [], deco: (el, t, kind, o) => sk.deco ? sk.deco(st, el, t, kind, o) : null };
     // фон по варианту
     if (sid === 1) {
       bgl.innerHTML = `<div class="b1grid"></div><div class="blob" style="left:-260px;top:-300px;width:1100px;height:900px;background:#00C2A8;opacity:.16"></div>
@@ -107,13 +108,15 @@
         <div class="blob" style="right:-260px;bottom:-320px;width:1000px;height:900px;background:#6D5EF6;opacity:.09"></div>`;
       const g = bgl.querySelector('.b3grid'), bl = bgl.querySelectorAll('.blob');
       st.bgu = t => { g.style.transform = `translate(${-t * 14}px,${-t * 5}px)`; bl[0].style.transform = `translate(${Math.sin(t * .8) * 40}px,${t * 10}px)`; bl[1].style.transform = `translate(${-t * 16}px,${Math.cos(t) * 30}px)`; };
-    } else {
+    } else if (sk.bg) { sk.bg(st); st.bgu = st.bgu || (() => {}); }
+    else {
       bgl.innerHTML = `<div class="cyc"></div><div class="floorlight"></div>`;
       st.bgu = () => {};
     }
     const grain = S.querySelector('.grain');
-    st.update = t => {
-      st.bgu(t);
+    st.update = t0 => {
+      const t = sk.tq ? Math.floor(t0 * sk.tq + 1e-6) / sk.tq : t0;      // стоп-моушен: время ступеньками
+      st.t = t; st.bgu(t);
       const c = sk.cam(t, st.dur);
       cr.rx = c.rx || 0; cr.ry = c.ry || 0;      // вариант 1: наклон камеры раздаётся каждому слою отдельно (без preserve-3d — софт-рендер не режет пересечения)
       cam.style.transform = `translate(${(c.x || 0).toFixed(2)}px,${(c.y || 0).toFixed(2)}px) rotate(${(c.rz || 0).toFixed(3)}deg) scale(${(c.s || 1).toFixed(4)})`;
@@ -125,7 +128,7 @@
   }
 
   /* ---------- общие кирпичи ---------- */
-  const ent = (st, t0, k = 0, du) => t => { if (t >= st.exitAt) return null; const u = R(t, t0, du || st.sk.edur, st.sk.ein); return st.sk.enter(u, k); };
+  const ent = (st, t0, k = 0, du) => { const f = t => { if (t >= st.exitAt) return null; const u = R(t, t0, du || st.sk.edur, st.sk.ein); return st.sk.enter(u, k); }; f._t0 = t0; return f; };
   const ext = st => t => (st.exitAt < 1e8 && t > st.exitAt) ? st.sk.exit(R(t, st.exitAt, st.exitDur, 'lin')) : null;
   function put(st, html, parent) { const p = parent || st.cam; const d = document.createElement('div'); d.innerHTML = html.trim(); const el = d.firstElementChild; p.appendChild(el); return el; }
   function head(st, o, t0) {
@@ -241,6 +244,8 @@
       if (s.red) { st.fx.push(t => { c.style.color = t > bt.cnt + .1 + bt.cntd - .02 ? 'var(--red)' : ''; }); }
       const res = s.res || s.el.querySelector('.res');
       A.on(res, ent(st, bt.res + i * .25, 2, .45), ext(st));
+      st.deco(res, bt.res + i * .25 + .45, s.red ? 'cross' : 'underline');
+      st.deco(c, bt.cnt + (i ? .1 : 0) + bt.cntd + .05, s.red ? 'circle' : 'none');
       if (!s.red) { const imx = v4 ? s.cx : s.x + 385; impact(st, imx, v4 ? 420 : 470, bt.cnt + bt.cntd, 'var(--plus)', 10); }
       else impact(st, v4 ? s.cx : s.x + 385, v4 ? 420 : 470, bt.cnt + .1 + bt.cntd, '#EF4444', 22);
     });
@@ -309,6 +314,7 @@
     const nm = put(st, `<div class="big tnum ${sid === 4 ? 'ext3d' : ''}" style="left:${cx - 400}px;top:${sid === 4 ? 395 : cy - 88}px;width:800px">0 %</div>`);
     A.on(nm, ent(st, .25, 1), ext(st));
     counter(st, nm, bt.cnt, bt.cntd, 0, d.value, d.dec, d.suf, 'ioc');
+    st.deco(nm, bt.cnt + bt.cntd + .05, 'circle');
     const cap = put(st, `<div class="cap" style="top:${sid === 4 ? 905 : 865}px">${d.cap}</div>`);
     A.on(cap, ent(st, bt.cap, 2, .5), ext(st));
     impact(st, cx, sid === 4 ? 490 : cy - 20, bt.cnt + bt.cntd, '#EF4444', 16);
@@ -350,6 +356,7 @@
         A.on(n, tt => { const u = R(tt, t + .32, .45, 'sp'); return { o: cl(u * 2.5), s: .6 + .4 * u }; }, ext(st));
       } else A.on(n, ent(st, t, 2, .45), ext(st));
       if (!isOp) sfx.push([t, isRes ? 'pik' : 'click', isRes ? -4 : -3]);
+      if (isRes) st.deco(n, t + .45, 'circle');
       if (isRes) { const nr = n.getBoundingClientRect(); impact(st, nr.left + nr.width / 2, nr.top + nr.height / 2, t + .3, 'var(--neu)', 12); }
     });
     // термин
@@ -357,6 +364,7 @@
       const tc = put(st, `<div class="term"><div class="tt">ТЕРМИН</div><div class="tw"><b class="r">${d.term.w}</b> — ${d.term.d}</div></div>`);
       A.on(tc, ent(st, bt.term, 3, .55), ext(st));
       if (sid === 1) tc.dataset.t = 'translateZ(90px)';
+      st.deco(tc.querySelector('b'), bt.term + .45, 'underline');
       sfx.push([bt.term, 'click', 0, -.3]);
     }
     return { sfx, strong: bt.term + .7 };
@@ -431,6 +439,7 @@
     const ok = put(st, `<div class="okp" style="left:${px1 - 330}px;top:${Y(d.target) - 118}px">ЦЕЛЬ ВЗЯТА</div>`, win);
     A.on(ok, t => { const u = R(t, hitT, .35, sid === 3 ? 'sp' : 'ob'); return t < hitT ? { o: 0 } : { o: cl(u * 3), s: .4 + .6 * u }; });
     impact(st, L + px1 - 20, T + Y(d.target), hitT, 'var(--plus)', 16);
+    st.deco(ok, hitT + .3, 'circle');
     if (sid === 4) { const rf = put(st, `<div class="refl" style="left:${L}px;top:${T + H + 6}px;width:${W}px"></div>`); A.on(rf, ent(st, 0), ext(st)); }
     sfx.push([.05, 'pik', -8], [bt.draw, 'whoosh', -16], [bt.entry, 'click', -2], [bt.stop, 'click', -2, .2], [bt.target, 'click', -2, -.2], [bt.zone, 'whoosh', -18], [hitT, 'pik', -4, 0, 1.15]);
     return { sfx, strong: hitT + .35 };
@@ -450,6 +459,7 @@
       if (sid === 1) el.dataset.t = `translateZ(${(n - i) * 14}px)`;
       A.on(el, ent(st, t, i, sid === 3 ? .6 : .5), ext(st));
       sfx.push([t, 'click', -3, -.2 + i * .1]);
+      st.deco(el.querySelector('.no'), t + .25, 'check');
       return [el, t];
     });
     st.cam.insertBefore(hl, its[0][0]);
@@ -498,6 +508,7 @@
       });
       const lab = put(st, `<div class="glab tnum" style="left:${X(M) - 330}px;top:${Y(tot[M]) - 132}px;width:400px">≈ ${fmt(Math.round(tot[M] / 5) * 5)} $</div>`);
       A.on(lab, ent(st, bt.lab, 1, .5), ext(st));
+      st.deco(lab, bt.lab + .4, 'circle');
       const sl = put(st, `<div class="slab2" style="left:${x1 + 56}px;top:${Y(solo) - 52}px">без пополнений<br>≈ ${fmt(Math.round(solo / 5) * 5)} $</div>`);
       A.on(sl, ent(st, bt.lab + .25, 2, .45), ext(st));
       impact(st, X(M), Y(tot[M]) - 30, bt.lab, 'var(--neu)', 14);
@@ -529,8 +540,9 @@
     const st = stage(root, sid, o);
     const bt = Object.assign({}, data.beats);
     st.dur = data.dur; st.exitAt = o.exit === false ? 1e9 : data.dur - .32; st.exitDur = .32;
-    const r = blocks[type](st, data, bt);
+    const r = (st.sk.blocks && st.sk.blocks[type] ? st.sk.blocks[type] : blocks[type])(st, data, bt);
+    if (st.sk.post) st.sk.post(st, type, data, bt);
     return { dur: data.dur, strong: Math.min(r.strong, data.dur - .4), sfx: r.sfx.concat(o.exit === false ? [] : [[data.dur - .3, 'whoosh', -17]]), update: st.update, st };
   }
-  window.KIT = { make, stage, blocks, SK, E, R, fmt };
+  window.KIT = { make, stage, blocks, SK, E, R, fmt, u: { Anim, ent, ext, put, head, impact, counter, motionBlurable, stack, flyCoin, candles, cl, hash, COL, CO } };
 })();
