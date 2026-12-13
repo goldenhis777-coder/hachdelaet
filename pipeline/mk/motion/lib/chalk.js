@@ -5,6 +5,8 @@
   CK.CH = '#EFE8DC'; CK.DIM = '#8b867e'; CK.OR = '#FF8A1F'; CK.RED = '#FF4A3D'; CK.GRN = '#5BD68A'; CK.BG = '#131417';
   const { CH, DIM, OR, RED, BG } = CK;
   const items = CK.items = [];
+  /** настройки сцены: minWrite — минимальный кегль рукописных подписей, dimWrite — цвет вместо DIM для подписей */
+  CK.cfg = { minWrite: 0, dimWrite: null };
   let uid = 0; const nid = p => p + (++uid);
 
   CK.setup = () => {
@@ -62,6 +64,8 @@
   };
   /** рукописная подпись (Caveat): проявляется слева направо */
   CK.write = (parent, str, { x, y, size = 64, color = CH, anchor = 'start', t, dur = null, rot = 0, weight = 700 }) => {
+    size = Math.max(size, CK.cfg.minWrite || 0);
+    if (color === DIM && CK.cfg.dimWrite) color = CK.cfg.dimWrite;
     const g = M.el('g', { transform: `rotate(${rot} ${x} ${y})` }, parent);
     const e = M.txt(g, str, { x, y, fill: color, 'text-anchor': anchor, style: `font-family:Hand;font-weight:${weight};font-size:${size}px` });
     const bb = e.getBBox(), id = nid('w');
@@ -105,11 +109,11 @@
   const S_ = CK.stroke, R = M.rough;
   CK.arcPts = (cx, cy, r, a0, a1, n, ky = 1) => { const p = []; for (let i = 0; i <= n; i++) { const a = M.lerp(a0, a1, i / n); p.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r * ky]); } return p; };
   /** монета с ₿ */
-  CK.coin = (parent, cx, cy, r, { t, color = CH, w = 4.5, seed = 1, dur = .35, fill = BG } = {}) => {
+  CK.coin = (parent, cx, cy, r, { t, color = CH, w = 4.5, seed = 1, dur = .35, fill = BG, sym = '₿' } = {}) => {
     const g = M.el('g', {}, parent);
-    M.el('circle', { cx, cy, r: r - 2, fill }, g);
+    CK.life(M.el('circle', { cx, cy, r: r - 2, fill }, g), t, 1e9, .15);
     S_(g, s => R.ellipse(cx, cy, r, r, { seed: s }), { t, dur, w, color, dbl: false });
-    const tx = M.txt(g, '₿', { x: cx, y: cy + r * .36, 'text-anchor': 'middle', fill: color, style: `font-family:Mont;font-weight:900;font-size:${r * 1.05}px` });
+    const tx = M.txt(g, sym, { x: cx, y: cy + r * .36, 'text-anchor': 'middle', fill: color, style: `font-family:Mont;font-weight:900;font-size:${r * 1.05}px` });
     CK.life(tx, t + dur * .7); g.txt = tx; return g;
   };
   /** ключ: кольцо + стержень + бородка (вправо); x,y — центр кольца */

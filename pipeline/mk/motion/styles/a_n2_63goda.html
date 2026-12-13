@@ -16,8 +16,9 @@ const SCENE = {
   keys() { return { k1: 1.8, k2: 4.9, k3: 7.0, k4: 9.2 }; },
   init() {
     ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 52; CK.cfg.dimWrite = '#cfc8bd';
     CK.write(world, 'шесть с лишним лет', { x: 150, y: 190, size: 70, color: DIM, t: W('Шесть') - .1, dur: .9 });
-    CK.heading(world, '6,3', { x: 140, y: 490, size: 320, anchor: 'start', color: OR, t: W('Шесть'), stag: .09 });
+    CK.heading(world, '6,3', { x: 140, y: 490, size: 320, anchor: 'start', color: OR, t: -.55, stag: .09 });
     CK.heading(world, 'ГОДА', { x: 150, y: 700, size: 150, anchor: 'start', t: W('лишним') });
     CK.under(world, 150, 745, 620, 737, { t: W('лет') + .1 });
     CK.write(world, 'всю зарплату', { x: 152, y: 845, size: 80, color: OR, t: W('всю') - .05, dur: .5 });
@@ -45,11 +46,10 @@ const SCENE = {
     // купюры
     S.bills = [];
     for (let i = 0; i < 9; i++) {
-      const g = M.el('g', {}, world);
-      M.el('rect', { x: -150, y: -62, width: 300, height: 124, rx: 10, fill: '#1d1f22', stroke: GRN, 'stroke-width': 5 }, g);
-      M.el('rect', { x: -132, y: -46, width: 264, height: 92, rx: 6, fill: 'none', stroke: GRN, 'stroke-width': 2, opacity: .6 }, g);
-      M.txt(g, 'ЗАРПЛАТА', { x: 0, y: 16, 'text-anchor': 'middle', fill: CH, style: 'font-family:Mont;font-weight:900;font-size:46px' });
-      S.bills.push({ g, t0: W('всю') + i * .5, r: (i % 2 ? 1 : -1) * (8 + i * 3) });
+      const g = M.el('g', {}, world), col = i % 2 ? CH : OR;
+      M.txt(g, 'зарплата', { x: 0, y: 0, 'text-anchor': 'middle', fill: col, style: 'font-family:Hand;font-weight:700;font-size:72px' });
+      M.el('path', { d: M.rough.line(-120, 18, 120, 14, { seed: i + 3 }), fill: 'none', stroke: col, 'stroke-width': 6, 'stroke-linecap': 'round' }, g);
+      S.bills.push({ g, t0: W('всю') + i * .5 });
     }
   },
   render(t) {
@@ -62,8 +62,8 @@ const SCENE = {
       const u = M.clamp((t - b.t0) / 1.25), e = M.E.inOutCubic(u);
       const x0 = WC[0], y0 = WC[1] - 40, x1 = HC[0] + (i % 3 - 1) * 40, y1 = HC[1] - 360 + (i % 4) * 50;
       const x = M.lerp(x0, x1, e), y = M.lerp(y0, y1, e) - Math.sin(e * Math.PI) * 260;
-      const sc = (.55 + .45 * Math.sin(Math.min(1, u * 4) * Math.PI / 2)) * (1 - .55 * e);
-      b.g.setAttribute('transform', `translate(${M.f1(x)},${M.f1(y)}) rotate(${M.f1(b.r * e * 2)}) scale(${sc.toFixed(3)})`);
+      const sc = (.55 + .45 * Math.sin(Math.min(1, u * 4) * Math.PI / 2)) * (1 - .3 * e);
+      b.g.setAttribute('transform', `translate(${M.f1(x)},${M.f1(y)}) scale(${sc.toFixed(3)})`);
       M.op(b.g, u > 0 && u < 1 ? Math.min(1, u * 8, (1 - u) * 5) : 0);
     });
     // кошелёк вздрагивает при каждой купюре, к концу «пустеет»

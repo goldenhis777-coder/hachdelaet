@@ -16,16 +16,19 @@ const SCENE = {
   keys() { return { k1: 3.4, k2: 7.9, k3: 11.0, k4: 13.4 }; },
   init() {
     ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 52; CK.cfg.dimWrite = '#cfc8bd';
     const dot = (y, t) => { const c = M.el('circle', { cx: X - 55, cy: y - 30, r: 13, fill: OR }, world); CK.pop(c, t, X - 55, y - 30, .4, .1); };
     // 1
-    dot(260, W('Всё'));
-    const L1 = CK.heading(world, 'ВСЁ, ЧЕМ МОЖНО ВЛАДЕТЬ', { x: X, y: 260, size: 92, anchor: 'start', t: W('Всё') - .05, stag: .02 });
-    S.up = M.el('g', {}, world);
+    S.l1 = M.el('g', {}, world);
+    const c1 = M.el('circle', { cx: X - 55, cy: 230, r: 13, fill: OR }, S.l1); CK.pop(c1, -.5, X - 55, 230, .4, .1);
+    const L1 = CK.heading(S.l1, 'ВСЁ, ЧЕМ МОЖНО ВЛАДЕТЬ', { x: X, y: 260, size: 92, anchor: 'start', t: -.55, stag: .02 });
+    S.up = M.el('g', {}, S.l1);
     const ax = X + L1.width + 70;
     CK.stroke(S.up, s => M.rough.line(ax, 270, ax, 170, { seed: s }), { t: W('дорожает') - .1, dur: .25, w: 10, color: OR, dbl: false });
     CK.stroke(S.up, s => M.rough.poly([[ax - 30, 200], [ax, 165], [ax + 30, 200]], { seed: s }), { t: W('дорожает') + .1, dur: .15, w: 10, color: OR, dbl: false });
     S.upX = ax;
-    CK.write(world, 'дорожает быстрее зарплат', { x: X + 4, y: 350, size: 72, color: OR, t: W('дорожает') - .05, dur: 1.0 });
+    CK.life(S.l1, -1, W('родительское') - .45, .01, .3);
+    CK.write(S.l1, 'дорожает быстрее зарплат', { x: X + 4, y: 350, size: 72, color: OR, t: W('дорожает') - .05, dur: 1.0 });
     // 2
     dot(510, W('Деньги'));
     CK.heading(world, 'ДЕНЬГИ ДОРОГИЕ', { x: X, y: 510, size: 92, anchor: 'start', t: W('Деньги') - .05, stag: .025 });

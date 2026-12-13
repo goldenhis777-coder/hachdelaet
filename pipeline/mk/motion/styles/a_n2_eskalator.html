@@ -18,6 +18,7 @@ const SCENE = {
   keys() { return { k1: 3.9, k2: 7.6, k3: 11.0, k4: 13.0 }; },
   init() {
     ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 52; CK.cfg.dimWrite = '#cfc8bd';
     // эскалатор
     S.esc = M.el('g', {}, world);
     CK.stroke(S.esc, s => M.rough.line(P0[0] - 60, P0[1] + 40, P1[0] + 60, P1[1] - 40 + 40, { seed: s }), { t: 0, dur: .6, w: 6 });

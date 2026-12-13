@@ -16,20 +16,21 @@ const SCENE = {
   keys() { return { k1: 3.4, k2: 6.2, k3: 10.4, k4: 14.9 }; },
   init() {
     ({ world, hud } = CK.setup());
-    CK.write(world, 'представь: ты бежишь за автобусом', { x: 150, y: 170, size: 72, color: DIM, t: W('Представь'), dur: 1.3 });
-    CK.stroke(world, s => M.rough.line(80, G, 1840, G, { seed: s, j: .6 }), { t: 0, dur: .5, w: 6 });
+    CK.cfg.minWrite = 52; CK.cfg.dimWrite = '#cfc8bd';
+    CK.heading(world, 'БЕЖИШЬ ЗА АВТОБУСОМ', { x: 150, y: 185, size: 90, anchor: 'start', t: -.55, stag: .02 });
+    CK.stroke(world, s => M.rough.line(80, G, 1840, G, { seed: s, j: .6 }), { t: -.6, dur: .5, w: 6 });
     S.dash = []; for (let i = 0; i < 16; i++) S.dash.push(M.el('line', { y1: G + 34, y2: G + 34, stroke: DIM, 'stroke-width': 6, 'stroke-linecap': 'round', opacity: 0 }, world));
     // автобус «КВАРТИРА»
     S.bus = M.el('g', {}, world);
     const bx = 0, by = G - BH - 34;
-    CK.life(M.el('rect', { x: bx, y: by, width: BW, height: BH, rx: 26, fill: '#18191c' }, S.bus), W('бежишь'), 1e9, .3);
-    CK.stroke(S.bus, s => M.rough.poly([[bx, by + BH], [bx, by + 20], [bx + 20, by], [bx + BW - 60, by], [bx + BW, by + 60], [bx + BW, by + BH], [bx, by + BH]], { seed: s }), { t: W('бежишь'), dur: .6, w: 6 });
-    for (let i = 0; i < 4; i++) CK.stroke(S.bus, s => M.rough.rect(bx + 24 + i * 92, by + 22, 72, 58, { seed: s + i }), { t: W('за') + i * .06, dur: .2, w: 4, dbl: false });
-    const lab = M.txt(S.bus, 'КВАРТИРА', { x: bx + BW / 2 - 10, y: by + 150, 'text-anchor': 'middle', fill: OR, style: 'font-family:Mont;font-weight:900;font-size:62px' }); CK.life(lab, W('автобусом'));
+    CK.life(M.el('rect', { x: bx, y: by, width: BW, height: BH, rx: 26, fill: '#18191c' }, S.bus), -.4, 1e9, .3);
+    CK.stroke(S.bus, s => M.rough.poly([[bx, by + BH], [bx, by + 20], [bx + 20, by], [bx + BW - 60, by], [bx + BW, by + 60], [bx + BW, by + BH], [bx, by + BH]], { seed: s }), { t: -.7, dur: .6, w: 6 });
+    for (let i = 0; i < 4; i++) CK.stroke(S.bus, s => M.rough.rect(bx + 24 + i * 92, by + 22, 72, 58, { seed: s + i }), { t: -.3 + i * .06, dur: .2, w: 4, dbl: false });
+    const lab = M.txt(S.bus, 'КВАРТИРА', { x: bx + BW / 2 - 10, y: by + 150, 'text-anchor': 'middle', fill: OR, style: 'font-family:Mont;font-weight:900;font-size:62px' }); CK.life(lab, -.3);
     S.wheels = [bx + 90, bx + BW - 90].map((x, i) => { const g = M.el('g', {}, S.bus);
       M.el('circle', { cx: 0, cy: 0, r: 34, fill: BG, stroke: CH, 'stroke-width': 6 }, g);
       M.el('path', { d: 'M-22,0 H22 M0,-22 V22', stroke: CH, 'stroke-width': 4 }, g);
-      CK.life(g, W('бежишь') + .3); return { g, x, y: by + BH }; });
+      CK.life(g, -.3); return { g, x, y: by + BH }; });
     S.speed = [0, 1, 2].map(i => M.el('line', { stroke: CH, 'stroke-width': 4, 'stroke-linecap': 'round', opacity: 0 }, world));
     // человечек
     S.man = CK.figure(world, { s: 1.7, w: 7 });
@@ -63,12 +64,12 @@ const SCENE = {
     const ph = t * (11 + 5 * M.p(t, ta, .6));
     const bob = Math.abs(Math.sin(ph)) * 10;
     CK.pose(S.man, mx, G - bob, ph, { amp: .9, lean: .32 });
-    M.op(S.man.g, M.p(t, .1, .4));
+    M.op(S.man.g, 1);
     S.manLbl.setAttribute('transform', `translate(${M.f1(mx + 30)},${M.f1(G - 345 - bob * .5)})`);
     // автобус едет, колёса крутятся, покачивается
     const sway = Math.sin(t * 9) * 2.5;
     S.bus.setAttribute('transform', `translate(${M.f1(bxp)},${M.f1(sway)})`);
-    M.op(S.bus, M.p(t, W('бежишь') - .1, .3));
+    M.op(S.bus, 1);
     S.wheels.forEach(w => w.g.setAttribute('transform', `translate(${w.x},${w.y}) rotate(${M.f1(t * 360 * sp)})`));
     S.busLbl.setAttribute('transform', `translate(${M.f1(bxp + BW / 2)},${M.f1(G - BH - 90 + sway)})`);
     S.speed.forEach((l, i) => { const y = G - 60 - i * 55, x2 = bxp - 30, L = 60 + 50 * sp; M.set(l, { x1: M.f1(x2 - L - (t * 300 + i * 40) % 40), x2: M.f1(x2 - (t * 300 + i * 40) % 40), y1: y, y2: y }); M.op(l, M.p(t, tb, .4) * .7); });

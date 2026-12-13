@@ -28,18 +28,19 @@ const SCENE = {
   keys() { return { k1: 9.6, k2: 14.2, k3: 18.6, k4: 21.7 }; },
   init() {
     ({ world, hud } = CK.setup());
-    CK.write(world, 'считаем дальше: та же средняя квартира', { x: 150, y: 150, size: 64, color: DIM, t: W('Считаем'), dur: 1.4 });
+    CK.cfg.minWrite = 52; CK.cfg.dimWrite = '#cfc8bd';
+    S.hd = M.el('g', {}, world); CK.heading(S.hd, 'СЧИТАЕМ ДАЛЬШЕ', { x: 660, y: 175, size: 84, anchor: 'start', t: -.55, stag: .02 }); CK.life(S.hd, -1, W('первый') - .3, .01, .35);
     // калькулятор
     S.calc = M.el('g', {}, world);
-    CK.life(M.el('rect', { x: 150, y: 220, width: 420, height: 650, rx: 30, fill: '#18191c' }, S.calc), W('Та'), 1e9, .3);
-    CK.stroke(S.calc, s => M.rough.rect(150, 220, 420, 650, { seed: s }), { t: W('Та') - .2, dur: .6, w: 6 });
-    CK.stroke(S.calc, s => M.rough.rect(185, 255, 350, 130, { seed: s + 3 }), { t: W('же'), dur: .35, w: 5, color: OR, dbl: false });
+    CK.life(M.el('rect', { x: 150, y: 220, width: 420, height: 650, rx: 30, fill: '#18191c' }, S.calc), -.4, 1e9, .3);
+    CK.stroke(S.calc, s => M.rough.rect(150, 220, 420, 650, { seed: s }), { t: -.7, dur: .6, w: 6 });
+    CK.stroke(S.calc, s => M.rough.rect(185, 255, 350, 130, { seed: s + 3 }), { t: -.25, dur: .35, w: 5, color: OR, dbl: false });
     S.disp = M.txt(S.calc, '0', { x: 510, y: 345, 'text-anchor': 'end', fill: OR, style: 'font-family:Mont;font-weight:800;font-size:56px' });
-    CK.life(S.disp, W('средняя') - .1);
+    CK.life(S.disp, -.1);
     S.btn = [];
     for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) {
       const e = M.el('rect', { x: 192 + c * 116, y: 420 + r * 108, width: 92, height: 84, rx: 14, fill: 'none', stroke: CH, 'stroke-width': 4, opacity: 0, filter: 'url(#chalk)' }, S.calc);
-      S.btn.push({ e, t: W('средняя') + (r * 3 + c) * .03 });
+      S.btn.push({ e, t: -.3 + (r * 3 + c) * .03 });
     }
     // строки расчёта
     row([['ВЗНОС 20 %', W('первый') - .05], ['= 1,67 МЛН', W('миллион') - .1, OR]], 300, 72);
@@ -68,8 +69,8 @@ const SCENE = {
     cam = M.cam([
       { t: 0, x: 960, y: 520, s: 1.0 },
       { t: W('месяц') + .3, x: 980, y: 560, s: 1.02, d: 4, e: 'inOutSine' },
-      { t: W('За', 1) + .5, x: 960, y: 830, s: .98, d: 1.2, e: 'inOutCubic' },
-      { t: 21.84, x: 980, y: 840, s: 1.02, d: 2.5, e: 'inOutSine' },
+      { t: W('За', 1) + .5, x: 960, y: 758, s: .86, d: 1.2, e: 'inOutCubic' },
+      { t: 21.84, x: 975, y: 755, s: .875, d: 2.5, e: 'inOutSine' },
     ], t, { drift: 5, driftS: .005 });
     world.setAttribute('transform', cam.tf);
     CK.render(t);

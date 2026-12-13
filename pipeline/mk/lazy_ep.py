@@ -642,7 +642,12 @@ SFXD = "samples/music/sfx_markets"
 def _sfx(name):
     f = os.path.join(SFXD, name + ".mp3")
     if not os.path.exists(f): return None
-    x = read_wav(f); return x / max(1e-6, float(np.abs(x).max())) * 0.9      # пик −1 дБ — громкость задаётся в trans.SFX
+    x = read_wav(f); x = x / max(1e-6, float(np.abs(x).max())) * 0.9      # пик −1 дБ — громкость задаётся в trans.SFX
+    # приёмка 13.12: файлы whoosh_fast/swipe начинаются сразу с −17 дБ — «тик» в паузах; короткие фейды на краях
+    a, b = min(176, len(x) // 4), min(441, len(x) // 4)
+    x = x.copy(); x[:a] *= np.linspace(0, 1, a, dtype=np.float32).reshape(-1, *([1] * (x.ndim - 1)))
+    x[len(x) - b:] *= np.linspace(1, 0, b, dtype=np.float32).reshape(-1, *([1] * (x.ndim - 1)))
+    return x
 
 
 MASTER_AF = "loudnorm=I=-14:TP=-2:LRA=11,alimiter=limit=0.79:level=false"     # мастер после ускорения (final и music_supervisor check)
@@ -747,10 +752,13 @@ def voice_track(ep, out, res):
         name, vol = TR.SFX.get(styles[k], (None, 0))
         if name: put(name, max(0, p["t0"] - 0.08), vol)               # звук перехода чуть раньше картинки
         if p["v0"] is not None and p["spec"].get("seq"):              # связки внутри реплики — тоже со звуком
+            last_t = p["t0"]
             for j, st in enumerate(seq_starts(p, res)[1:], 1):
-                sn, sv = TR.SFX[SEQ_TR[(p["i"] + j) % len(SEQ_TR)]]; put(sn, p["t0"] + st - 0.08, sv)
+                if p["t0"] + st - last_t < 1.5: continue                  # приёмка 13.12: не чаще раза в 1,5 с
+                sn, sv = TR.SFX[SEQ_TR[(p["i"] + j) % len(SEQ_TR)]]; put(sn, p["t0"] + st - 0.08, sv); last_t = p["t0"] + st
         if p["v0"] is not None and p["kind"] == "card":               # карточки/анимации — звук появления
-            put("pop_soft", p["t0"] + 0.25, 0.30)
+            if styles[k] == "cut": put("pop_soft", p["t0"] + 0.25, 0.30)
+            else: put("pop_soft", p["t0"] + 0.6, 0.2)                 # после вжуха перехода — позже и тише (приёмка 13.12)
         if p["v0"] is not None:
             seg = v[int(p["v0"] * SR):int(p["v1"] * SR)]; mix[a:a + len(seg)] += seg
         else:

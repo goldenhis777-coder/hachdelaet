@@ -86,7 +86,7 @@ def pick(out):
         kind = p["kind"] if p["v0"] is not None else p["spec"]["kind"]
         hostish = ("host", "tg_c")
         if k == 0 or kind in ("chapter", "sting", "clip") or prev_kind in ("chapter", "sting") or (kind in hostish and prev_kind in hostish):
-            s = "leak" if prev_kind in ("chapter", "sting") else "cut"
+            s = "leak" if prev_kind in ("chapter", "sting") and kind != "chapter" else "cut"   # глава сразу после заставки канала — без засветки и второго вжуха (приёмка 13.12)
         else:
             s = ROT[r % len(ROT)]; r += 1
             if st and s == st[-1]: s = ROT[r % len(ROT)]; r += 1

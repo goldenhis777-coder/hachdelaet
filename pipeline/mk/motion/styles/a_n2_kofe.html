@@ -21,13 +21,14 @@ const SCENE = {
   keys() { return { k1: 6.6, k2: 11.2, k3: 14.3, k4: 17.4 }; },
   init() {
     ({ world, hud } = CK.setup());
-    CK.write(world, 'хорошо, считаем', { x: 140, y: 170, size: 70, color: DIM, t: W('Хорошо'), dur: .7 });
+    CK.cfg.minWrite = 52; CK.cfg.dimWrite = '#cfc8bd';
+    S.hd = M.el('g', {}, world); CK.heading(S.hd, 'ХОРОШО, СЧИТАЕМ', { x: 140, y: 175, size: 84, anchor: 'start', t: -.55, stag: .02 }); CK.life(S.hd, -1, W('Средняя') - .2, .01, .4);
     // стаканчик
     S.cup = M.el('g', {}, world);
     const cup = [[CX - 110, CY - 150], [CX + 110, CY - 150], [CX + 85, CY + 170], [CX - 85, CY + 170]];
-    CK.life(M.el('path', { d: 'M' + cup.map(p => p.join(',')).join(' L') + ' Z', fill: '#18191c' }, S.cup), W('кофе'), 1e9, .3);
-    CK.stroke(S.cup, s => M.rough.poly(cup, { closed: true, seed: s }), { t: W('Допустим'), dur: .6, w: 6 });
-    CK.stroke(S.cup, s => M.rough.poly([[CX - 125, CY - 150], [CX - 118, CY - 190], [CX + 118, CY - 190], [CX + 125, CY - 150]], { seed: s }), { t: W('Допустим') + .4, dur: .35, w: 6 });
+    CK.life(M.el('path', { d: 'M' + cup.map(p => p.join(',')).join(' L') + ' Z', fill: '#18191c' }, S.cup), -.4, 1e9, .3);
+    CK.stroke(S.cup, s => M.rough.poly(cup, { closed: true, seed: s }), { t: -.7, dur: .6, w: 6 });
+    CK.stroke(S.cup, s => M.rough.poly([[CX - 125, CY - 150], [CX - 118, CY - 190], [CX + 118, CY - 190], [CX + 125, CY - 150]], { seed: s }), { t: -.3, dur: .35, w: 6 });
     CK.hatch(S.cup, CX - 102, CY - 40, 204, 110, { t: W('кофе'), dur: .4, color: OR, gap: 13, sw: 3.5, rx: 0, clip: `M${CX - 101},${CY - 40} L${CX + 101},${CY - 40} L${CX + 94},${CY + 70} L${CX - 94},${CY + 70} Z` });
     S.steam = [0, 1, 2].map(i => M.el('path', { fill: 'none', stroke: CH, 'stroke-width': 5, 'stroke-linecap': 'round', opacity: 0, filter: 'url(#chalk)' }, S.cup));
     CK.write(world, 'каждый день', { x: CX, y: CY + 260, size: 64, color: CH, anchor: 'middle', t: W('каждый') - .05, dur: .5 });
@@ -44,16 +45,17 @@ const SCENE = {
     CK.write(world, 'бросаешь кофе — и квартира твоя', { x: X, y: 960, size: 62, color: CH, t: W('Бросаешь') - .05, dur: 1.2 });
     // цены вверх — перечёркивают расчёт
     S.calcDim = [];
-    S.arr = CK.arrow(world, 560, 1010, 1800, 200, { t: W('Если') + .05, color: RED, w: 16, bend: 60, dur: .7, head: 50 });
-    CK.write(world, 'если цены будут стоять на месте…', { x: 1660, y: 175, size: 66, color: RED, anchor: 'end', t: W('Если'), dur: 1.6 });
+    S.arr = CK.arrow(world, 1590, 1020, 1840, 500, { t: W('Если') + .05, color: RED, w: 16, bend: -40, dur: .7, head: 50 });
+    CK.write(world, 'цены растут', { x: 1560, y: 1050, size: 70, color: RED, anchor: 'end', t: W('цены') + .1, dur: .3 });
+    CK.write(world, 'если цены будут стоять на месте…', { x: 1840, y: 200, size: 66, color: RED, anchor: 'end', t: W('Если'), dur: 1.6 });
   },
   render(t) {
     cam = M.cam([
       { t: 0, x: 960, y: 520, s: 1.0 },
       { t: W('Средняя'), x: 990, y: 560, s: 1.02, d: 2, e: 'inOutSine' },
-      { t: W('семьдесят') + .3, x: 1010, y: 640, s: 1.04, d: 1.2, e: 'inOutCubic' },
-      { t: W('Если') + .6, x: 980, y: 600, s: .98, d: 1.0, e: 'inOutCubic' },
-      { t: 17.6, x: 975, y: 600, s: 1.0, d: 2, e: 'inOutSine' },
+      { t: W('семьдесят') + .3, x: 1000, y: 600, s: 1.03, d: 1.2, e: 'inOutCubic' },
+      { t: W('Если') + .6, x: 990, y: 580, s: .98, d: 1.0, e: 'inOutCubic' },
+      { t: 17.6, x: 990, y: 575, s: 1.0, d: 2, e: 'inOutSine' },
     ], t, { drift: 6, driftS: .006 });
     world.setAttribute('transform', cam.tf);
     CK.render(t);

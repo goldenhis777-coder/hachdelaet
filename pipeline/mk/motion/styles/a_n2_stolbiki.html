@@ -25,8 +25,9 @@ const SCENE = {
   keys() { return { k1: 5.9, k2: 9.3, k3: 13.2, k4: 15.8 }; },
   init() {
     ({ world, hud } = CK.setup());
-    CK.write(world, 'а теперь сравни', { x: 150, y: 165, size: 76, color: DIM, t: W('А'), dur: .5 });
-    CK.stroke(world, s => M.rough.line(200, BASE, 1720, BASE, { seed: s, j: .6 }), { t: .1, dur: .5, w: 6 });
+    CK.cfg.minWrite = 52; CK.cfg.dimWrite = '#cfc8bd';
+    CK.heading(world, 'А ТЕПЕРЬ СРАВНИ', { x: 150, y: 190, size: 96, anchor: 'start', t: -.55, stag: .02 });
+    CK.stroke(world, s => M.rough.line(200, BASE, 1720, BASE, { seed: s, j: .6 }), { t: -.6, dur: .5, w: 6 });
     // вклад (справа)
     CK.heading(world, 'ВКЛАД НА ГОД', { x: XR + BW / 2, y: BASE + 80, size: 58, t: W('Вклад') - .05, stag: .02 });
     CK.write(world, 'конец 2024', { x: XR + BW / 2, y: BASE + 150, size: 58, color: DIM, anchor: 'middle', t: W('конце') - .05, dur: .5 });
@@ -47,7 +48,7 @@ const SCENE = {
     CK.write(world, 'в 1,5 раза', { x: XR + BW + 40, y: yv + 70, size: 80, color: OR, t: W('полтора') - .1, dur: .45 });
     CK.write(world, 'быстрее', { x: XR + BW + 40, y: yv + 150, size: 80, color: OR, t: W('быстрее') - .1, dur: .4 });
     // «просто лежали» — стопка монет у вклада; «кто работал» — человечек у зарплаты
-    S.coins = [[-44, -42], [44, -42], [0, -118]].map(([dx, dy], i) => { const g = M.el('g', {}, world); CK.coin(g, XR + BW + 120 + dx, BASE + dy, 40, { t: W('Деньги') + i * .12, color: CH, seed: i + 1, dur: .3 }); return g; });
+    S.coins = [[-44, -42], [44, -42], [0, -118]].map(([dx, dy], i) => { const g = M.el('g', {}, world); CK.coin(g, XR + BW + 120 + dx, BASE + dy, 40, { t: W('Деньги') + i * .12, color: CH, seed: i + 1, dur: .3, sym: '₽' }); return g; });
     CK.write(world, 'просто лежали', { x: XR + BW + 120, y: BASE - 195, size: 54, color: DIM, anchor: 'middle', t: W('лежали') - .2, dur: .5 });
     S.fig = CK.figure(world, { s: 1.15, w: 6 });
     CK.life(S.fig.g, W('зарплата') - .2, 1e9, .3);
@@ -60,7 +61,7 @@ const SCENE = {
     const uv = M.p(t, W('почти') - .1, 1.2, 'inOutCubic'), uz = M.p(t, W('плюс') - .1, .8, 'inOutCubic');
     [[S.v, uv, S.vNum, 21, '≈ +'], [S.z, uz, S.zNum, 13, '+']].forEach(([b, u, n, pct, pre]) => {
       const pad = u > 0 ? 20 : 0; b.r.setAttribute('y', M.f1(BASE - b.h * u - pad)); b.r.setAttribute('height', M.f1(b.h * u + pad * 2));
-      n.setAttribute('y', M.f1(BASE - b.h * u - 30)); n.textContent = u > 0 ? `${pre}${Math.round(pct * u)} %` : '';
+      n.setAttribute('y', M.f1(BASE - b.h * u - 30)); const v = Math.round(pct * u); n.textContent = v >= 1 ? `${pre}${v} %` : ''; M.op(n, M.clamp(u * 5));
     });
     M.op(S.dGlow, M.p(t, W('росли'), .4) * (.25 + .12 * Math.sin(t * 5)));
     S.diff.setAttribute('transform', `translate(0,${M.f1(-Math.abs(Math.sin(t * 2.2)) * 4 * M.p(t, W('росли'), .3))})`);
