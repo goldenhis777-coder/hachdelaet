@@ -1,0 +1,58 @@
+{
+ "out_dir": "samples/royal/crowd",
+ "concurrency": 4,
+ "steps": [
+  {
+   "id": "crowd_1",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/crowd/base.jpg",
+     "samples/royal/crowd/ref_style.jpg"
+    ],
+    "prompt": "Edit image 1. Keep the main man exactly: his face, expression, hair, pose with both hands covering his ears, his position and size in the center of the frame, the torn hoodie with holes, the sky with clouds. Change only these things: 1) Make his hoodie a deep DARK ORANGE (burnt orange) colour, rich and saturated, keeping all the holes, wear and fabric texture. 2) The crowd behind him: make it as dense and close as in image 2 — about 20 people packed tightly together in several overlapping rows directly behind him and on both sides, shoulder to shoulder, faces filling the whole background from left to right edge, the same distance to camera and size of heads as in image 2. Keep the same kind of people as in image 1 (punks and goths with coloured hair, piercings, leather jackets, beanies, a delivery courier in a green-yellow jacket, guys in caps and tracksuits), with tense, disapproving or shouting faces looking at him. 3) Colour grade like image 2: punchy YouTube-thumbnail contrast — deeper shadows, brighter highlights, stronger saturation, crisp sharp details on the main man, slightly softer background. No text, no signs, no posters, no letters anywhere. Photorealistic."
+   }
+  },
+  {
+   "id": "crowd_2",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/crowd/base.jpg",
+     "samples/royal/crowd/ref_style.jpg"
+    ],
+    "prompt": "Edit image 1. Keep the main man exactly: his face, expression, hair, pose with both hands covering his ears, his position and size in the center of the frame, the torn hoodie with holes, the sky with clouds. Change only these things: 1) Make his hoodie a deep DARK ORANGE (burnt orange) colour, rich and saturated, keeping all the holes, wear and fabric texture. 2) The crowd behind him: make it as dense and close as in image 2 — about 20 people packed tightly together in several overlapping rows directly behind him and on both sides, shoulder to shoulder, faces filling the whole background from left to right edge, the same distance to camera and size of heads as in image 2. Keep the same kind of people as in image 1 (punks and goths with coloured hair, piercings, leather jackets, beanies, a delivery courier in a green-yellow jacket, guys in caps and tracksuits), with tense, disapproving or shouting faces looking at him. 3) Colour grade like image 2: punchy YouTube-thumbnail contrast — deeper shadows, brighter highlights, stronger saturation, crisp sharp details on the main man, slightly softer background. No text, no signs, no posters, no letters anywhere. Photorealistic."
+   }
+  },
+  {
+   "id": "crowd_3",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/crowd/base.jpg",
+     "samples/royal/crowd/ref_style.jpg"
+    ],
+    "prompt": "Edit image 1. Keep the main man exactly: his face, expression, hair, pose with both hands covering his ears, his position and size in the center of the frame, the torn hoodie with holes, the sky with clouds. Change only these things: 1) Make his hoodie a deep DARK ORANGE (burnt orange) colour, rich and saturated, keeping all the holes, wear and fabric texture. 2) The crowd behind him: make it as dense and close as in image 2 — about 20 people packed tightly together in several overlapping rows directly behind him and on both sides, shoulder to shoulder, faces filling the whole background from left to right edge, the same distance to camera and size of heads as in image 2. Keep the same kind of people as in image 1 (punks and goths with coloured hair, piercings, leather jackets, beanies, a delivery courier in a green-yellow jacket, guys in caps and tracksuits), with tense, disapproving or shouting faces looking at him. 3) Colour grade like image 2: punchy YouTube-thumbnail contrast — deeper shadows, brighter highlights, stronger saturation, crisp sharp details on the main man, slightly softer background. No text, no signs, no posters, no letters anywhere. Photorealistic."
+   }
+  },
+  {
+   "id": "crowd_4",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/crowd/base.jpg",
+     "samples/royal/crowd/ref_style.jpg"
+    ],
+    "prompt": "Edit image 1. Keep the main man exactly: his face, expression, hair, pose with both hands covering his ears, his position and size in the center of the frame, the torn hoodie with holes, the sky with clouds. Change only these things: 1) Make his hoodie a deep DARK ORANGE (burnt orange) colour, rich and saturated, keeping all the holes, wear and fabric texture. 2) The crowd behind him: make it as dense and close as in image 2 — about 20 people packed tightly together in several overlapping rows directly behind him and on both sides, shoulder to shoulder, faces filling the whole background from left to right edge, the same distance to camera and size of heads as in image 2. Keep the same kind of people as in image 1 (punks and goths with coloured hair, piercings, leather jackets, beanies, a delivery courier in a green-yellow jacket, guys in caps and tracksuits), with tense, disapproving or shouting faces looking at him. 3) Colour grade like image 2: punchy YouTube-thumbnail contrast — deeper shadows, brighter highlights, stronger saturation, crisp sharp details on the main man, slightly softer background. No text, no signs, no posters, no letters anywhere. Photorealistic."
+   }
+  }
+ ]
+}
