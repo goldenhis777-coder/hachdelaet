@@ -1,0 +1,41 @@
+{
+ "e02_laptop": {
+  "pixabay:197": {
+   "src": "pixabay",
+   "vid": "197",
+   "page": "https://pixabay.com/videos/id-197/",
+   "dur": 36,
+   "w": 1920,
+   "h": 1080,
+   "preview": "https://cdn.pixabay.com/video/2015/08/10/197-135846412_small.mp4",
+   "hd": "https://cdn.pixabay.com/video/2015/08/10/197-135846412_large.mp4",
+   "author": "Life-Of-Vids",
+   "license": "Pixabay Content License",
+   "q": "closing laptop lid desk",
+   "bright": 148.94153373670702,
+   "file": "e02_laptop__pixabay_197.mp4"
+  }
+ },
+ "e02_courier": {
+  "mixkit:31297": {
+   "src": "mixkit",
+   "vid": "31297",
+   "page": "https://mixkit.co/free-stock-video/woman-at-the-door-of-her-house-receives-a-parcel-31297/",
+   "dur": 9.4,
+   "w": null,
+   "h": null,
+   "preview": "https://assets.mixkit.co/videos/31297/31297-360.mp4",
+   "hd": "https://assets.mixkit.co/videos/31297/31297-1080.mp4",
+   "hd_alt": [
+    "https://assets.mixkit.co/videos/31297/31297-720.mp4"
+   ],
+   "author": "Mixkit",
+   "license": "Mixkit Stock Video Free License",
+   "title": "Woman at the door of her house receives a parcel by mail - Free Stock Video",
+   "tag": "delivery",
+   "q": "food delivery courier door handing bag",
+   "bright": 109.41505775577558,
+   "file": "e02_courier__mixkit_31297.mp4"
+  }
+ }
+}
