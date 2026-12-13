@@ -1,0 +1,88 @@
+{
+ "t01": [
+  {
+   "src": "pixabay",
+   "vid": "122389",
+   "page": "https://pixabay.com/videos/id-122389/",
+   "dur": 16,
+   "w": 3840,
+   "h": 2160,
+   "preview": "https://cdn.pixabay.com/video/2022/06/28/122389-725067792_small.mp4",
+   "hd": "https://cdn.pixabay.com/video/2022/06/28/122389-725067792_large.mp4",
+   "author": "u_n92ynpt32e",
+   "license": "Pixabay Content License",
+   "q": "man looking at stock chart on laptop confused",
+   "bright": 67.08916850018335
+  },
+  {
+   "src": "pixabay",
+   "vid": "33805",
+   "page": "https://pixabay.com/videos/id-33805/",
+   "dur": 20,
+   "w": 3840,
+   "h": 2160,
+   "preview": "https://cdn.pixabay.com/video/2020/03/16/33805-398257065_small.mp4",
+   "hd": "https://cdn.pixabay.com/video/2020/03/16/33805-398257065_large.mp4",
+   "author": "Gam-Ol",
+   "license": "Pixabay Content License",
+   "q": "man looking at stock chart on laptop confused",
+   "bright": 45.02983590025669
+  },
+  {
+   "src": "pixabay",
+   "vid": "148596",
+   "page": "https://pixabay.com/videos/id-148596/",
+   "dur": 21,
+   "w": 1920,
+   "h": 1080,
+   "preview": "https://cdn.pixabay.com/video/2023/01/30/148596-794221551_small.mp4",
+   "hd": "https://cdn.pixabay.com/video/2023/01/30/148596-794221551_large.mp4",
+   "author": "Domka_1611",
+   "license": "Pixabay Content License",
+   "q": "man looking at stock chart on laptop confused",
+   "bright": 118.17388613861385
+  },
+  {
+   "src": "pixabay",
+   "vid": "268290",
+   "page": "https://pixabay.com/videos/id-268290/",
+   "dur": 20,
+   "w": 1920,
+   "h": 1080,
+   "preview": "https://cdn.pixabay.com/video/2025/03/28/268290_small.mp4",
+   "hd": "https://cdn.pixabay.com/video/2025/03/28/268290_large.mp4",
+   "author": "Matthias_Groeneveld",
+   "license": "Pixabay Content License",
+   "q": "trader worried looking at trading screen",
+   "bright": 118.18805922258893
+  },
+  {
+   "src": "pixabay",
+   "vid": "65903",
+   "page": "https://pixabay.com/videos/id-65903/",
+   "dur": 22,
+   "w": 3840,
+   "h": 2160,
+   "preview": "https://cdn.pixabay.com/video/2021/02/21/65903-515617562_small.mp4",
+   "hd": "https://cdn.pixabay.com/video/2021/02/21/65903-515617562_large.mp4",
+   "author": "Matthias_Groeneveld",
+   "license": "Pixabay Content License",
+   "q": "trader worried looking at trading screen",
+   "bright": 90.2340896589659
+  },
+  {
+   "src": "pixabay",
+   "vid": "349089",
+   "page": "https://pixabay.com/videos/id-349089/",
+   "dur": 15,
+   "w": 3840,
+   "h": 2160,
+   "preview": "https://cdn.pixabay.com/video/2026/04/26/349089_small.mp4",
+   "hd": "https://cdn.pixabay.com/video/2026/04/26/349089_large.mp4",
+   "author": "MuhammadAhmad10",
+   "license": "Pixabay Content License",
+   "q": "trader worried looking at trading screen",
+   "bright": 198.44353685368537
+  }
+ ]
+}
