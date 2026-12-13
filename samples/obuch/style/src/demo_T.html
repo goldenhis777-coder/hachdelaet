@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A — Чистый светлый · видео-проба</title>
+<link rel="stylesheet" href="common.css">
+<!-- Видео-проба утверждённого стиля A (13.12.2026): элементы A.html, таймлайн от пустого экрана до финала, выходы, дрейф камеры, звуки.
+     Сценарий и тайминги — как demo_B/C. Движение — README раздел A. Рендер: python3 samples/obuch/style/src/render_demo.py A [--logo glass_chime] -->
+<style>
+:root { --bg:#F4F6FA; --card:#FFFFFF; --ink:#0E1116; --ink2:#5B6472; --ink3:#98A1AE; --line:#E4E8EF;
+        --ac:#00C2A8; --acd:#00957F; --act:#E3F8F4; --plus:#22C55E; --plusd:#15924A; --minus:#EF4444; --minusd:#C92A2A; --neu:#6D5EF6; }
+body { font-family: 'Inter'; color: var(--ink); background: var(--bg); }
+.bg { position:absolute; inset:0; background:
+  radial-gradient(circle at 1px 1px, rgba(14,17,22,.075) 1.3px, transparent 1.8px) 0 0/34px 34px,
+  radial-gradient(ellipse 55% 60% at 8% 0%, rgba(0,194,168,.13), transparent 70%),
+  radial-gradient(ellipse 50% 60% at 100% 100%, rgba(109,94,246,.08), transparent 70%), var(--bg); }
+.cam { position:absolute; inset:0; transform-origin:50% 50%; }
+.card { position:absolute; background:var(--card); border-radius:28px;
+  box-shadow: 0 1px 2px rgba(14,17,22,.05), 0 10px 30px rgba(14,17,22,.07), 0 40px 90px -30px rgba(14,17,22,.18); }
+.kick { display:inline-block; font:700 24px 'Mont'; letter-spacing:.16em; color:var(--acd); background:var(--act);
+  padding:10px 18px 9px; border-radius:999px; }
+.h { font:800 60px/1.05 'Mont'; letter-spacing:-.01em; }
+.lbl { font:500 32px 'Inter'; color:var(--ink2); }
+.big { font:800 140px/1 'Mont'; letter-spacing:-.03em; }
+
+/* цифры */
+#cifry .card { left:170px; top:76px; width:1580px; height:928px; padding:70px 84px; }
+.eq { position:absolute; left:84px; right:84px; top:232px; display:flex; align-items:center; justify-content:space-between; }
+.blk { display:flex; flex-direction:column; gap:18px; }
+.op { font:300 110px 'Inter'; color:var(--ink3); margin-top:52px; }
+.res { background:var(--act); border:3px solid rgba(0,194,168,.55); border-radius:26px; padding:30px 44px 34px; min-width:400px; }
+.res .big { color:var(--acd); font-size:150px; }
+.res .lbl { color:var(--acd); font-weight:600; }
+.dep { position:absolute; left:84px; right:84px; top:572px; }
+.dep .row1 { display:flex; justify-content:space-between; align-items:baseline; font:500 32px 'Inter'; color:var(--ink2); margin-bottom:16px; }
+.dep .row1 b { font:800 34px 'Mont'; color:var(--minusd); letter-spacing:.01em; }
+.dbar { position:relative; height:40px; border-radius:12px; background:linear-gradient(90deg, #BFEFE6, #E3F8F4); overflow:hidden; }
+.dbar i { position:absolute; right:0; top:0; bottom:0; width:22px; background:var(--minus); border-radius:0 12px 12px 0; }
+.chips { position:absolute; left:84px; right:84px; bottom:70px; display:flex; gap:28px; }
+.chip { flex:1; display:flex; align-items:center; gap:28px; border-radius:22px; padding:26px 34px; }
+.chip .n { font:800 68px/1 'Mont'; letter-spacing:-.02em; }
+.chip .d { font:500 34px/1.25 'Inter'; color:var(--ink2); white-space:nowrap; } .chip .d b { font-weight:700; color:var(--ink); }
+.chip .ic { width:64px; height:64px; border-radius:50%; display:grid; place-items:center; flex:none; }
+.chip.m { background:#FDEEEE; } .chip.m .n { color:var(--minusd); } .chip.m .ic { background:var(--minus); }
+.chip.p { background:#E9F9EF; } .chip.p .n { color:var(--plusd); } .chip.p .ic { background:var(--plus); }
+
+/* график */
+#grafik .card { left:110px; top:80px; width:1700px; height:920px; overflow:visible; }
+#grafik .ttl { position:absolute; left:80px; top:64px; }
+#grafik svg { position:absolute; left:0; top:0; overflow:visible; }
+.tag { font:700 32px 'Inter'; }
+
+/* заставка */
+#zastavka .gridc { position:absolute; left:1100px; top:150px; width:660px; padding:44px; background:#fff; border-radius:32px;
+  box-shadow: 0 1px 2px rgba(14,17,22,.05), 0 10px 30px rgba(14,17,22,.07), 0 40px 90px -30px rgba(14,17,22,.18); }
+#zastavka .gg { display:grid; grid-template-columns:repeat(10,1fr); gap:10px; }
+#zastavka .gg i { aspect-ratio:1; border-radius:9px; background:#E3F8F4; }
+#zastavka .gg i.hot { background:#EF4444; box-shadow:0 0 0 5px rgba(239,68,68,.22); }
+#zastavka .gcap { margin-top:34px; font:500 34px/1.35 'Inter'; color:var(--ink2); }
+#zastavka .gcap b { color:var(--ink); font-weight:700; } #zastavka .gcap span { color:#C92A2A; font-weight:700; }
+#zastavka .pill { position:absolute; left:150px; top:300px; font:800 36px 'Mont'; letter-spacing:.16em; color:#fff; background:var(--ink);
+  padding:16px 30px 14px; border-radius:999px; }
+#zastavka .t { position:absolute; left:144px; top:392px; font:900 150px/.94 'Mont'; letter-spacing:-.025em; color:var(--ink); }
+#zastavka .bar { position:absolute; left:150px; top:740px; width:150px; height:12px; border-radius:6px; background:var(--ac); transform-origin:left; }
+#zastavka .sub { position:absolute; left:150px; top:790px; font:500 42px 'Inter'; color:var(--ink2); }
+#zastavka .segs { position:absolute; left:150px; bottom:90px; display:flex; gap:10px; align-items:center; }
+#zastavka .segs i { width:56px; height:8px; border-radius:4px; background:#D9DEE6; }
+#zastavka .segs i.on { background:var(--ink); }
+#zastavka .segs span { font:600 26px 'Inter'; color:var(--ink3); margin-left:14px; letter-spacing:.04em; }
+
+/* ведущий */
+.cap { position:absolute; left:0; right:0; top:806px; text-align:center; font:900 100px/1 'Mont'; letter-spacing:-.01em; color:#fff;
+  text-shadow: 0 2px 4px rgba(0,0,0,.35), 0 8px 40px rgba(0,0,0,.55); }
+.cap span { display:inline-block; margin:0 .13em; }
+.cap .ac { color:#2FE6CB; }
+.badge { position:absolute; right:56px; top:52px; display:flex; align-items:center; gap:16px; background:rgba(255,255,255,.94);
+  border-radius:999px; padding:10px 28px 10px 10px; box-shadow:0 10px 30px rgba(0,0,0,.3); }
+.badge .r { position:relative; width:72px; height:72px; }
+.badge .r svg { position:absolute; inset:0; transform:rotate(-90deg); }
+.badge .r b { position:absolute; inset:0; display:grid; place-items:center; font:800 34px 'Mont'; color:var(--ink); }
+.badge .tx { font:700 28px 'Inter'; color:var(--ink); }
+.badge .tx small { display:block; font:600 20px 'Inter'; color:var(--ink3); letter-spacing:.12em; text-transform:uppercase; margin-bottom:2px; }
+.term { position:absolute; left:50%; bottom:84px; width:max-content; max-width:1700px; background:#fff; border-radius:24px;
+  padding:26px 44px 28px 40px; display:flex; gap:28px; align-items:center; box-shadow:0 20px 60px rgba(0,0,0,.35); }
+.term .ico { width:76px; height:76px; border-radius:20px; background:var(--act); display:grid; place-items:center; flex:none; }
+.term .w { font:500 44px/1.2 'Inter'; color:var(--ink2); }
+.term .w b { font:800 46px 'Mont'; color:var(--ink); }
+.term .k { position:absolute; left:40px; top:-48px; font:700 22px 'Mont'; letter-spacing:.18em; color:#fff; background:var(--acd); padding:8px 14px; border-radius:10px; }
+
+/* план */
+#plan .left { position:absolute; left:150px; top:368px; width:560px; }
+#plan .left .h { font-size:104px; margin:26px 0 26px; }
+#plan .list { position:absolute; left:760px; top:232px; width:1010px; }
+.row { position:relative; height:136px; margin-bottom:24px; border-radius:24px; background:#fff; display:flex; align-items:center; gap:30px; padding:0 36px;
+  box-shadow:0 1px 2px rgba(14,17,22,.05), 0 10px 30px rgba(14,17,22,.06); }
+.row .ring { position:absolute; inset:0; border-radius:24px; box-shadow:0 0 0 3px var(--ac), 0 24px 60px -10px rgba(0,149,127,.35); }
+.row .nw { position:relative; width:66px; height:66px; flex:none; }
+.row .nw > * { position:absolute; inset:0; }
+.row .no { width:66px; height:66px; border-radius:50%; display:grid; place-items:center; font:800 32px 'Mont'; border:3px solid var(--line); color:var(--ink3); background:#fff; }
+.row .no.ok { background:var(--ac); border-color:var(--ac); color:#fff; }
+.row .no.on { background:var(--ink); border-color:var(--ink); color:#fff; }
+.row .tw { position:relative; }
+.row .tx { font:600 44px 'Inter'; color:var(--ink2); white-space:nowrap; }
+.row .tx.dn { position:absolute; left:0; top:0; color:var(--ink3); }
+.row .tx.ac2 { position:absolute; left:0; top:-2px; color:var(--ink); font:800 48px 'Mont'; letter-spacing:-.01em; }
+.row .now { position:absolute; right:36px; font:700 24px 'Mont'; letter-spacing:.14em; color:var(--acd); background:var(--act); padding:10px 16px; border-radius:999px; }
+
+/* статья */
+.win { position:absolute; left:230px; top:96px; width:1460px; height:900px; border-radius:22px; background:#fff; overflow:hidden;
+  box-shadow: 0 2px 4px rgba(14,17,22,.06), 0 30px 80px -10px rgba(14,17,22,.25); }
+.win .top { height:70px; background:#EEF1F5; display:flex; align-items:center; padding:0 26px; gap:12px; border-bottom:1px solid #E2E6EC; }
+.win .top i { width:16px; height:16px; border-radius:50%; background:#D3D8DF; }
+.win .url { margin-left:28px; flex:1; height:42px; border-radius:12px; background:#fff; display:flex; align-items:center; gap:12px; padding:0 18px;
+  font:500 22px 'Inter'; color:#6B7380; }
+.art { padding:70px 130px 0; }
+.art .kk { font:700 22px 'Inter'; letter-spacing:.14em; color:#3B5BDB; }
+.art h1 { font:700 64px/1.12 'Inter'; letter-spacing:-.02em; margin:18px 0 18px; color:#16181d; }
+.art .meta { font:500 24px 'Inter'; color:#8A919C; padding-bottom:30px; border-bottom:1px solid #ECEFF3; margin-bottom:34px; }
+.art p { font:400 37px/1.55 'Inter'; color:#2A2E35; margin:0 0 26px; }
+.mk { background-image:linear-gradient(transparent 8%, rgba(0,194,168,.30) 8%, rgba(0,194,168,.30) 92%, transparent 92%);
+  background-repeat:no-repeat; background-size:0 100%; color:#0E1116; font-weight:500; padding:0 2px; }
+</style><style>
+.lab { position:absolute; left:40px; top:36px; background:rgba(14,17,22,.86); color:#fff; font:800 44px 'Mont'; padding:18px 32px; border-radius:14px; }
+.lab small { font:600 30px 'Inter'; color:#9AA4B2; margin-left:14px; }
+.c2 { position:absolute; left:50%; top:790px; transform:translateX(-50%); }
+.c2 .pl { background:rgba(10,12,16,.88); border:1.5px solid rgba(255,255,255,.10); border-radius:24px; padding:22px 44px 26px; white-space:nowrap;
+  box-shadow:0 20px 60px rgba(0,0,0,.35); font:900 92px/1 'Mont'; color:#fff; letter-spacing:-.01em; }
+.c2 span { display:inline-block; margin:0 .12em; } .c2 .ac { color:#2FE6CB; }
+.c3 { position:absolute; left:0; right:0; top:806px; text-align:center; font:900 100px/1 'Mont'; letter-spacing:-.01em; color:#fff;
+  text-shadow: 0 2px 4px rgba(0,0,0,.35), 0 8px 40px rgba(0,0,0,.55); }
+.c3 span { display:inline-block; margin:0 .1em; }
+.c3 .hl { color:#0E1116; text-shadow:none; padding:4px 18px 10px; border-radius:14px;
+  background:linear-gradient(#2FE6CB,#2FE6CB) no-repeat left center / 0% 100%; }
+.c4 { position:absolute; left:50%; top:770px; transform:translateX(-50%); }
+.c4 .cd { background:#fff; border-radius:28px; padding:26px 52px 34px; white-space:nowrap;
+  box-shadow:0 1px 2px rgba(0,0,0,.05), 0 20px 60px rgba(0,0,0,.35); }
+.c4 .k { font:700 26px 'Inter'; letter-spacing:.18em; color:#00957F; margin-bottom:10px; }
+.c4 .t { font:900 84px/1 'Mont'; color:#0E1116; letter-spacing:-.01em; } .c4 .t span { display:inline-block; margin:0 .26em 0 0; } .c4 .t span:last-child { margin-right:0; } .c4 .ac { color:#00957F; }
+</style><style>
+.kb { position:absolute; left:0; right:0; top:938px; text-align:center; font:900 70px/1 'Mont'; letter-spacing:.005em; color:#fff;
+  text-shadow:0 2px 6px rgba(0,0,0,.45), 0 6px 26px rgba(0,0,0,.35); }
+.kb span { display:inline-block; margin:0 .14em; }
+.kbt { position:absolute; left:50%; top:872px; transform:translateX(-50%); }
+.kbt .p { width:1250px; background:#fff; border-radius:28px; padding:22px 40px 28px; text-align:center; box-shadow:0 14px 40px rgba(0,0,0,.28); }
+.kbt .h { font:800 44px/1.15 'Mont'; color:#0E1116; } .kbt .d { font:600 31px/1.3 'Mont'; color:#0E1116; margin-top:6px; }
+</style><style>
+.kb .y { color:#FFD60A; }
+.pt { position:absolute; }
+.p1 { left:50%; top:880px; transform:translateX(-50%); }
+.p1 .p { background:rgba(12,14,18,.80); backdrop-filter:blur(14px); border:1.5px solid rgba(255,255,255,.12); border-radius:28px;
+  padding:24px 48px 30px; text-align:center; white-space:nowrap; box-shadow:0 18px 50px rgba(0,0,0,.35); }
+.p1 .h { font:900 46px/1.15 'Mont'; color:#FFD60A; } .p1 .d { font:600 32px/1.3 'Mont'; color:#fff; margin-top:8px; }
+.p2 { left:110px; top:832px; }
+.p2 .p { position:relative; background:#fff; border-radius:22px; padding:22px 46px 28px 54px; box-shadow:0 18px 50px rgba(0,0,0,.35); white-space:nowrap; overflow:hidden; }
+.p2 .bar { position:absolute; left:0; top:0; bottom:0; width:14px; background:#FFD60A; transform-origin:top; }
+.p2 .k { font:700 22px 'Inter'; letter-spacing:.2em; color:#8A929E; } .p2 .h { font:900 50px/1.1 'Mont'; color:#0E1116; margin-top:4px; }
+.p2 .d { font:600 30px/1.3 'Mont'; color:#3A3F47; margin-top:8px; }
+.p3 { left:50%; top:826px; transform:translateX(-50%); text-align:center; }
+.p3 .tag { display:inline-block; background:#FFD60A; color:#0E1116; font:900 40px/1 'Mont'; padding:14px 30px 16px; border-radius:16px; position:relative; z-index:2; box-shadow:0 10px 30px rgba(0,0,0,.3); }
+.p3 .p { margin-top:-18px; background:rgba(12,14,18,.86); border-radius:26px; padding:38px 48px 28px; white-space:nowrap; box-shadow:0 18px 50px rgba(0,0,0,.35); }
+.p3 .d { font:600 33px/1.3 'Mont'; color:#fff; }
+.p4 { left:0; right:0; top:905px; text-align:center; text-shadow:0 2px 6px rgba(0,0,0,.5), 0 6px 26px rgba(0,0,0,.45); }
+.p4 .h { font:900 56px/1 'Mont'; color:#FFD60A; } .p4 .d { font:700 36px/1.3 'Mont'; color:#fff; margin-top:16px; }
+.p5 { left:64px; top:236px; width:500px; }
+.p5 .p { background:#fff; border-radius:30px; overflow:hidden; box-shadow:0 24px 70px rgba(0,0,0,.45); }
+.p5 .top { background:#FFD60A; font:800 24px 'Inter'; letter-spacing:.22em; color:#0E1116; padding:18px 36px; }
+.p5 .h { font:900 58px/1.05 'Mont'; color:#0E1116; padding:30px 36px 0; }
+.p5 .d { font:600 32px/1.35 'Mont'; color:#3A3F47; padding:16px 36px 36px; }
+</style><style>
+/* ---- Telegram: без персонажа ---- */
+#t1 .tgbg { position:absolute; inset:0; background:
+  radial-gradient(ellipse 60% 75% at 74% 42%, #FFC24A 0%, #FF8A1F 26%, #E2471B 50%, #8E1A10 72%, #2A0806 100%); }
+#t1 .tgbg::after { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 85% 85% at 60% 50%, transparent 55%, rgba(0,0,0,.55) 100%); }
+.ph { position:absolute; width:520px; height:1000px; border-radius:76px; background:#0B0E13; padding:18px;
+  box-shadow:0 40px 90px rgba(0,0,0,.55), inset 0 0 0 2px rgba(255,255,255,.08); }
+.ph .scr { width:100%; height:100%; border-radius:60px; background:linear-gradient(180deg,#1E2633 0%,#171D27 100%); overflow:hidden; position:relative; }
+.ph .isl { position:absolute; left:50%; top:22px; width:150px; height:40px; border-radius:20px; background:#000; transform:translateX(-50%); }
+.ph .av { width:230px; height:230px; border-radius:50%; margin:96px auto 0; background:url('../../tg/avatar_tw_1024.png') center/cover;
+  box-shadow:0 0 0 6px rgba(255,255,255,.06); }
+.ph .nm { text-align:center; font:900 54px/1 'Mont'; color:#fff; margin-top:34px; letter-spacing:.01em; }
+.ph .sub { text-align:center; font:500 26px 'Inter'; color:#8B97AA; margin-top:10px; }
+.ph .btn { margin:40px 44px 0; height:84px; border-radius:42px; background:#2AABEE; display:grid; place-items:center; font:800 30px 'Mont'; color:#fff; letter-spacing:.06em;
+  box-shadow:0 10px 30px rgba(42,171,238,.35); }
+.ph .row { margin:18px 44px 0; height:78px; border-radius:22px; background:#232C3A; display:flex; align-items:center; gap:22px; padding:0 26px; font:600 30px 'Inter'; color:#E8EDF5; }
+.ph .ic { width:40px; height:40px; border-radius:11px; background:#F5A524; display:grid; place-items:center; font:800 22px 'Inter'; color:#1A1205; }
+.ph .about { margin:36px 44px 0; }
+.ph .about small { display:block; font:600 24px 'Inter'; color:#5FA8E6; }
+.ph .about b { display:block; font:800 38px/1.18 'Mont'; color:#fff; margin-top:10px; } .ph .about b i { font-style:normal; color:#FFD60A; }
+.ph .tags { margin:22px 44px 0; display:flex; gap:12px; flex-wrap:wrap; }
+.ph .tags span { font:600 24px 'Inter'; color:#B9C3D2; background:#232C3A; border-radius:16px; padding:8px 16px; }
+#t1 .ph { left:250px; top:40px; }
+.tgt { position:absolute; left:930px; top:300px; }
+.tgt .plane { width:150px; height:150px; margin-bottom:34px; }
+.tgt .a { font:900 112px/1 'Mont'; color:#fff; letter-spacing:-.01em; text-shadow:0 6px 30px rgba(0,0,0,.25); }
+.tgt .b { font:900 112px/1.02 'Mont'; color:#FFD60A; letter-spacing:-.01em; text-shadow:0 6px 30px rgba(0,0,0,.25); }
+.tgt .c { font:800 46px 'Mont'; color:#fff; margin-top:40px; letter-spacing:.06em; }
+/* ---- Telegram: с персонажем (телефон слева, на свободной стене) ---- */
+#t2 .ph { left:70px; top:120px; width:400px; height:780px; border-radius:62px; padding:14px; }
+#t2 .ph .scr { border-radius:50px; }
+#t2 .ph .isl { width:118px; height:32px; top:18px; }
+#t2 .ph .av { width:190px; height:190px; margin-top:80px; }
+#t2 .ph .nm { font-size:44px; margin-top:26px; } #t2 .ph .sub { font-size:22px; }
+#t2 .ph .btn { margin:30px 34px 0; height:70px; font-size:25px; }
+#t2 .ph .about { margin:26px 34px 0; } #t2 .ph .about small { font-size:20px; } #t2 .ph .about b { font-size:29px; }
+#t2 .ph .tags { margin:16px 34px 0; gap:8px; flex-wrap:nowrap; } #t2 .ph .tags span { font-size:18px; padding:6px 11px; }
+#t2 .lnk { position:absolute; left:40px; top:925px; width:460px; white-space:nowrap; text-align:center; font:900 31px 'Mont'; color:#fff; letter-spacing:.02em;
+  text-shadow:0 2px 6px rgba(0,0,0,.5), 0 6px 26px rgba(0,0,0,.4); } #t2 .lnk i { font-style:normal; color:#FFD60A; }
+</style></head><body>
+
+<!-- 1. ЗАСТАВКА «УРОК 1» (72 к = 2,4 с). Звуковой логотип — файл samples/music/sfx_obuch/logo_<имя>.mp3 (render_demo.py --logo) -->
+<section class="scene" id="t1"><div class="tgbg" data-a="zoom 0 90 lin 1 1.04"></div>
+  <div class="ph" data-a="up 4 14 outCubic 120; rot 4 14 outCubic -4"><div class="scr"><div class="isl"></div>
+  <div class="av" data-a="pop 12 10 outBack .7"></div><div class="nm">ТРЕЙДВОКЕР</div><div class="sub">канал</div>
+  <div class="btn" data-a="pop 20 9 outBack .8">ПОДПИСАТЬСЯ</div>
+  <div class="row" data-a="up 26 8 outCubic 24"><span class="ic">▲</span>Разборы рынка</div>
+  <div class="row" data-a="up 30 8 outCubic 24"><span class="ic">₿</span>Крипта и биткоин</div>
+  <div class="row" data-a="up 34 8 outCubic 24"><span class="ic">≡</span>Новости финансов</div></div></div>
+  <div class="tgt"><div data-a="pop 10 10 outBack .5"><svg class="plane" viewBox="0 0 24 24"><path fill="#fff" d="M21.9 3.3 2.7 10.7c-1.3.5-1.3 1.3-.2 1.6l4.9 1.5 1.9 5.8c.2.6.4.9.9.9.4 0 .6-.2.9-.4l2.4-2.3 5 3.7c.9.5 1.6.2 1.8-.9l3.3-15.4c.3-1.4-.5-2-1.6-1.5zM8.7 13.6l10.4-6.6c.5-.3 1-.1.6.2l-8.9 8-.3 3.8-1.8-5.4z"/></svg></div>
+   <div class="a" data-a="up 14 9 outCubic 40">ТРЕЙДВОКЕР</div><div class="b" data-a="up 19 9 outCubic 40">В TELEGRAM</div>
+   <div class="c" data-a="up 28 9 outCubic 24">ССЫЛКА В ОПИСАНИИ</div></div>
+  <div class="lab">Telegram<small>без персонажа, на весь экран</small></div>
+</section>
+<section class="scene" id="t2"><div class="hostbox" style="position:absolute;inset:0" data-a="zoom 0 90 lin 1 1.015"></div>
+  <div class="ph" data-a="left 6 12 outCubic 120; out 82 8 lin 0"><div class="scr"><div class="isl"></div>
+  <div class="av"></div><div class="nm">ТРЕЙДВОКЕР</div><div class="sub">канал</div>
+  <div class="btn" data-a="pop 18 9 outBack .8">ПОДПИСАТЬСЯ</div>
+  <div class="about" data-a="up 22 9 outCubic 20"><small>О канале</small><b>Финансы и крипта <i>простым языком</i></b></div>
+  <div class="tags" data-a="up 27 9 outCubic 20"><span>#биткоин</span><span>#рынки</span><span>#новости</span></div></div></div>
+  <div class="lnk" data-a="up 30 9 outCubic 24; out 82 8 lin 0">ССЫЛКА <i>В ОПИСАНИИ</i></div>
+  <div class="lab" style="left:auto;right:40px">Telegram<small>с персонажем</small></div>
+</section>
+<script src="engine.js"></script>
+<script>
+/* Вставки Telegram «ТРЕЙДВОКЕР»: t1 — без персонажа (на весь экран), t2 — телефон слева от ведущего. Рендер: python3 samples/obuch/style/src/render_demo.py T */
+window.DEMO = [['t1', 90], ['t2', 92]];
+window.SFX_GAIN = -2;
+window.SFX = { t1: [[4,'click',0,-.3],[12,'pik',-8,-.3],[20,'click',2,-.3],[14,'click',2,.3],[28,'pik',-10,.3]],
+               t2: [[6,'click',0,-.5],[18,'click',2,-.5],[30,'click',2,-.5]] };
+window.BUILD = { t2(root) { root.querySelector('.hostbox').style.background = "url('../../host/host_v1.jpg') center/cover"; } };
+G.run();
+</script></body></html>
