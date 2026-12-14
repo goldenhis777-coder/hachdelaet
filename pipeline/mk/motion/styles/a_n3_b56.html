@@ -23,7 +23,7 @@ const SCENE = {
     CK.heading(world, 'ПОДУШКА', { x: 120, y: 150, size: 92, anchor: 'start', color: OR, t: -.6, stag: .03 });
     N3.type(world, 'ЛИКВИДНАЯ ЧАСТЬ', { x: 125, y: 222, size: 54, weight: 800, t: W('Ликвидная') - .05, dur: .5 });
     N3.type(world, 'ФОНДА НАЦИОНАЛЬНОГО БЛАГОСОСТОЯНИЯ', { x: 125, y: 285, size: 54, weight: 800, t: W('Фонда') - .05, dur: 1.2 });
-    CK.write(world, 'данные Минфина', { x: 1800, y: 150, size: 54, color: GR, anchor: 'end', t: -.3, dur: .5 });
+    CK.write(world, 'данные Минфина', { x: 1800, y: 150, size: 72, color: GR, anchor: 'end', t: -.3, dur: .5 });
     // ведро
     const poly = [[XL0, BT], [XR0, BT], [XR1, B0], [XL1, B0]];
     S.cp = M.el('clipPath', { id: 'bk' }, world); M.el('path', { d: `M${XL0},${BT} L${XR0},${BT} L${XR1},${B0} L${XL1},${B0} Z` }, S.cp);
@@ -53,7 +53,7 @@ const SCENE = {
     mark(9.693, '1.04.2022 — 9,7 трлн ₽', W('двадцать') - .05, GR);
     S.ar = M.el('g', {}, world);
     CK.arrow(S.ar, 655, yv(9.693) + 18, 655, yv(3.48) - 18, { t: W('похудела') - .05, color: OR, w: 7, head: 24, dur: .6 });
-    CK.write(world, 'больше чем вдвое', { x: LX, y: yv(6.6), size: 64, color: OR, t: W('больше') - .05, dur: .6 });
+    CK.write(world, 'больше чем вдвое', { x: LX, y: yv(6.6), size: 80, color: OR, t: W('больше') - .05, dur: .6 });
     mark(4.72, 'ДЕФИЦИТ: 4,7 трлн ₽ ЗА 11 МЕС.', W('дефицит') - .1, OR);
     // дыра в днище
     S.hole = M.el('g', {}, world);

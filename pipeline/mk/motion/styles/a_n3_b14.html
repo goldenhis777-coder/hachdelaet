@@ -34,18 +34,18 @@ const SCENE = {
     // государство
     S.gov = M.el('g', {}, world);
     CK.columns(S.gov, 1480, 600, 380, 330, { t: W('государству') - .2 });
-    CK.write(S.gov, 'государство', { x: 1480, y: 670, size: 62, color: GR, anchor: 'middle', t: W('государству'), dur: .5 });
+    CK.write(S.gov, 'государство', { x: 1480, y: 680, size: 76, color: GR, anchor: 'middle', t: W('государству'), dur: .5 });
     S.coin = M.el('g', {}, world); S.coinIn = M.el('g', {}, S.coin);
     CK.coin(S.coinIn, 0, 0, 50, { t: W('даёшь') - .1, sym: '₽', color: OR, dur: .3 });
     S.back = M.el('g', {}, world);
     CK.arrow(S.back, 1260, 520, PX + PW + 30, PY + 250, { t: W('вернуть'), color: GR, w: 6, bend: -60, dur: .5, head: 24, dash: true });
     // ОФЗ / ГКО
-    CK.write(world, 'сейчас', { x: PX, y: 820, size: 60, color: GR, t: W('Сейчас') - .05, dur: .4 });
-    CK.heading(world, 'ОФЗ', { x: PX + 220, y: 830, size: 96, anchor: 'start', color: OR, t: W('облигациями') - .05, stag: .04 });
-    CK.write(world, 'облигации федерального займа', { x: PX + 480, y: 820, size: 56, color: GR, t: W('федерального') - .1, dur: 1.0 });
-    CK.write(world, 'в 90-е', { x: PX, y: 960, size: 60, color: GR, t: W('девяностые') - .05, dur: .4 });
-    CK.heading(world, 'ГКО', { x: PX + 220, y: 970, size: 96, anchor: 'start', color: OR, t: W('краткосрочные') - .05, stag: .04 });
-    CK.heading(world, '· 3–12 МЕС.', { x: PX + 480, y: 970, size: 96, anchor: 'start', color: CH, t: W('несколько') - .05, stag: .03 });
+    CK.write(world, 'сейчас', { x: PX, y: 820, size: 72, color: GR, t: W('Сейчас') - .05, dur: .4 });
+    CK.heading(world, 'ОФЗ', { x: PX + 240, y: 830, size: 96, anchor: 'start', color: OR, t: W('облигациями') - .05, stag: .04 });
+    CK.write(world, 'облигации федерального займа', { x: PX + 500, y: 822, size: 70, color: GR, t: W('федерального') - .1, dur: 1.0 });
+    CK.write(world, 'в 90-е', { x: PX, y: 960, size: 72, color: GR, t: W('девяностые') - .05, dur: .4 });
+    CK.heading(world, 'ГКО', { x: PX + 240, y: 970, size: 96, anchor: 'start', color: OR, t: W('краткосрочные') - .05, stag: .04 });
+    CK.heading(world, '· 3–12 МЕС.', { x: PX + 500, y: 970, size: 96, anchor: 'start', color: CH, t: W('несколько') - .05, stag: .03 });
   },
   render(t) {
     cam = M.cam([{ t: 0, x: 960, y: 520, s: 1.0 }, { t: 15.36, x: 960, y: 540, s: 1.03, d: 12, e: 'inOutSine' }], t, { drift: 5, driftS: .004 });

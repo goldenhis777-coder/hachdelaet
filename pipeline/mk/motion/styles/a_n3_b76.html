@@ -41,8 +41,8 @@ const SCENE = {
     CK.write(world, 'в 1998-м такой страховки не было вообще', { x: X + 4, y: y2 + 200, size: 62, color: OR, t: W('девяносто') - .05, dur: 1.6 });
     // плашка — внизу, в безопасной зоне
     const P = M.el('g', {}, hud);
-    M.el('rect', { x: 960 - 540, y: 942, width: 1080, height: 72, rx: 36, fill: 'rgba(10,11,13,.88)', stroke: 'rgba(239,232,220,.25)', 'stroke-width': 2 }, P);
-    M.txt(P, 'Не является инвестиционной рекомендацией', { x: 960, y: 992, 'text-anchor': 'middle', fill: '#cfc8bd', style: 'font-family:Inter;font-weight:500;font-size:46px' });
+    M.el('rect', { x: 960 - 560, y: 942, width: 1120, height: 72, rx: 36, fill: 'rgba(10,11,13,.88)', stroke: 'rgba(239,232,220,.25)', 'stroke-width': 2 }, P);
+    M.txt(P, 'Не является инвестиционной рекомендацией', { x: 960, y: 992, 'text-anchor': 'middle', fill: '#cfc8bd', style: 'font-family:Mont;font-weight:600;font-size:42px' });
     CK.life(P, -.2, 1e9, .3);
   },
   render(t) {

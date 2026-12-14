@@ -21,14 +21,14 @@ const SCENE = {
     S.fr = CK.figure(world, { s: 1.7, w: 7 }); CK.life(S.fr.g, -1, 1e9, .01);
     S.me = CK.figure(world, { s: 1.7, w: 7 }); CK.life(S.me.g, -1, 1e9, .01);
     CK.stroke(world, s => M.rough.line(200, FY + 6, 1720, FY + 8, { seed: s, j: .5 }), { t: -.8, dur: .5, w: 5, color: DIM, dbl: false });
-    CK.write(world, 'друг', { x: FX, y: FY + 85, size: 64, color: GR, anchor: 'middle', t: W('друга') - .05, dur: .4 });
+    CK.write(world, 'друг', { x: FX, y: FY + 95, size: 80, color: GR, anchor: 'middle', t: W('друга') - .05, dur: .4 });
     S.meLab = M.el('g', {}, world);
-    CK.write(S.meLab, 'ты', { x: 0, y: FY + 85, size: 64, color: GR, anchor: 'middle', t: W('Ты'), dur: .3 });
+    CK.write(S.meLab, 'ты', { x: 0, y: FY + 95, size: 80, color: GR, anchor: 'middle', t: W('Ты'), dur: .3 });
     // деньги: от друга к тебе
     S.loan = M.el('g', {}, world);
     CK.arrow(S.loan, FX + 170, 520, BX0 - 170, 520, { t: W('десять') - .1, color: OR, w: 7, bend: -40, dur: .55, head: 30 });
     CK.heading(S.loan, '10 000 ₽', { x: 975, y: 450, size: 96, color: OR, t: W('десять') - .05, stag: .03 });
-    CK.write(S.loan, 'до зарплаты', { x: 975, y: 600, size: 62, color: GR, anchor: 'middle', t: W('до') - .05, dur: .5 });
+    CK.write(S.loan, 'до зарплаты', { x: 975, y: 610, size: 76, color: GR, anchor: 'middle', t: W('до') - .05, dur: .5 });
     // календарь: зарплату задержали
     S.cal = M.el('g', {}, world);
     const cx = 1690, cy = 300;
@@ -39,15 +39,15 @@ const SCENE = {
     CK.life(S.calN, W('Зарплату') + .2, 1e9, .2);
     S.calQ = M.el('g', {}, world);
     CK.arrow(S.calQ, cx - 90, cy + 110, cx + 90, cy + 110, { t: W('задержали'), color: OR, w: 6, head: 20, dur: .4 });
-    CK.write(S.calQ, 'задержали', { x: cx, y: cy + 180, size: 56, color: OR, anchor: 'middle', t: W('задержали') + .1, dur: .5 });
+    CK.write(S.calQ, 'задержали', { x: cx - 20, y: cy + 185, size: 72, color: OR, anchor: 'middle', t: W('задержали') + .1, dur: .5 });
     CK.life(S.cal, -1, W('Приходишь') + .2, .01, .4); CK.life(S.calQ, -1, W('Приходишь') + .2, .01, .4);
     // «не могу»: облачко + пустой кошелёк
     S.bub = M.el('g', {}, world);
     const bx = BX1 + 250, by = 350;
-    CK.life(M.el('ellipse', { cx: bx, cy: by, rx: 160, ry: 70, fill: '#17181b' }, S.bub), W('слушай'), 1e9, .2);
-    CK.stroke(S.bub, s => M.rough.ellipse(bx, by, 160, 70, { seed: s }), { t: W('слушай') - .1, dur: .35, w: 5 });
+    CK.life(M.el('ellipse', { cx: bx, cy: by, rx: 175, ry: 78, fill: '#17181b' }, S.bub), W('слушай'), 1e9, .2);
+    CK.stroke(S.bub, s => M.rough.ellipse(bx, by, 175, 78, { seed: s }), { t: W('слушай') - .1, dur: .35, w: 5 });
     CK.stroke(S.bub, s => M.rough.poly([[bx - 150, by + 40], [bx - 215, by + 150], [bx - 95, by + 62]], { seed: s }), { t: W('слушай') + .15, dur: .2, w: 5, dbl: false });
-    CK.write(S.bub, 'не могу…', { x: bx, y: by + 20, size: 64, color: CH, anchor: 'middle', t: W('не') - .05, dur: .45 });
+    CK.write(S.bub, 'не могу…', { x: bx, y: by + 24, size: 80, color: CH, anchor: 'middle', t: W('не') - .05, dur: .45 });
     S.wal = M.el('g', {}, world);
     const wx = BX1 + 140, wy = FY - 120;
     const back = M.el('g', { transform: `rotate(-14 ${wx} ${wy + 120})` }, S.wal);
@@ -57,13 +57,13 @@ const SCENE = {
     CK.stroke(S.wal, s => M.rough.rect(wx, wy + 40, 190, 80, { seed: s }), { t: W('не') + .15, dur: .3, w: 6 });
     CK.stroke(S.wal, s => M.rough.ellipse(wx + 165, wy + 80, 9, 9, { seed: s }), { t: W('не') + .4, dur: .12, w: 4, dbl: false });
     S.dust = [0, 1, 2].map(i => { const c = M.el('circle', { cx: wx + 60 + i * 35, cy: wy - 20, r: 7, fill: 'none', stroke: GR, 'stroke-width': 3 }, S.wal); return c; });
-    CK.write(S.wal, 'пусто', { x: wx + 95, y: wy + 190, size: 56, color: GR, anchor: 'middle', t: W('могу') + .1, dur: .4 });
+    CK.write(S.wal, 'пусто', { x: wx + 110, y: wy + 215, size: 76, color: GR, anchor: 'middle', t: W('могу') + .1, dur: .4 });
     // ДЕФОЛТ
     S.big = M.el('g', {}, world);
     CK.heading(S.big, 'ДЕФОЛТ', { x: 960, y: 230, size: 150, color: OR, t: W('дефолт') - .1, stag: .04 });
     CK.under(S.big, 700, 268, 1220, 262, { t: W('дефолт') + .35, w: 13 });
-    CK.write(S.big, 'не вернули вовремя', { x: 960, y: 345, size: 60, color: CH, anchor: 'middle', t: W('вовремя') - .3, dur: .6 });
-    CK.write(S.big, 'или вернули не весь', { x: 960, y: 420, size: 60, color: CH, anchor: 'middle', t: W('вернули', 1) - .1, dur: .7 });
+    CK.write(S.big, 'не вернули вовремя', { x: 960, y: 355, size: 78, color: CH, anchor: 'middle', t: W('вовремя') - .3, dur: .6 });
+    CK.write(S.big, 'или вернули не весь', { x: 960, y: 445, size: 78, color: CH, anchor: 'middle', t: W('вернули', 1) - .1, dur: .7 });
     // долг-стрелка уходит, когда появляется ДЕФОЛТ
     CK.life(S.loan, -1, W('дефолт') - .25, .01, .4);
     CK.life(S.bub, -1, W('дефолт') - .2, .01, .35);

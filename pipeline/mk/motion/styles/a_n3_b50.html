@@ -25,8 +25,8 @@ const SCENE = {
     N3.rowLine(world, TB.R2, { t: W('курс') - .3 });
     N3.kursRow(world, { label: W('курс') - .05, kor: W('держали') - .05, dam: W('Тогда') - .1, press: W('копит') - .1, burst: W('рвётся') - .05,
       date: W('ноября') - .05, pl: W('плавает') - .1, float: W('рубль', 1) - .2, fall: W('Падать') - .05, calm: W('понемногу') - .3 });
-    CK.write(world, 'за один день', { x: TB.XA + 36, y: TB.R3 + 70, size: 56, color: OR, t: W('один') - .05, dur: .5 });
-    CK.write(world, 'понемногу', { x: TB.XB + 36, y: TB.R3 + 70, size: 56, color: OR, t: W('понемногу') - .05, dur: .5 });
+    CK.write(world, 'за один день', { x: TB.XA + 36, y: TB.R3 + 80, size: 74, color: OR, t: W('один') - .05, dur: .5 });
+    CK.write(world, 'понемногу', { x: TB.XB + 36, y: TB.R3 + 80, size: 74, color: OR, t: W('понемногу') - .05, dur: .5 });
   },
   render(t) {
     cam = M.cam([{ t: 0, x: 960, y: 520, s: 1.0 }, { t: W('Тогда') + .6, x: 960, y: 545, s: 1.04, d: 1.2, e: 'inOutCubic' },

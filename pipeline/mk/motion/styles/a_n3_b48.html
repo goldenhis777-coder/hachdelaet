@@ -25,7 +25,7 @@ const SCENE = {
     CK.write(world, 'на 1 декабря 2026', { x: TB.XB + 36, y: TB.R2 + 70, size: 54, color: GR, t: W('Сейчас', 1) - .05, dur: .7 });
   },
   render(t) {
-    cam = M.cam([{ t: 0, x: 960, y: 355, s: 1.04 }, { t: 14.32, x: 960, y: 365, s: 1.07, d: 12, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    cam = M.cam([{ t: 0, x: 960, y: 355, s: 1.0 }, { t: 14.32, x: 960, y: 362, s: 1.02, d: 12, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
     world.setAttribute('transform', cam.tf);
     CK.render(t); N3.render(t);
   }

@@ -37,13 +37,15 @@ const SCENE = {
     CK.cfg.minWrite = 52; CK.cfg.dimWrite = GR;
     CK.heading(world, 'ЗА ЧЕМ СЛЕДИТЬ', { x: 150, y: 165, size: 84, anchor: 'start', t: -.8, stag: .02 });
     S.g1 = gauge(GX, GY, GR0, -1.0, true);
-    S.small = [330, 575, 820].map((y, i) => { const q = gauge(1560, y + 70, 110, -.8 + i * .15, false);
-      N3.mont(world, String(i + 2), { x: 1380, y: y + 70, size: 64, anchor: 'end', color: GR }); return q; });
+    S.small = [330, 575, 820].map((y, i) => { const q = gauge(1500, y + 70, 110, -.8 + i * .15, false);
+      N3.mont(world, String(i + 2), { x: 1350, y: y + 70, size: 64, anchor: 'end', color: GR });
+      CK.heading(world, ['ДЕФИЦИТ И ФОНД', 'АУКЦИОНЫ ОФЗ', 'НЕФТЬ'][i], { x: 1500, y: y + 135, size: 52, t: 10.72 - 2.1 + i * .45, stag: .015, weight: 800 });
+      return q; });
     N3.mont(world, '1', { x: GX - GR0 - 60, y: GY, size: 64, anchor: 'end', color: GR });
     CK.heading(world, 'СТАВКА − ИНФЛЯЦИЯ', { x: GX, y: GY + 100, size: 64, t: -.2, stag: .02, color: CH });
-    CK.write(world, 'ставка выше инфляции — рубль защищают', { x: 150, y: GY + 190, size: 58, color: CH, t: W('выше') - .1, dur: 1.6 });
-    const l2 = CK.write(world, 'ставку режут, цены бегут —', { x: 150, y: GY + 265, size: 58, color: CH, t: W('ставку') - .05, dur: 1.4 });
-    CK.write(world, 'тревожный знак', { x: 150 + l2.bb.width + 14, y: GY + 265, size: 58, color: OR, t: W('тревожный') - .05, dur: .6 });
+    CK.write(world, 'ставка выше инфляции — рубль защищают', { x: 150, y: GY + 195, size: 66, color: CH, t: W('выше') - .1, dur: 1.6 });
+    const l2 = CK.write(world, 'ставку режут, цены бегут —', { x: 150, y: GY + 280, size: 66, color: CH, t: W('ставку') - .05, dur: 1.4 });
+    CK.write(world, 'тревожный знак', { x: 150 + l2.bb.width + 16, y: GY + 280, size: 66, color: OR, t: W('тревожный') - .05, dur: .6 });
     S.glow = M.el('path', { d: '', fill: OR, opacity: 0, filter: 'url(#glow)' }, world);
     world.insertBefore(S.glow, world.firstChild);
     const o = []; for (let i = 0; i <= 24; i++) { const a = ang(M.lerp(.62, 1, i / 24)); o.push([GX + Math.cos(a) * GR0, GY + Math.sin(a) * GR0]); }

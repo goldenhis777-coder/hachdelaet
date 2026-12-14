@@ -30,7 +30,7 @@ const SCENE = {
       CK.stroke(g, s => M.rough.ellipse(0, 0, 58, 58, { seed: s + i }), { t: -1.1, dur: .4, w: 7 });
       [0, 1, 2].forEach(k => CK.stroke(g, s => M.rough.line(Math.cos(k * 2.09) * -50, Math.sin(k * 2.09) * -50, Math.cos(k * 2.09) * 50, Math.sin(k * 2.09) * 50, { seed: s + k }), { t: -.9, dur: .2, w: 4, color: GR, dbl: false }));
       return { g, x, y: 385 }; });
-    CK.write(S.pr, 'печатный станок', { x: 350, y: 815, size: 58, color: GR, anchor: 'middle', t: -.8, dur: .4 });
+    CK.write(S.pr, 'печатный станок', { x: 350, y: 825, size: 76, color: GR, anchor: 'middle', t: -.8, dur: .4 });
     // корзина
     S.bk = M.el('g', {}, world);
     N3.potato(S.bk, 1480, 500, 62, 44, { t: -1.1, seed: 5, w: 5 });
@@ -40,8 +40,8 @@ const SCENE = {
     CK.stroke(S.bk, s => M.rough.poly([[1370, 540], [1790, 540], [1745, 740], [1415, 740]], { closed: true, seed: s }), { t: -1.2, dur: .5, w: 7 });
     for (let i = 1; i < 4; i++) CK.stroke(S.bk, s => M.rough.line(1380 + i * 7, 540 + i * 50, 1780 - i * 7, 540 + i * 50, { seed: s + i }), { t: -.9, dur: .2, w: 3.5, color: GR, dbl: false });
     CK.stroke(S.bk, s => `M1430,540 C1440,380 1720,380 1730,540`, { t: -.8, dur: .4, w: 6 });
-    CK.write(S.bk, 'товары', { x: 1580, y: 815, size: 58, color: GR, anchor: 'middle', t: -.8, dur: .4 });
-    CK.write(S.bk, 'не больше', { x: 1580, y: 885, size: 60, color: OR, anchor: 'middle', t: W('нет') - .05, dur: .45 });
+    CK.write(S.bk, 'товары', { x: 1580, y: 825, size: 76, color: GR, anchor: 'middle', t: -.8, dur: .4 });
+    CK.write(S.bk, 'не больше', { x: 1580, y: 905, size: 76, color: OR, anchor: 'middle', t: W('нет') - .05, dur: .45 });
     // купюры: номинал растёт, товаров на купюру — меньше
     S.bills = BILLS.map(([str, n, w], i) => {
       const g = M.el('g', {}, world), b = M.el('g', {}, g);
@@ -50,7 +50,7 @@ const SCENE = {
       for (let k = 0; k < n; k++) N3.potato(it, (k - (n - 1) / 2) * 90, 170, 34, 25, { t: W(w) + .45 + k * .08, seed: 11 + k + i * 3, w: 4, dur: .25 });
       return { g, b, it, t0: W(w) - .1 };
     });
-    S.lab = CK.write(world, 'на купюру — меньше', { x: CX, y: 760, size: 58, color: GR, anchor: 'middle', t: W('товаров') - .1, dur: .7 });
+    S.lab = CK.write(world, 'на купюру — меньше', { x: CX, y: 770, size: 70, color: GR, anchor: 'middle', t: W('товаров') - .1, dur: .7 });
     CK.life(S.lab, -1, W('Запоро́жец') - .5, .01, .35);
     // «Запорожец» → картошка
     S.car = M.el('g', {}, world);

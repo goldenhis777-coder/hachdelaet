@@ -199,7 +199,7 @@
     const hasBar = frac !== null, yv = hasBar ? yTop + (yBot - yTop) * .5 : (yTop + yBot) / 2 + 22;
     CK.heading(g, str, { x, y: yv, size, anchor: 'start', t, stag: .025, color });
     if (hasBar) {
-      const bw = Math.max(10, (xb - xa - 72) * frac), by = yv + 26, bh = 24;
+      const bw = Math.max(26, (xb - xa - 72) * frac), by = yv + 26, bh = 24;
       const tt = tb === null ? t + .35 : tb;
       const bg = M.el('g', {}, g), id = nid('bar');
       const cp = M.el('clipPath', { id }, g); const r = M.el('rect', { x: x - 10, y: by - 10, width: 0, height: bh + 20 }, cp);
@@ -260,7 +260,7 @@
     });
     // 2026: плавает
     CK.heading(g, 'ПЛАВАЕТ', { x: TB.XB + 36, y: y0 + 72, size: 56, anchor: 'start', color: OR, t: tm.pl, stag: .025 });
-    CK.write(g, 'с 10.11.2014', { x: TB.XB + 36, y: y0 + 140, size: 54, color: GR, t: tm.date, dur: .6 });
+    CK.write(g, 'с 10.11.2014', { x: TB.XB + 36, y: y0 + 148, size: 72, color: GR, t: tm.date, dur: .6 });
     const wv = N3.waves(g, TB.XB + 30, TB.X1 - 30, y1 - 70, { t: tm.float, amp: 12, n: 2, gap: 30 });
     const bob = N3.bobber(g, 1, { t: tm.float + .3 });
     const bx = (TB.XB + TB.X1) / 2 + 120;

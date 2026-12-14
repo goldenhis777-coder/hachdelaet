@@ -28,10 +28,11 @@ const SCENE = {
     N3.rowLabel(world, ['ГОСДОЛГ'], TB.R3, TB.R4, { t: W('госдолг') - .1 });
     const y0 = TB.R3, y1 = TB.R4, x = TB.XB + 36;
     CK.heading(world, '≈ 20 % ВВП', { x, y: y0 + 76, size: 60, anchor: 'start', color: OR, t: W('двадцати') - .1, stag: .03 });
-    const n9 = CK.write(world, '~9/10', { x, y: y0 + 150, size: 56, color: CH, t: W('девять') - .1, dur: .4 });
-    CK.write(world, '— в рублях', { x: x + n9.bb.width + 14, y: y0 + 150, size: 56, color: CH, t: W('в', 0) - .05, dur: .5 });
+    const n9 = CK.write(world, '~9/10', { x, y: y0 + 152, size: 72, color: CH, t: W('девять') - .1, dur: .4 });
+    CK.write(world, '— в рублях', { x: x + n9.bb.width + 14, y: y0 + 152, size: 72, color: OR, t: W('в', 0) - .05, dur: .5 });
+    CK.heading(world, '—', { x: TB.XA + 36, y: y0 + 105, size: 64, anchor: 'start', color: GR, t: W('госдолг') + .2, stag: .02 });
     // круг: 9/10 закрашивается на «в рублях»
-    const cx = TB.X1 - 58, cy = y0 + 128, r = 44;
+    const cx = TB.XA - 110, cy = y0 + 92, r = 70;
     S.pie = M.el('g', {}, world);
     CK.life(M.el('circle', { cx, cy, r, fill: '#18191c' }, S.pie), W('почти') - .1, 1e9, .2);
     S.wedge = M.el('path', { fill: OR, opacity: .9 }, S.pie);
