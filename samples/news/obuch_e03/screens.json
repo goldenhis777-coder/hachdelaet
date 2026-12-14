@@ -1,0 +1,15 @@
+{
+ "note": "Настоящие скрины русских страниц Bybit, сняты во встроенном браузере 14.12.2026 (страница увеличена ×2, колонка сужена; текст не менялся).",
+ "items": [
+  {
+   "file": "bybit_liq_before_stop.png",
+   "url": "https://www.bybit.com/ru-RU/help-center/article/FAQ-Order-Execution-and-Liquidation",
+   "marker": "Если цена маркировки достигнет вашего уровня ликвидации до того, как LTP достигнет триггера стоп-лосса, ваша позиция будет ликвидирована первой."
+  },
+  {
+   "file": "bybit_demo.png",
+   "url": "https://www.bybit.com/ru-RU/learn/bybit-guide/what-is-bybit-demo-trading",
+   "marker": "50 000 USDT, 50 000 USDC, 1 BTC и 1 ETH"
+  }
+ ]
+}
