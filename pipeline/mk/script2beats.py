@@ -11,7 +11,8 @@ ep = sys.argv[1].rstrip("/")
 src = open(os.path.join(ep, "script.md"), encoding="utf-8").read()
 body = src[src.index("\n---") + 4:]
 if "\n## Для монтажа" in body: body = body[:body.index("\n## Для монтажа")]
-dlg = [l[3:].strip() for l in open(os.path.join(ep, "dialogue.txt"), encoding="utf-8") if l.strip()]
+# только строки голоса «A:» — комментарии «#» и отключённые варианты «#Б A:» пропускаем (№3, 14.12)
+dlg = [l.strip()[2:].strip() for l in open(os.path.join(ep, "dialogue.txt"), encoding="utf-8") if l.strip()[:2] in ("A:", "А:")]
 
 beats, shots_tags, pre, chap = [], [], [], 0
 i, L = 0, body.split("\n")
@@ -19,6 +20,9 @@ while i < len(L):
     line = L[i].strip()
     if line.startswith("## "):
         m = re.match(r"##\s*(\d+)\.", line); chap = int(m.group(1)) if m else chap; i += 1; continue
+    if line.startswith("[ВАРИАНТ Б"):                                 # отключённый вариант блока — до [КОНЕЦ ВАРИАНТОВ
+        while i < len(L) and not L[i].strip().startswith("[КОНЕЦ ВАРИАНТОВ"): i += 1
+        continue
     if line.startswith("["):
         blk = line
         while not blk.rstrip().endswith("]") and i + 1 < len(L):
