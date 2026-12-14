@@ -1,0 +1,35 @@
+{
+ "out_dir": "samples/music/markets_n03",
+ "tracks": [
+  {
+   "id": "hook_a",
+   "prompt": "Tense investigative documentary intro score about a looming financial crisis: low pulsing synth bass, ticking clock percussion, sparse dark minor piano motif, distant brass swells and slowly rising strings, growing dread with steady forward momentum, restrained enough for a narrator to speak over it, ends on one massive low impact hit with a short tail, no vocals",
+   "ms": 100000
+  },
+  {
+   "id": "hook_b",
+   "prompt": "Dark cinematic documentary thriller music for an economic collapse story: muted pulse at 100 BPM, gritty analog synth bass, glitchy newsroom ticks, eerie music-box melody, tension risers that keep growing toward the end, sits under voiceover, final huge braam impact at the very end, no vocals",
+   "ms": 100000
+  },
+  {
+   "id": "mid_a",
+   "prompt": "Dramatic historical chronicle underscore for a documentary about the 1998 financial crisis: driving staccato strings at 110 BPM, steady low percussion pulse, melancholic minor piano, mounting tension like a countdown, a short 2 second intro then a clear downbeat drop into a steady groove for narration, no long pauses, no vocals",
+   "ms": 90000
+  },
+  {
+   "id": "mid_b",
+   "prompt": "Cinematic 1990s drama underscore: steady documentary hip-hop beat at 88 BPM, deep bass, somber strings and a lonely nostalgic synth melody, uneasy and serious mood of an era falling apart, brief intro then a strong drum drop, even energy under voiceover, no vocals",
+   "ms": 90000
+  },
+  {
+   "id": "outro_a",
+   "prompt": "Hopeful warm cinematic ending: soft piano that grows into gentle strings and a light pulse, quiet confidence and a way forward after hard times, builds to an emotional final chord near the end and lets it ring out, no vocals",
+   "ms": 60000
+  },
+  {
+   "id": "outro_b",
+   "prompt": "Uplifting modern documentary outro: warm pads, bright piano arpeggios, steady soft drums growing to an optimistic climax, calm and reassuring, clean resolved final chord with a natural ring-out, no vocals",
+   "ms": 60000
+  }
+ ]
+}
