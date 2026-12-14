@@ -15,15 +15,35 @@
   "id": "stavka150"
  },
  "39": {
-  "id": "inf844"
+  "seq": [
+   {
+    "anim": "n3_b16",
+    "start": 0.0
+   },
+   {
+    "id": "inf844",
+    "at": "Инфляция"
+   }
+  ]
  },
  "55": {
   "id": "deficit"
  },
  "57": {
-  "id": "budget27",
-  "marks": [
-   "4,6 трлн"
+  "seq": [
+   {
+    "id": "budget27",
+    "marks": [
+     "4,6 трлн"
+    ]
+   },
+   {
+    "type": "big",
+    "num": "4,6 > 1,82 + 1,78",
+    "caption": "трлн ₽ в 2027: проценты по долгу больше, чем здравоохранение и образование",
+    "source": "Т—Ж, «Что нужно знать о бюджете на 2027 год»",
+    "at": "здравоохранение"
+   }
   ]
  },
  "79": {
@@ -100,7 +120,7 @@
  },
  "0": {
   "video": "n3_sberkassa",
-  "start": 0.3
+  "start": 0.65
  },
  "4": {
   "seq": [
@@ -110,7 +130,7 @@
    },
    {
     "video": "n3_1992_rynok",
-    "start": 1.0,
+    "start": 1.35,
     "at": "цены"
    },
    {
@@ -121,8 +141,18 @@
   ]
  },
  "7": {
-  "video": "n3_cb_fasad",
-  "start": 0.0
+  "seq": [
+   {
+    "video": "n3_cb_fasad",
+    "start": 0.0,
+    "end": 2.95
+   },
+   {
+    "video": "n3_obmen",
+    "start": 10.5,
+    "at": "вокруг"
+   }
+  ]
  },
  "21": {
   "video": "n3_minfin",
@@ -132,12 +162,12 @@
   "seq": [
    {
     "video": "n3_birzha1",
-    "start": 0.2
+    "start": 0.2,
+    "len": 3.2
    },
    {
     "video": "n3_birzha2",
-    "start": 0.5,
-    "len": 4.0
+    "start": 0.5
    }
   ]
  },
@@ -160,22 +190,33 @@
  },
  "35": {
   "video": "n3_kirienko",
-  "start": 0.3
+  "start": 0.0
  },
  "37": {
-  "video": "n3_obmen",
-  "start": 0.3
+  "seq": [
+   {
+    "video": "n3_obmen",
+    "start": 0.3
+   },
+   {
+    "type": "big",
+    "num": "6,3 → 15,9 → 20,65 ₽",
+    "caption": "за доллар: 15.08.1998 → 1.10.1998 → 1.01.1999",
+    "source": "Банк России, официальный курс",
+    "at": "шестнадцать"
+   }
+  ]
  },
  "38": {
   "seq": [
    {
     "video": "n3_ochered1",
-    "start": 0.2
+    "start": 0.2,
+    "len": 2.0
    },
    {
     "video": "n3_ochered2",
-    "start": 0.3,
-    "len": 4.0
+    "start": 0.3
    }
   ]
  },
@@ -183,12 +224,12 @@
   "seq": [
    {
     "video": "n3_st_zapravka",
-    "start": 1.0
+    "start": 1.0,
+    "len": 1.8
    },
    {
     "video": "n3_st_kolonka",
-    "start": 0.5,
-    "len": 4.0
+    "start": 0.5
    }
   ]
  },
@@ -201,7 +242,103 @@
   "start": 0.3
  },
  "82": {
-  "video": "n3_1992_rynok",
-  "start": 6.0
+  "seq": [
+   {
+    "anim": "n3_b42",
+    "start": 3.0
+   },
+   {
+    "video": "n3_1992_rynok",
+    "start": 9.0,
+    "end": 14.8,
+    "at": "Тогда"
+   }
+  ]
+ },
+ "80": {
+  "seq": [
+   {
+    "type": "big",
+    "num": "51 ₽",
+    "caption": "доллар 30.06.2022 — а 11.03 было 120 ₽",
+    "source": "Банк России"
+   },
+   {
+    "video": "n3_obmen",
+    "start": 10.5,
+    "at": "Кто"
+   }
+  ]
+ },
+ "9": {
+  "seq": [
+   {
+    "video": "n3_st_kartoshka",
+    "start": 6.0
+   },
+   {
+    "anim": "n3_b42",
+    "start": 0.0,
+    "at": "Гали́на"
+   }
+  ]
+ },
+ "3": {
+  "seq": [
+   {
+    "video": "n3_sberkassa",
+    "start": 10.25
+   },
+   {
+    "video": "n2_90e",
+    "start": 0.0,
+    "at": "Она"
+   },
+   {
+    "anim": "n3_b01",
+    "start": 4.5,
+    "at": "цифры"
+   }
+  ]
+ },
+ "73": {
+  "seq": [
+   {
+    "anim": "n3_b14",
+    "start": 12.0
+   },
+   {
+    "anim": "n3_b32",
+    "start": 0.0,
+    "at": "Если"
+   }
+  ]
+ },
+ "52": {
+  "seq": [
+   {
+    "anim": "n3_b14",
+    "start": 10.5
+   },
+   {
+    "video": "n3_1992_rynok",
+    "start": 5.0,
+    "end": 8.95,
+    "at": "Чем"
+   }
+  ]
+ },
+ "83": {
+  "seq": [
+   {
+    "anim": "n3_b76",
+    "start": 6.5
+   },
+   {
+    "video": "n3_eltsin_ap",
+    "start": 2.0,
+    "at": "верила"
+   }
+  ]
  }
 }
