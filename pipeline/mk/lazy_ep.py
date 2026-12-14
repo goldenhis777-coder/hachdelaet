@@ -255,7 +255,8 @@ def r_news(p, NEWS):
         if groups and groups[-1][0] == m["phrase"]: groups[-1][1].append(r)
         else: groups.append((m["phrase"], [r]))
     if want: groups.sort(key=lambda g: min(want.index(w) for w in want if w in g[0]))
-    h1 = meta.get("h1") or {"x": 200, "y": 300, "w": img.shape[1] - 400, "h": 200}
+    h1 = dict(meta.get("h1") or {"x": 200, "y": 300, "w": img.shape[1] - 400, "h": 200})
+    if spec.get("col"): h1["x"], h1["w"] = spec["col"]                 # №3: h1 нашёлся на всю ширину — окно по колонке текста
     cw = int(min(img.shape[1], max(1500, h1["w"] + 260))); cx0 = int(max(0, min(img.shape[1] - cw, h1["x"] - 130)))
     ch = int(cw * 0.56)                                   # окно страницы (16:9 почти)
     def anc(g):                                           # окно так, чтобы фраза была на ~35 % высоты; заголовок — сверху
@@ -432,11 +433,27 @@ def r_video(p, ep_name, spec):
     rate = max(0.88, min(1.0, (end - st) / max(p["dur"], 0.1)))
     rd = Reader(path, st, rate=rate); last = None
     nmax = int((end - st) / rate * FPS)
+    fr = None
+    if spec.get("frame"):                       # №3 приёмка до рендера: SD-архив 4:3 с вшитыми полосами — в рамке на тёмной сетке, не на весь экран
+        fw, fh = 1240, 930
+        m = np.zeros((fh, fw), np.uint8); r = 28; cv2.rectangle(m, (0, 0), (fw - 1, fh - 1), 255, -1)
+        for cx, cy in [(r, r), (fw - r - 1, r), (r, fh - r - 1), (fw - r - 1, fh - r - 1)]:
+            m[max(0, cy - r):cy + r + 1, max(0, cx - r):cx + r + 1] = 0; cv2.circle(m, (cx, cy), r, 255, -1)
+        m[r:fh - r, :] = 255; m[:, r:fw - r] = 255
+        fr = (fw, fh, m, _shadow(fw, fh), X.over(X.grid_bg(True), _shadow(fw, fh), (W - fw) / 2 - 30, (H - fh) / 2 - 10))
     cr = None   # подписи «Видео: …» убраны (владелец 12.12: «глаза режет, выдаёт нейронку»); источники — в описании
     for j in range(n):
         f = rd.get(j) if j < nmax else None
         if f is None: f = last
         last = f
+        if fr is not None:
+            fw, fh, m, sh, bg = fr; c0 = int(spec.get("crop_x", 240))
+            src = f[:, c0:f.shape[1] - c0] if c0 > 0 else f
+            g = cv2.resize(src, (fw, fh), interpolation=cv2.INTER_LANCZOS4)
+            g = cv2.addWeighted(g, 1.3, cv2.GaussianBlur(g, (0, 0), 1.2), -0.3, 0)
+            g = X.over(bg, np.dstack([g, m]), (W - fw) / 2, (H - fh) / 2)
+            if p.get("leak_in") and j < 20: g = X.leak(g, X.leak_env(j / FPS))
+            yield g; continue
         g = X.zoom(f, 1.0 + 0.03 * j / max(n, 1))
         # правка 12.12 «качество картинки»: ТВ-исходники мягкие сами по себе (перезапись в H.264 40 Мбит/с резкости не добавила) —
         # лёгкая нерезкая маска

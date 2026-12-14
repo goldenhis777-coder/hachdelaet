@@ -27,7 +27,11 @@
   ]
  },
  "55": {
-  "id": "deficit"
+  "id": "deficit",
+  "col": [
+   880,
+   1400
+  ]
  },
  "57": {
   "seq": [
@@ -114,29 +118,40 @@
    },
    {
     "id": "vklady2030",
-    "at": "Теперь"
+    "at": "Теперь",
+    "marks": [
+     "2030 год"
+    ]
    }
   ]
  },
  "0": {
   "video": "n3_sberkassa",
-  "start": 0.65
+  "start": 0.65,
+  "frame": true,
+  "crop_x": 242
  },
  "4": {
   "seq": [
    {
     "video": "n3_1992_och",
-    "start": 0.2
+    "start": 0.2,
+    "frame": true,
+    "crop_x": 240
    },
    {
     "video": "n3_1992_rynok",
     "start": 1.35,
-    "at": "цены"
+    "at": "цены",
+    "frame": true,
+    "crop_x": 240
    },
    {
     "video": "n3_ochered1",
     "start": 4.0,
-    "at": "Второй"
+    "at": "Второй",
+    "frame": true,
+    "crop_x": 262
    }
   ]
  },
@@ -150,7 +165,9 @@
    {
     "video": "n3_obmen",
     "start": 10.5,
-    "at": "вокруг"
+    "at": "вокруг",
+    "frame": true,
+    "crop_x": 242
    }
   ]
  },
@@ -163,40 +180,52 @@
    {
     "video": "n3_birzha1",
     "start": 0.2,
-    "len": 3.2
+    "len": 3.2,
+    "frame": true,
+    "crop_x": 242
    },
    {
     "video": "n3_birzha2",
-    "start": 0.5
+    "start": 0.5,
+    "frame": true,
+    "crop_x": 242
    }
   ]
  },
  "27": {
-  "video": "n2_90e",
-  "start": 4.0
+  "type": "big",
+  "num": "2 508 % → 11 %",
+  "caption": "инфляция: 1992 → 1997",
+  "source": "Росстат, Банк России"
  },
  "29": {
   "seq": [
    {
     "video": "n3_seul",
-    "start": 0.0
+    "start": 0.0,
+    "frame": true,
+    "crop_x": 246
    },
    {
     "video": "n3_st_kachalki",
-    "start": 1.0,
+    "start": 0.0,
     "at": "Нефть"
    }
   ]
  },
  "35": {
   "video": "n3_kirienko",
-  "start": 0.0
+  "start": 0.0,
+  "frame": true,
+  "crop_x": 240
  },
  "37": {
   "seq": [
    {
     "video": "n3_obmen",
-    "start": 0.3
+    "start": 0.3,
+    "frame": true,
+    "crop_x": 242
    },
    {
     "type": "big",
@@ -212,30 +241,38 @@
    {
     "video": "n3_ochered1",
     "start": 0.2,
-    "len": 2.0
+    "len": 2.0,
+    "frame": true,
+    "crop_x": 262
    },
    {
     "video": "n3_ochered2",
-    "start": 0.3
+    "start": 0.3,
+    "frame": true,
+    "crop_x": 262
    }
   ]
  },
  "61": {
-  "seq": [
-   {
-    "video": "n3_st_zapravka",
-    "start": 1.0,
-    "len": 1.8
-   },
-   {
-    "video": "n3_st_kolonka",
-    "start": 0.5
-   }
-  ]
+  "type": "big",
+  "num": "+17,5 %",
+  "caption": "бензин с начала года",
+  "source": "Росстат"
  },
  "62": {
-  "video": "n3_st_kartoshka",
-  "start": 0.5
+  "seq": [
+   {
+    "video": "n3_st_kartoshka",
+    "start": 0.5,
+    "len": 1.6
+   },
+   {
+    "type": "big",
+    "num": "больше +20 %",
+    "caption": "картошка и яйца за год",
+    "source": "Росстат («Коммерсантъ», «Финуслуги»)"
+   }
+  ]
  },
  "65": {
   "video": "n3_nabiullina",
@@ -251,7 +288,9 @@
     "video": "n3_1992_rynok",
     "start": 9.0,
     "end": 14.8,
-    "at": "Тогда"
+    "at": "Тогда",
+    "frame": true,
+    "crop_x": 240
    }
   ]
  },
@@ -266,7 +305,9 @@
    {
     "video": "n3_obmen",
     "start": 10.5,
-    "at": "Кто"
+    "at": "Кто",
+    "frame": true,
+    "crop_x": 242
    }
   ]
  },
@@ -287,7 +328,9 @@
   "seq": [
    {
     "video": "n3_sberkassa",
-    "start": 10.25
+    "start": 10.25,
+    "frame": true,
+    "crop_x": 242
    },
    {
     "video": "n2_90e",
@@ -324,7 +367,9 @@
     "video": "n3_1992_rynok",
     "start": 5.0,
     "end": 8.95,
-    "at": "Чем"
+    "at": "Чем",
+    "frame": true,
+    "crop_x": 240
    }
   ]
  },
@@ -337,8 +382,16 @@
    {
     "video": "n3_eltsin_ap",
     "start": 2.0,
-    "at": "верила"
+    "at": "верила",
+    "frame": true,
+    "crop_x": 240
    }
   ]
+ },
+ "45": {
+  "type": "big",
+  "num": "1992 → 2030",
+  "caption": "почти 40 лет ждать свои вклады",
+  "source": "Совет Федерации, ноябрь 2026 («Выберу.ру»)"
  }
 }
