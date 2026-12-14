@@ -1,0 +1,70 @@
+{
+ "e03_screens": {
+  "pixabay:204306": {
+   "src": "pixabay",
+   "vid": "204306",
+   "page": "https://pixabay.com/videos/id-204306/",
+   "dur": 14,
+   "w": 3840,
+   "h": 2160,
+   "preview": "https://cdn.pixabay.com/video/2024/03/15/204306-923909642_small.mp4",
+   "hd": "https://cdn.pixabay.com/video/2024/03/15/204306-923909642_large.mp4",
+   "author": "Natures_Embrace",
+   "license": "Pixabay Content License",
+   "q": "stock market monitor data",
+   "bright": 29.780977264393105,
+   "file": "e03_screens__pixabay_204306.mp4"
+  }
+ },
+ "e03_concert": {
+  "pixabay:34411": {
+   "src": "pixabay",
+   "vid": "34411",
+   "page": "https://pixabay.com/videos/id-34411/",
+   "dur": 17,
+   "w": 1920,
+   "h": 1080,
+   "preview": "https://cdn.pixabay.com/video/2020/03/27/34411-402333375_small.mp4",
+   "hd": "https://cdn.pixabay.com/video/2020/03/27/34411-402333375_large.mp4",
+   "author": "martinbravo79",
+   "license": "Pixabay Content License",
+   "q": "concert crowd entrance queue",
+   "bright": 51.86421433810048,
+   "file": "e03_concert__pixabay_34411.mp4"
+  }
+ },
+ "e03_traffic": {
+  "pixabay:36998": {
+   "src": "pixabay",
+   "vid": "36998",
+   "page": "https://pixabay.com/videos/id-36998/",
+   "dur": 6,
+   "w": 1920,
+   "h": 1080,
+   "preview": "https://cdn.pixabay.com/video/2020/04/23/36998-413208183_small.mp4",
+   "hd": "https://cdn.pixabay.com/video/2020/04/23/36998-413208183_large.mp4",
+   "author": "alizadeleon",
+   "license": "Pixabay Content License",
+   "q": "crosswalk signal green",
+   "bright": 66.87984506784012,
+   "file": "e03_traffic__pixabay_36998.mp4"
+  }
+ },
+ "e03_mountain": {
+  "pixabay:231109": {
+   "src": "pixabay",
+   "vid": "231109",
+   "page": "https://pixabay.com/videos/id-231109/",
+   "dur": 6,
+   "w": 1920,
+   "h": 1080,
+   "preview": "https://cdn.pixabay.com/video/2024/09/13/231109_small.mp4",
+   "hd": "https://cdn.pixabay.com/video/2024/09/13/231109_large.mp4",
+   "author": "Adam_Ausev_One",
+   "license": "Pixabay Content License",
+   "q": "hikers mountain trail fog",
+   "bright": 136.0989457279061,
+   "file": "e03_mountain__pixabay_231109.mp4"
+  }
+ }
+}
