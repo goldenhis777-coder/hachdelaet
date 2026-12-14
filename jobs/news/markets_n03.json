@@ -1,0 +1,68 @@
+{
+ "out_dir": "samples/news/markets_n03",
+ "items": [
+  {
+   "id": "inf752",
+   "url": "https://expert.ru/news/godovaya-inflyatsiya-v-rossii-prevysila-75",
+   "highlight": [
+    "7,52%",
+    "7,52 %"
+   ]
+  },
+  {
+   "id": "moodys22",
+   "url": "https://www.interfax.ru/business/849183",
+   "highlight": [
+    "дефолт"
+   ]
+  },
+  {
+   "id": "stavka150",
+   "url": "https://1prime.ru/20130816/765596886.html",
+   "highlight": [
+    "150%",
+    "150 %"
+   ]
+  },
+  {
+   "id": "inf844",
+   "url": "https://1prime.ru/20230817/841481070.html",
+   "highlight": [
+    "84,4%",
+    "84,4 %"
+   ]
+  },
+  {
+   "id": "vklady2030",
+   "url": "https://www.vbr.ru/novosti/vklady/2026/11/27/zamorozili-kompensaciu-po-sovetskim-vkladam/",
+   "highlight": [
+    "2030"
+   ]
+  },
+  {
+   "id": "deficit",
+   "url": "https://expert.ru/news/minfin-otsenil-defitsit-byudzheta-rossii-s-nachala-goda-v-2-vvp",
+   "highlight": [
+    "4,72 трлн",
+    "3,8 трлн"
+   ]
+  },
+  {
+   "id": "budget27",
+   "url": "https://t-j.ru/budget-2027/",
+   "highlight": [
+    "4,6 трлн",
+    "1,82 трлн",
+    "1,78 трлн"
+   ]
+  },
+  {
+   "id": "usd120",
+   "url": "https://ru.myfin.by/article/kursy-valut-11-marta-dollar-1203785-evro-1329581-1521",
+   "highlight": [
+    "120.3785",
+    "120,3785"
+   ]
+  }
+ ]
+}
