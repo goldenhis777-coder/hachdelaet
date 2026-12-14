@@ -97,5 +97,111 @@
     "at": "Теперь"
    }
   ]
+ },
+ "0": {
+  "video": "n3_sberkassa",
+  "start": 0.3
+ },
+ "4": {
+  "seq": [
+   {
+    "video": "n3_1992_och",
+    "start": 0.2
+   },
+   {
+    "video": "n3_1992_rynok",
+    "start": 1.0,
+    "at": "цены"
+   },
+   {
+    "video": "n3_ochered1",
+    "start": 4.0,
+    "at": "Второй"
+   }
+  ]
+ },
+ "7": {
+  "video": "n3_cb_fasad",
+  "start": 0.0
+ },
+ "21": {
+  "video": "n3_minfin",
+  "start": 0.3
+ },
+ "25": {
+  "seq": [
+   {
+    "video": "n3_birzha1",
+    "start": 0.2
+   },
+   {
+    "video": "n3_birzha2",
+    "start": 0.5,
+    "len": 4.0
+   }
+  ]
+ },
+ "27": {
+  "video": "n2_90e",
+  "start": 4.0
+ },
+ "29": {
+  "seq": [
+   {
+    "video": "n3_seul",
+    "start": 0.0
+   },
+   {
+    "video": "n3_st_kachalki",
+    "start": 1.0,
+    "at": "Нефть"
+   }
+  ]
+ },
+ "35": {
+  "video": "n3_kirienko",
+  "start": 0.3
+ },
+ "37": {
+  "video": "n3_obmen",
+  "start": 0.3
+ },
+ "38": {
+  "seq": [
+   {
+    "video": "n3_ochered1",
+    "start": 0.2
+   },
+   {
+    "video": "n3_ochered2",
+    "start": 0.3,
+    "len": 4.0
+   }
+  ]
+ },
+ "61": {
+  "seq": [
+   {
+    "video": "n3_st_zapravka",
+    "start": 1.0
+   },
+   {
+    "video": "n3_st_kolonka",
+    "start": 0.5,
+    "len": 4.0
+   }
+  ]
+ },
+ "62": {
+  "video": "n3_st_kartoshka",
+  "start": 0.5
+ },
+ "65": {
+  "video": "n3_nabiullina",
+  "start": 0.3
+ },
+ "82": {
+  "video": "n3_1992_rynok",
+  "start": 6.0
  }
 }
