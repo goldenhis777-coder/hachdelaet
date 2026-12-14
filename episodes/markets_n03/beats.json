@@ -364,8 +364,18 @@
   "before": [],
   "text": "Твёрдо и чётко. На три дня.",
   "voice": "Твёрдо и чётко. На три дня.",
-  "pre": 0,
-  "pre_list": [],
+  "pre": 5.5,
+  "pre_list": [
+   {
+    "kind": "clip",
+    "path": "samples/clips/markets_n03/n3_eltsin_clip.mp4",
+    "start": 0.0,
+    "dur": 5.5,
+    "frame": true,
+    "aspect": 0.6083333333333333,
+    "src": "YouTube am49saxyK-A (AP Archive, 17.08.1998) 42.45–47.95 — Ельцин, Новгород 14.08.1998: «Не будет… — Твёрдо и чётко»"
+   }
+  ],
   "bw": true
  },
  {
