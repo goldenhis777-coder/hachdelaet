@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>MaksFX · выпуск 3 — трейдинг с нуля</title>
+<link rel="stylesheet" href="../style/src/common.css">
+<!-- MaksFX №3 (14.12.2026). Весь монтаж: SHOTS = [[id, старт (сек голоса voice_final), вид, параметры]], GAPS = вставки без голоса (заставки уроков, паузы под чек-лист и итог).
+     Кадр — чистая функция времени: ?s=<id>&t0=<старт>&f=<кадр, дробный>. Куски с ведущим и окно записи экрана рисуют ТОЛЬКО слой поверх (прозрачный фон):
+     ведущий (host_v1.jpg или HeyGen) и запись демо-счёта подкладываются в render.py. Стиль A, правила паспорта docs/channels/obuch.md. -->
+<style>
+:root { --bg:#F4F6FA; --card:#FFFFFF; --ink:#0E1116; --ink2:#3A3F47; --ink3:#98A1AE; --line:#E4E8EF;
+        --ac:#00C2A8; --acd:#00957F; --act:#E3F8F4; --plus:#22C55E; --plusd:#15924A; --red:#EF4444; --y:#FFD60A; --neu:#6D5EF6; }
+html, body { background:transparent; }
+body { font-family:'Inter'; color:var(--ink); }
+.bg { position:absolute; inset:0; background:
+  radial-gradient(circle at 1px 1px, rgba(14,17,22,.075) 1.3px, transparent 1.8px) 0 0/34px 34px,
+  radial-gradient(ellipse 55% 60% at 8% 0%, rgba(0,194,168,.13), transparent 70%),
+  radial-gradient(ellipse 50% 60% at 100% 100%, rgba(109,94,246,.08), transparent 70%), var(--bg); }
+.cam { position:absolute; inset:0; transform-origin:960px 540px; }
+.card { position:absolute; background:var(--card); border-radius:28px;
+  box-shadow:0 1px 2px rgba(14,17,22,.05), 0 10px 30px rgba(14,17,22,.07), 0 40px 90px -30px rgba(14,17,22,.18); }
+.big { left:110px; top:70px; width:1700px; height:940px; }
+.kick { display:inline-block; font:700 26px 'Mont'; letter-spacing:.16em; color:var(--acd); background:var(--act); padding:11px 20px 10px; border-radius:999px; white-space:nowrap; }
+.ex { display:inline-block; font:700 24px 'Mont'; letter-spacing:.14em; color:#5B6472; background:#EEF1F5; padding:10px 18px 9px; border-radius:999px; white-space:nowrap; }
+.abs { position:absolute; } .nw { white-space:nowrap; } .tnum { font-variant-numeric:tabular-nums lining-nums; }
+.aux { font:500 40px 'Inter'; color:var(--ink2); }
+.r { color:var(--red); } .g { color:var(--plusd); } .o { color:var(--ink3); font-weight:500; } .n { color:var(--ink); } .t { color:var(--acd); } .p { color:var(--neu); } .mut { color:#5B6472; }
+.ttl { font:800 60px/1.08 'Mont'; letter-spacing:-.01em; }
+/* слайд: строки по центру карточки */
+.sl { position:absolute; inset:150px 90px 70px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:34px; }
+.sl.top { justify-content:flex-start; }
+.eq { display:flex; align-items:center; gap:22px; font:800 84px/1.05 'Mont'; letter-spacing:-.02em; white-space:nowrap; }
+.eq span, .eq b { display:inline-block; }
+.eq.s { font-size:64px; } .eq.xs { font-size:52px; gap:16px; } .eq.l { font-size:110px; }
+.sub2 { font:600 40px/1.25 'Inter'; color:var(--ink2); text-align:center; }
+.pill { display:inline-block; font:700 34px 'Mont'; padding:12px 24px; border-radius:16px; white-space:nowrap; }
+.pill.gr { background:#EEF1F5; color:var(--ink2); } .pill.rd { background:#FDEEEE; color:var(--red); } .pill.gn { background:#E9F9EF; color:var(--plusd); } .pill.yl { background:#FFF6CC; color:var(--ink); } .pill.tl { background:var(--act); color:var(--acd); }
+.ymk { background-image:linear-gradient(transparent 6%, var(--y) 6%, var(--y) 94%, transparent 94%); background-repeat:no-repeat; background-size:0 100%; padding:0 10px; margin:0 -10px; border-radius:8px; }
+.okc { display:inline-grid; place-items:center; width:84px; height:84px; border-radius:50%; background:var(--plus); box-shadow:0 10px 30px rgba(34,197,94,.35); }
+.xc { display:inline-grid; place-items:center; width:84px; height:84px; border-radius:50%; background:var(--red); box-shadow:0 10px 30px rgba(239,68,68,.35); }
+
+/* ведущий: слой поверх */
+.kb { position:absolute; left:0; right:0; top:938px; text-align:center; font:900 70px/1 'Mont'; letter-spacing:.005em; color:#fff;
+  text-shadow:0 2px 6px rgba(0,0,0,.45), 0 6px 26px rgba(0,0,0,.35); white-space:nowrap; }
+.kb span { display:inline-block; margin:0 .14em; } .kb .y { color:var(--y); }
+.cps { position:absolute; left:40px; top:34px; --t:22px; --s:12px; --p:34px; --g:11px; }
+.cps .cpr { display:flex; align-items:center; gap:var(--g); }
+.cps .t { font:900 var(--t)/1.02 'Mont'; color:#fff; } .cps .s { font:800 var(--s) 'Mont'; color:var(--y); margin-top:calc(var(--s)*.35); letter-spacing:.02em; }
+.cps svg { width:var(--p); height:var(--p); filter:drop-shadow(0 2px 6px rgba(0,0,0,.55)); }
+.cps .t, .cps .s { text-shadow:0 2px 4px rgba(0,0,0,.55), 0 3px 16px rgba(0,0,0,.5); }
+.sc { position:absolute; left:64px; top:236px; width:520px; }
+.sc .pp { background:#fff; border-radius:30px; overflow:hidden; box-shadow:0 24px 70px rgba(0,0,0,.45); }
+.sc .top { background:var(--y); font:800 24px 'Inter'; letter-spacing:.22em; color:var(--ink); padding:18px 36px; }
+.sc .h { font:900 56px/1.05 'Mont'; color:var(--ink); padding:28px 36px 0; }
+.sc .d { font:600 36px/1.3 'Mont'; color:var(--ink2); padding:14px 36px 32px; }
+.sc .rw { position:relative; padding:22px 34px 24px; border-top:1.5px solid #EEF1F5; }
+.pl .it { position:relative; display:flex; gap:22px; align-items:flex-start; padding:24px 32px 22px; border-top:1.5px solid #EEF1F5; }
+.pl .no { width:56px; height:56px; border-radius:50%; flex:none; display:grid; place-items:center; font:800 28px 'Mont'; color:#fff; background:var(--ink); margin-top:2px; }
+.pl .tt { font:900 40px/1.08 'Mont'; color:var(--ink); }
+.ph { position:absolute; width:400px; height:780px; border-radius:62px; background:#0B0E13; padding:14px; box-shadow:0 40px 90px rgba(0,0,0,.55), inset 0 0 0 2px rgba(255,255,255,.08); }
+.ph .scr { width:100%; height:100%; border-radius:50px; background:linear-gradient(180deg,#1E2633 0%,#171D27 100%); overflow:hidden; position:relative; }
+.ph .isl { position:absolute; left:50%; top:18px; width:118px; height:32px; border-radius:20px; background:#000; transform:translateX(-50%); }
+.ph .av { width:190px; height:190px; border-radius:50%; margin:80px auto 0; background:url('../tg/avatar_tw_1024.png') center/cover; box-shadow:0 0 0 6px rgba(255,255,255,.06); }
+.ph .nm { text-align:center; font:900 44px/1 'Mont'; color:#fff; margin-top:26px; letter-spacing:.01em; }
+.ph .sub { text-align:center; font:500 22px 'Inter'; color:#8B97AA; margin-top:10px; }
+.ph .btn { margin:30px 34px 0; height:70px; border-radius:42px; background:#2AABEE; display:grid; place-items:center; font:800 25px 'Mont'; color:#fff; letter-spacing:.06em; }
+.ph .about { margin:26px 34px 0; } .ph .about small { display:block; font:600 20px 'Inter'; color:#5FA8E6; }
+.ph .about b { display:block; font:800 29px/1.18 'Mont'; color:#fff; margin-top:10px; } .ph .about b i { font-style:normal; color:#FFD60A; }
+.ph .tags { margin:16px 34px 0; display:flex; gap:8px; } .ph .tags span { font:600 18px 'Inter'; color:#B9C3D2; background:#232C3A; border-radius:16px; padding:6px 11px; }
+.lnk { position:absolute; white-space:nowrap; text-align:center; font:900 26px 'Mont'; color:#FF3B30; letter-spacing:.03em; text-shadow:0 2px 6px rgba(0,0,0,.5), 0 6px 26px rgba(0,0,0,.4); }
+
+/* заставки, штампы */
+.zpill { position:absolute; left:150px; top:270px; font:800 36px 'Mont'; letter-spacing:.16em; color:#fff; background:var(--ink); padding:16px 30px 14px; border-radius:999px; }
+.zt { position:absolute; left:144px; top:362px; font:900 120px/.98 'Mont'; letter-spacing:-.025em; color:var(--ink); white-space:nowrap; }
+.zbar { position:absolute; left:150px; height:12px; width:150px; border-radius:6px; background:var(--ac); transform-origin:left; }
+.zsegs { position:absolute; left:150px; bottom:96px; display:flex; gap:10px; align-items:center; }
+.zsegs i { width:56px; height:8px; border-radius:4px; background:#D9DEE6; } .zsegs i.on { background:var(--ink); }
+.zsegs span { font:600 30px 'Inter'; color:var(--ink2); margin-left:14px; letter-spacing:.04em; }
+.stamp { position:absolute; font:900 120px/1 'Mont'; color:var(--red); border:12px solid var(--red); border-radius:28px; padding:16px 46px 10px; letter-spacing:.06em; }
+
+/* окна */
+.tvw { position:absolute; left:144px; top:67px; width:1632px; height:946px; border-radius:22px; background:#0B0C0E; overflow:hidden; box-shadow:0 2px 4px rgba(14,17,22,.08), 0 40px 90px -20px rgba(14,17,22,.45); }
+.tvw .top { height:56px; background:#1B1E24; display:flex; align-items:center; padding:0 22px; gap:11px; }
+.tvw .top i { width:15px; height:15px; border-radius:50%; background:#3A3F47; }
+.tvw .top span { margin-left:20px; font:500 22px 'Inter'; color:#9AA4B2; }
+.tvv { position:absolute; left:16px; top:72px; width:1600px; height:858px; overflow:hidden; border-radius:10px; }
+.tvv img { position:absolute; left:0; top:0; transform-origin:0 0; }
+.tvl { position:absolute; left:0; height:0; }
+.tvchip { position:absolute; font:800 34px 'Mont'; padding:10px 20px; border-radius:14px; white-space:nowrap; box-shadow:0 8px 24px rgba(0,0,0,.45); }
+.bw { position:absolute; border-radius:22px; background:#fff; overflow:hidden; box-shadow:0 2px 4px rgba(14,17,22,.06), 0 30px 80px -10px rgba(14,17,22,.25); }
+.bw .top { height:70px; background:#EEF1F5; display:flex; align-items:center; padding:0 26px; gap:12px; border-bottom:1px solid #E2E6EC; }
+.bw .top i { width:16px; height:16px; border-radius:50%; background:#D3D8DF; }
+.bw .url { margin-left:28px; flex:1; height:44px; border-radius:12px; background:#fff; display:flex; align-items:center; gap:12px; padding:0 18px; font:500 24px 'Inter'; color:#5B6472; white-space:nowrap; overflow:hidden; }
+.mkseg { position:absolute; background:rgba(255,214,10,.6); mix-blend-mode:multiply; border-radius:4px; transform-origin:left; }
+/* шпаргалка */
+.cs .it { display:flex; gap:26px; align-items:flex-start; padding:20px 0; border-top:1.5px solid #EEF1F5; }
+.cs .no { width:60px; height:60px; border-radius:50%; flex:none; display:grid; place-items:center; font:800 30px 'Mont'; color:#0E1116; background:var(--y); }
+.cs .tx { font:700 40px/1.25 'Inter'; color:var(--ink); }
+.sl { inset:140px 90px 110px; }
+/* ---------- выпуск 3: добавки ---------- */
+.q .it { position:relative; display:flex; gap:22px; align-items:center; padding:22px 32px 20px; border-top:1.5px solid #EEF1F5; }
+.q .qn { width:56px; height:56px; border-radius:50%; flex:none; display:grid; place-items:center; font:900 32px 'Mont'; color:#0E1116; background:var(--y); }
+.q .tt { font:800 38px/1.12 'Mont'; color:var(--ink); }
+.zn { position:absolute; left:150px; top:280px; font:800 40px 'Mont'; letter-spacing:.2em; color:var(--acd); }
+.tvx { position:absolute; inset:0; }
+.tvx img { position:absolute; left:0; top:0; transform-origin:0 0; max-width:none; }
+.tchip { position:absolute; font:800 34px 'Mont'; padding:10px 20px 9px; border-radius:14px; white-space:nowrap; box-shadow:0 8px 24px rgba(0,0,0,.45); }
+.tterm { position:absolute; left:24px; bottom:24px; max-width:1060px; background:#fff; border-radius:22px; padding:20px 28px 22px; box-shadow:0 14px 40px rgba(0,0,0,.5); display:flex; gap:20px; align-items:flex-start; }
+.tterm .tg { flex:none; font:800 20px 'Inter'; letter-spacing:.2em; color:var(--ink); background:var(--y); border-radius:10px; padding:10px 14px 8px; margin-top:4px; }
+.tterm .tx { font:600 34px/1.28 'Mont'; color:var(--ink2); } .tterm .tx b { font-weight:900; color:var(--ink); }
+.step { position:absolute; left:24px; top:66px; font:800 30px 'Mont'; letter-spacing:.06em; color:#0E1116; background:var(--y); padding:10px 18px 8px; border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,.45); }
+.box3 { position:relative; border-radius:28px; background:#fff; box-shadow:0 1px 2px rgba(14,17,22,.05), 0 10px 30px rgba(14,17,22,.07), 0 30px 70px -30px rgba(14,17,22,.18); }
+.ppl { display:inline-block; width:46px; height:60px; }
+.ckl .row { position:relative; display:flex; align-items:center; gap:26px; padding:20px 0; min-height:142px; border-top:1.5px solid #EEF1F5; }
+.ckl .no { width:58px; height:58px; border-radius:50%; flex:none; display:grid; place-items:center; font:800 28px 'Mont'; color:#fff; background:#C9CED6; }
+.ckl .no.on { background:var(--ink); }
+.ckl .tx { flex:1; font:800 50px/1.15 'Mont'; color:#B4BBC6; } .ckl .tx.on { color:var(--ink); }
+.phbox { position:absolute; left:144px; top:67px; width:1632px; height:946px; border-radius:22px; overflow:hidden; box-shadow:0 2px 4px rgba(14,17,22,.08), 0 40px 90px -20px rgba(14,17,22,.45); }
+.phbox .top { position:absolute; left:0; right:0; top:0; height:56px; background:#1B1E24; display:flex; align-items:center; padding:0 22px; gap:11px; }
+.phbox .top i { width:15px; height:15px; border-radius:50%; background:#3A3F47; }
+.phbox .top span { margin-left:20px; font:500 22px 'Inter'; color:#9AA4B2; }
+.phbox .side { position:absolute; background:#0B0C0E; }
+</style></head><body>
+<script src="../style/src/engine.js"></script>
+<script src="words.js"></script>
+<script src="screens.js"></script>
+<script>
+/* ================= слова голоса ================= */
+const NRM = w => w.toLowerCase().replace(/ё/g, 'е').replace(/́/g, '').replace(/[^0-9a-zа-я]/g, '');
+const ERR = [];
+function at(line, sub, n = 1, end = false) {               // начало n-го слова реплики line, начинающегося с sub
+  const s = NRM(sub); let k = 0;
+  for (const w of WD) if (w[0] === line && w[1].startsWith(s)) { k++; if (k === n) return end ? w[3] : w[2]; }
+  ERR.push(`нет слова «${sub}» (${n}) в реплике ${line}`); return LN[line][0];
+}
+const ae = (l, s, n = 1) => at(l, s, n, true);
+const ls = l => LN[l][0], le = l => LN[l][1];
+
+/* ================= МОНТАЖ =================
+   SHOTS = [[id, старт (сек голоса voice_final), вид, параметры]]. Вид host — только в кусках HeyGen (heygen_map.json).
+   Вид tv — запись TradingView (кадр без перекрестия) + наш слой: камера, зоны, линии, курсор (TVX[id] ниже).
+   Вид demo — окно под запись экрана владельца (render.py --demo), screen — скрин Bybit (заглушка, пока нет файла). */
+const HOST = (crop, o = {}) => Object.assign({ crop }, o);
+const CL = '/tmp/e03/clips/';
+window.SHOTS = [
+  // ---------- ХУК ----------
+  ['h0', 0.0, 'host', HOST('wide', { tg: 1, cap: [['6', at(0, 'шесть')], ['УРОКОВ', at(0, 'уроков')], ['И', at(0, 'и')], ['1', at(0, 'одна'), 1], ['СДЕЛКА', at(0, 'сделка'), 1]], capOut: le(0) + .1 })],
+  ['h1', ls(1) - .08, 'host', HOST('close')],
+  ['h2', ls(2) - .08, 'host', HOST('wide')],
+  ['g_start', ls(3) - .1, 'start'],
+  ['h3', ls(4) - .12, 'host', HOST('close')],
+  ['h4', ls(5) - .1, 'host', HOST('wide', { cap: [['ПЕРВАЯ', at(6, 'первую')], ['СДЕЛКА', at(6, 'сделку')], ['ПО', at(6, 'сделку') + .3, 1], ['ПЛАНУ', at(6, 'сделку') + .6, 1]], capOut: le(6) - .1 })],
+  ['h5', ls(7) - .06, 'host', HOST('close')],
+  ['h6', ls(8) - .08, 'host', HOST('wide')],
+  ['g_six', at(8, 'там') - .05, 'six'],
+  ['h7', ls(9) - .1, 'host', HOST('close')],
+  ['s_kasha', at(9, 'каша') - .25, 'stock', { file: CL + 'e03_screens__pixabay_204306.mp4', ss: 2.0 }],
+  ['h8', ae(9, 'линий') + .4, 'host', HOST('wide')],
+  ['h9', ls(11) - .03, 'host', HOST('close')],
+  ['p1', ls(12) - .01, 'host', HOST('sh1', { card: 'plan' })],
+  ['ip1', at(12, 'читаем') - .05, 'tvx'],
+  ['p2', ae(12, 'график') + .3, 'host', HOST('sh1', { card: 'plan' })],
+  ['ip2', at(13, 'без') - .05, 'tvx'],
+  ['p3', ae(13, 'индикаторов') + .3, 'host', HOST('sh1', { card: 'plan' })],
+  ['ip3', at(14, 'где') - .05, 'tvx'],
+  ['p4', ae(14, 'класть') + .25, 'host', HOST('sh1', { card: 'plan' })],
+  // ---------- УРОК 1 ----------
+  ['u1a', 87.68, 'host', HOST('sh1', { card: 'q', q: [['Почему цена не стоит на месте?', at(16, 'почему')], ['Кто её двигает?', at(16, 'кто')], ['Можно ли заработать на падении?', at(16, 'можно')]] })],
+  ['u1b', ls(17) - .1, 'host', HOST('sh1', { card: 'term', term: ['ТРЕЙДИНГ', 'сделки на разнице цены: зарабатываете или теряете на её движении'], cardIn: at(17, 'трейдинг') })],
+  ['tv_intro', ls(18) - .15, 'tvx'],
+  ['g_camps', ls(19) - .1, 'camps'],
+  ['u1c', ls(21) - .1, 'host', HOST('wide', { tg: 1 })],
+  ['s_concert', at(21, 'билетами') - .05, 'stock', { file: CL + 'e03_concert__pixabay_34411.mp4', ss: 3.0 }],
+  ['u1d', at(21, 'билетами') + 2.55, 'host', HOST('close')],
+  ['u1e', ls(22) - .1, 'host', HOST('wide', { cap: [['ЦЕНУ', at(22, 'ее')], ['ДВИГАЮТ', at(22, 'двигают', 2)], ['ЛЮДИ', at(22, 'люди'), 1]], capOut: le(22) + .05 })],
+  ['u1f', ls(23) - .1, 'host', HOST('sh1', { card: 'long' })],
+  ['u1g', ls(24) - .03, 'host', HOST('sh1', { card: 'term', term: ['ШОРТ', 'сделка на падение: сначала продали, потом откупили дешевле'], cardIn: at(24, 'шорт') })],
+  ['g_book', ls(25) - .2, 'book'],
+  ['u1h', ls(27) - .1, 'host', HOST('sh1', { card: 'term', term: ['ФЬЮЧЕРС', 'сделка на цену монеты: саму монету не покупаете, зарабатываете или теряете на разнице'], cardIn: at(27, 'фьючерс') })],
+  ['u1i', ls(28) - .4, 'host', HOST('wide')],
+  ['u1j', ls(29) - .3, 'host', HOST('close')],
+  // ---------- УРОК 2 ----------
+  ['u2a', 187.0, 'host', HOST('sh1', { card: 'q', q: [['Что это за палочки?', at(30, 'что')], ['Какой масштаб ставить?', at(30, 'какой')]] })],
+  ['tv_candles', ls(31) - .05, 'tvx'],
+  ['g_weather', ls(32) - .03, 'weather'],
+  ['u2b', ls(35) - .1, 'host', HOST('close', { tg: 1 })],
+  ['tv_shadows', at(35, 'смотрите') - .1, 'tvx'],
+  ['u2c', ls(37) - .05, 'host', HOST('wide', { cap: [['ЖДЁМ', at(37, 'пока')], ['ЗАКРЫТИЯ', at(37, 'закрылась'), 1], ['СВЕЧИ', at(37, 'закрылась') + .3]], capOut: le(37) - .05 })],
+  ['u2d', ls(38) - .05, 'host', HOST('sh1', { card: 'term', term: ['ТАЙМФРЕЙМ', 'сколько времени в одной свече: минута, час, четыре часа, день'], cardIn: ls(38) + .15 })],
+  ['tv_tf', ls(39) - .03, 'tvx'],
+  ['u2e', ls(40) - .05, 'host', HOST('wide')],
+  ['g_tf2', at(40, 'направление') - .1, 'tf2'],
+  ['u2f', ls(41) - .05, 'host', HOST('close')],
+  // ---------- УРОК 3 ----------
+  ['u3a', 277.82, 'host', HOST('sh1', { card: 'q', q: [['Какой тут порядок?', at(42, 'где')], ['Почему цена разворачивается в одних и тех же местах?', at(42, 'почему')]] })],
+  ['u3b', ls(43) - .03, 'host', HOST('close')],
+  ['tv_trend', ls(44) - .03, 'tvx'],
+  ['g_stairs', ls(45) - .03, 'stairs'],
+  ['tv_side', ls(46) - .02, 'tvx'],
+  ['u3c', ls(47) - .02, 'host', HOST('wide', { tg: 1 })],
+  ['tv_levels', ls(48) - .02, 'tvx'],
+  ['u3d', ls(50) - .02, 'host', HOST('close')],
+  ['g_memory', at(50, 'кто') - .08, 'memory'],
+  ['u3e', ls(52) - .1, 'host', HOST('wide', { cap: [['УРОВЕНЬ', at(52, 'уровень')], ['—', at(52, 'уровень') + .3], ['ЗОНА', at(52, 'зона'), 1]], capOut: ae(52, 'пиксель') + .05 })],
+  ['tv_zone', at(52, 'тени') - .08, 'tvx'],
+  ['tv_zones2', ls(53) - .03, 'tvx'],
+  ['u3f', ls(54) - .04, 'host', HOST('wide')],
+  // ---------- УРОК 4 ----------
+  ['u4a', 363.4, 'host', HOST('sh1', { card: 'q', q: [['Какая стратегия лучшая?', at(55, 'какая')], ['Какие индикаторы ставить?', at(55, 'какие')]] })],
+  ['u4b', ls(56) - .1, 'host', HOST('close')],
+  ['tv_ind', ls(57) - .05, 'tvx'],
+  ['g_scheme', ls(59) - .06, 'scheme'],
+  ['tv_pull', ls(60) - .06, 'tvx'],
+  ['tv_conf', ls(61) - .06, 'tvx'],
+  ['u4c', ls(62) - .1, 'host', HOST('close')],
+  ['s_traffic', at(62, 'ждете') - .3, 'stock', { file: CL + 'e03_traffic__pixabay_36998.mp4', ss: 1.0 }],
+  ['u4d', ls(63) + .5, 'host', HOST('sh1', { card: 'term', term: ['СТОП-ЛОСС', 'цена, на которой биржа сама закроет сделку в минус; ставится до входа'], cardIn: at(63, 'стоплосса') - .1 })],
+  ['tv_stop', ls(64) - .1, 'tvx'],
+  ['u4e', ls(65) - .1, 'host', HOST('wide')],
+  ['u4f', ls(66) - .1, 'host', HOST('close')],
+  ['u4g', at(66, 'плюсе') - .3, 'host', HOST('wide', { cap: [['ПЛЮС', at(66, 'плюсе')], ['РЕШАЮТ', at(66, 'решат')], ['ВЫХОД', at(66, 'выход'), 1], ['И', at(66, 'размер') - .2], ['РАЗМЕР', at(66, 'размер'), 1]], capOut: ae(66, 'сделки') + 1.2 })],
+  ['tg', ls(67) - .1, 'host', HOST('sh1', { card: 'tg' })],
+  // ---------- УРОК 5 ----------
+  ['u5a', 463.15, 'host', HOST('sh1', { card: 'q', q: [['Где выходить, если не повезло?', at(68, 'где')], ['Где забирать прибыль?', at(68, 'где', 2)], ['Сколько класть в сделку?', at(68, 'сколько')]] })],
+  ['u5b', ls(69) - .03, 'host', HOST('sh1', { card: 'term', term: ['ТЕЙК-ПРОФИТ', 'цена, на которой биржа сама закроет сделку в плюс'], cardIn: at(69, 'тейкпрофит') })],
+  ['u5c', ls(70) - .03, 'host', HOST('wide', { cap: [['СТОП', at(70, 'обе')], ['—', at(70, 'обе') + .2], ['ДО', at(70, 'до'), 1], ['ВХОДА', at(70, 'входа'), 1]], capOut: at(71, 'горах') - .55 })],
+  ['s_mount', at(71, 'горах') - .15, 'stock', { file: CL + 'e03_mountain__pixabay_231109.mp4', ss: 1.0 }],
+  ['u5d', at(71, 'горах') + 2.4, 'host', HOST('close')],
+  ['tv_rr', ls(72) - .03, 'tvx'],
+  ['u5e', ls(73) - .03, 'host', HOST('close')],
+  ['g_ten', ls(74) - .05, 'ten'],
+  ['u5f', ls(76) - .03, 'host', HOST('close')],
+  ['u5g', ls(77) - .03, 'host', HOST('wide', { cap: [['НЕ', at(77, 'хуже')], ['ХУЖЕ', at(77, 'хуже') + .25], ['1 : 2', at(77, 'один'), 1]], capOut: ae(77, 'берем') + .3 })],
+  ['u5h', ls(78) - .03, 'host', HOST('sh1', { card: 'term', term: ['РИСК НА СДЕЛКУ', 'сколько потеряете, если сработает стоп; на старте — 1 % счёта'], cardIn: at(79, 'риск') })],
+  ['g_size', ls(80) - .03, 'size'],
+  ['u5i', ls(82) - .03, 'host', HOST('wide', { tg: 1, cap: [['СТОП', at(82, 'стоп')], ['—', at(82, 'стоп') + .25], ['ПО', at(82, 'по'), 1], ['ГРАФИКУ', at(82, 'графику'), 1]], capOut: le(82) - .05 })],
+  ['u5j', ls(83) - .03, 'host', HOST('close')],
+  ['g_seven', at(83, 'минусы') - .08, 'seven'],
+  ['u5k', ls(84) - .03, 'host', HOST('close')],
+  ['u5l', ls(85) - .03, 'host', HOST('wide')],
+  // ---------- УРОК 6 ----------
+  ['u6a', 579.3, 'host', HOST('sh1', { card: 'q', q: [['Какое плечо ставить?', at(86, 'какое')], ['Десять? Пятьдесят? Сто?', at(86, 'десять')]] })],
+  ['u6b', ls(87) - .03, 'host', HOST('sh1', { card: 'term', term: ['ПЛЕЧО', 'во сколько раз сделка больше ваших денег в ней; ваши деньги — залог (маржа)'], cardIn: ls(87) + .1 })],
+  ['sc_margin', ls(88) - .03, 'screen', { id: 'margin' }],
+  ['u6c', ls(89) - .05, 'host', HOST('wide')],
+  ['g_x20', at(89, 'тысяча') - .08, 'x20'],
+  ['u6d', ls(90) - .02, 'host', HOST('sh1', { card: 'term', term: ['ЛИКВИДАЦИЯ', 'биржа сама закрывает сделку с плечом, когда залог почти кончился; залог теряете'], cardIn: at(90, 'биржа') })],
+  ['u6e', ls(91) - .03, 'host', HOST('close')],
+  ['sc_liq', ls(92) - .04, 'screen', { id: 'liq' }],
+  ['u6f', ls(93) - .04, 'host', HOST('sh1', { card: 'term', term: ['ОТЫГРЫШ', 'сделка, чтобы вернуть минус, а не по плану'], cardIn: at(93, 'отыгрыш') })],
+  ['g_revenge', ls(94) - .03, 'revenge'],
+  ['u6g', ls(95) - .02, 'host', HOST('wide', { cap: [['ДВА', at(95, 'два')], ['МИНУСА', at(95, 'минуса')], ['—', at(95, 'минуса') + .3], ['ДО', at(95, 'до'), 1], ['ЗАВТРА', at(95, 'завтра'), 1]], capOut: at(96, 'прыгать') - .55 })],
+  ['u6h', at(96, 'прыгать') - .15, 'host', HOST('close')],
+  ['tv_fomo', at(96, 'цена') - .08, 'tvx'],
+  // ---------- ФИНАЛ: одна сделка ----------
+  ['f1', 661.3, 'host', HOST('wide')],
+  ['sc_demo', ls(99) - .1, 'screen', { id: 'demo' }],
+  ['d_d1', at(99, 'но') - .1, 'demo', { id: 'd1' }],
+  ['f2', ls(100) - .12, 'host', HOST('sh1', { card: 'term', term: ['ДЕМО-СЧЁТ', 'та же биржа с виртуальными деньгами: учитесь, не рискуя своими'], cardIn: ls(100) + .1 })],
+  ['tv_f1', ls(101) - .1, 'tvx'],
+  ['g_chk1', ls(102) - .08, 'chk', { stage: 1 }],
+  ['tv_f2', ls(103) - .1, 'tvx'],
+  ['g_chk2', at(103, 'один') - .1, 'chk', { stage: 2 }],
+  ['g_fcalc', ls(104) - .1, 'fcalc'],
+  ['g_chk3', ls(107) - .1, 'chk', { stage: 3 }],
+  ['d_order', ls(108) - .08, 'demo', { id: 'd_order' }],
+  ['g_chk4', at(110, 'выход') - .1, 'chk', { stage: 4 }],
+  ['f3', ls(111) - .08, 'host', HOST('sh1', { tg: 1, card: 'term', term: ['ПРОСКАЛЬЗЫВАНИЕ', 'сделка закрылась хуже цены стопа: на резком движении цена её проскочила'], cardIn: at(111, 'сделка') })],
+  ['d_final', ls(112) - .08, 'demo', { id: 'd_final' }],
+  ['g_chk5', at(112, 'записываю') - .1, 'chk', { stage: 5 }],
+  ['g_outcomes', 785.05, 'outcomes'],
+  ['f4', ls(114) - .1, 'host', HOST('close')],
+  // ---------- ИТОГ ----------
+  ['g_sum', ls(115) - .1, 'sum'],
+  ['f5', 816.9, 'host', HOST('close')],
+  ['g_path', at(116, 'демо') - .1, 'path'],
+  ['f6', ls(118) - .03, 'host', HOST('wide', { tg: 1, cap: [['РИСК', at(118, 'знаете')], ['—', at(118, 'риск')], ['ИЗВЕСТЕН', at(118, 'риск') + .25, 1], ['ЗАРАНЕЕ', at(118, 'заранее'), 1]], capOut: at(119, 'на') - .55 })],
+  ['f7', at(119, 'на') - .1, 'host', HOST('close')],
+  ['f8', ls(120) - .03, 'host', HOST('sh1', { card: 'next' })],
+  ['f9', ls(121) - .03, 'host', HOST('wide')],
+  ['g_end', ae(121, 'карточке') + .05, 'endcard'],
+];
+// вставки без голоса: [секунда голоса, длительность (сек исходной скорости), кадр]. Заставки уроков ставятся ровно на старт следующего куска.
+window.GAPS = [
+  [87.68, 2.4, 'z1'], [187.0, 2.4, 'z2'], [277.82, 2.4, 'z3'], [363.4, 2.4, 'z4'], [463.15, 2.4, 'z5'], [579.3, 2.4, 'z6'], [661.3, 2.4, 'z7'],
+  [785.05, 1.8, 'g_chk5'], [816.9, 3.2, 'g_sum'],
+];
+window.GAPSHOTS = {
+  z1: ['zast', { n: 1, t: 'ПОЧЕМУ ДВИГАЕТСЯ<br>ЦЕНА', ic: 'updown' }], z2: ['zast', { n: 2, t: 'СВЕЧИ<br>И ТАЙМФРЕЙМЫ', ic: 'candle' }],
+  z3: ['zast', { n: 3, t: 'ТРЕНД<br>И УРОВНИ', ic: 'trend' }], z4: ['zast', { n: 4, t: 'ОДНА СХЕМА<br>ВХОДА', ic: 'steps' }],
+  z5: ['zast', { n: 5, t: 'СТОП, ТЕЙК<br>И РИСК', ic: 'rr' }], z6: ['zast', { n: 6, t: 'ОШИБКИ<br>НОВИЧКА', ic: 'warn' }],
+  z7: ['zast', { n: 0, t: 'ОДНА СДЕЛКА', ic: 'check' }],
+};
+window.END = 859.6;
+window.TG_LINK = true;                      // «ССЫЛКА В ОПИСАНИИ» на вставке Telegram и на плашке (решение владельца 13.12)
+(() => { for (let i = 1; i < SHOTS.length; i++) if (!(SHOTS[i][1] > SHOTS[i - 1][1])) ERR.push(`порядок: ${SHOTS[i][0]} (${SHOTS[i][1]}) ≤ ${SHOTS[i - 1][0]}`); })();
+
+/* ================= ЗВУКИ: snd(t голоса, вид, дБ, панорама, высота). В вставках без голоса t — от начала вставки (GAP) ================= */
+window.AUD = []; let CURGAP = null, CUREND = 1e9;
+const snd = (t, k, db = 0, pan = 0, p = 1) => { if (t < T0 - .01 || t >= CUREND) return; window.AUD.push([+t.toFixed(3), k, db, pan, p, CURGAP]); };
+const CAPCLK = t => snd(t - .05, 'click', 10);
+const MARK = t => snd(t, 'file:marker_swipe:0:0.55', -24);
+const CIRC = t => snd(t, 'file:marker_circle:0:0.6', -24);
+const COIN = t => snd(t, 'file:money_coin_ping:0:0.8', -20);
+
+/* ================= ДВИЖОК ================= */
+const Q = new URLSearchParams(location.search);
+let SID = Q.get('s') || 'h0';
+let T0 = +(Q.get('t0') ?? 0);
+const fr = t => ((t - T0) * 30).toFixed(2);
+const A = (k, t, du, ea = 'outCubic', ...r) => `${k} ${fr(t)} ${du} ${ea} ${r.join(' ')}`.trim();
+const EZ = { lin: u => u, io: G.E.inOutCubic, out: G.E.outCubic, in: G.E.inCubic };
+function kv(keys, t) {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 0; i < keys.length - 1; i++) { const [a, va] = keys[i], [b, vb, ea] = keys[i + 1]; if (t <= b) return va + (vb - va) * (EZ[ea] || EZ.io)((t - a) / Math.max(1e-6, b - a)); }
+  return keys[keys.length - 1][1];
+}
+function KF(root) {
+  const t = T0 + G.F / 30;
+  root.querySelectorAll('[data-k]').forEach(el => {
+    const k = el._k || (el._k = JSON.parse(el.dataset.k));
+    if (k.op) el.style.opacity = kv(k.op, t);
+    if (k.s || k.tx || k.ty || k.rot) el.style.transform = `${el.dataset.t || ''} translate(${k.tx ? kv(k.tx, t) : 0}px,${k.ty ? kv(k.ty, t) : 0}px) scale(${k.s ? kv(k.s, t) : 1}) rotate(${k.rot ? kv(k.rot, t) : 0}deg)`;
+    if (k.w) el.style.width = kv(k.w, t) + '%';
+    if (k.h) el.style.height = kv(k.h, t) + '%';
+  });
+  root.querySelectorAll('[data-grow]').forEach(el => {
+    if (el._h === undefined) { const cs = getComputedStyle(el); el._h = el.offsetHeight; el._pt = parseFloat(cs.paddingTop); el._pb = parseFloat(cs.paddingBottom); el.style.overflow = 'hidden'; }
+    const e = G.P((+el.dataset.grow - T0) * 30 - 2, 10, 'inOutCubic');
+    el.style.height = (el._h * e) + 'px'; el.style.paddingTop = (el._pt * e) + 'px'; el.style.paddingBottom = (el._pb * e) + 'px';
+  });
+}
+const K = o => `data-k='${JSON.stringify(o)}'`;
+function camKeys(keys) {
+  const s = keys.map(k => [k[0], k[1], k[4]]), tx = keys.map(k => [k[0], -(k[2] - 960) * k[1], k[4]]), ty = keys.map(k => [k[0], -(k[3] - 540) * k[1], k[4]]);
+  return K({ s, tx, ty });
+}
+const drift = (t0, t1, s1 = 1.03) => camKeys([[t0, 1.0, 960, 540], [t1, s1, 960, 540, 'lin']]);
+const shotEnd = id => { const i = SHOTS.findIndex(s => s[0] === id); return i >= 0 && i + 1 < SHOTS.length ? SHOTS[i + 1][1] : END; };
+const ex = (t = 'ПРИМЕР') => `<span class="ex">${t}</span>`;
+const U = (t, du = 9, amt = 26) => `data-a="${A('up', t, du, 'outCubic', amt)}"`;
+const POP = (t, du = 9, amt = .6) => `data-a="${A('pop', t, du, 'outBack', amt)}"`;
+const FADE = (t, du = 8) => `data-a="${A('fade', t, du)}"`;
+const CHK = `<svg width="46" height="46" viewBox="0 0 54 54"><path d="M12 28l10 10 20-22" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const XX = `<svg width="40" height="40" viewBox="0 0 54 54"><path d="M14 14l26 26M40 14L14 40" stroke="#fff" stroke-width="8" stroke-linecap="round"/></svg>`;
+const nf = (v, d = 0) => v.toLocaleString('ru-RU', { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/ /g, ' ');
+const PERSON = c => `<svg class="ppl" viewBox="0 0 46 60"><circle cx="23" cy="14" r="11" fill="${c}"/><path d="M3 58c0-14 9-24 20-24s20 10 20 24z" fill="${c}"/></svg>`;
+
+/* слайд: карточка на весь экран, строки по центру. rows: [{eq:[[txt,t,cls],..], cls, snd}, {h:html, t}] */
+function slide(root, o) {
+  const t0 = o.t0 ?? T0, t1 = o.t1 ?? shotEnd(SID);
+  if (o.sound !== false) snd(t0 + .02, 'pik', -8);
+  const rows = (o.rows || []).map(r => {
+    if (r.eq) return `<div class="eq ${r.cls || ''}" style="${r.st || ''}">${r.eq.map(([txt, t, c]) => { if (r.snd !== false && t > t0 + .1 && !/^[÷×=+−<≥→≈(),]$/.test(txt.trim())) snd(t, 'click', -3); return `<span class="${c || 'n'}" ${U(t, 8, 26)}>${txt}</span>`; }).join('')}</div>`;
+    return `<div style="${r.st || ''}" ${r.t !== undefined ? U(r.t, 9, 24) : ''}>${r.h}</div>`;
+  }).join('');
+  root.innerHTML = `<div class="bg"></div><div class="cam" ${o.cam || drift(t0, t1, 1.03)}><div class="card big" ${o.enter === 'none' ? '' : `data-a="${A(o.enter || 'pop', t0 + .01, 8, 'outCubic', o.enter === 'up' ? 50 : .95)}"`}>
+    ${o.kick ? `<div class="abs" style="left:90px;top:64px"><span class="kick">${o.kick}</span></div>` : ''}
+    ${o.ex !== false ? `<div class="abs" style="left:${o.exl ?? 90}px;bottom:56px">${ex(o.ex || 'ПРИМЕР')}</div>` : ''}
+    ${o.title ? `<div class="abs ttl nw" style="left:90px;top:130px">${o.title}</div>` : ''}
+    <div class="sl ${o.top ? 'top' : ''}" style="${o.slst || ''}">${rows}</div>${o.extra || ''}</div></div>`;
+}
+
+/* ================= ВЕДУЩИЙ: только слой поверх ================= */
+const PLANE = `<svg viewBox="0 0 24 24"><path fill="#fff" d="M21.9 3.3 2.7 10.7c-1.3.5-1.3 1.3-.2 1.6l4.9 1.5 1.9 5.8c.2.6.4.9.9.9.4 0 .6-.2.9-.4l2.4-2.3 5 3.7c.9.5 1.6.2 1.8-.9l3.3-15.4c.3-1.4-.5-2-1.6-1.5zM8.7 13.6l10.4-6.6c.5-.3 1-.1.6.2l-8.9 8-.3 3.8-1.8-5.4z"/></svg>`;
+function buildHost(root, id, o) {
+  let h = '';
+  if (o.card === 'term') h += termCard(o.term, o.cardIn);
+  if (o.card === 'plan') h += planCard();
+  if (o.card === 'q') h += qCard(o.q);
+  if (o.card === 'long') h += longCard();
+  if (o.card === 'tg') h += tgCard();
+  if (o.card === 'next') h += nextCard();
+  h += `<div class="cps" ${o.tg ? `data-a="${A('left', T0 + .2, 10, 'outCubic', 30)}"` : ''}><div class="cpr"><div class="t">ПОДПИСЫВАЙТЕСЬ<br>НА МОЙ TELEGRAM</div>${PLANE}</div>${TG_LINK ? '<div class="s">ССЫЛКА В ОПИСАНИИ</div>' : ''}</div>`;
+  if (o.cap) {
+    CAPCLK(o.cap[0][1]);
+    h += `<div class="kb">` + o.cap.map(([w, t, y], i) => `<span class="${y ? 'y' : ''}" data-a="${A('up', t, 8, 'outCubic', 36)}; ${A('out', o.capOut + i * 4 / 30, 6, 'lin', 0)}">${w}</span>`).join('') + `</div>`;
+  }
+  root.innerHTML = h;
+}
+function termCard([w, d], tin) {
+  const first = tin > T0 + .05;
+  if (first) snd(tin, 'click', 2, -.5);
+  const fs = Math.min(56, Math.floor(450 / (w.length * .74)));
+  return `<div class="sc"><div class="pp" ${first ? `data-a="${A('left', tin, 11, 'outCubic', 90)}"` : ''}><div class="top">ТЕРМИН</div><div class="h nw" style="font-size:${fs}px">${w}</div><div class="d" ${first ? `data-a="${A('fade', tin + .25, 8)}"` : ''}>${d}</div></div></div>`;
+}
+function planCard() {
+  const items = [['ПОЧЕМУ ДВИЖЕТСЯ ЦЕНА', at(12, 'первый')], ['СВЕЧИ И ТАЙМФРЕЙМЫ', at(12, 'второй')], ['ТРЕНД И УРОВНИ', at(12, 'третий')], ['ОДНА СХЕМА ВХОДА', at(13, 'четвертый')],
+    ['СТОП, ТЕЙК, РИСК 1 %', at(14, 'пятый')], ['ОШИБКИ НОВИЧКА', at(14, 'шестой')], ['ОДНА СДЕЛКА ЦЕЛИКОМ', at(15, 'конце')]];
+  items.forEach(([, t]) => snd(t, 'click', 2, -.5));
+  const tF = items[6][1];
+  return `<div class="sc pl" style="width:640px;top:120px"><div class="pp" data-a="${A('left', ls(12) + .05, 11, 'outCubic', 90)}"><div class="top">ПЛАН</div>
+    ${items.map(([tx, t], i) => `<div class="it" style="padding:13px 30px 12px;${i ? '' : 'border-top:none'}" ${i ? `data-grow="${t}"` : ''} ${U(t, 10, 26)}>
+      ${i === 6 ? `<div class="abs" style="inset:0;background:var(--y)" ${FADE(tF + .1, 8)}></div>` : ''}
+      <div class="no" style="width:46px;height:46px;font-size:24px;position:relative">${i < 6 ? i + 1 : '★'}</div><div class="tt" style="font-size:33px;position:relative;align-self:center">${tx}</div></div>`).join('')}</div></div>`;
+}
+function qCard(q) {
+  q.forEach(([, t]) => snd(t, 'click', 0, -.5));
+  return `<div class="sc q" style="width:640px;top:200px"><div class="pp" data-a="${A('left', q[0][1] - .15, 11, 'outCubic', 90)}"><div class="top">ВОПРОСЫ НОВИЧКА</div>
+    ${q.map(([tx, t], i) => `<div class="it" ${i ? `data-grow="${t}"` : 'style="border-top:none"'} ${U(t, 10, 26)}><div class="qn">?</div><div class="tt">${tx}</div></div>`).join('')}</div></div>`;
+}
+function longCard() {
+  const tL = at(23, 'лонг'), tB = at(23, 'купили'), tS = at(23, 'продали'), tP = at(23, 'плюс');
+  snd(tL, 'click', 2, -.5); snd(tB, 'click', 0, -.5); snd(tS, 'click', 0, -.5); snd(tP, 'pik', -5, -.5);
+  return `<div class="sc" style="width:560px;top:200px"><div class="pp" data-a="${A('left', tL - .1, 11, 'outCubic', 90)}"><div class="top">ТЕРМИН</div>
+    <div class="h">ЛОНГ</div><div class="d">сделка на рост: купили дешевле, продали дороже</div>
+    <div class="rw" data-grow="${tB}" ${U(tB)}><div style="font:800 40px/1.25 'Mont'" class="tnum nw">купили <b>100 $</b><br>продали <b>110 $</b> <span ${U(tS, 8, 16)} style="display:inline-block"></span></div>
+      <div class="tnum nw" style="font:900 60px 'Mont';color:var(--plusd);margin-top:8px" ${POP(tP, 9, .5)}>= +10 $</div><div style="margin-top:14px">${ex()}</div></div></div></div>`;
+}
+function tgCard() {
+  const t = T0 + .15; snd(t, 'click', 0, -.5); snd(t + .4, 'click', 2, -.5); snd(t + .8, 'pik', -10, -.5);
+  return `<div class="ph" style="left:70px;top:120px" data-a="${A('left', t, 12, 'outCubic', 120)}"><div class="scr"><div class="isl"></div>
+    <div class="av" style="background:none"><img src="../tg/avatar_tw_1024.png" style="width:100%;height:100%;border-radius:50%;display:block"></div><div class="nm">ТРЕЙДВОКЕР</div><div class="sub">канал</div>
+    <div class="btn" ${POP(t + .4, 9, .8)}>ПОДПИСАТЬСЯ</div>
+    <div class="about" ${U(t + .55, 9, 20)}><small>О канале</small><b>Финансы и крипта <i>простым языком</i></b></div>
+    <div class="tags" ${U(t + .7, 9, 20)}><span>#биткоин</span><span>#рынки</span><span>#новости</span></div></div></div>
+    ${TG_LINK ? `<div class="lnk" style="left:40px;top:924px;width:460px" ${U(t + .8, 9, 24)}>ССЫЛКА В ОПИСАНИИ</div>` : ''}`;
+}
+function nextCard() {
+  const t = at(120, 'дневник'); snd(t, 'click', 2, -.5);
+  return `<div class="sc" style="width:580px;top:260px"><div class="pp" data-a="${A('left', t - .1, 11, 'outCubic', 90)}"><div class="top">СЛЕДУЮЩИЙ УРОК</div>
+    <div class="h">ДНЕВНИК<br>СДЕЛОК</div><div class="d">как вести, чтобы через месяц он сам показал главную ошибку</div></div></div>`;
+}
+
+/* ================= ГРАФИКА ================= */
+// хук: «почти все начинают с конца»
+function buildStart(root) {
+  const t1 = at(3, 'закинули'), t2 = at(3, 'все'), t3 = at(3, 'учиться'), tO = at(3, 'обычно'), tN = at(3, 'остается');
+  [t1, t2, t3].forEach((t, i) => snd(t, 'click', 0, -.4 + i * .4)); snd(tN, 'thud', -5, 0, .85);
+  const box = (lab, sub, t, dim, ic) => `<div class="box3" style="width:440px;height:330px;padding:40px 40px;${dim ? 'opacity:.55' : ''}" ${U(t, 9, 40)}>
+      <div style="height:110px">${ic}</div><div style="font:900 50px/1.05 'Mont'">${lab}</div><div class="aux" style="font-size:34px;margin-top:12px">${sub}</div></div>`;
+  const icW = `<svg width="110" height="100" viewBox="0 0 110 100"><rect x="6" y="22" width="98" height="70" rx="16" fill="#00C2A8"/><rect x="62" y="44" width="42" height="26" rx="10" fill="#E3F8F4"/><circle cx="76" cy="57" r="6" fill="#00957F"/><path d="M20 22l52-18 8 18" fill="none" stroke="#00957F" stroke-width="7" stroke-linejoin="round"/></svg>`;
+  const icA = `<svg width="110" height="100" viewBox="0 0 110 100"><circle cx="50" cy="50" r="42" fill="#FDEEEE"/><circle cx="50" cy="50" r="27" fill="#fff"/><circle cx="50" cy="50" r="12" fill="#EF4444"/><path d="M58 42l40-34" stroke="#0E1116" stroke-width="7" stroke-linecap="round"/></svg>`;
+  const icB = `<svg width="110" height="100" viewBox="0 0 110 100"><path d="M10 20q22-8 44 4v66q-22-12-44-4z" fill="#C9CED6"/><path d="M100 20q-22-8-44 4v66q22-12 44-4z" fill="#D9DEE6"/></svg>`;
+  root.innerHTML = `<div class="bg"></div><div class="cam" ${drift(T0, shotEnd(SID), 1.035)}><div class="card big" data-a="${A('pop', T0 + .01, 8, 'outCubic', .95)}">
+    <div class="abs" style="left:90px;top:64px"><span class="kick">КАК НАЧИНАЮТ ПОЧТИ ВСЕ</span></div>
+    <div class="abs" style="left:90px;bottom:56px">${ex()}</div>
+    <div class="abs" style="left:110px;top:170px;display:flex;align-items:center;gap:26px">${box('ДЕНЬГИ<br>НА БИРЖУ', 'сразу', t1, 0, icW)}<span class="o" style="font:500 80px Inter" ${U(t2 - .15)}>→</span>${box('ВСЁ В ОДНУ<br>СДЕЛКУ', 'без расчёта', t2, 0, icA)}<span class="o" style="font:500 80px Inter" ${U(t3 - .15)}>→</span>${box('УЧЁБА…<br>ПОТОМ', 'если останется', t3, 1, icB)}</div>
+    <svg class="abs" style="left:0;top:0;overflow:visible" width="1700" height="940">
+      <path d="M140,600 C420,590 620,610 860,650 S1300,760 1560,860" fill="none" stroke="#EF4444" stroke-width="10" stroke-linecap="round" data-dot="sd" data-keepdot="1" data-a="${A('draw', tO, (tN - tO) * 30 + 14, 'inCubic')}"/>
+      <g id="sd"><circle r="16" fill="#EF4444" stroke="#fff" stroke-width="5"/></g></svg>
+    <div class="abs nw r" style="left:110px;top:520px;font:900 46px 'Mont'" ${U(tO)}>СЧЁТ</div>
+    <div class="abs nw r" style="left:1180px;top:640px;font:900 64px 'Mont'" ${POP(tN + .25, 9, .5)}>НЕ ОСТАЛОСЬ</div>
+  </div></div>`;
+}
+// хук: шесть уроков складываются в одну сделку
+function buildSix(root) {
+  const tA = at(8, 'шесть'), tB = at(8, 'одну'), tC = at(8, 'картинку');
+  const nm = ['ЦЕНА', 'СВЕЧИ', 'УРОВНИ', 'ВХОД', 'РИСК', 'ОШИБКИ'];
+  snd(T0 + .02, 'pik', -8); for (let i = 0; i < 6; i++) snd(tA + i * .09, 'tick', -10); snd(tB + .35, 'pik', -4, 0, 1.15);
+  const cards = nm.map((n, i) => { const x = 110 + i * 285, dx = 960 - (x + 125), dy = 0;
+    return `<div class="box3" style="position:absolute;left:${x}px;top:430px;width:250px;height:220px;display:grid;place-items:center;text-align:center" ${U(tA + i * .09, 8, 40)}>
+      <div ${K({ tx: [[tB - .05, 0], [tB + .45, dx, 'io']], ty: [[tB - .05, 0], [tB + .45, dy, 'io']], s: [[tB - .05, 1], [tB + .45, .7, 'io']], op: [[tB + .3, 1], [tB + .5, 0, 'lin']] })} style="width:250px;height:220px;display:grid;place-items:center;position:absolute;inset:0;background:#fff;border-radius:28px">
+      <div><div style="font:800 30px 'Mont';color:var(--acd)">УРОК ${i + 1}</div><div style="font:900 40px 'Mont';margin-top:8px">${n}</div></div></div></div>`; }).join('');
+  root.innerHTML = `<div class="bg"></div><div class="cam" ${drift(T0, shotEnd(SID), 1.03)}>
+    <div class="abs nw" style="left:0;right:0;top:250px;text-align:center;font:900 64px 'Mont'" ${U(T0 + .05)}>6 УРОКОВ → <span class="t">1 СДЕЛКА</span></div>
+    ${cards.replace(/class="box3" style="position:absolute;/g, 'style="position:absolute;')}
+    <div class="box3" style="position:absolute;left:660px;top:390px;width:600px;height:300px;display:grid;place-items:center;text-align:center;box-shadow:0 0 0 6px #00C2A8,0 30px 70px rgba(0,149,127,.3)" ${POP(tB + .4, 10, .6)}>
+      <div><div style="font:800 34px 'Mont';color:var(--acd);letter-spacing:.12em">ВСЁ ВМЕСТЕ</div><div style="font:900 84px 'Mont';margin-top:6px">СДЕЛКА</div><div class="aux" style="font-size:32px">от графика до кнопки</div></div></div>
+  </div>`;
+}
+// урок 1: два лагеря
+function buildCamps(root) {
+  const tB = at(19, 'купить'), tS = at(19, 'продать'), tU = at(20, 'торопятся'), tUp = at(20, 'вверх'), tD = at(20, 'торопятся', 2), tDn = at(20, 'падает');
+  snd(tB, 'click', 0, -.5); snd(tS, 'click', 0, .5); snd(tU, 'pik', -6, -.4); snd(tD, 'pik', -6, .4, .9); snd(tUp, 'tick', -6); snd(tDn, 'bloop', -9);
+  const crowd = (c, n0, n1, tn, side) => Array.from({ length: n1 }, (_, i) => `<span style="display:inline-block;margin:8px 9px;transform:scale(1.45);transform-origin:center" ${i < n0 ? '' : `data-a="${A('pop', tn + (i - n0) * .07, 7, 'outBack', .4)}"`}>${PERSON(c)}</span>`).join('');
+  root.innerHTML = `<div class="bg"></div><div class="cam" ${drift(T0, shotEnd(SID), 1.03)}><div class="card big" data-a="${A('pop', T0 + .01, 8, 'outCubic', .95)}">
+    <div class="abs" style="left:90px;top:64px"><span class="kick">НА БИРЖЕ ДВА ЛАГЕРЯ</span></div>
+    <div class="abs" style="left:90px;top:200px;width:520px;text-align:center" ${U(tB - .1)}><div class="g" style="font:900 56px 'Mont'">ПОКУПАТЕЛИ</div><div class="aux" style="font-size:34px">хотят купить</div>
+      <div style="margin-top:50px;line-height:0">${crowd('#22C55E', 6, 15, tU + .1)}</div></div>
+    <div class="abs" style="left:1090px;top:200px;width:520px;text-align:center" ${U(tS - .1)}><div class="r" style="font:900 56px 'Mont'">ПРОДАВЦЫ</div><div class="aux" style="font-size:34px">хотят продать</div>
+      <div style="margin-top:50px;line-height:0">${crowd('#EF4444', 6, 15, tD + .1)}</div></div>
+    <svg class="abs" style="left:650px;top:260px;overflow:visible" width="420" height="520">
+      <line x1="0" x2="420" y1="260" y2="260" stroke="#E4E8EF" stroke-width="3" stroke-dasharray="10 10"/>
+      <path d="M0,260 L60,250 L110,262 L170,214 L220,226 L280,150 L330,160 L400,70" fill="none" stroke="#22C55E" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" data-dot="cu" data-keepdot="1" data-a="${A('draw', tU, 40, 'inOutSine')}" ${K({ op: [[0, 1], [tD - .3, 1], [tD, .25]] })}/>
+      <path d="M0,260 L60,270 L110,258 L170,320 L220,300 L280,380 L330,370 L400,460" fill="none" stroke="#EF4444" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" data-dot="cd" data-keepdot="1" data-a="${A('draw', tD, 40, 'inOutSine')}"/>
+      <g id="cu" ${K({ op: [[0, 1], [tD - .3, 1], [tD, .25]] })}><circle r="14" fill="#22C55E" stroke="#fff" stroke-width="4"/></g><g id="cd"><circle r="14" fill="#EF4444" stroke="#fff" stroke-width="4"/></g></svg>
+    <div class="abs nw" style="left:650px;top:210px;width:420px;text-align:center;font:800 40px 'Mont'" ${U(T0 + .3)}>ЦЕНА</div>
+    <div class="abs" style="left:110px;top:810px;width:1480px;text-align:center">
+      <div class="nw" style="position:absolute;left:0;right:0;font:800 48px 'Mont'" ${K({ op: [[0, 0], [tUp - .1, 0], [tUp + .1, 1], [tD - .3, 1], [tD - .1, 0]] })}>покупатели платят дороже → <span class="g">цена вверх</span></div>
+      <div class="nw" style="position:absolute;left:0;right:0;font:800 48px 'Mont'" ${K({ op: [[0, 0], [tDn - .1, 0], [tDn + .1, 1]] })}>продавцы уступают → <span class="r">цена вниз</span></div></div>
+  </div></div>`;
+  // в момент «торопятся продавцы» зелёные гаснут наполовину
+  root.querySelectorAll('.card .abs')[1].setAttribute('data-k', JSON.stringify({ op: [[0, 1], [tD, 1], [tD + .4, .45]] }));
+}
+// урок 1: шорт на книге
+function buildBook(root) {
+  const t1 = at(25, 'друг'), t2 = at(25, 'продали'), t3 = at(25, 'купили'), t4 = at(25, 'вернули'), t5 = at(25, 'триста'), u1 = at(26, 'подорожай'), u2 = at(26, 'полутора'), u3 = at(26, 'минус');
+  [t1, t2, t3, t4].forEach((t, i) => snd(t, 'click', 0, -.5 + i * .33)); COIN(t5); snd(u2, 'pik', -5, .2, .85); snd(u3, 'thud', -5, 0, .85);
+  const BOOK = `<svg width="90" height="80" viewBox="0 0 90 80"><path d="M8 14q18-8 36 2v58q-18-10-36-2z" fill="#6D5EF6"/><path d="M82 14q-18-8-36 2v58q18-10 36-2z" fill="#8F84F8"/></svg>`;
+  const st = (n, lab, t, extra = '') => `<div class="box3" style="width:362px;height:270px;padding:30px 30px" ${U(t, 9, 40)}><div style="display:flex;align-items:center;gap:14px"><span class="qn" style="width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;font:800 28px Mont">${n}</span>${BOOK.replace('width="90" height="80"', 'width="66" height="58"')}</div><div style="font:900 38px/1.12 'Mont';margin-top:20px">${lab}</div>${extra}</div>`;
+  const s3 = `<div class="box3" style="width:362px;height:270px;padding:30px 30px" ${U(t3, 9, 40)}><div style="display:flex;align-items:center;gap:14px"><span style="width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;font:800 28px Mont">3</span>${BOOK.replace('width="90" height="80"', 'width="66" height="58"')}</div>
+    <div style="position:relative;height:110px;margin-top:20px"><div class="abs nw" style="font:900 38px/1.12 'Mont'" ${K({ op: [[0, 1], [u2 - .2, 1], [u2, 0]] })}>КУПИЛ ТАКУЮ<br>ЖЕ ЗА <span class="g">700 ₽</span></div>
+    <div class="abs nw" style="font:900 38px/1.12 'Mont'" ${K({ op: [[0, 0], [u2 - .05, 0], [u2 + .15, 1]] })}>КУПИЛ ТАКУЮ<br>ЖЕ ЗА <span class="r">1 500 ₽</span></div></div></div>`;
+  root.innerHTML = `<div class="bg"></div><div class="cam" ${drift(T0, shotEnd(SID), 1.03)}><div class="card big" data-a="${A('pop', T0 + .01, 8, 'outCubic', .95)}">
+    <div class="abs" style="left:90px;top:64px"><span class="kick">ШОРТ НА ПРИМЕРЕ КНИГИ</span></div>
+    <div class="abs" style="left:90px;bottom:56px">${ex()}</div>
+    <div class="abs" style="left:90px;top:170px;display:flex;gap:24px">${st(1, 'ВЗЯЛ КНИГУ<br>У ДРУГА', t1)}${st(2, 'ПРОДАЛ<br>ЗА 1 000 ₽', t2)}${s3}${st(4, 'ВЕРНУЛ<br>ДРУГУ', t4)}</div>
+    <div class="abs nw tnum" style="left:0;right:0;top:560px;text-align:center;font:800 76px 'Mont'">
+      <div class="abs" style="left:0;right:0" ${K({ op: [[0, 0], [t5 - .15, 0], [t5 + .05, 1], [u2 - .2, 1], [u2, 0]] })}>1 000 ₽ − 700 ₽ = <span class="g">+300 ₽</span></div>
+      <div class="abs" style="left:0;right:0" ${K({ op: [[0, 0], [u3 - .15, 0], [u3 + .05, 1]] })}>1 000 ₽ − 1 500 ₽ = <span class="r">−500 ₽</span></div></div>
+    <div class="abs aux nw" style="left:0;right:0;top:690px;text-align:center" ${U(u1)}>подорожала — вернуть всё равно придётся</div>
+  </div></div>`;
+}
+// урок 2: свеча на погоде
+function buildWeather(root) {
+  const tS = at(32, 'сутки'), t2 = at(32, 'начались'), tN = at(32, 'ночью'), tD = at(32, 'днем'), tE = at(32, 'закончились');
+  const tBody = at(33, 'тело'), tT = at(33, 'тени'), tG = at(34, 'зеленая'), tR = at(34, 'холоднее');
+  [t2, tN, tD, tE].forEach(t => snd(t, 'click', 0)); snd(tBody, 'pik', -6); snd(tT, 'pik', -6, 0, 1.1); snd(tG, 'pik', -4, 0, 1.2); snd(tR, 'click', 0);
+  const X = h => 170 + h / 24 * 760, Y = v => 640 - (v + 2) * 46;      // часы → px, градусы → px
+  const pts = [[0, 2], [2, 1.2], [5, -1], [8, 1.5], [11, 5], [15, 8], [18, 6.5], [21, 5.6], [24, 5]];
+  const d = pts.map(([h, v], i) => `${i ? 'L' : 'M'}${X(h)},${Y(v)}`).join(' ');
+  const dot = (h, v, t, lab, c) => `<circle cx="${X(h)}" cy="${Y(v)}" r="13" fill="${c}" stroke="#fff" stroke-width="4" data-a="${A('pop', t, 8, 'outBack', .3)}"/>`;
+  const lab = (h, v, t, txt, c, dy = -34, al = 'middle') => `<text x="${X(h)}" y="${Y(v) + dy}" text-anchor="${al}" style="font:800 32px Mont" fill="${c}" data-a="${A('svgfade', t, 8)}">${txt}</text>`;
+  let grid = ''; for (let v = -2; v <= 8; v += 2) grid += `<line x1="160" x2="940" y1="${Y(v)}" y2="${Y(v)}" stroke="#EEF1F5" stroke-width="2"/><text x="140" y="${Y(v) + 11}" text-anchor="end" style="font:600 30px Inter" fill="#3A3F47">${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}°</text>`;
+  const CX = 1260, bt = Y(5), bb = Y(2), ht = Y(8), lb = Y(-1);
+  root.innerHTML = `<div class="bg"></div><div class="cam" ${drift(T0, shotEnd(SID), 1.03)}><div class="card big" data-a="${A('pop', T0 + .01, 8, 'outCubic', .95)}">
+    <div class="abs" style="left:90px;top:64px"><span class="kick">СВЕЧА = ОДНИ СУТКИ ПОГОДЫ</span></div>
+    <div class="abs" style="left:90px;bottom:56px">${ex()}</div>
+    <svg class="abs" style="left:0;top:0;overflow:visible" width="1700" height="940">${grid}
+      ${[0, 6, 12, 18, 24].map(h => `<text x="${X(h)}" y="${Y(-2) + 50}" text-anchor="middle" style="font:600 30px Inter" fill="#3A3F47">${String(h).padStart(2, '0')}:00</text>`).join('')}
+      <path d="${d}" fill="none" stroke="#6D5EF6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" data-a="${A('draw', t2, (tE - t2) * 30 + 10, 'inOutSine')}"/>
+      ${dot(0, 2, t2, '', '#0E1116')}${lab(0, 2, t2, 'НАЧАЛО +2°', '#0E1116', -32, 'start')}
+      ${dot(5, -1, tN, '', '#EF4444')}${lab(5, -1, tN, 'НОЧЬЮ −1°', '#EF4444', 56)}
+      ${dot(15, 8, tD, '', '#22C55E')}${lab(15, 8, tD, 'ДНЁМ +8°', '#15924A')}
+      ${dot(24, 5, tE, '', '#0E1116')}${lab(24, 5, tE, 'КОНЕЦ +5°', '#0E1116', 56, 'end')}
+      <g data-a="${A('svgfade', tBody - .1, 8)}">
+        <line x1="${X(0)}" x2="${CX - 70}" y1="${bb}" y2="${bb}" stroke="#98A1AE" stroke-width="3" stroke-dasharray="8 8"/><line x1="${X(24)}" x2="${CX - 70}" y1="${bt}" y2="${bt}" stroke="#98A1AE" stroke-width="3" stroke-dasharray="8 8"/></g>
+      <rect x="${CX - 60}" y="${bt}" width="120" height="${bb - bt}" rx="10" fill="#22C55E" data-a="${A('growy', tBody, 10, 'outCubic')}"/>
+      <g data-a="${A('svgfade', tT - .1, 8)}"><line x1="${X(15)}" x2="${CX - 30}" y1="${ht}" y2="${ht}" stroke="#98A1AE" stroke-width="3" stroke-dasharray="8 8"/><line x1="${X(5)}" x2="${CX - 30}" y1="${lb}" y2="${lb}" stroke="#98A1AE" stroke-width="3" stroke-dasharray="8 8"/></g>
+      <line x1="${CX}" x2="${CX}" y1="${bt}" y2="${ht}" stroke="#22C55E" stroke-width="12" stroke-linecap="round" data-a="${A('draw', tT, 10, 'outCubic')}"/>
+      <line x1="${CX}" x2="${CX}" y1="${bb}" y2="${lb}" stroke="#22C55E" stroke-width="12" stroke-linecap="round" data-a="${A('draw', tT + .15, 10, 'outCubic')}"/>
+      <text x="${CX + 90}" y="${(bt + bb) / 2 + 14}" style="font:900 44px Mont" fill="#0E1116" data-a="${A('svgfade', tBody + .2, 8)}">ТЕЛО</text>
+      <text x="${CX + 90}" y="${(bt + bb) / 2 + 58}" style="font:600 30px Inter" fill="#3A3F47" data-a="${A('svgfade', tBody + .4, 8)}">от +2° до +5°</text>
+      <text x="${CX + 60}" y="${ht + 12}" style="font:900 40px Mont" fill="#0E1116" data-a="${A('svgfade', tT + .2, 8)}">ТЕНЬ · +8°</text>
+      <text x="${CX + 60}" y="${lb + 12}" style="font:900 40px Mont" fill="#0E1116" data-a="${A('svgfade', tT + .35, 8)}">ТЕНЬ · −1°</text>
+    </svg>
+    <div class="abs nw" style="left:960px;top:770px;font:800 36px 'Mont'" ${U(tG - .1)}>конец теплее начала → <span class="g">ЗЕЛЁНАЯ</span></div>
+    <div class="abs nw" style="left:960px;top:828px;font:800 36px 'Mont'" ${U(tR)}>холоднее → <span class="r">КРАСНАЯ</span></div>
+  </div></div>`;
+}
+// урок 2: день и 4 часа
+function buildTf2(root) {
+  const t1 = T0 + .05, t2 = at(40, 'место');
+  snd(t1, 'pik', -8); snd(t2, 'click', 0);
+  const c = (tf, what, sub, t, col, ic) => `<div class="box3" style="width:700px;height:420px;padding:50px 56px" ${U(t, 9, 40)}><div style="display:flex;align-items:center;gap:24px"><span class="pill gr" style="font-size:44px">${tf}</span><span class="o" style="font:500 70px Inter">→</span>${ic}</div>
+    <div style="font:900 64px/1.05 'Mont';margin-top:36px;color:${col}">${what}</div><div class="aux" style="margin-top:14px">${sub}</div></div>`;
+  const icN = `<svg width="90" height="90" viewBox="0 0 90 90"><circle cx="45" cy="45" r="40" fill="#E3F8F4"/><path d="M45 12l14 40-14-8-14 8z" fill="#00957F"/></svg>`;
+  const icT = `<svg width="90" height="90" viewBox="0 0 90 90"><circle cx="45" cy="45" r="40" fill="#EEEAFE"/><circle cx="45" cy="45" r="24" fill="#fff"/><circle cx="45" cy="45" r="10" fill="#6D5EF6"/></svg>`;
+  root.innerHTML = `<div class="bg"></div><div class="cam" ${drift(T0, shotEnd(SID), 1.03)}>
+    <div class="abs" style="left:0;right:0;top:130px;text-align:center"><span class="kick">ДВА ТАЙМФРЕЙМА ДЛЯ СТАРТА</span></div>
+    <div class="abs" style="left:200px;top:280px;display:flex;gap:120px">${c('1 ДЕНЬ', 'НАПРАВЛЕНИЕ', 'куда идёт рынок', t1, '#00957F', icN)}${c('4 ЧАСА', 'МЕСТО ДЛЯ СДЕЛКИ', 'где входить', t2, '#6D5EF6', icT)}</div></div>`;
+}
+// урок 3: лестница
+function buildStairs(root) {
+  const t1 = at(45, 'шаг'), t2 = at(45, 'полшага'), t3 = at(45, 'снова'), t4 = at(45, 'тренд'), t5 = at(45, 'зеркально');
+  [t1, t2, t3].forEach(t => snd(t, 'click', 0)); snd(t4, 'pik', -6, .4, .9);
+  const up = [[0, 0], [1, 2], [1.6, 1], [2.6, 3], [3.2, 2], [4.2, 4]], X = x => 170 + x * 160, Y = y => 760 - y * 135;
+  const seg = (a, b, t, col) => `<path d="M${X(a[0])},${Y(a[1])} L${X(b[0])},${Y(b[1])}" stroke="${col}" stroke-width="12" stroke-linecap="round" fill="none" data-a="${A('draw', t, 10, 'outCubic')}"/>`;
+  let s = ''; const T = [t1, t2, t3, t3 + .45, t3 + .8];
+  for (let i = 0; i < 5; i++) s += seg(up[i], up[i + 1], T[i], i % 2 ? '#EF4444' : '#22C55E');
+  const XD = x => 1000 + x * 125, YD = y => 220 + y * 110;
+  let m = ''; for (let i = 0; i < 5; i++) { const a = up[i], b = up[i + 1]; m += `<path d="M${XD(a[0])},${YD(a[1])} L${XD(b[0])},${YD(b[1])}" stroke="${i % 2 ? '#22C55E' : '#EF4444'}" stroke-width="10" stroke-linecap="round" fill="none" data-a="${A('draw', t4 + .1 + i * .16, 6, 'outCubic')}"/>`; }
+  root.innerHTML = `<div class="bg"></div><div class="cam" ${drift(T0, shotEnd(SID), 1.03)}><div class="card big" data-a="${A('pop', T0 + .01, 8, 'outCubic', .95)}">
+    <div class="abs" style="left:90px;top:64px"><span class="kick">ТРЕНД — КАК ЛЕСТНИЦА</span></div>
+    <svg class="abs" style="left:0;top:0;overflow:visible" width="1700" height="940">${s}${m}
+      <text x="${X(.5) - 24}" y="${Y(1)}" style="font:800 36px Mont" fill="#15924A" data-a="${A('svgfade', t1, 8)}" text-anchor="end">шаг вверх</text>
+      <text x="${X(1.6)}" y="${Y(1) + 62}" style="font:800 36px Mont" fill="#EF4444" data-a="${A('svgfade', t2, 8)}" text-anchor="middle">полшага назад</text>
+      <text x="${X(2.1) - 24}" y="${Y(2.2)}" style="font:800 36px Mont" fill="#15924A" data-a="${A('svgfade', t3, 8)}" text-anchor="end">снова вверх</text></svg>
+    <div class="abs nw g" style="left:500px;top:800px;font:900 52px 'Mont'" ${U(t3 + .9)}>ТРЕНД ВВЕРХ</div>
+    <div class="abs nw r" style="left:1000px;top:800px;font:900 52px 'Mont'" ${U(t4 + .2)}>ТРЕНД ВНИЗ <span class="aux" style="font-weight:500" ${U(t5, 8, 12)}>— зеркально</span></div>
+    <div class="abs" style="left:930px;top:190px;width:4px;height:680px;background:#EEF1F5" ${FADE(t4 - .1)}></div>
+  </div></div>`;
+}
+// урок 3: почему уровни работают — люди помнят цены
+function buildMemory(root) {
+  const tK = at(50, 'купил'), tM = at(50, 'минусе'), tR = at(50, 'рад'), tV = at(50, 'вернется'), tW = at(51, 'вот'), tP = at(51, 'продавцы'), tU = at(51, 'первого');
+  snd(tK, 'click', 0); snd(tM, 'bloop', -9); snd(tV, 'pik', -5); snd(tP, 'pik', -6, .3); snd(tU, 'click', -2);
+  const Y0 = 330;
+  const path = `M150,${Y0} C260,${Y0} 300,${Y0 + 60} 380,${Y0 + 160} S520,${Y0 + 400} 640,${Y0 + 420} S860,${Y0 + 330} 960,${Y0 + 200} S1060,${Y0 + 20} 1120,${Y0 + 4}`;
+  const sellers = Array.from({ length: 6 }, (_, i) => `<span style="position:absolute;left:${1200 + i * 62}px;top:${Y0 - 80}px" data-a="${A('pop', tP + i * .08, 7, 'outBack', .4)}">${PERSON('#EF4444')}</span>`).join('');
+  root.innerHTML = `<div class="bg"></div><div class="cam" ${drift(T0, shotEnd(SID), 1.035)}><div class="card big" data-a="${A('pop', T0 + .01, 8, 'outCubic', .95)}">
+    <div class="abs" style="left:90px;top:64px"><span class="kick">ЛЮДИ ПОМНЯТ ЦЕНЫ</span></div>
+    <svg class="abs" style="left:0;top:0;overflow:visible" width="1700" height="940">
+      <line x1="120" x2="1560" y1="${Y0}" y2="${Y0}" stroke="#EF4444" stroke-width="6" stroke-dasharray="18 12"/>
+      <text x="600" y="${Y0 - 22}" text-anchor="start" style="font:900 40px Mont" fill="#EF4444">ПОТОЛОК</text>
+      <path d="${path}" fill="none" stroke="#0E1116" stroke-width="8" stroke-linecap="round" data-dot="mmd" data-keepdot="1" data-a="${A('draw', tK + .3, (tV - tK) * 30, 'inOutSine')}"/>
+      <g id="mmd"><circle r="14" fill="#0E1116" stroke="#fff" stroke-width="4"/></g>
+      <rect x="380" y="${Y0 + 230}" width="380" height="64" rx="16" fill="#FDEEEE" data-a="${A('svgfade', tM, 8)}"/><text x="570" y="${Y0 + 274}" text-anchor="middle" style="font:800 34px Mont" fill="#EF4444" data-a="${A('svgfade', tM, 8)}">долго в минусе</text></svg>
+    <div class="abs" style="left:130px;top:${Y0 - 100}px;display:flex;align-items:center;gap:14px" ${U(tK)}>${PERSON('#0E1116')}<span class="nw" style="font:800 38px 'Mont'">купил здесь</span></div>
+    <div class="abs nw" style="left:600px;top:${Y0 + 40}px;background:#0E1116;color:#fff;border-radius:22px;padding:16px 26px;font:800 40px 'Mont'" ${POP(tR, 9, .6)}>«выйду в ноль»</div>
+    ${sellers}
+    <div class="abs nw r" style="left:1200px;top:${Y0 + 24}px;font:900 44px/1.1 'Mont'" ${U(tP)}>ПРОДАВЦЫ<br>У ПОТОЛКА ↓</div>
+    <div class="abs aux nw" style="left:1200px;top:${Y0 + 150}px" ${U(tU)}>те самые люди<br>из первого урока</div>
+  </div></div>`;
+}
+
+/* ================= TradingView: кадр записи + наш слой (камера, зоны, линии, курсор) =================
+   Координаты пометок — в пикселях исходника 3200×1800 (tv_<имя>.png). Камера [t, z, cx, cy, ease]: z=1 — график без панелей
+   (как кадр выпуска 2), z=0,9656 — окно TradingView целиком. Без сильного зума: z ≤ 1,6. */
+const TVK0 = 1600 / 3090, TVW = 3200;
+const IMG = { '1dA': ['tv_1dA.png', 3200], '1dB': ['tv_1dB.png', 3200], '4h': ['tv_4h.png', 3200], '4hL': ['tv_4hL.png', 3200], '4hI': ['tv_4hI.png', 3200],
+  '1h': ['tv_1h.png', 3200], '15m': ['tv_15m.png', 3090, [110, 82, 3090, 1656]] };
+const P4 = p => 282 + (64000 - p) * (1252 / 22000);        // цена → y на 4 ч
+const COL = { g: '#22C55E', r: '#EF4444', w: '#FFFFFF', y: '#FFD60A', t: '#2FE6CB', k: '#0E1116', gr: '#9AA4B2' };
+const CHIPC = { w: ['#fff', '#0E1116'], g: ['#22C55E', '#fff'], r: ['#EF4444', '#fff'], y: ['#FFD60A', '#0E1116'], t: ['#2FE6CB', '#0E1116'], k: ['#0E1116', '#fff'] };
+// 4 ч, 11 декабря: откат к поддержке 46,1–46,7 тыс., свеча-подтверждение (x 2522) закрылась вверх у 46 885; стоп −1,5 % ≈ 46 182, тейк +3 % ≈ 48 292
+const S4 = { x: 2522, e: 1256, s: 1296, tk: 1176, zs0: 1268, zs1: 1300, zr0: 1150, zr1: 1185, xz0: 1980, x0: 2530, x1: 2880 };
+const CX = z => 3200 - 3090 / z / 2 - 10;
+const CAMDEC = (t0, t1, z0 = 1.85, z1 = 1.9) => [[t0, z0, CX(z0), 1225], [t1, z1, CX(z1), 1230, 'lin']];
+// 1 д (кадр B, март—октябрь): подъём апреля—мая — впадины L, вершины H
+const TR = { L0: [580, 1275], H1: [772, 774], L1: [844, 877], H2: [868, 618], L2: [952, 819], H3: [1036, 462] };
+const ZIG = [TR.L0, TR.H1, TR.L1, TR.H2, TR.L2, TR.H3];
+const TVX = {};
+
+TVX.ip1 = () => ({ lab: 'BTCUSDT · 4 ч · Bybit', imgs: ['4h'], cam: [[T0, 1.6, CX(1.6), 1180], [shotEnd(SID), 1.7, CX(1.7), 1180, 'lin']],
+  els: [{ k: 'hl', y: S4.zs0 + 16, x0: 1700, x1: 3060, t: T0 + .15, du: .5, col: 'w', w: 5 }, { k: 'ring', x: 2260, y: 1100, rx: 22, ry: 80, t: T0 + .45, col: 'y' },
+    { k: 'chip', x: 1720, y: S4.zs0 + 16, dy: 18, txt: 'УРОВЕНЬ', t: T0 + .6, c: 'w', snd: false }, { k: 'fix', html: `<span class="step">УРОКИ 2–3 · ГРАФИК</span>`, t: T0 }] });
+TVX.ip2 = () => ({ lab: 'BTCUSDT · 4 ч · Bybit', imgs: ['4h', ['4hI', [[T0, 1], [T0 + .7, 1], [T0 + 1.1, 0]]]], cam: [[T0, 1, 1655, 910], [shotEnd(SID), 1.03, 1655, 910, 'lin']],
+  els: [{ k: 'fix', html: `<span class="step">УРОК 4 · БЕЗ ЛИШНЕГО</span>`, t: T0 }, { k: 'fix', html: `<span class="tchip" style="left:560px;top:380px;background:#fff;color:#0E1116">чистый график</span>`, t: T0 + 1.1 }] });
+TVX.ip3 = () => ({ lab: 'BTCUSDT · 4 ч · Bybit', imgs: ['4h'], cam: CAMDEC(T0, shotEnd(SID), 1.8, 1.9),
+  els: [{ k: 'fix', html: `<span class="step">УРОК 5 · ВЫХОД И РАЗМЕР</span>`, t: T0 }, { k: 'hl', y: S4.e, x0: S4.x0, x1: S4.x1, t: T0 + .1, du: .3, col: 'w', w: 4 },
+    { k: 'zone', x0: S4.x0, x1: S4.x1, y0: S4.tk, y1: S4.e, t: T0 + .35, col: 'g' }, { k: 'zone', x0: S4.x0, x1: S4.x1, y0: S4.e, y1: S4.s, t: T0 + .6, col: 'r' }] });
+
+TVX.tv_intro = () => {
+  const tE = at(18, 'это'), tSm = at(18, 'смотрите'), tUp = at(18, 'подъем'), tDn = at(18, 'спад'), tEa = at(18, 'каждая'), tDg = at(18, 'договорился');
+  const rise = [[1528, 930], [1564, 500], [1650, 520], [1720, 410], [1820, 560], [1900, 440], [1936, 262]], drop = [[2464, 440], [2560, 700], [2584, 950], [2656, 1100], [2700, 1040], [2812, 1300], [2836, 1600]];
+  return { lab: 'BTCUSDT · 1 Д · Bybit', imgs: ['1dA'], cam: [[T0, .9656, 1600, 900], [tE - .1, .9656, 1600, 900], [tE + .9, 1, 1655, 910], [tEa - .5, 1.05, 1800, 880, 'lin'], [tEa + .4, 1.12, 1900, 760], [shotEnd(SID), 1.14, 1900, 760, 'lin']],
+    els: [{ k: 'fix', html: `<span class="tchip" style="left:470px;top:140px;background:#2962FF;color:#fff">ru.tradingview.com · графики</span>`, t: T0 + .3, tOut: tE + .2 },
+      { k: 'path', pts: rise, t: tUp - .1, du: 1.0, col: 'g', w: 7, arrow: 1 }, { k: 'chip', x: 1700, y: 400, dx: -40, dy: -10, an: 'r', txt: 'ПОДЪЁМ', t: tUp + .2, c: 'g' },
+      { k: 'path', pts: drop, t: tDn - .1, du: 1.0, col: 'r', w: 7, arrow: 1 }, { k: 'chip', x: 2700, y: 1200, dx: 40, an: 'l', txt: 'СПАД', t: tDn + .2, c: 'r' },
+      { k: 'dot', x: 1996, y: 346, t: tEa + .1, col: 'y' }, { k: 'ring', x: 1996, y: 346, rx: 26, ry: 26, t: tEa + .15, col: 'y' },
+      { k: 'chip', x: 1996, y: 346, dy: 50, txt: 'точка = цена, о которой договорились', t: tDg - .5, c: 'w' },
+      { k: 'cur', keys: [[tSm, 1350, 1150], [tUp, 1530, 925], [tUp + 1.0, 1936, 270], [tDn, 2464, 440], [tDn + 1.0, 2836, 1600], [tEa + .1, 2000, 352]] }] };
+};
+TVX.tv_candles = () => {
+  const tSv = at(31, 'свечи'), t4 = at(31, 'четыре');
+  return { lab: 'BTCUSDT · 4 ч · Bybit', imgs: ['4h', ['4hL', [[T0, 1], [tSv - .1, 1], [tSv + .25, 0]]]],
+    cam: [[T0, .9656, 1600, 900], [tSv + .4, .9656, 1600, 900], [tSv + 1.5, 1.85, CX(1.85), 1120], [shotEnd(SID), 1.9, CX(1.9), 1120, 'lin']],
+    els: [{ k: 'box', x0: 400, y0: 16, x1: 448, y1: 64, t: tSv - .45, tOut: tSv + 1.0, col: 'y' },
+      { k: 'cur', keys: [[T0 + .1, 1100, 700], [tSv - .3, 430, 46]], clicks: [tSv - .25], tOut: tSv + 1.1 },
+      { k: 'chip', x: 424, y: 64, dy: 24, dx: 10, an: 'l', txt: 'Японские свечи', t: tSv - .2, tOut: tSv + 1.0, c: 'w' },
+      { k: 'ring', x: 2260, y: 1100, rx: 24, ry: 90, t: tSv + 1.5, col: 'y' }, { k: 'chip', x: 2260, y: 1020, dy: -40, txt: '1 свеча = 4 часа', t: t4, c: 'y' }] };
+};
+TVX.tv_shadows = () => {
+  const tL = at(35, 'длинная'), tV = at(35, 'вот'), tO = at(35, 'обратно'), tT = at(36, 'вот'), tN = at(36, 'снизу'), tP = at(36, 'подхватили'), tR = at(36, 'запомните');
+  return { lab: 'BTCUSDT · 4 ч · Bybit', imgs: ['4h'],
+    cam: [[T0, 1, 1655, 910], [tL - .3, 1, 1655, 910], [tL + .7, 1.85, 840, 520], [tT - .4, 1.88, 830, 520, 'lin'], [tT + .6, 1.85, CX(1.85), 1240], [shotEnd(SID), 1.9, CX(1.9), 1240, 'lin']],
+    els: [{ k: 'ring', x: 458, y: 300, rx: 22, ry: 64, t: tL + .45, col: 'y', tOut: tT }, { k: 'chip', x: 458, y: 236, dy: -70, txt: 'ДЛИННАЯ ТЕНЬ СВЕРХУ', t: tL + .55, c: 'y', tOut: tT },
+      { k: 'path', pts: [[540, 262], [540, 392]], t: tO, du: .4, col: 'r', w: 6, arrow: 1, tOut: tT }, { k: 'chip', x: 560, y: 330, dx: 20, an: 'l', txt: 'продавцы вернули', t: tO + .2, c: 'r', tOut: tT },
+      { k: 'ring', x: 2486, y: 1300, rx: 20, ry: 42, t: tT + .6, col: 'y' }, { k: 'chip', x: 2486, y: 1340, dy: 40, txt: 'ТЕНЬ СНИЗУ', t: tN, c: 'y' },
+      { k: 'path', pts: [[2440, 1335], [2440, 1272]], t: tP, du: .4, col: 'g', w: 6, arrow: 1 }, { k: 'chip', x: 2420, y: 1300, dx: -20, an: 'r', txt: 'покупатели подхватили', t: tP + .15, c: 'g' },
+      { k: 'fix', html: `<span class="step">ЗАПОМНИТЕ — ПРИГОДИТСЯ В УРОКЕ 4</span>`, t: tR },
+      { k: 'cur', keys: [[tL + .3, 760, 700], [tV + .1, 466, 258], [tO + .5, 466, 400], [tT + .65, 2494, 1326]] }] };
+};
+TVX.tv_tf = () => {
+  const tD = at(39, 'дневном'), tSp = at(39, 'спокойный'), tSw = at(39, 'переключаю'), tPi = at(39, 'пила'), tPu = at(39, 'пугает');
+  return { lab: 'BTCUSDT · 1 Д · Bybit', lab2: ['BTCUSDT · 15 мин · Bybit', tSw + .2], imgs: ['1dB', ['15m', [[T0, 0], [tSw + .15, 0], [tSw + .4, 1]]]],
+    cam: [[T0, .9656, 1600, 900], [tSw - .1, .9656, 1600, 900], [tSw + .25, 1, 1655, 910], [shotEnd(SID), 1.04, 1655, 910, 'lin']],
+    els: [{ k: 'path', pts: [TR.L0, TR.L1, TR.L2, [TR.H3[0] + 10, TR.H3[1] + 20]], t: tSp - .1, du: .8, col: 'g', w: 7, arrow: 1, tOut: tSw + .1 },
+      { k: 'chip', x: 900, y: 1000, dx: 40, an: 'l', txt: 'ДЕНЬ: спокойный подъём', t: tSp + .2, c: 'g', tOut: tSw + .1 },
+      { k: 'box', x0: 10, y0: 16, x1: 270, y1: 64, t: tSw - .5, tOut: tSw + .2, col: 'y' },
+      { k: 'cur', keys: [[tD, 1200, 900], [tSw - .3, 214, 42]], clicks: [tSw - .25], tOut: tSw + .3 },
+      { k: 'fix', html: `<span class="tchip" style="left:520px;top:640px;background:#EF4444;color:#fff">15 МИНУТ: ПИЛА</span>`, t: tPi },
+      { k: 'fix', html: `<span class="tchip" style="left:520px;top:715px;background:#fff;color:#0E1116">каждая свеча пугает</span>`, t: tPu }] };
+};
+TVX.tv_trend = () => {
+  const v1 = at(44, 'вот'), v2 = at(44, 'вот', 2), v3 = at(44, 'вот', 3), tVp = at(44, 'впадины'), tK = at(44, 'каждая'), tVr = at(44, 'вершина'), tVd = at(44, 'впадина'), tTr = at(44, 'тренд');
+  const H = [TR.H1, TR.H2, TR.H3], L = [TR.L1, TR.L2];
+  return { lab: 'BTCUSDT · 1 Д · Bybit', imgs: ['1dB'], cam: [[T0, 1, 1655, 910], [T0 + 1.2, 1.7, 909, 880], [shotEnd(SID), 1.74, 888, 880, 'lin']],
+    els: [...H.map((p, i) => ({ k: 'dot', x: p[0], y: p[1] - 14, t: [v1, v2, v3][i], col: 'y' })), ...L.map((p, i) => ({ k: 'dot', x: p[0], y: p[1] + 14, t: tVp + i * .4, col: 't' })),
+      { k: 'path', pts: ZIG, t: tK - .1, du: 1.3, col: 'w', w: 5 },
+      { k: 'path', pts: H.map(p => [p[0], p[1] - 14]), t: tVr, du: .6, col: 'y', w: 4, dash: 1 }, { k: 'chip', x: TR.H3[0], y: TR.H3[1] - 14, dx: 30, dy: -20, an: 'l', txt: 'ВЕРШИНЫ ВЫШЕ', t: tVr + .3, c: 'y' },
+      { k: 'path', pts: [[TR.L0[0], TR.L0[1] + 14], ...L.map(p => [p[0], p[1] + 14])], t: tVd, du: .6, col: 't', w: 4, dash: 1 }, { k: 'chip', x: TR.L2[0], y: TR.L2[1] + 14, dx: 40, dy: 30, an: 'l', txt: 'ВПАДИНЫ ВЫШЕ', t: tVd + .3, c: 't' },
+      { k: 'term', w: 'ТРЕНД', d: 'направление: вершины и впадины поднимаются (вверх) или опускаются (вниз)', t: tTr, pos: 'br' },
+      { k: 'cur', keys: [[v1 - .5, 1100, 1100], [v1, TR.H1[0] + 6, TR.H1[1] - 6], [v2, TR.H2[0] + 6, TR.H2[1] - 6], [v3, TR.H3[0] + 6, TR.H3[1] - 6], [tVp, TR.L1[0] + 6, TR.L1[1] + 10], [tVp + .4, TR.L2[0] + 6, TR.L2[1] + 10]], tOut: tK + .5 }] };
+};
+TVX.tv_side = () => {
+  const tA = at(46, 'вершины'), tB = at(46, 'боковик'), tP = at(46, 'подождать');
+  const hs = [[1516, 1174], [1600, 1250], [1768, 1292], [1948, 1190], [2152, 1262]];
+  return { lab: 'BTCUSDT · 1 Д · Bybit', imgs: ['1dB'], cam: [[T0, 1.8, 1840, 1380], [shotEnd(SID), 1.9, 1840, 1385, 'lin']],
+    els: [{ k: 'zone', x0: 1390, x1: 2290, y0: 1174, y1: 1605, t: T0 + .2, col: 'w', a: .08 }, ...hs.map((p, i) => ({ k: 'dot', x: p[0], y: p[1] - 12, t: tA + i * .12, col: 'y', snd: i === 0 })),
+      { k: 'chip', x: 1840, y: 1174, dy: -64, txt: 'ВЕРШИНЫ ТОПЧУТСЯ', t: tA + .5, c: 'y', tOut: tB - .1 }, { k: 'chip', x: 1840, y: 1174, dy: -64, txt: 'БОКОВИК', t: tB, c: 'w' },
+      { k: 'term', w: 'БОКОВИК', d: 'цена ходит в коридоре: ни вверх, ни вниз', t: tB + .1 },
+      { k: 'chip', x: 1840, y: 1605, dy: 14, txt: 'НОВИЧКУ — ЖДАТЬ', t: tP, c: 'y' },
+      { k: 'cur', keys: [[T0 + .3, 1500, 1184], [tA + .3, 1640, 1590], [tA + 1.0, 1950, 1200], [tA + 1.7, 2100, 1590], [tA + 2.4, 2160, 1272]] }] };
+};
+const LEV = { sup: [[140, 640], [684, 665], [1116, 613], [1266, 624]], res: [[402, 404], [740, 422], [890, 390], [1340, 430]], s0: 595, s1: 668, r0: 388, r1: 440 };
+TVX.tv_levels = () => {
+  const tH = at(48, 'вот'), tN = at(48, 'несколько'), tSu = at(48, 'поддержка'), tV2 = at(49, 'вот'), tN2 = at(49, 'несколько'), tRe = at(49, 'сопротивление'), tPl = at(49, 'пол'), tPt = at(49, 'потолок');
+  return { lab: 'BTCUSDT · 4 ч · Bybit', imgs: ['4h'], cam: [[T0, 1.4, 1104, 620], [shotEnd(SID), 1.45, 1066, 620, 'lin']],
+    els: [...LEV.sup.map((p, i) => ({ k: 'ring', x: p[0], y: p[1], rx: 26, ry: 26, t: tN + i * .3, col: 'g', snd: i === 0 })),
+      { k: 'zone', x0: 100, x1: 1540, y0: LEV.s0, y1: LEV.s1, t: tSu - .15, col: 'g' }, { k: 'chip', x: 120, y: LEV.s1, dy: 26, an: 'l', txt: 'ПОДДЕРЖКА', t: tSu, c: 'g' },
+      { k: 'term', w: 'ПОДДЕРЖКА', d: 'цена, где покупатели уже не раз останавливали падение', t: tSu + .1, tOut: tRe - .1 },
+      ...LEV.res.map((p, i) => ({ k: 'ring', x: p[0], y: p[1], rx: 26, ry: 26, t: tN2 + i * .3, col: 'r', snd: i === 0 })),
+      { k: 'zone', x0: 100, x1: 1540, y0: LEV.r0, y1: LEV.r1, t: tRe - .15, col: 'r' }, { k: 'chip', x: 120, y: LEV.r0, dy: -66, an: 'l', txt: 'СОПРОТИВЛЕНИЕ', t: tRe, c: 'r' },
+      { k: 'term', w: 'СОПРОТИВЛЕНИЕ', d: 'цена, где продавцы уже не раз останавливали рост', t: tRe + .1 },
+      { k: 'chip', x: 1560, y: LEV.s1, dy: -30, dx: 20, an: 'l', txt: 'ПОЛ', t: tPl, c: 'w' }, { k: 'chip', x: 1560, y: LEV.r0, dy: -10, dx: 20, an: 'l', txt: 'ПОТОЛОК', t: tPt, c: 'w' },
+      { k: 'cur', keys: [[tH - .4, 900, 980], [tH + .1, 700, 690], [tV2 + .1, 750, 410]] }] };
+};
+TVX.tv_zone = () => {
+  const tPr = at(52, 'прокалывают'), tVz = at(52, 'возвращаются');
+  return { lab: 'BTCUSDT · 4 ч · Bybit', imgs: ['4h'], cam: [[T0, 1.45, 1066, 620], [shotEnd(SID), 1.62, 954, 660, 'lin']],
+    els: [{ k: 'hl', y: 632, x0: 100, x1: 1540, t: T0 - 1, col: 'w', w: 2, tOut: T0 + .35 }, { k: 'zone', x0: 100, x1: 1540, y0: LEV.s0, y1: LEV.s1, t: T0 + .2, col: 'g' },
+      { k: 'chip', x: 120, y: LEV.s0, dy: -62, an: 'l', txt: 'УРОВЕНЬ = ЗОНА', t: T0 + .3, c: 'g' },
+      { k: 'ring', x: 190, y: 742, rx: 34, ry: 56, t: tPr, col: 'y' }, { k: 'chip', x: 240, y: 760, dx: 40, an: 'l', txt: 'тени прокалывают…', t: tPr + .1, c: 'y' },
+      { k: 'chip', x: 240, y: 830, dx: 40, dy: 10, an: 'l', txt: '…и возвращаются', t: tVz, c: 'w' },
+      { k: 'cur', keys: [[T0 + .2, 600, 900], [tPr, 198, 786]] }] };
+};
+TVX.tv_zones2 = () => {
+  const tD = at(53, 'дветри'), tN = at(53, 'нотную'), tS = at(53, 'слишком');
+  const ys = [300, 380, 560, 640, 700, 760, 840, 920, 990, 1060, 1120, 1300, 1380, 1450, 1680];
+  return { lab: 'BTCUSDT · 1 Д · Bybit', imgs: ['1dB'], cam: [[T0, 1, 1655, 910], [shotEnd(SID), 1.03, 1655, 910, 'lin']],
+    els: [{ k: 'zone', x0: 120, x1: 3060, y0: 450, y1: 540, t: tD, col: 'w', a: .13 }, { k: 'zone', x0: 120, x1: 3060, y0: 1174, y1: 1260, t: tD + .35, col: 'w', a: .13, snd: false },
+      { k: 'zone', x0: 120, x1: 3060, y0: 1527, y1: 1605, t: tD + .7, col: 'w', a: .13, snd: false }, { k: 'chip', x: 300, y: 450, dy: -64, an: 'l', txt: '2–3 ЗАМЕТНЫЕ ЗОНЫ', t: tD + .8, c: 'w', tOut: tN },
+      ...ys.map((y, i) => ({ k: 'hl', y, x0: 120, x1: 3060, t: tN + i * .045, du: .2, col: 'y', w: 2, tOut: tS + .5, snd: i === 0 })),
+      { k: 'chip', x: 300, y: 450, dy: -64, an: 'l', txt: 'НОТНАЯ ТЕТРАДЬ — ЛИШНЕЕ', t: tN + .5, c: 'r' }] };
+};
+TVX.tv_ind = () => {
+  const t1 = at(57, 'один'), t2 = at(57, 'второй'), t5 = at(57, 'пятый'), tP = at(57, 'приборная'), tR = at(57, 'решений'), tC = ls(58), tO = at(58, 'одной'), t3 = at(58, 'три');
+  return { lab: 'BTCUSDT · 4 ч · Bybit', imgs: ['4h', ['4hI', [[T0, 0], [t1 - .1, 0], [t1 + .15, 1], [tC - .1, 1], [tC + .35, 0]]]], cam: [[T0, 1, 1655, 910], [shotEnd(SID), 1.04, 1655, 910, 'lin']],
+    els: [{ k: 'blk', x0: 110, x1: 3200, y0: [[T0, 748], [t2 - .05, 748], [t2 + .25, 1078], [t5 - .05, 1078], [t5 + .3, 1745]], y1: 1745, t: t1 - .12, tOut: tC - .1 },
+      { k: 'fix', html: `<span class="tchip" style="left:1000px;top:420px;background:#fff;color:#0E1116">+1 индикатор</span>`, t: t1 + .1, tOut: t2 },
+      { k: 'fix', html: `<span class="tchip" style="left:1000px;top:420px;background:#fff;color:#0E1116">+2</span>`, t: t2 + .1, tOut: t5 },
+      { k: 'fix', html: `<span class="tchip" style="left:620px;top:420px;background:#EF4444;color:#fff">+5 — приборная панель самолёта</span>`, t: t5 + .2, tOut: tC - .1 },
+      { k: 'fix', html: `<span class="tchip" style="left:620px;top:494px;background:#0E1116;color:#fff">решений: столько же</span>`, t: tR, tOut: tC - .1 },
+      { k: 'zone', x0: 1700, x1: 3060, y0: S4.zs0, y1: S4.zs1, t: tO, col: 'g' }, { k: 'chip', x: 1720, y: S4.zs1, dy: 22, an: 'l', txt: 'ОДНА СХЕМА', t: tO + .15, c: 'g' },
+      { k: 'fix', html: `<span class="step">3 ШАГА — ВСЁ ВИДНО ГЛАЗАМИ</span>`, t: t3 }] };
+};
+const DIM = { k: 'dim', x0: 2533, x1: 3062, t: T0 - 1 };
+TVX.tv_pull = () => {
+  const tPo = at(60, 'посреди'), tW = at(60, 'ждем'), tSk = at(60, 'скучный');
+  return { lab: 'BTCUSDT · 4 ч · Bybit', imgs: ['4h'], cam: [[T0, 1.7, CX(1.7), 1200], [shotEnd(SID), 1.85, CX(1.85), 1225, 'lin']],
+    els: [Object.assign({}, DIM, { t: T0 }), { k: 'fix', html: `<span class="step">ШАГ 2 · МЕСТО</span>`, t: T0 }, { k: 'zone', x0: S4.xz0, x1: S4.x0, y0: S4.zs0, y1: S4.zs1, t: T0 + .3, col: 'g' },
+      { k: 'chip', x: S4.xz0, y: S4.zs1, dy: 22, an: 'l', txt: 'ПОДДЕРЖКА', t: T0 + .45, c: 'g', snd: false },
+      { k: 'box', x0: 2226, y0: 1010, x1: 2310, y1: 1180, t: tPo, col: 'r' }, { k: 'chip', x: 2226, y: 1040, dx: -20, an: 'r', txt: 'посреди подъёма — не покупаем', t: tPo + .1, c: 'r' },
+      { k: 'path', pts: [[2290, 1030], [2372, 1180], [2448, 1262]], t: tW, du: 1.1, col: 't', w: 6, dash: 1, arrow: 1 }, { k: 'chip', x: 2380, y: 1180, dx: 30, an: 'l', txt: 'ЖДЁМ ОТКАТА', t: tW + .9, c: 't' },
+      { k: 'chip', x: 2200, y: 1420, txt: 'ждать можно несколько дней', t: tSk, c: 'w' },
+      { k: 'cur', keys: [[tPo - .3, 2100, 900], [tPo + .1, 2268, 1030], [tW + 1.1, 2452, 1268]] }] };
+};
+TVX.tv_conf = () => {
+  const tSm = at(61, 'смотрите'), tZ = at(61, 'закрылась'), tTe = at(61, 'тенью'), tIn = at(61, 'входим');
+  return { lab: 'BTCUSDT · 4 ч · Bybit', imgs: ['4h'], cam: CAMDEC(T0, shotEnd(SID), 2.0, 2.12),
+    els: [DIM, { k: 'fix', html: `<span class="step">ШАГ 3 · ПОДТВЕРЖДЕНИЕ</span>`, t: T0 }, { k: 'zone', x0: S4.xz0, x1: S4.x0, y0: S4.zs0, y1: S4.zs1, t: T0 - 1, col: 'g' },
+      { k: 'ring', x: S4.x, y: 1270, rx: 22, ry: 34, t: tSm + .1, col: 'y' }, { k: 'chip', x: S4.x, y: 1230, dy: -80, txt: 'ЗАКРЫЛАСЬ ВВЕРХ', t: tZ, c: 'g' },
+      { k: 'ring', x: 2486, y: 1302, rx: 16, ry: 34, t: tTe, col: 'w' }, { k: 'chip', x: 2470, y: 1335, dx: -10, dy: 20, an: 'r', txt: 'тень снизу', t: tTe + .1, c: 'w' },
+      { k: 'hl', y: S4.e, x0: S4.x + 8, x1: S4.x1, t: tIn, du: .4, col: 'w', w: 4 }, { k: 'chip', x: S4.x + 30, y: S4.e, dy: 30, an: 'l', txt: 'ВХОД — ПОСЛЕ ЗАКРЫТИЯ', t: tIn + .2, c: 'w' },
+      { k: 'cur', keys: [[tSm - .3, 2700, 1000], [tSm + .1, S4.x + 4, 1262], [tTe, 2490, 1324]] }] };
+};
+TVX.tv_stop = () => {
+  const tSt = at(64, 'ставим'), tZ = at(64, 'запасом'), tU = at(64, 'ушла');
+  return { lab: 'BTCUSDT · 4 ч · Bybit', imgs: ['4h'], cam: [[T0, 2.12, CX(2.12), 1230], [tZ - .2, 2.14, CX(2.14), 1235, 'lin'], [tZ + .5, 2.3, CX(2.3), 1280], [shotEnd(SID), 2.32, CX(2.32), 1282, 'lin']],
+    els: [DIM, { k: 'fix', html: `<span class="step">СТОП-ЛОСС</span>`, t: T0 }, { k: 'zone', x0: S4.xz0, x1: S4.x0, y0: S4.zs0, y1: S4.zs1, t: T0 - 1, col: 'g' },
+      { k: 'hl', y: S4.e, x0: S4.x + 8, x1: S4.x1, t: T0 - 1, col: 'w', w: 4 },
+      { k: 'hl', y: S4.s, x0: 2470, x1: S4.x1, t: tSt + .3, du: .4, col: 'r', w: 5, dash: 1 }, { k: 'chip', x: 2700, y: S4.s, dy: 40, txt: 'СТОП — ПОД ТЕНЬЮ', t: tSt + .5, c: 'r', tOut: tU - .1 },
+      { k: 'path', pts: [[2548, 1287], [2548, 1295]], t: tZ, du: .2, col: 'y', w: 4 }, { k: 'chip', x: 2556, y: 1291, dx: 18, dy: -90, an: 'l', txt: 'ЗАПАС', t: tZ + .1, c: 'y', tOut: tU - .1 },
+      { k: 'zone', x0: S4.x0, x1: S4.x1, y0: S4.s, y1: 1380, t: tU, col: 'r', a: .2 }, { k: 'chip', x: 2700, y: 1380, dy: 14, txt: 'ЗА СТОПОМ — ИДЕЯ СЛОМАЛАСЬ', t: tU + .2, c: 'k' },
+      { k: 'cur', keys: [[tSt - .4, 2700, 1258], [tSt + .4, 2700, 1298]], clicks: [tSt - .35] }] };
+};
+TVX.tv_rr = () => {
+  const tTk = at(72, 'тейк'), tSt = at(72, 'стоп'), tTk2 = at(72, 'тейк', 2), tV = at(72, 'вдвое'), tR = at(72, 'соотношение');
+  return { lab: 'BTCUSDT · 4 ч · Bybit', imgs: ['4h'], cam: CAMDEC(T0, shotEnd(SID), 2.0, 2.1),
+    els: [{ k: 'fix', html: `<span class="ex" style="position:absolute;left:24px;top:66px;font-size:26px;padding:12px 20px">УЧЕБНЫЙ ПРИМЕР</span>`, t: T0 },
+      { k: 'zone', x0: 1980, x1: 3060, y0: S4.zr0, y1: S4.zr1, t: T0 + .1, col: 'w', a: .12 }, { k: 'chip', x: 2000, y: S4.zr0, dy: -62, an: 'l', txt: 'СОПРОТИВЛЕНИЕ', t: T0 + .2, c: 'w', snd: false },
+      { k: 'hl', y: S4.e, x0: S4.x0, x1: S4.x1, t: T0 - 1, col: 'w', w: 4 }, { k: 'zone', x0: S4.x0, x1: S4.x1, y0: S4.e, y1: S4.s, t: T0 + .25, col: 'r', snd: false },
+      { k: 'zone', x0: S4.x0, x1: S4.x1, y0: [[tTk - .1, S4.e], [tTk + .7, S4.tk]], y1: S4.e, t: tTk - .1, col: 'g' },
+      { k: 'chip', x: 2705, y: S4.s, dy: 16, txt: 'ДО СТОПА −1,5 %', t: tSt + .1, c: 'r' }, { k: 'chip', x: 2705, y: S4.tk, dy: -64, txt: 'ДО ТЕЙКА +3 %', t: tTk2 + .1, c: 'g' },
+      { k: 'chip', x: 2705, y: S4.tk, dy: -150, txt: '1 : 2', t: tV, c: 'y', big: 1 },
+      { k: 'term', w: 'СООТНОШЕНИЕ РИСКА К ПРИБЫЛИ', d: 'во сколько раз возможная прибыль больше возможного убытка: 1 к 2, 1 к 3', t: tR },
+      { k: 'cur', keys: [[tTk - .4, 2705, 1258], [tTk + .7, 2705, 1178], [tSt + .3, 2705, 1298], [tTk2 + .3, 2705, 1180]], clicks: [tTk - .35] }] };
+};
+TVX.tv_fomo = () => {
+  const tC = at(96, 'цена'), tCh = at(96, 'час'), tK = at(96, 'кажется'), tSx = at(97, 'схема'), tOk = at(97, 'отката'), tMs = at(97, 'места');
+  const sp = [[402, 1157], [440, 1023], [478, 900], [516, 720], [552, 500], [572, 410], [608, 253]];
+  return { lab: 'BTCUSDT · 1 ч · Bybit', imgs: ['1h'], cam: [[T0, 1, 1655, 910], [T0 + 1.2, 1.45, 1066, 760], [shotEnd(SID), 1.48, 1044, 760, 'lin']],
+    els: [{ k: 'path', pts: sp, t: tC, du: 1.4, col: 'g', w: 7, arrow: 1 }, { k: 'ring', x: 552, y: 508, rx: 22, ry: 140, t: tCh, col: 'y' },
+      { k: 'chip', x: 580, y: 560, dx: 20, an: 'l', txt: '≈ +2 % ЗА ЧАС', t: tCh + .1, c: 'g' },
+      { k: 'chip', x: 640, y: 260, dx: 20, an: 'l', txt: '«уедет без меня!»', t: tK, c: 'w' },
+      { k: 'path', pts: [[608, 253], [646, 560], [760, 820], [890, 1130], [1022, 1217]], t: tSx, du: 1.2, col: 'r', w: 7, arrow: 1 },
+      { k: 'fix', html: `<span class="tchip" style="left:1040px;top:66px;background:#0E1116;color:#fff">СХЕМА ИЗ УРОКА 4:</span>`, t: tSx },
+      { k: 'fix', html: `<span class="tchip" style="left:1040px;top:140px;background:#EF4444;color:#fff">✕ нет отката к уровню</span>`, t: tOk },
+      { k: 'fix', html: `<span class="tchip" style="left:1040px;top:214px;background:#EF4444;color:#fff">✕ нет места для стопа</span>`, t: tMs },
+      { k: 'cur', keys: [[tC - .3, 380, 1170], [tC + 1.4, 612, 266]], tOut: tSx + .3 }] };
+};
+TVX.tv_f1 = () => {
+  const tVV = at(101, 'вершины'), tL = at(101, 'лонг'), tSw = at(101, 'переключаюсь'), tOt = at(101, 'откатилась'), tV = at(101, 'вот'), tZ = at(101, 'закрылась');
+  return { lab: 'BTCUSDT · 1 Д · Bybit', lab2: ['BTCUSDT · 4 ч · Bybit', tSw + .2], imgs: ['4h', ['1dB', [[T0, 1], [tSw, 1], [tSw + .35, 0]]]],
+    cam: [[T0, 1.7, 909, 880], [tSw - .05, 1.72, 898, 880, 'lin'], [tSw + .7, 2.0, CX(2.0), 1225], [shotEnd(SID), 2.08, CX(2.08), 1230, 'lin']],
+    els: [{ k: 'fix', html: `<span class="ex" style="position:absolute;left:24px;top:66px;font-size:26px;padding:12px 20px">УЧЕБНЫЙ ПРИМЕР · 1 Д</span>`, t: T0, tOut: tSw + .1 },
+      { k: 'path', pts: ZIG, t: tVV - .1, du: 1.0, col: 'w', w: 5, tOut: tSw }, ...ZIG.map((p, i) => ({ k: 'dot', x: p[0], y: p[1] + (i % 2 ? -14 : 14), t: tVV + i * .15, col: i % 2 ? 'y' : 't', snd: false, tOut: tSw })),
+      { k: 'chip', x: TR.H3[0], y: TR.H3[1], dx: 30, dy: -10, an: 'l', txt: 'ИЩЕМ ЛОНГ', t: tL, c: 'g', tOut: tSw },
+      Object.assign({}, DIM, { t: tSw + .3 }), { k: 'fix', html: `<span class="ex" style="position:absolute;left:24px;top:66px;font-size:26px;padding:12px 20px">УЧЕБНЫЙ ПРИМЕР · 4 Ч</span>`, t: tSw + .2 },
+      { k: 'zone', x0: S4.xz0, x1: S4.x0, y0: S4.zs0, y1: S4.zs1, t: tOt, col: 'g' }, { k: 'path', pts: [[2290, 1030], [2372, 1180], [2448, 1262]], t: tOt + .1, du: .8, col: 't', w: 6, dash: 1, arrow: 1 },
+      { k: 'ring', x: S4.x, y: 1270, rx: 22, ry: 34, t: tV, col: 'y' }, { k: 'chip', x: S4.x, y: 1230, dy: -80, txt: 'ВОТ ОНА', t: tV + .1, c: 'y' },
+      { k: 'chip', x: 2470, y: 1335, dx: -10, dy: 20, an: 'r', txt: 'вверх, тень снизу', t: tZ + .3, c: 'w' },
+      { k: 'cur', keys: [[tV - .4, 2700, 1000], [tV, S4.x + 4, 1262]] }] };
+};
+TVX.tv_f2 = () => {
+  const tSt = at(103, 'стоп'), tTk = at(103, 'тейк');
+  return { lab: 'BTCUSDT · 4 ч · Bybit', imgs: ['4h'], cam: CAMDEC(T0, shotEnd(SID), 2.05, 2.15),
+    els: [DIM, { k: 'fix', html: `<span class="ex" style="position:absolute;left:24px;top:66px;font-size:26px;padding:12px 20px">УЧЕБНЫЙ ПРИМЕР · 4 Ч</span>`, t: T0 },
+      { k: 'zone', x0: S4.xz0, x1: S4.x0, y0: S4.zs0, y1: S4.zs1, t: T0 - 1, col: 'g' }, { k: 'hl', y: S4.e, x0: S4.x0, x1: S4.x1, t: T0 - 1, col: 'w', w: 4 },
+      { k: 'zone', x0: S4.x0, x1: S4.x1, y0: S4.e, y1: [[tSt, S4.e], [tSt + .6, S4.s]], t: tSt, col: 'r' }, { k: 'chip', x: 2705, y: S4.s, dy: 16, txt: 'СТОП −1,5 %', t: tSt + .6, c: 'r' },
+      { k: 'zone', x0: 1980, x1: S4.x0, y0: S4.zr0, y1: S4.zr1, t: tTk - .3, col: 'w', a: .12, snd: false },
+      { k: 'zone', x0: S4.x0, x1: S4.x1, y0: [[tTk, S4.e], [tTk + .7, S4.tk]], y1: S4.e, t: tTk, col: 'g' }, { k: 'chip', x: 2705, y: S4.tk, dy: -64, txt: 'ТЕЙК +3 %', t: tTk + .7, c: 'g' },
+      { k: 'cur', keys: [[tSt - .4, 2705, 1258], [tSt + .6, 2705, 1298], [tTk + .7, 2705, 1178]], clicks: [tSt - .35, tTk - .05] }] };
+};
+
+function buildTVX(root) {
+  const sp = TVX[SID](); window._tvx = sp;
+  sp.imgs = sp.imgs.map(x => Array.isArray(x) ? { n: x[0], op: x[1] } : { n: x });
+  for (const e of sp.els) {
+    if (e.t === undefined || e.t < T0 - .05 || e.snd === false) continue;
+    if (e.k === 'ring') CIRC(e.t); else if (e.k === 'chip' || e.k === 'term') snd(e.t, 'click', -3); else if (e.k === 'zone' || e.k === 'hl' || e.k === 'box') snd(e.t, 'pik', -10);
+    else if (e.k === 'dot') snd(e.t, 'tick', -8); else if (e.k === 'fix') snd(e.t, 'click', -4);
+    if (e.k === 'cur') (e.clicks || []).forEach(t => snd(t, 'click', 2));
+  }
+  const imgs = sp.imgs.map((im, i) => `<img id="im${i}" src="${IMG[im.n][0]}">`).join('');
+  const lab = sp.lab2 ? `<span ${K({ op: [[0, 1], [sp.lab2[1] - .01, 1], [sp.lab2[1], 0, 'lin']] })}>TradingView · ${sp.lab}</span><span style="position:absolute;left:89px;top:0;line-height:56px" ${K({ op: [[0, 0], [sp.lab2[1] - .01, 0], [sp.lab2[1], 1, 'lin']] })}>TradingView · ${sp.lab2[0]}</span>` : `<span>TradingView · ${sp.lab}</span>`;
+  const enter = SID.startsWith('ip') || SID === 'tv_conf' || SID === 'tv_stop' ? '' : `data-a="${A('up', T0 + .01, 8, 'outCubic', 50)}"`;
+  snd(T0 + .02, 'pik', -10);
+  root.innerHTML = `<div class="bg"></div><div class="cam" ${drift(T0, shotEnd(SID), 1.012)}>
+    <div class="tvw" ${enter}><div class="top" style="position:relative"><i></i><i></i><i></i>${lab}</div>
+      <div class="tvv" style="background:#000"><div class="tvx">${imgs}</div><svg id="ov" class="abs" style="left:0;top:0;overflow:visible" width="1600" height="858"></svg><div id="hov" class="abs" style="inset:0"></div></div></div></div>`;
+}
+const cl01 = x => Math.max(0, Math.min(1, x));
+function postTVX(root) {
+  const t = T0 + G.F / 30, sp = window._tvx;
+  const ck = i => sp.cam.map(c => [c[0], c[i], c[4]]);
+  const z = kv(ck(1), t), cx = kv(ck(2), t), cy = kv(ck(3), t), k = TVK0 * z;
+  const X = sx => 800 + (sx - cx) * k, Y = sy => 429 + (sy - cy) * k;
+  sp.imgs.forEach((im, i) => {
+    const [, nw, g] = IMG[im.n], gg = g || [0, 0, 3200, 1800], el = root.querySelector('#im' + i);
+    el.style.transform = `translate(${X(gg[0])}px,${Y(gg[1])}px) scale(${gg[2] * k / nw})`;
+    el.style.opacity = im.op ? kv(im.op, t) : 1;
+  });
+  const E = (a, d = .3) => G.E.outCubic(cl01((t - a) / d));
+  let s = '', h = '';
+  for (const e of sp.els) {
+    const a0 = e.t ?? -1e9;
+    let al = cl01((t - a0) / .25); if (e.tOut !== undefined) al *= 1 - cl01((t - e.tOut) / .25);
+    if (al <= 0) continue;
+    const c = COL[e.col] || e.col || '#fff';
+    const yv = v => Array.isArray(v) ? kv(v, t) : v;
+    if (e.k === 'zone') {
+      const g = E(a0, .4), x0 = X(e.x0), x1 = x0 + (X(e.x1) - x0) * g, y0 = Y(yv(e.y0)), y1 = Y(yv(e.y1));
+      s += `<g opacity="${al}"><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="${c}" fill-opacity="${e.a ?? .22}"/><line x1="${x0}" x2="${x1}" y1="${y0}" y2="${y0}" stroke="${c}" stroke-width="3"/><line x1="${x0}" x2="${x1}" y1="${y1}" y2="${y1}" stroke="${c}" stroke-width="3"/></g>`;
+    } else if (e.k === 'hl') {
+      const g = E(a0, e.du ?? .4), x0 = X(e.x0), x1 = x0 + (X(e.x1) - x0) * g;
+      s += `<line x1="${x0}" x2="${x1}" y1="${Y(e.y)}" y2="${Y(e.y)}" stroke="${c}" stroke-width="${e.w || 4}" ${e.dash ? 'stroke-dasharray="16 10"' : ''} opacity="${al}"/>`;
+    } else if (e.k === 'ring') {
+      const g = E(a0, .45), rx = Math.max(e.rx * k + 12, 30), ry = Math.max(e.ry * k + 12, 30), L = Math.PI * (3 * (rx + ry) - Math.sqrt((3 * rx + ry) * (rx + 3 * ry)));
+      s += `<ellipse cx="${X(e.x)}" cy="${Y(e.y)}" rx="${rx}" ry="${ry}" fill="none" stroke="${c}" stroke-width="5" stroke-dasharray="${L}" stroke-dashoffset="${L * (1 - g)}" transform="rotate(-90 ${X(e.x)} ${Y(e.y)})" opacity="${al}"/>`;
+    } else if (e.k === 'dot') {
+      const g = G.E.outBack(cl01((t - a0) / .3));
+      s += `<circle cx="${X(e.x)}" cy="${Y(e.y)}" r="${12 * g}" fill="${c}" stroke="#0B0C0E" stroke-width="3" opacity="${al}"/>`;
+    } else if (e.k === 'path' || e.k === 'box') {
+      const pts = e.k === 'box' ? [[e.x0, e.y0], [e.x1, e.y0], [e.x1, e.y1], [e.x0, e.y1], [e.x0, e.y0]] : e.pts;
+      const P = pts.map(p => [X(p[0]), Y(p[1])]);
+      let L = 0; const seg = []; for (let i = 1; i < P.length; i++) { const d = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); seg.push(d); L += d; }
+      let rem = L * (e.k === 'box' ? E(a0, .35) : G.E.inOutSine(cl01((t - a0) / (e.du || .8)))), d = `M${P[0][0]},${P[0][1]}`, last = P[0], ang = 0;
+      for (let i = 1; i < P.length && rem > 0; i++) { const f = Math.min(1, rem / seg[i - 1]); last = [P[i - 1][0] + (P[i][0] - P[i - 1][0]) * f, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * f]; ang = Math.atan2(P[i][1] - P[i - 1][1], P[i][0] - P[i - 1][0]); d += ` L${last[0]},${last[1]}`; rem -= seg[i - 1]; }
+      s += `<path d="${d}" fill="none" stroke="${c}" stroke-width="${e.w || 5}" stroke-linecap="round" stroke-linejoin="round" ${e.dash ? 'stroke-dasharray="14 12"' : ''} opacity="${al}"/>`;
+      if (e.arrow && t > a0 + .05) { const A1 = ang + 2.6, A2 = ang - 2.6, r = 22; s += `<path d="M${last[0] + r * Math.cos(A1)},${last[1] + r * Math.sin(A1)} L${last[0]},${last[1]} L${last[0] + r * Math.cos(A2)},${last[1] + r * Math.sin(A2)}" fill="none" stroke="${c}" stroke-width="${e.w || 5}" stroke-linecap="round" stroke-linejoin="round" opacity="${al}"/>`; }
+    } else if (e.k === 'blk') {
+      s += `<rect x="${X(e.x0)}" y="${Y(yv(e.y0))}" width="${X(e.x1) - X(e.x0)}" height="${Math.max(0, Y(e.y1) - Y(yv(e.y0)))}" fill="#000" opacity="${al}"/>`;
+    } else if (e.k === 'dim') {
+      s += `<rect x="${X(e.x0)}" y="0" width="${X(e.x1) - X(e.x0)}" height="858" fill="#000" fill-opacity=".78" opacity="${al}"/>`;
+    } else if (e.k === 'chip') {
+      const [bg, fg] = CHIPC[e.c || 'w'], u = E(a0, .3), tr = e.an === 'l' ? '0' : e.an === 'r' ? '-100%' : '-50%';
+      h += `<div class="tchip" style="left:${X(e.x) + (e.dx || 0)}px;top:${Y(e.y) + (e.dy || 0)}px;background:${bg};color:${fg};opacity:${al};transform:translate(${tr},${(1 - u) * 14}px);${e.big ? 'font-size:56px;padding:10px 26px' : ''}">${e.txt}</div>`;
+    } else if (e.k === 'fix') {
+      h += `<div style="position:absolute;inset:0;opacity:${al};transform:translateY(${(1 - E(a0, .3)) * 12}px)">${e.html}</div>`;
+    } else if (e.k === 'term') {
+      h += `<div class="tterm" style="opacity:${al};transform:translateX(${(1 - E(a0, .35)) * -60}px);${e.pos === 'br' ? 'left:auto;right:24px;max-width:900px' : ''}"><span class="tg">ТЕРМИН</span><div class="tx"><b>${e.w}</b> — ${e.d}</div></div>`;
+    } else if (e.k === 'cur') {
+      const ks = e.keys; let px = ks[0][1], py = ks[0][2];
+      for (let i = 1; i < ks.length; i++) {
+        const [tb, xb, yb] = ks[i], [ta] = ks[i - 1], mv = Math.min(.7, (tb - ta) * .85);
+        if (t >= tb) { px = xb; py = yb; } else if (t > tb - mv) { const u = G.E.inOutCubic((t - (tb - mv)) / mv); px = ks[i - 1][1] + (xb - ks[i - 1][1]) * u; py = ks[i - 1][2] + (yb - ks[i - 1][2]) * u; break; } else break;
+      }
+      let ca = cl01((t - (ks[0][0] - .3)) / .25); if (e.tOut !== undefined) ca *= 1 - cl01((t - e.tOut) / .25);
+      let press = 1, rip = '';
+      for (const tc of (e.clicks || [])) { const d = t - tc; if (d > -0.08 && d < .12) press = .86; if (d >= 0 && d < .45) rip += `<circle cx="${X(px)}" cy="${Y(py)}" r="${10 + d * 90}" fill="none" stroke="#FFD60A" stroke-width="4" opacity="${1 - d / .45}"/>`; }
+      s += rip;
+      h += `<svg style="position:absolute;left:${X(px) - 4}px;top:${Y(py) - 3}px;opacity:${ca};transform:scale(${press});transform-origin:4px 3px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))" width="44" height="58" viewBox="0 0 44 58"><path d="M4 3 L4 46 L15 36 L23 54 L31 50 L23 33 L38 33 Z" fill="#fff" stroke="#0E1116" stroke-width="3" stroke-linejoin="round"/></svg>`;
+    }
+  }
+  root.querySelector('#ov').innerHTML = s; root.querySelector('#hov').innerHTML = h;
+}
+
+// урок 4: схема входа
+function buildScheme(root) {
+  const t1 = ls(59), tL = at(59, 'лонг');
+  snd(t1 + .05, 'click', 0); snd(tL, 'pik', -5, 0, 1.1);
+  const rows = [['НАПРАВЛЕНИЕ', 'тренд на дневном'], ['МЕСТО', 'откат к уровню'], ['ПОДТВЕРЖДЕНИЕ', 'свеча у уровня закрылась в вашу сторону']];
+  root.innerHTML = `<div class="bg"></div><div class="cam" ${drift(T0, shotEnd(SID), 1.03)}><div class="card big" data-a="${A('pop', T0 + .01, 8, 'outCubic', .95)}">
+    <div class="abs" style="left:90px;top:64px"><span class="kick">СХЕМА ВХОДА · 3 ШАГА</span></div>
+    <div class="abs" style="left:90px;right:90px;top:180px">${rows.map(([a, b], i) => `<div style="display:flex;align-items:center;gap:34px;padding:34px 0;border-top:${i ? '1.5px solid #EEF1F5' : 'none'}">
+      <span style="width:86px;height:86px;border-radius:50%;display:grid;place-items:center;font:900 44px Mont;flex:none;${i ? 'background:#E9ECF1;color:#98A1AE' : 'background:#FFD60A;color:#0E1116'}">${i + 1}</span>
+      <div style="flex:1"><div style="font:900 62px/1.05 'Mont';color:${i ? '#B4BBC6' : '#0E1116'}">${a}</div><div style="font:600 38px 'Inter';color:${i ? '#B4BBC6' : '#3A3F47'};margin-top:8px">${b}</div></div>
+      ${i ? '' : `<span class="pill gn" style="font-size:40px" ${POP(tL, 9, .5)}>ВВЕРХ → ИЩЕМ ЛОНГ</span>`}</div>`).join('')}</div>
+  </div></div>`;
+}
+// урок 5: 10 сделок, 4 в плюс
+function buildTen(root) {
+  const tSt = at(74, 'стоп'), tTk = at(74, 'тейк'), t10 = at(74, 'десяти'), t4 = at(74, 'четыре'), a4 = at(75, 'четыре'), a6 = at(75, 'шесть'), tIt = at(75, 'итог');
+  snd(tSt, 'click', 0); snd(tTk, 'click', 0); for (let i = 0; i < 10; i++) snd(t10 + i * .05, 'tick', -12);
+  for (let i = 0; i < 4; i++) snd(t4 + i * .12, 'pik', -8, 0, 1.1); for (let i = 0; i < 6; i++) snd(t4 + .6 + i * .08, 'tick', -9); snd(a4, 'click', 0); snd(a6, 'click', 0); COIN(tIt + .3);
+  const win = new Set([1, 4, 6, 9]);
+  const dots = Array.from({ length: 10 }, (_, i) => { const w = win.has(i), tc = w ? t4 + [...win].indexOf(i) * .12 : t4 + .6 + (i - [...win].filter(x => x < i).length) * .08;
+    return `<div style="position:relative;width:120px;height:120px" ${POP(t10 + i * .05, 7, .5)}><div class="abs" style="inset:0;border-radius:50%;background:#E9ECF1"></div>
+      <div class="abs" style="inset:0;border-radius:50%;background:${w ? '#22C55E' : '#EF4444'};display:grid;place-items:center;font:800 30px Mont;color:#fff" ${FADE(tc, 6)}>${w ? '+20' : '−10'}</div></div>`; }).join('');
+  slide(root, { kick: 'ОБЕЩАННОЕ: СЧИТАЕМ', ex: 'ПРИМЕР, БЕЗ КОМИССИЙ', rows: [
+    { h: `<div class="nw" style="font:800 56px 'Mont'"><span class="r" ${U(tSt)} style="display:inline-block">СТОП −10 $</span> · <span class="g" ${U(tTk)} style="display:inline-block">ТЕЙК +20 $</span></div>` },
+    { h: `<div style="display:flex;gap:24px">${dots}</div>` },
+    { eq: [['4 × 20 $ =', a4], ['+80 $', a4 + .5, 'g']], cls: 's', snd: false },
+    { eq: [['6 × 10 $ =', a6], ['−60 $', a6 + .5, 'r']], cls: 's', snd: false },
+    { h: `<div class="nw" style="font:900 96px 'Mont'">ИТОГ <span class="g tnum" data-pre="+" data-suf=" $" data-a="${A('count', tIt + .1, 16, 'outQuart', 0, 20)}">+20 $</span></div>`, t: tIt },
+  ] });
+}
+// урок 5: размер сделки от стопа
+function buildSize(root) {
+  const tSu = at(80, 'сумму'), tR = at(80, 'риск'), tD = at(80, 'делим'), tRs = at(80, 'расстояние'), tM = at(80, 'умножаем'), tH = le(80) - .35;
+  const t2 = at(81, 'стоп'), t10 = at(81, 'десять'), tDv = at(81, 'два'), tUm = at(81, 'умножаем'), t500 = at(81, 'пятьсот'), tPr = at(81, 'проверяем'), tDp = at(81, 'два', 2), tRv = at(81, 'ровно');
+  [tSu, tR, tRs, tH].forEach(t => snd(t, 'click', -2)); snd(t2, 'click', 0); [t10, tDv, tUm].forEach(t => snd(t, 'click', -3)); snd(t500, 'pik', -5); snd(tPr, 'click', 0); snd(tRv, 'click', 3); snd(tRv + .02, 'pik', -6, 0, 1.2);
+  slide(root, { kick: 'СКОЛЬКО КЛАСТЬ', ex: 'ПРИМЕР: СЧЁТ 1 000 $, РИСК 1 % = 10 $', rows: [
+    { h: `<div class="eq xs" style="background:var(--act);border-radius:26px;padding:30px 44px;gap:16px"><span ${U(tSu)}>СУММА СДЕЛКИ</span><span class="t" ${U(tSu + .3)}>=</span><span class="r" ${U(tR)}>РИСК</span><span class="t" ${U(tD)}>÷</span><span ${U(tRs)}>ДО СТОПА, %</span><span class="t" ${U(tM)}>×</span><span ${U(tH)}>100</span></div>` },
+    { h: `<div style="display:flex;align-items:center;gap:30px"><span class="pill gr" ${U(t2)}>до стопа 2 %</span><div class="eq"><span class="r" ${U(t10)}>10 $</span><span class="o" ${U(t10 + .2)}>÷</span><span ${U(tDv)}>2</span><span class="o" ${U(tUm)}>×</span><span ${U(tUm + .3)}>100</span><span class="o" ${U(t500 - .1)}>=</span><span ${U(t500)}>500 $</span></div></div>` },
+    { h: `<div style="display:flex;align-items:center;gap:22px"><span class="pill gn" style="font-size:30px">ПРОВЕРКА</span><span class="nw" style="font:800 64px 'Mont'">500 $ × 2 % = <span class="r">10 $</span></span><span class="okc" ${POP(tRv)}>${CHK}</span></div>`, t: tDp },
+  ] });
+}
+// урок 5: серия минусов
+function buildSeven(root) {
+  const t7 = at(83, 'семь'), tOk = at(83, 'около'), t10 = at(83, 'десять'), tPol = at(83, 'половины');
+  for (let i = 0; i < 7; i++) snd(t7 + .1 + i * .1, 'tick', -10); snd(tOk, 'pik', -6); snd(t10, 'click', 0); snd(tPol, 'thud', -5, 0, .85);
+  const card = (lab, risk, rest, val, t, tv, red) => { const sq = Array.from({ length: 7 }, (_, i) => `<b style="display:block;width:58px;height:58px;border-radius:14px;background:#EF4444" ${POP(t + .1 + i * .1, 7, .5)}></b>`).join('');
+    return `<div class="card" style="position:relative;width:740px;height:660px;padding:48px 54px" ${U(t - .2, 9, 40)}><div style="font:900 52px 'Mont'">${lab}</div><div class="aux" style="margin-top:6px">риск ${risk} на сделку</div>
+      <div style="display:flex;gap:12px;margin-top:34px">${sq}</div>
+      <div class="aux" style="margin-top:40px">осталось от счёта</div>
+      <div style="height:60px;border-radius:16px;background:#EEF1F5;overflow:hidden;margin-top:12px"><div style="height:100%;background:${red ? '#EF4444' : '#0E1116'};width:100%" ${K({ w: [[tv, 100], [tv + .8, rest, 'out']] })}></div></div>
+      <div class="tnum nw ${red ? 'r' : ''}" style="font:900 96px/1.1 'Mont';margin-top:22px" ${U(tv)}>${val}</div></div>`; };
+  root.innerHTML = `<div class="bg"></div><div class="cam" ${drift(T0, shotEnd(SID), 1.03)}>
+    <div class="abs" style="left:0;right:0;top:70px;text-align:center"><span class="kick">7 МИНУСОВ ПОДРЯД</span></div>
+    <div class="abs" style="left:150px;top:170px;display:flex;gap:120px">${card('ПО 1 %', '1 %', 93.2, '≈ −7 %', t7, tOk)}${card('ПО 10 %', '10 %', 47.8, '≈ −52 %', t10, tPol, 1)}</div>
+    <div class="abs nw" style="left:150px;top:880px;font:600 34px 'Inter';color:#3A3F47" ${U(tPol + .3)}>0,99⁷ ≈ 0,932 · 0,9⁷ ≈ 0,478</div>
+    <div class="abs" style="right:150px;top:872px">${ex()}</div></div>`;
+}
+// урок 6: плечо на весь счёт
+function buildX20(root) {
+  const tT = at(89, 'тысяча'), tP = at(89, 'двадцать'), tS = at(89, 'двадцать', 2), tC = at(89, 'цена'), t5 = at(89, 'пять'), tV = at(89, 'весь', 2);
+  snd(tP, 'click', 0); snd(tS, 'pik', -5); snd(t5, 'click', 0); snd(tV, 'thud', -5, 0, .8);
+  slide(root, { kick: 'ОШИБКА 1 · ПЛЕЧО НА ВЕСЬ СЧЁТ', rows: [
+    { eq: [['1 000 $', tT], ['×', tP - .2, 'o'], ['20', tP], ['=', tS - .1, 'o'], ['20 000 $', tS]], cls: 's' },
+    { h: `<div style="width:1300px"><div style="height:46px;width:5%;border-radius:12px;background:#0E1116" ${U(tT)}></div><div style="height:46px;border-radius:12px;background:#6D5EF6;margin-top:12px;width:0" ${K({ w: [[tS, 0], [tS + .7, 100, 'out']] })}></div>
+      <div class="aux nw" style="display:flex;justify-content:space-between;margin-top:8px;font-size:32px"><span>счёт 1 000 $</span><span ${U(tS + .4)}>сделка 20 000 $</span></div></div>` },
+    { h: `<div style="display:flex;align-items:center;gap:30px"><span class="pill gr">цена против на 5 %</span><div class="eq s"><span>20 000 $ × 5 % =</span><span class="r">−1 000 $</span></div></div>`, t: t5 },
+    { h: `<div class="pill rd" style="font-size:60px;padding:16px 40px">СЧЁТ 0 $</div>`, t: tV },
+  ] });
+}
+// урок 6: отыгрыш
+function buildRevenge(root) {
+  const t10 = at(94, 'минус'), t20 = at(94, 'двадцать'), t40 = at(94, 'сорок'), tA = at(94, 'все'), t7 = at(94, 'семь'), tV = at(94, 'вместо');
+  [t10, t20, t40].forEach((t, i) => snd(t, 'click', 0, -.4 + i * .3)); snd(t7, 'thud', -6, 0, .9); snd(tV, 'click', 0);
+  const bar = (v, t, i) => `<div style="display:flex;flex-direction:column;align-items:center;gap:12px" ${U(t, 8, 40)}><span class="tnum r" style="font:900 50px 'Mont'">−${v} $</span><div style="width:150px;height:${60 + v * 9}px;border-radius:18px;background:#EF4444"></div><span class="aux" style="font-size:30px">сделка ${i + 1}</span></div>`;
+  root.innerHTML = `<div class="bg"></div><div class="cam" ${drift(T0, shotEnd(SID), 1.03)}><div class="card big" data-a="${A('pop', T0 + .01, 8, 'outCubic', .95)}">
+    <div class="abs" style="left:90px;top:64px"><span class="kick">ОШИБКА 2 · ОТЫГРЫШ</span></div><div class="abs" style="left:90px;bottom:56px">${ex()}</div>
+    <div class="abs" style="left:150px;bottom:130px;display:flex;align-items:flex-end;gap:44px">${bar(10, t10, 0)}${bar(20, t20, 1)}${bar(40, t40, 2)}</div>
+    <div class="abs" style="left:880px;top:200px;width:700px">
+      <div class="aux" ${U(tA)}>за вечер</div><div class="tnum nw r" style="font:900 96px/1.1 'Mont'" ${U(tA + .2)}>−70 $</div>
+      <div class="nw" style="font:900 64px 'Mont';margin-top:6px" ${U(t7)}>= <span class="r">−7 %</span> счёта</div>
+      <div class="box3" style="margin-top:56px;padding:30px 40px;background:#F4F6FA;box-shadow:none" ${U(tV)}><div class="aux" style="font-size:32px">по плану</div><div class="tnum nw" style="font:900 60px 'Mont'">−10 $ = −1 %</div></div></div>
+  </div></div>`;
+}
+// финал: чек-лист сделки (5 строк, заполняется по ходу)
+const CKROWS = ['СХЕМА: направление · место · подтверждение', 'СТОП −1,5 % · ТЕЙК +3 % · 1 : 2', 'СУММА ≈ 588 $ · ПЛЕЧО 1×', 'ОРДЕР: лимит · TP/SL стоят', 'ДНЕВНИК: записано'];
+function buildChk(root, o) {
+  const st = o.stage, tc = T0 + .45;
+  snd(T0 + .02, 'pik', -9); snd(tc, 'click', 2); snd(tc + .05, 'pik', -7, 0, 1.15);
+  const rows = CKROWS.map((tx, i) => { const on = i < st, cur = i === st - 1;
+    return `<div class="row"><span class="no ${on ? 'on' : ''}">${i + 1}</span><div class="tx ${on ? 'on' : ''}" ${cur ? U(T0 + .15, 9, 20) : ''}>${on ? tx : '…'}</div>
+      ${on ? `<span class="okc" style="width:72px;height:72px" ${cur ? POP(tc, 9, .3) : ''}>${CHK}</span>` : ''}</div>`; }).join('');
+  root.innerHTML = `<div class="bg"></div><div class="cam" ${drift(T0, shotEnd(SID) + (st === 5 ? 1.8 : 0), 1.02)}><div class="card big ckl" style="padding:56px 90px">
+    <div style="display:flex;align-items:center;gap:26px;margin-bottom:22px"><span class="ex" style="font-size:26px">УЧЕБНЫЙ ПРИМЕР · ДЕМО-СЧЁТ</span><span class="nw" style="font:800 46px 'Mont'">СЧЁТ 1 000 $ · <span class="r">РИСК 1 % = 10 $</span></span></div>
+    ${rows}</div></div>`;
+}
+// финал: деньги сделки
+function buildFcalc(root) {
+  const t10 = at(104, 'десятка'), tK = at(104, 'комиссию'), tVx = at(104, 'выход'), tPr = at(104, 'прибавляю'), tOd = at(104, 'один');
+  const tCal = at(105, 'калькулятор'), tD = at(105, 'десять'), tUm = at(105, 'умножаем'), tOk = at(105, 'около');
+  const tCh = at(106, 'проверяем'), tSt = at(106, 'стопе'), tKm = at(106, 'комиссия'), tVm = at(106, 'вместе'), tRv = at(106, 'ровно');
+  [t10, tK, tVx, tPr, tOd, tD, tUm, tSt, tKm].forEach(t => snd(t, 'click', -3)); snd(tOk, 'pik', -5); snd(tRv, 'click', 3); snd(tRv + .02, 'pik', -6, 0, 1.2);
+  const CALC = `<svg width="64" height="84" viewBox="0 0 64 84"><rect x="2" y="2" width="60" height="80" rx="12" fill="#0E1116"/><rect x="10" y="10" width="44" height="20" rx="5" fill="#2FE6CB"/>${[0, 1, 2].map(r => [0, 1, 2].map(c => `<rect x="${10 + c * 16}" y="${38 + r * 14}" width="12" height="10" rx="3" fill="#3A3F47"/>`).join('')).join('')}</svg>`;
+  slide(root, { kick: 'СЧИТАЕМ ДЕНЬГИ', ex: 'ПРИМЕР', sound: true, slst: 'gap:24px', rows: [
+    { eq: [['РИСК =', t10 - .2], ['10 $', t10, 'r']], cls: 'xs' },
+    { h: `<div style="display:flex;gap:16px;align-items:center"><span class="pill gr" style="font-size:32px" ${U(tK)}>комиссия 0,1 % за вход</span><span class="o" style="font:500 50px Inter" ${U(tVx - .1)}>+</span><span class="pill gr" style="font-size:32px" ${U(tVx)}>0,1 % за выход</span><span class="nw" style="font:800 44px 'Mont'" ${U(tVx + .4)}>= 0,2 %</span></div>` },
+    { eq: [['до стопа 1,5 %', tPr], ['+', tPr + .3, 'o'], ['0,2 %', tPr + .5], ['=', tOd - .1, 'o'], ['1,7 %', tOd, 't']], cls: 'xs' },
+    { h: `<div style="display:flex;align-items:center;gap:26px"><span ${POP(tCal, 9, .5)}>${CALC}</span><div class="eq"><span class="r" ${U(tD)}>10 $</span><span class="o" ${U(tD + .2)}>÷</span><span ${U(tD + .5)}>1,7</span><span class="o" ${U(tUm)}>×</span><span ${U(tUm + .3)}>100</span><span class="o" ${U(tOk - .1)}>≈</span><span ${U(tOk)}>588 $</span></div></div>` },
+    { h: `<div style="display:flex;align-items:center;gap:22px"><span class="pill gn" style="font-size:30px">ПРОВЕРКА</span><span class="nw" style="font:800 44px 'Mont'">588,24 $ × 1,5 % ≈ <span class="r">8,82 $</span></span></div>`, t: tSt },
+    { h: `<div style="display:flex;align-items:center;gap:22px"><span class="nw" style="font:800 44px 'Mont'">+ 588,24 $ × 0,2 % ≈ <span class="r">1,18 $</span> <span ${U(tVm, 8, 16)} style="display:inline-block">= <span class="r">10,00 $</span></span></span><span class="okc" ${POP(tRv)}>${CHK}</span></div>`, t: tKm },
+  ] });
+}
+// финал: три исхода
+function buildOutcomes(root) {
+  const tT = at(113, 'тейк'), tS = at(113, 'стоп'), tN = at(113, 'не');
+  snd(tT, 'pik', -5, -.4, 1.1); COIN(tT + .4); snd(tS, 'bloop', -8); snd(tN, 'click', 0, .4);
+  const c = (lab, val, sub, col, t) => `<div class="card" style="position:relative;width:520px;height:540px;padding:46px 44px" ${U(t, 9, 40)}><div style="font:900 50px 'Mont';color:${col}">${lab}</div>
+    <div class="tnum nw" style="font:900 78px/1.1 'Mont';margin-top:30px;color:${col}">${val}</div><div style="font:600 34px/1.3 'Inter';color:#3A3F47;margin-top:20px">${sub}</div></div>`;
+  root.innerHTML = `<div class="bg"></div><div class="cam" ${drift(T0, shotEnd(SID), 1.03)}>
+    <div class="abs" style="left:0;right:0;top:110px;text-align:center"><span class="kick">ИСХОДОВ ТРИ</span></div>
+    <div class="abs" style="left:135px;top:220px;display:flex;gap:45px">
+      ${c('ТЕЙК', '≈ +16,47 $', 'после комиссии:<br>588,24 $ × (3 % − 0,2 %)', '#15924A', tT)}${c('СТОП', '≈ −10 $', 'как решили заранее<br>(и проскальзывание)', '#EF4444', tS)}${c('НЕ ДОШЛА', '0 $', 'цена не дошла<br>до входа:<br>сделки нет', '#5B6472', tN)}</div>
+    <div class="abs" style="left:135px;top:800px">${ex()}</div></div>`;
+}
+// итог: 6 строк
+function buildSum(root) {
+  const items = ['Цену двигают люди: кто сильнее хочет — купить или продать', 'Решения — по закрытым свечам; день — направление, 4 ч — место', 'Тренд — по вершинам и впадинам; уровень — зона',
+    'Вход: направление → откат к уровню → подтверждение', 'Стоп и тейк до входа, не хуже 1 : 2; сумма = риск ÷ до стопа, % × 100; риск 1 %', 'Плечо меняет залог, не риск; после 2 минусов — до завтра'];
+  const t0 = T0 + .35; items.forEach((_, i) => snd(t0 + i * .5, 'click', -2));
+  root.innerHTML = `<div class="bg"></div><div class="cam" ${camKeys([[T0, 1.0, 960, 540], [shotEnd(SID) + 3.2, 1.025, 960, 540, 'lin']])}><div class="card big cs" style="padding:48px 90px" data-a="${A('pop', T0 + .01, 8, 'outCubic', .95)}">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span class="nw" style="font:900 60px 'Mont'">6 УРОКОВ — 6 СТРОК</span><span class="kick">СДЕЛАЙТЕ СКРИН</span></div>
+    ${items.map((tx, i) => `<div class="it" style="padding:22px 0" ${U(t0 + i * .5, 8, 24)}><span class="no">${i + 1}</span><span class="tx" style="font-size:42px">${tx}</span></div>`).join('')}
+    <div class="aux" style="font-size:30px;margin-top:8px">Учебный материал, не инвестиционная рекомендация</div></div></div>`;
+}
+// путь новичка
+function buildPath(root) {
+  const tD = at(116, 'демо'), t20 = at(116, 'двадцать'), tP = at(116, 'план'), tSx = at(116, 'схема'), tDn = at(117, 'дневник'), tM = at(117, 'маленький'), tSt = at(117, 'страшно');
+  [tD, tP, tDn, tM].forEach((t, i) => snd(t, 'click', 0, -.5 + i * .33)); snd(tM + .3, 'pik', -6, .4, 1.1);
+  const steps = [['ДЕМО', '20–30 сделок строго по схеме', tD, t20], ['ПЛАН НА БУМАГЕ', 'схема · риск · лимит минусов на день', tP, tSx], ['ДНЕВНИК', 'каждая сделка — запись', tDn, tDn + .4], ['МАЛЕНЬКИЙ НАСТОЯЩИЙ СЧЁТ', 'тот же 1 % · не страшно потерять', tM, tSt]];
+  const W = 340;
+  root.innerHTML = `<div class="bg"></div><div class="cam" ${drift(T0, shotEnd(SID), 1.03)}>
+    <div class="abs" style="left:0;right:0;top:150px;text-align:center"><span class="kick">ПУТЬ НОВИЧКА</span></div>
+    <div class="abs" style="left:120px;top:300px;display:flex;align-items:stretch;gap:20px">${steps.map(([a, b, t, t2], i) => `${i ? `<span class="o" style="font:500 70px Inter;align-self:center" ${U(t - .15)}>→</span>` : ''}
+      <div class="box3" style="width:${W}px;min-height:420px;padding:40px 34px;${i === 3 ? 'box-shadow:0 0 0 6px #00C2A8,0 30px 70px rgba(0,149,127,.25)' : ''}" ${U(t, 9, 40)}>
+        <div style="width:70px;height:70px;border-radius:50%;background:${i === 3 ? '#00C2A8' : '#0E1116'};color:#fff;display:grid;place-items:center;font:900 36px Mont">${i + 1}</div>
+        <div style="font:900 44px/1.08 'Mont';margin-top:26px">${a}</div><div style="font:600 32px/1.3 'Inter';color:#3A3F47;margin-top:14px" ${U(t2, 8, 16)}>${b}</div></div>`).join('')}</div></div>`;
+}
+function buildEnd(root) {
+  snd(T0 + .05, 'pik', -5);
+  root.innerHTML = `<div class="bg"></div><div class="cam" ${drift(T0, END, 1.03)}>
+    <div class="abs" style="left:0;right:0;top:290px;text-align:center" ${POP(T0, 8, .6)}><span class="zpill" style="position:static;display:inline-block">СЛЕДУЮЩИЙ УРОК</span></div>
+    <div class="abs nw" style="left:0;right:0;top:410px;text-align:center;font:900 140px/1 'Mont'" ${U(T0 + .1, 10, 40)}>ДНЕВНИК СДЕЛОК</div>
+    <div class="abs aux nw" style="left:0;right:0;top:600px;text-align:center" ${U(T0 + .3, 10, 24)}>как вести, чтобы через месяц он сам показал главную ошибку</div></div>`;
+}
+// заставка урока: «УРОК N» — обычным текстом, без штампов и счётчиков; справа — карточка-рисунок по теме урока
+const ZIC = {
+  updown: `<svg width="300" height="300" viewBox="0 0 300 300"><path d="M95 240V70M45 120l50-55 50 55" fill="none" stroke="#22C55E" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/><path d="M205 60v170M155 180l50 55 50-55" fill="none" stroke="#EF4444" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  candle: `<svg width="300" height="300" viewBox="0 0 300 300"><line x1="110" x2="110" y1="40" y2="260" stroke="#22C55E" stroke-width="14" stroke-linecap="round"/><rect x="70" y="90" width="80" height="110" rx="12" fill="#22C55E"/><line x1="210" x2="210" y1="60" y2="250" stroke="#EF4444" stroke-width="14" stroke-linecap="round"/><rect x="170" y="110" width="80" height="80" rx="12" fill="#EF4444"/></svg>`,
+  trend: `<svg width="300" height="300" viewBox="0 0 300 300"><line x1="30" x2="270" y1="230" y2="230" stroke="#22C55E" stroke-width="10" stroke-dasharray="20 14"/><line x1="30" x2="270" y1="70" y2="70" stroke="#EF4444" stroke-width="10" stroke-dasharray="20 14"/><path d="M40 210l50-90 30 40 50-90 30 40 50-70" fill="none" stroke="#0E1116" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  steps: `<svg width="300" height="300" viewBox="0 0 300 300">${[0, 1, 2].map(i => `<circle cx="${60 + i * 90}" cy="150" r="38" fill="${i < 2 ? '#0E1116' : '#00C2A8'}"/><text x="${60 + i * 90}" y="166" text-anchor="middle" style="font:900 46px Mont" fill="#fff">${i + 1}</text>`).join('')}</svg>`,
+  rr: `<svg width="300" height="300" viewBox="0 0 300 300"><rect x="50" y="40" width="200" height="140" rx="14" fill="#22C55E" opacity=".85"/><rect x="50" y="180" width="200" height="70" rx="14" fill="#EF4444" opacity=".85"/><line x1="30" x2="270" y1="180" y2="180" stroke="#0E1116" stroke-width="10"/></svg>`,
+  warn: `<svg width="300" height="300" viewBox="0 0 300 300"><path d="M150 40l120 210H30z" fill="#EF4444" stroke="#EF4444" stroke-width="20" stroke-linejoin="round"/><rect x="140" y="110" width="20" height="80" rx="10" fill="#fff"/><circle cx="150" cy="218" r="13" fill="#fff"/></svg>`,
+  check: `<svg width="300" height="300" viewBox="0 0 300 300"><circle cx="150" cy="150" r="120" fill="#00C2A8"/><path d="M95 155l38 38 75-84" stroke="#fff" stroke-width="26" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+};
+function buildZast(root, o) {
+  const t = T0 - .25; snd(T0, 'logo', 0);
+  const lines = (o.t.match(/<br>/g) || []).length + 1;
+  const mx = Math.max(...o.t.split('<br>').map(x => x.length)), zfs = Math.min(120, Math.floor(1060 / (mx * .8)));
+  root.innerHTML = `<div class="bg"></div><div class="cam" style="transform-origin:30% 50%" data-a="zoom 0 75 lin 1 1.025">
+    <div class="zn" data-a="${A('left', t + .1, 12, 'outCubic', 50)}">${o.n ? 'УРОК ' + o.n : 'ВСЁ ВМЕСТЕ'}</div>
+    <div class="zt" style="font-size:${zfs}px" data-a="${A('up', t + .2, 14, 'outQuint', 50)}">${o.t}</div>
+    <div class="zbar" style="top:${362 + lines * zfs * .98 + 30}px" data-a="${A('growx', t + .62, 12)}"></div>
+    <div class="card" style="left:1260px;top:300px;width:480px;height:480px;display:grid;place-items:center" data-a="${A('pop', t + .35, 12, 'outCubic', .9)}">${ZIC[o.ic]}</div>
+  </div>`;
+}
+// скрины Bybit: настоящий скрин (screens.js от render.py) или аккуратная заглушка
+const SCDEF = {
+  margin: { url: 'bybit.com/ru-RU/learn/bybit-guide/what-is-bybit-maintenance-margin', file: '../../news/obuch_e02/bybit_margin.png', w: 750, h: 334, mk: [[16, 228, 724, 268]], S: 1.9 },
+  liq: { url: 'bybit.com/ru-RU/help-center/article/FAQ-Order-Execution-and-Liquidation', phrase: '«…до того, как LTP достигнет триггера стоп-лосса… ваша позиция всё равно может быть ликвидирована»' },
+  demo: { url: 'bybit.com/ru-RU/learn/bybit-guide/what-is-bybit-demo-trading', phrase: '«50 000 USDT, 50 000 USDC, 1 BTC и 1 ETH»' },
+};
+function buildScreen(root, o) {
+  const d = Object.assign({}, SCDEF[o.id], (window.SCR || {})[o.id] || {});
+  const tm = T0 + 1.0, LOCKI = `<svg width="16" height="20" viewBox="0 0 16 20"><rect x="1" y="8" width="14" height="11" rx="3" fill="#8A919C"/><path d="M4 8V5a4 4 0 0 1 8 0v3" stroke="#8A919C" stroke-width="2.4" fill="none"/></svg>`;
+  snd(T0 + .02, 'pik', -8);
+  let W, H, inner;
+  if (d.file) {
+    const S = d.S || Math.min(1560 / d.w, 780 / d.h, 2.2); W = Math.round(d.w * S); H = Math.round(d.h * S);
+    MARK(tm);
+    const segs = (d.mk || []).map(([x0, y0, x1, y1], i) => `<div class="mkseg" style="left:${x0 * S}px;top:${y0 * S}px;width:${(x1 - x0) * S}px;height:${(y1 - y0) * S}px" data-a="${A('growx', tm + i * .45, 13, 'inOutSine')}"></div>`).join('');
+    inner = `<img src="${d.file}" style="width:${W}px;height:${H}px;display:block">${segs}`;
+  } else {
+    W = 1500; H = 640;
+    inner = `<div style="width:${W}px;height:${H}px;border-radius:14px;background:repeating-linear-gradient(135deg,#F4F6FA 0 22px,#EEF1F5 22px 44px);display:grid;place-items:center;text-align:center">
+      <div><div style="font:900 64px 'Mont';color:#98A1AE;letter-spacing:.04em">СКРИН БУДЕТ</div><div style="font:600 34px/1.35 'Inter';color:#5B6472;margin-top:22px;max-width:1200px">${d.phrase}</div></div></div>`;
+  }
+  const L = Math.round((1920 - W - 60) / 2), TOP = Math.round((1080 - (70 + H + 60)) / 2);
+  root.innerHTML = `<div class="bg"></div><div class="cam" ${camKeys([[T0, 1.0, 960, 540], [tm, 1.0, 960, 540], [shotEnd(SID), 1.04, 960, 540, 'lin']])}>
+    <div class="bw" style="left:${L}px;top:${TOP}px;width:${W + 60}px;height:${70 + H + 60}px" data-a="${A('up', T0 + .01, 7, 'outCubic', 40)}">
+      <div class="top"><i></i><i></i><i></i><div class="url">${LOCKI}${d.url}</div></div>
+      <div style="position:absolute;left:30px;top:100px;width:${W}px;height:${H}px">${inner}</div></div></div>`;
+}
+// запись экрана демо-счёта Bybit (владелец): окно с прозрачным «экраном» — под него render.py кладёт запись (--demo) или заглушку
+const DEMO = {
+  d1: () => [{ t: at(99, 'тысячу'), html: `<span class="tchip" style="left:24px;bottom:24px;top:auto;background:#fff;color:#0E1116">демо-счёт · баланс 1 000 USDT</span>` }],
+  d_order: () => [{ t: at(108, 'лимитный'), tOut: at(109, 'количество') - .1, html: `<div class="tterm"><span class="tg">ТЕРМИН</span><div class="tx"><b>ЛИМИТНЫЙ ОРДЕР</b> — заявка по вашей цене: стоит и ждёт, пока рынок до неё дойдёт</div></div>` },
+    { t: at(109, 'количество'), tOut: at(110, 'смотрите') - .1, html: `<span class="tchip" style="left:24px;bottom:24px;top:auto;background:#fff;color:#0E1116">количество — вниз, до шага биржи</span>` },
+    { t: at(110, 'смотрите'), html: `<span class="tchip" style="left:24px;bottom:24px;top:auto;background:#FFD60A;color:#0E1116">TP/SL: тейк и стоп — до входа</span>` }],
+  d_final: () => [{ t: at(112, 'цену'), tOut: at(112, 'стоп') - .1, html: `<span class="tchip" style="left:24px;bottom:24px;top:auto;background:#fff;color:#0E1116">цена ликвидации — далеко за стопом</span>` },
+    { t: at(112, 'стоп'), html: `<span class="tchip" style="left:24px;bottom:24px;top:auto;background:#22C55E;color:#fff">ордер стоит: стоп и тейк на месте</span>` }],
+};
+function buildDemo(root, o) {
+  const items = DEMO[o.id](); items.forEach(e => snd(e.t, 'click', -3)); snd(T0 + .02, 'pik', -10);
+  window._demo = items;
+  const hole = 'polygon(evenodd, 0 0, 1920px 0, 1920px 1080px, 0 1080px, 0 0, 160px 139px, 160px 997px, 1760px 997px, 1760px 139px, 160px 139px)';
+  root.innerHTML = `<div class="bg" style="clip-path:${hole}"></div>
+    <div class="phbox"><div class="top"><i></i><i></i><i></i><span>Bybit · демо-торговля · запись экрана</span></div>
+      <div class="side" style="left:0;top:56px;width:16px;bottom:0"></div><div class="side" style="right:0;top:56px;width:16px;bottom:0"></div>
+      <div class="side" style="left:16px;right:16px;top:56px;height:16px"></div><div class="side" style="left:16px;right:16px;bottom:0;height:16px"></div></div>
+    <div class="abs" style="left:160px;top:139px;width:1600px;height:858px;overflow:hidden">
+      <span class="ex" style="position:absolute;left:24px;top:22px;font-size:26px;padding:12px 20px">УЧЕБНЫЙ ПРИМЕР · ДЕМО-СЧЁТ</span>
+      <div id="dov" class="abs" style="inset:0"></div></div>`;
+}
+function postDemo(root) {
+  const t = T0 + G.F / 30; let h = '';
+  for (const e of window._demo) { let a = cl01((t - e.t) / .25); if (e.tOut !== undefined) a *= 1 - cl01((t - e.tOut) / .25); if (a > 0) h += `<div style="position:absolute;inset:0;opacity:${a}">${e.html}</div>`; }
+  root.querySelector('#dov').innerHTML = h;
+}
+
+/* ================= ЗАПУСК ================= */
+const B = { start: buildStart, six: buildSix, camps: buildCamps, book: buildBook, weather: buildWeather, tf2: buildTf2, stairs: buildStairs, memory: buildMemory,
+  scheme: buildScheme, ten: buildTen, size: buildSize, seven: buildSeven, x20: buildX20, revenge: buildRevenge, chk: buildChk, fcalc: buildFcalc, outcomes: buildOutcomes,
+  sum: buildSum, path: buildPath, endcard: buildEnd, zast: buildZast, screen: buildScreen, tvx: buildTVX, demo: buildDemo };
+const POSTF = { tvx: postTVX, demo: postDemo };
+function shotInfo(id) {
+  const s = SHOTS.find(x => x[0] === id); if (s) return { kind: s[2], o: s[3] || {}, gap: null };
+  const g = GAPSHOTS[id]; return { kind: g[0], o: g[1], gap: id };
+}
+window.BUILD = {}; window.POST = {};
+const ALL = [...SHOTS.map(s => s[0]), ...Object.keys(GAPSHOTS)];
+for (const id of ALL) {
+  const { kind, o } = shotInfo(id);
+  window.BUILD[id] = root => { if (kind === 'host' || kind === 'demo') { document.body.style.background = 'transparent'; kind === 'host' ? buildHost(root, id, o) : buildDemo(root, o); } else if (kind !== 'stock') { document.body.style.background = '#F4F6FA'; B[kind](root, o); } };
+  window.POST[id] = root => { KF(root); if (POSTF[kind]) POSTF[kind](root); };
+  const sec = document.createElement('section'); sec.className = 'scene'; sec.id = id; document.body.appendChild(sec);
+}
+/* режим «сбор звуков»: ?s=none — прогнать все кадры монтажа вхолостую и собрать window.AUD */
+if (SID === 'none') {
+  for (const s of SHOTS) { SID = s[0]; T0 = s[1]; CURGAP = null; CUREND = shotEnd(SID); const { kind, o } = shotInfo(SID); const d = document.createElement('div'); try { if (kind === 'host') buildHost(d, SID, o); else if (kind !== 'stock') B[kind](d, o); } catch (e) { ERR.push(SID + ': ' + e); } }
+  for (const [anchor, , gid] of GAPS) { if (SHOTS.find(x => x[0] === gid)) continue; SID = gid; T0 = 0; CURGAP = gid; CUREND = GAPS.find(g => g[2] === gid)[1]; const { kind, o } = shotInfo(gid); const d = document.createElement('div'); try { B[kind](d, o); } catch (e) { ERR.push(gid + ': ' + e); } }
+  SID = 'none'; CURGAP = null;
+} else { const { gap } = shotInfo(SID); if (gap) CURGAP = gap; }
+window.ERRS = ERR;
+G.run();
+</script></body></html>
