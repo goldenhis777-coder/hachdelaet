@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n3_b19 — три двери: виды дефолта (третья — у ведущего дальше, здесь закрыта)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Первый", "t": 0.0}, {"w": "нечем", "t": 0.64}, {"w": "платить.", "t": 1.08}, {"w": "Денег", "t": 1.72}, {"w": "нет,", "t": 2.24}, {"w": "точка.", "t": 2.56}, {"w": "Второй", "t": 3.28}, {"w": "заплачу́,", "t": 3.92}, {"w": "но", "t": 4.8}, {"w": "позже", "t": 5.04}, {"w": "и", "t": 5.52}, {"w": "меньше:", "t": 5.68}, {"w": "государство", "t": 6.32}, {"w": "само", "t": 7.0}, {"w": "переписывает", "t": 7.36}, {"w": "условия", "t": 8.08}, {"w": "долга.", "t": 8.68}, {"w": "В", "t": 9.24}, {"w": "девяносто", "t": 9.31}, {"w": "восьмом", "t": 9.72}, {"w": "было", "t": 10.24}, {"w": "и", "t": 10.64}, {"w": "то", "t": 10.88}, {"w": "и", "t": 11.08}, {"w": "другое.", "t": 11.2}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// три двери: виды дефолта (третья — у ведущего дальше, здесь закрыта)
+const DX = [400, 960, 1520], DW = 400, DH = 470, BASE = 790;
+const SCENE = {
+  dur: 12.0,
+  keys() { return { k1: .25, k2: 2.6, k3: 8.6, k4: 11.9 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 52; CK.cfg.dimWrite = GR;
+    S.head = M.el('g', {}, world);
+    CK.heading(S.head, 'ТРИ ВИДА ДЕФОЛТА', { x: 960, y: 175, size: 96, t: -.6, stag: .02 });
+    CK.life(S.head, -1, W('В') - .1, .01, .35);
+    const opens = [W('нечем') - .1, W('Второй') + .1, null];
+    S.doors = DX.map((cx, i) => {
+      const x = cx - DW / 2, y = BASE - DH, g = M.el('g', {}, world);
+      // проём
+      M.el('rect', { x, y, width: DW, height: DH, fill: '#0c0d0f' }, g);
+      const hot = M.el('g', {}, g); CK.hatch(hot, x, y, DW, DH, { t: -9, dur: .01, color: OR, gap: 18, sw: 3, op: .35, rx: 0 });
+      CK.stroke(g, s => M.rough.rect(x - 14, y - 14, DW + 28, DH + 14, { seed: s + i }), { t: -1.2 + i * .1, dur: .5, w: 7 });
+      // створка
+      const leaf = M.el('g', {}, g);
+      M.el('rect', { x, y, width: DW, height: DH, fill: '#1a1b1e' }, leaf);
+      CK.stroke(leaf, s => M.rough.rect(x + 6, y + 6, DW - 12, DH - 12, { seed: s + i * 3 }), { t: -1.0 + i * .1, dur: .4, w: 5, color: GR, dbl: false });
+      CK.stroke(leaf, s => M.rough.ellipse(x + DW - 50, y + DH * .55, 14, 14, { seed: s + i }), { t: -.8, dur: .2, w: 5, dbl: false });
+      N3.mont(leaf, i === 2 ? '3' : String(i + 1), { x: cx, y: y + 200, size: 150, anchor: 'middle', color: CH });
+      // оранжевая рамка (1998)
+      const fr = M.el('g', {}, g);
+      if (i < 2) CK.stroke(fr, s => M.rough.rect(x - 14, y - 14, DW + 28, DH + 14, { seed: s + 40 + i }), { t: W('и', 1) + i * .15, dur: .45, w: 10, color: OR, dbl: false, filt: false });
+      return { g, leaf, hot, x, y, cx, t: opens[i] };
+    });
+    // подписи — на своих словах
+    const lab = (cx, l1, l2, t) => { CK.heading(world, l1, { x: cx, y: BASE + 90, size: 56, t, stag: .02, weight: 800 }); CK.heading(world, l2, { x: cx, y: BASE + 155, size: 56, t: t + .15, stag: .02, weight: 800 }); };
+    lab(DX[0], 'НЕЧЕМ', 'ПЛАТИТЬ', W('нечем') - .05);
+    lab(DX[1], 'ПЕРЕПИСАТЬ', 'УСЛОВИЯ', W('переписывает') - .05);
+    CK.write(world, 'денег нет', { x: DX[0], y: BASE - DH / 2 + 20, size: 60, color: CH, anchor: 'middle', t: W('Денег') - .05, dur: .5 });
+    CK.write(world, 'позже', { x: DX[1], y: BASE - DH / 2 - 10, size: 64, color: CH, anchor: 'middle', t: W('позже') - .05, dur: .4 });
+    CK.write(world, 'и меньше', { x: DX[1], y: BASE - DH / 2 + 70, size: 64, color: CH, anchor: 'middle', t: W('меньше') - .05, dur: .45 });
+    // 1998 над первыми двумя
+    const by = BASE - DH - 45;
+    CK.stroke(world, s => M.rough.poly([[DX[0] - 210, by + 8], [DX[0] - 210, by - 22], [DX[1] + 210, by - 22], [DX[1] + 210, by + 8]], { seed: s }), { t: W('девяносто'), dur: .45, w: 7, color: OR, dbl: false });
+    CK.heading(world, '1998', { x: (DX[0] + DX[1]) / 2, y: by - 45, size: 96, color: OR, t: W('восьмом') - .1, stag: .04 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 540, s: 1.0 }, { t: 12.0, x: 900, y: 540, s: 1.04, d: 6, e: 'inOutSine' }], t, { drift: 5, driftS: .004 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t);
+    S.doors.forEach((d, i) => {
+      const u = d.t === null ? 0 : M.p(t, d.t, .7, 'outBack');
+      const k = Math.max(.12, 1 - .88 * u);
+      d.leaf.setAttribute('transform', `translate(${d.x},0) scale(${k.toFixed(3)},1) translate(${-d.x},0)`);
+      M.op(d.hot, i < 2 ? M.p(t, W('и', 1) + i * .15, .5) : 0);
+    });
+  }
+};
+
+</script>
+</body></html>

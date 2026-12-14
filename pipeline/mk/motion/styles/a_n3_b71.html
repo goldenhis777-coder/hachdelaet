@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n3_b71 — приборная панель: стрелка «ставка − инфляция» (остальные три подпишет ведущий дальше)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Ставка", "t": 0.0}, {"w": "минус", "t": 0.72}, {"w": "инфляция.", "t": 1.04}, {"w": "Пока", "t": 2.08}, {"w": "ставка", "t": 2.48}, {"w": "Центробанка", "t": 2.72}, {"w": "заметно", "t": 3.48}, {"w": "выше", "t": 3.92}, {"w": "инфляции", "t": 4.2}, {"w": "рубль", "t": 5.12}, {"w": "защищают.", "t": 5.36}, {"w": "Если", "t": 6.4}, {"w": "ставку", "t": 6.76}, {"w": "режут,", "t": 7.08}, {"w": "а", "t": 7.56}, {"w": "цены", "t": 7.68}, {"w": "бегут,", "t": 8.04}, {"w": "это", "t": 8.72}, {"w": "тревожный", "t": 8.96}, {"w": "знак.", "t": 9.6}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// приборная панель: стрелка «ставка − инфляция» (остальные три подпишет ведущий дальше)
+const GX = 600, GY = 650, GR0 = 280;
+const ang = u => Math.PI + u * Math.PI;   // 0 — слева, 1 — справа
+function gauge(cx, cy, r, t, big) {
+  const g = M.el('g', {}, world);
+  const arc = (u0, u1, rr) => { const p = []; for (let i = 0; i <= 24; i++) { const a = ang(M.lerp(u0, u1, i / 24)); p.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]); } return p; };
+  // зоны
+  const band = (u0, u1, color, op) => { const o = arc(u0, u1, r - 8), i2 = arc(u0, u1, r * .72).reverse(); const d = M.smooth(o) + ' L' + i2.map(p => p.map(M.f1).join(',')).join(' L') + ' Z';
+    CK.hatch(g, cx - r, cy - r, r * 2, r, { t: t + .3, dur: .5, color, gap: big ? 14 : 10, sw: big ? 4 : 3, op, rx: 0, clip: d }); };
+  band(0, .62, GR, .35); band(.62, 1, OR, .8);
+  CK.stroke(g, () => M.smooth(arc(0, 1, r)), { t, dur: .6, w: big ? 8 : 5 });
+  CK.stroke(g, s => M.rough.line(cx - r - 20, cy, cx + r + 20, cy, { seed: s }), { t: t + .2, dur: .3, w: big ? 6 : 4, dbl: false });
+  for (let i = 0; i <= 10; i++) { const a = ang(i / 10); CK.stroke(g, s => M.rough.line(cx + Math.cos(a) * (r - 4), cy + Math.sin(a) * (r - 4), cx + Math.cos(a) * (r - (i % 5 ? 22 : 40) * (big ? 1 : .6)), cy + Math.sin(a) * (r - (i % 5 ? 22 : 40) * (big ? 1 : .6)), { seed: s + i }), { t: t + .3 + i * .03, dur: .1, w: big ? 4 : 3, color: CH, dbl: false }); }
+  const nd = M.el('g', {}, g);
+  M.el('path', { d: `M0,${-(big ? 12 : 7)} L${r * .86},0 L0,${big ? 12 : 7} Z`, fill: CH }, nd);
+  M.el('circle', { r: big ? 22 : 13, fill: CH }, nd);
+  CK.life(nd, t + .4, 1e9, .2);
+  return { g, nd, cx, cy };
+}
+const SCENE = {
+  dur: 10.72,
+  keys() { return { k1: .25, k2: 4.6, k3: 8.2, k4: 10.7 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 52; CK.cfg.dimWrite = GR;
+    CK.heading(world, 'ЗА ЧЕМ СЛЕДИТЬ', { x: 150, y: 165, size: 84, anchor: 'start', t: -.8, stag: .02 });
+    S.g1 = gauge(GX, GY, GR0, -1.0, true);
+    S.small = [330, 575, 820].map((y, i) => { const q = gauge(1560, y + 70, 110, -.8 + i * .15, false);
+      N3.mont(world, String(i + 2), { x: 1380, y: y + 70, size: 64, anchor: 'end', color: GR }); return q; });
+    N3.mont(world, '1', { x: GX - GR0 - 60, y: GY, size: 64, anchor: 'end', color: GR });
+    CK.heading(world, 'СТАВКА − ИНФЛЯЦИЯ', { x: GX, y: GY + 100, size: 64, t: -.2, stag: .02, color: CH });
+    CK.write(world, 'ставка выше инфляции — рубль защищают', { x: 150, y: GY + 190, size: 58, color: CH, t: W('выше') - .1, dur: 1.6 });
+    const l2 = CK.write(world, 'ставку режут, цены бегут —', { x: 150, y: GY + 265, size: 58, color: CH, t: W('ставку') - .05, dur: 1.4 });
+    CK.write(world, 'тревожный знак', { x: 150 + l2.bb.width + 14, y: GY + 265, size: 58, color: OR, t: W('тревожный') - .05, dur: .6 });
+    S.glow = M.el('path', { d: '', fill: OR, opacity: 0, filter: 'url(#glow)' }, world);
+    world.insertBefore(S.glow, world.firstChild);
+    const o = []; for (let i = 0; i <= 24; i++) { const a = ang(M.lerp(.62, 1, i / 24)); o.push([GX + Math.cos(a) * GR0, GY + Math.sin(a) * GR0]); }
+    S.glow.setAttribute('d', M.smooth(o) + ` L${GX},${GY} Z`);
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 545, s: 1.0 }, { t: 10.72, x: 950, y: 548, s: 1.02, d: 9, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t);
+    // стрелка: середина → «заметно выше» влево (безопасно) → «режут, цены бегут» в оранжевую зону
+    let u = .45;
+    u = M.lerp(u, .2, M.p(t, W('заметно'), .9, 'outBack'));
+    u = M.lerp(u, .86, M.p(t, W('режут'), 1.1, 'outBack'));
+    u += Math.sin(t * 9) * .006 + (t > W('тревожный') ? Math.sin(t * 22) * .012 : 0);
+    S.g1.nd.setAttribute('transform', `translate(${GX},${GY}) rotate(${M.f1(ang(u) * 180 / Math.PI)})`);
+    M.op(S.glow, M.p(t, W('тревожный') - .2, .4) * (.18 + .1 * Math.sin(t * 6)));
+    S.small.forEach((q, i) => q.nd.setAttribute('transform', `translate(${q.cx},${q.cy}) rotate(${M.f1(ang(.4 + .05 * Math.sin(t * .9 + i * 2)) * 180 / Math.PI)})`));
+  }
+};
+
+</script>
+</body></html>

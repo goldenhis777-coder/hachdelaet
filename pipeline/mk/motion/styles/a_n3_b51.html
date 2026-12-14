@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n3_b51 — таблица: строка «ГОСДОЛГ» — ≈ 20 % ВВП, ~9/10 в рублях</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Весь", "t": 0.0}, {"w": "госдолг", "t": 0.28}, {"w": "около", "t": 1.11}, {"w": "двадцати", "t": 1.4}, {"w": "процентов", "t": 1.88}, {"w": "от", "t": 2.44}, {"w": "экономики.", "t": 2.52}, {"w": "И", "t": 3.36}, {"w": "почти", "t": 3.48}, {"w": "девять", "t": 3.88}, {"w": "десятых", "t": 4.2}, {"w": "его", "t": 4.8}, {"w": "в", "t": 5.13}, {"w": "рублях.", "t": 5.28}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// таблица: строка «ГОСДОЛГ» — ≈ 20 % ВВП, ~9/10 в рублях
+const TB = N3.TB;
+const SCENE = {
+  dur: 6.08,
+  keys() { return { k1: .25, k2: 2.6, k3: 4.6, k4: 6.0 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 52; CK.cfg.dimWrite = GR;
+    N3.tableHead(world, { t: -9 });
+    N3.tableCols(world, TB.R3, { t: -9 });
+    N3.tableCols(world, TB.R4, { t: -.4 });
+    N3.rows12(world, { l1: -9, a1: -9, b1: -9, l2: -9, a2: -9, b2: -9 });
+    N3.rowLine(world, TB.R2, { t: -9 });
+    N3.kursRow(world, { label: -19, kor: -19, dam: -19, press: -18, burst: -17, date: -19, pl: -19, float: -19, fall: 1e9, calm: -19 });
+    N3.rowLine(world, TB.R3, { t: -.5 });
+    N3.rowLabel(world, ['ГОСДОЛГ'], TB.R3, TB.R4, { t: W('госдолг') - .1 });
+    const y0 = TB.R3, y1 = TB.R4, x = TB.XB + 36;
+    CK.heading(world, '≈ 20 % ВВП', { x, y: y0 + 76, size: 60, anchor: 'start', color: OR, t: W('двадцати') - .1, stag: .03 });
+    const n9 = CK.write(world, '~9/10', { x, y: y0 + 150, size: 56, color: CH, t: W('девять') - .1, dur: .4 });
+    CK.write(world, '— в рублях', { x: x + n9.bb.width + 14, y: y0 + 150, size: 56, color: CH, t: W('в', 0) - .05, dur: .5 });
+    // круг: 9/10 закрашивается на «в рублях»
+    const cx = TB.X1 - 58, cy = y0 + 128, r = 44;
+    S.pie = M.el('g', {}, world);
+    CK.life(M.el('circle', { cx, cy, r, fill: '#18191c' }, S.pie), W('почти') - .1, 1e9, .2);
+    S.wedge = M.el('path', { fill: OR, opacity: .9 }, S.pie);
+    CK.stroke(S.pie, s => M.rough.ellipse(cx, cy, r, r, { seed: s }), { t: W('почти') - .1, dur: .45, w: 5 });
+    S.pc = { cx, cy, r };
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 545, s: 1.0 }, { t: 6.08, x: 965, y: 545, s: 1.02, d: 5, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t);
+    const u = M.p(t, W('рублях') - .2, .7, 'inOutCubic') * .885, { cx, cy, r } = S.pc;
+    if (u <= 0) S.wedge.setAttribute('d', '');
+    else { const a0 = -Math.PI / 2, a1 = a0 + u * Math.PI * 2, L = u > .5 ? 1 : 0;
+      S.wedge.setAttribute('d', `M${cx},${cy} L${M.f1(cx + Math.cos(a0) * (r - 4))},${M.f1(cy + Math.sin(a0) * (r - 4))} A${r - 4},${r - 4} 0 ${L} 1 ${M.f1(cx + Math.cos(a1) * (r - 4))},${M.f1(cy + Math.sin(a1) * (r - 4))} Z`); }
+  }
+};
+
+</script>
+</body></html>

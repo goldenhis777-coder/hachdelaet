@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n3_b50 — таблица: строка «КУРС» — плотина 1998 рвётся, 2026 рубль плавает</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "И", "t": 0.0}, {"w": "главное", "t": 0.16}, {"w": "курс.", "t": 1.04}, {"w": "Тогда", "t": 1.68}, {"w": "рубль", "t": 2.24}, {"w": "держали", "t": 2.56}, {"w": "плотиной,", "t": 3.0}, {"w": "а", "t": 3.72}, {"w": "плотина", "t": 3.84}, {"w": "копит", "t": 4.32}, {"w": "давление", "t": 4.64}, {"w": "и", "t": 5.28}, {"w": "рвётся", "t": 5.4}, {"w": "за", "t": 5.84}, {"w": "один", "t": 6.0}, {"w": "день.", "t": 6.32}, {"w": "С", "t": 7.04}, {"w": "ноября", "t": 7.2}, {"w": "четырнадцатого", "t": 7.52}, {"w": "года", "t": 8.24}, {"w": "рубль", "t": 8.72}, {"w": "плавает.", "t": 9.2}, {"w": "Падать", "t": 9.92}, {"w": "он", "t": 10.32}, {"w": "может,", "t": 10.48}, {"w": "и", "t": 11.0}, {"w": "неприятно.", "t": 11.12}, {"w": "Но", "t": 11.96}, {"w": "давление", "t": 12.16}, {"w": "выходит", "t": 12.64}, {"w": "понемногу,", "t": 13.04}, {"w": "а", "t": 13.8}, {"w": "не", "t": 13.92}, {"w": "одним", "t": 14.08}, {"w": "взрывом.", "t": 14.36}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// таблица: строка «КУРС» — плотина 1998 рвётся, 2026 рубль плавает
+const TB = N3.TB;
+const SCENE = {
+  dur: 15.32,
+  keys() { return { k1: .25, k2: 4.8, k3: 6.6, k4: 10.3, k5: 15.2 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 52; CK.cfg.dimWrite = GR;
+    N3.tableHead(world, { t: -9 });
+    N3.tableCols(world, TB.R2, { t: -9 });
+    S.ext = N3.tableCols(world, TB.R3, { t: W('курс') - .2 });
+    N3.rows12(world, { l1: -9, a1: -9, b1: -9, l2: -9, a2: -9, b2: -9 });
+    N3.rowLine(world, TB.R2, { t: W('курс') - .3 });
+    N3.kursRow(world, { label: W('курс') - .05, kor: W('держали') - .05, dam: W('Тогда') - .1, press: W('копит') - .1, burst: W('рвётся') - .05,
+      date: W('ноября') - .05, pl: W('плавает') - .1, float: W('рубль', 1) - .2, fall: W('Падать') - .05, calm: W('понемногу') - .3 });
+    CK.write(world, 'за один день', { x: TB.XA + 36, y: TB.R3 + 70, size: 56, color: OR, t: W('один') - .05, dur: .5 });
+    CK.write(world, 'понемногу', { x: TB.XB + 36, y: TB.R3 + 70, size: 56, color: OR, t: W('понемногу') - .05, dur: .5 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 520, s: 1.0 }, { t: W('Тогда') + .6, x: 960, y: 545, s: 1.04, d: 1.2, e: 'inOutCubic' },
+      { t: 15.32, x: 960, y: 545, s: 1.05, d: 3, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t);
+  }
+};
+
+</script>
+</body></html>

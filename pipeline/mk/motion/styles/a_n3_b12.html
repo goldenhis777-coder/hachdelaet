@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n3_b12 — дефолт на пальцах: занял у друга до зарплаты</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Ты", "t": 0.0}, {"w": "занял", "t": 0.16}, {"w": "у", "t": 0.48}, {"w": "друга", "t": 0.56}, {"w": "десять", "t": 0.96}, {"w": "тысяч", "t": 1.36}, {"w": "до", "t": 1.72}, {"w": "зарплаты.", "t": 1.84}, {"w": "Зарплату", "t": 2.68}, {"w": "задержали.", "t": 3.36}, {"w": "Приходишь", "t": 4.16}, {"w": "и", "t": 4.8}, {"w": "говоришь:", "t": 4.88}, {"w": "слушай,", "t": 5.73}, {"w": "не", "t": 6.16}, {"w": "могу.", "t": 6.28}, {"w": "Всё,", "t": 6.93}, {"w": "это", "t": 7.6}, {"w": "и", "t": 8.0}, {"w": "есть", "t": 8.24}, {"w": "дефолт.", "t": 8.48}, {"w": "Долг", "t": 9.2}, {"w": "не", "t": 9.52}, {"w": "вернули", "t": 9.68}, {"w": "вовремя", "t": 10.04}, {"w": "или", "t": 10.64}, {"w": "вернули", "t": 10.96}, {"w": "не", "t": 11.44}, {"w": "весь.", "t": 11.56}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// дефолт на пальцах: занял у друга до зарплаты
+const FX = 470, BX0 = 1480, BX1 = 1330, FY = 840;
+const SCENE = {
+  dur: 12.24,
+  keys() { return { k1: .25, k2: 2.4, k3: 6.9, k4: 9.4, k5: 12.1 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 52; CK.cfg.dimWrite = GR;
+    S.fr = CK.figure(world, { s: 1.7, w: 7 }); CK.life(S.fr.g, -1, 1e9, .01);
+    S.me = CK.figure(world, { s: 1.7, w: 7 }); CK.life(S.me.g, -1, 1e9, .01);
+    CK.stroke(world, s => M.rough.line(200, FY + 6, 1720, FY + 8, { seed: s, j: .5 }), { t: -.8, dur: .5, w: 5, color: DIM, dbl: false });
+    CK.write(world, 'друг', { x: FX, y: FY + 85, size: 64, color: GR, anchor: 'middle', t: W('друга') - .05, dur: .4 });
+    S.meLab = M.el('g', {}, world);
+    CK.write(S.meLab, 'ты', { x: 0, y: FY + 85, size: 64, color: GR, anchor: 'middle', t: W('Ты'), dur: .3 });
+    // деньги: от друга к тебе
+    S.loan = M.el('g', {}, world);
+    CK.arrow(S.loan, FX + 170, 520, BX0 - 170, 520, { t: W('десять') - .1, color: OR, w: 7, bend: -40, dur: .55, head: 30 });
+    CK.heading(S.loan, '10 000 ₽', { x: 975, y: 450, size: 96, color: OR, t: W('десять') - .05, stag: .03 });
+    CK.write(S.loan, 'до зарплаты', { x: 975, y: 600, size: 62, color: GR, anchor: 'middle', t: W('до') - .05, dur: .5 });
+    // календарь: зарплату задержали
+    S.cal = M.el('g', {}, world);
+    const cx = 1690, cy = 300;
+    CK.stroke(S.cal, s => M.rough.rect(cx - 70, cy - 60, 140, 130, { seed: s }), { t: W('Зарплату') - .1, dur: .35, w: 5 });
+    CK.stroke(S.cal, s => M.rough.line(cx - 70, cy - 25, cx + 70, cy - 25, { seed: s }), { t: W('Зарплату') + .15, dur: .2, w: 4, dbl: false });
+    [-35, 35].forEach((dx, i) => CK.stroke(S.cal, s => M.rough.line(cx + dx, cy - 75, cx + dx, cy - 48, { seed: s + i }), { t: W('Зарплату') + .2, dur: .12, w: 5, dbl: false }));
+    S.calN = N3.mont(S.cal, 'ЗП', { x: cx, y: cy + 45, size: 52, anchor: 'middle', color: CH });
+    CK.life(S.calN, W('Зарплату') + .2, 1e9, .2);
+    S.calQ = M.el('g', {}, world);
+    CK.arrow(S.calQ, cx - 90, cy + 110, cx + 90, cy + 110, { t: W('задержали'), color: OR, w: 6, head: 20, dur: .4 });
+    CK.write(S.calQ, 'задержали', { x: cx, y: cy + 180, size: 56, color: OR, anchor: 'middle', t: W('задержали') + .1, dur: .5 });
+    CK.life(S.cal, -1, W('Приходишь') + .2, .01, .4); CK.life(S.calQ, -1, W('Приходишь') + .2, .01, .4);
+    // «не могу»: облачко + пустой кошелёк
+    S.bub = M.el('g', {}, world);
+    const bx = BX1 + 250, by = 350;
+    CK.life(M.el('ellipse', { cx: bx, cy: by, rx: 160, ry: 70, fill: '#17181b' }, S.bub), W('слушай'), 1e9, .2);
+    CK.stroke(S.bub, s => M.rough.ellipse(bx, by, 160, 70, { seed: s }), { t: W('слушай') - .1, dur: .35, w: 5 });
+    CK.stroke(S.bub, s => M.rough.poly([[bx - 150, by + 40], [bx - 215, by + 150], [bx - 95, by + 62]], { seed: s }), { t: W('слушай') + .15, dur: .2, w: 5, dbl: false });
+    CK.write(S.bub, 'не могу…', { x: bx, y: by + 20, size: 64, color: CH, anchor: 'middle', t: W('не') - .05, dur: .45 });
+    S.wal = M.el('g', {}, world);
+    const wx = BX1 + 140, wy = FY - 120;
+    const back = M.el('g', { transform: `rotate(-14 ${wx} ${wy + 120})` }, S.wal);
+    CK.life(M.el('rect', { x: wx, y: wy, width: 190, height: 120, rx: 14, fill: '#18191c' }, back), W('не') + .05, 1e9, .2);
+    CK.stroke(back, s => M.rough.rect(wx, wy, 190, 120, { seed: s + 4 }), { t: W('не'), dur: .3, w: 5, color: GR, dbl: false });
+    CK.life(M.el('rect', { x: wx, y: wy + 40, width: 190, height: 80, rx: 12, fill: '#18191c' }, S.wal), W('не') + .1, 1e9, .2);
+    CK.stroke(S.wal, s => M.rough.rect(wx, wy + 40, 190, 80, { seed: s }), { t: W('не') + .15, dur: .3, w: 6 });
+    CK.stroke(S.wal, s => M.rough.ellipse(wx + 165, wy + 80, 9, 9, { seed: s }), { t: W('не') + .4, dur: .12, w: 4, dbl: false });
+    S.dust = [0, 1, 2].map(i => { const c = M.el('circle', { cx: wx + 60 + i * 35, cy: wy - 20, r: 7, fill: 'none', stroke: GR, 'stroke-width': 3 }, S.wal); return c; });
+    CK.write(S.wal, 'пусто', { x: wx + 95, y: wy + 190, size: 56, color: GR, anchor: 'middle', t: W('могу') + .1, dur: .4 });
+    // ДЕФОЛТ
+    S.big = M.el('g', {}, world);
+    CK.heading(S.big, 'ДЕФОЛТ', { x: 960, y: 230, size: 150, color: OR, t: W('дефолт') - .1, stag: .04 });
+    CK.under(S.big, 700, 268, 1220, 262, { t: W('дефолт') + .35, w: 13 });
+    CK.write(S.big, 'не вернули вовремя', { x: 960, y: 345, size: 60, color: CH, anchor: 'middle', t: W('вовремя') - .3, dur: .6 });
+    CK.write(S.big, 'или вернули не весь', { x: 960, y: 420, size: 60, color: CH, anchor: 'middle', t: W('вернули', 1) - .1, dur: .7 });
+    // долг-стрелка уходит, когда появляется ДЕФОЛТ
+    CK.life(S.loan, -1, W('дефолт') - .25, .01, .4);
+    CK.life(S.bub, -1, W('дефолт') - .2, .01, .35);
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 980, y: 660, s: 1.3 }, { t: 1.5, x: 960, y: 540, s: 1.0, d: 1.3, e: 'inOutCubic' }, { t: 12.24, x: 960, y: 560, s: 1.04, d: 9, e: 'inOutSine' }], t, { drift: 5, driftS: .005 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t);
+    CK.pose(S.fr, FX, FY, 1.57 + Math.sin(t * 1.3) * .2, { amp: .2, lean: -.03 + .04 * M.p(t, W('могу'), .5), armUp: M.p(t, W('десять'), .4) * .5 * (1 - M.p(t, 2.6, .5)) });
+    const u = M.p(t, W('Приходишь'), 1.1, 'inOutSine');
+    const x = M.lerp(BX0, BX1, u), walking = t > W('Приходишь') && t < W('Приходишь') + 1.1;
+    CK.pose(S.me, x, FY, walking ? 1.57 + (t - W('Приходишь')) * 9 : 1.57, { amp: walking ? .45 : .2, lean: walking ? .1 : -.06 * M.p(t, W('не'), .4), armUp: -.3 * M.p(t, W('не'), .4) });
+    S.meLab.setAttribute('transform', `translate(${M.f1(x)},0)`);
+    S.dust.forEach((c, i) => { const v = M.clamp((t - W('могу') - i * .2) / 1.2); c.setAttribute('cy', M.f1(BX1 > 0 ? FY - 140 - v * 70 : 0)); M.op(c, v > 0 && v < 1 ? Math.sin(v * Math.PI) : 0); });
+    const sh = t > W('могу') ? Math.sin((t - W('могу')) * 28) * 4 * Math.exp(-(t - W('могу')) * 2.5) : 0;
+    S.wal.setAttribute('transform', `translate(${M.f1(sh)},0)`);
+  }
+};
+
+</script>
+</body></html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n3_b28 — рубль в коридоре: Центробанк-плотина держит курс и тратит резервы</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Рубль", "t": 0.0}, {"w": "при", "t": 0.4}, {"w": "этом", "t": 0.52}, {"w": "держали", "t": 0.84}, {"w": "в", "t": 1.16}, {"w": "коридоре", "t": 1.28}, {"w": "около", "t": 2.03}, {"w": "шести", "t": 2.4}, {"w": "за", "t": 2.8}, {"w": "доллар.", "t": 2.96}, {"w": "Центробанк", "t": 3.84}, {"w": "работал", "t": 4.64}, {"w": "как", "t": 4.96}, {"w": "плотина:", "t": 5.2}, {"w": "держит", "t": 6.2}, {"w": "курс", "t": 6.56}, {"w": "и", "t": 7.04}, {"w": "тратит", "t": 7.2}, {"w": "на", "t": 7.64}, {"w": "это", "t": 7.76}, {"w": "резервы.", "t": 8.04}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// рубль в коридоре: Центробанк-плотина держит курс и тратит резервы
+const DCX = 1190, DB = 900;
+const SCENE = {
+  dur: 9.28,
+  keys() { return { k1: .25, k2: 3.3, k3: 6.4, k4: 9.1 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 52; CK.cfg.dimWrite = GR;
+    const H = CK.heading(world, 'РУБЛЬ', { x: 150, y: 170, size: 96, anchor: 'start', t: -.5, stag: .03 });
+    CK.heading(world, 'В КОРИДОРЕ', { x: 150 + H.width + 30, y: 170, size: 96, anchor: 'start', color: OR, t: W('в') - .05, stag: .03 });
+    S.dam = N3.dam(world, DCX, DB, { t: -1.6, dur: .9, s: 1.25, w: 6 });
+    CK.stroke(world, s => M.rough.line(180, DB + 4, 1760, DB + 6, { seed: s, j: .5 }), { t: -1.2, dur: .4, w: 6 });
+    S.wat = N3.water(world, 200, S.dam, S.dam.top + 40, { t: -1.0 });
+    // табличка курса
+    S.sign = M.el('g', {}, world);
+    const sy = S.dam.top - 150;
+    CK.stroke(S.sign, s => M.rough.line(DCX, S.dam.top, DCX, sy + 90, { seed: s }), { t: W('шести') - .4, dur: .25, w: 7 });
+    CK.life(M.el('rect', { x: DCX - 230, y: sy - 20, width: 460, height: 110, fill: '#18191c' }, S.sign), W('шести') - .3, 1e9, .2);
+    CK.stroke(S.sign, s => M.rough.rect(DCX - 230, sy - 20, 460, 110, { seed: s }), { t: W('шести') - .35, dur: .35, w: 7, color: OR });
+    CK.heading(S.sign, '≈ 6 ₽ ЗА $', { x: DCX, y: sy + 62, size: 72, color: OR, t: W('шести') - .05, stag: .03 });
+    // вода — давление на рубль
+    S.press = M.el('g', {}, world);
+    [0, 1].forEach(i => CK.arrow(S.press, 300 + i * 40, S.dam.top + 120 + i * 100, S.dam.faceL(S.dam.top + 120 + i * 100) - 20, S.dam.top + 120 + i * 100, { t: W('плотина') - .1 + i * .12, color: OR, w: 7, head: 24, dur: .4 }));
+    const pl = M.el('g', {}, world);
+    CK.life(M.el('rect', { x: 215, y: DB - 168, width: 610, height: 80, rx: 12, fill: '#131417', opacity: .9 }, pl), W('плотина'), 1e9, .3);
+    N3.type(pl, 'ДАВЛЕНИЕ НА РУБЛЬ', { x: 250, y: DB - 108, size: 52, weight: 800, t: W('плотина') + .1, dur: .6 });
+    CK.write(world, 'Центробанк', { x: DCX, y: DB + 80, size: 64, color: CH, anchor: 'middle', t: W('Центробанк') - .05, dur: .5 });
+    // резервы: кирпичи уходят из плотины
+    S.take = [S.dam.bricks.filter(b => b.row === 1).pop(), S.dam.bricks.filter(b => b.row === 2).pop(), S.dam.bricks.filter(b => b.row === 3).pop()];
+    S.take.forEach((b, i) => { b.t0 = W('тратит') + i * .3; b.tx = 1560 + (i % 2) * 70 - 40; b.ty = DB - 56 - (i === 2 ? 52 : 0) - b.y - b.h + (i === 2 ? 0 : 0); });
+    S.take.forEach(b => b.hl = CK.stroke(b.g, s => M.rough.rect(b.x + 3, b.y + 3, b.w - 6, b.h - 6, { seed: s + 77 }), { t: b.t0, dur: .25, w: 6, color: OR, dbl: false, filt: false }));
+    CK.heading(world, 'РЕЗЕРВЫ', { x: 1690, y: DB + 80, size: 60, color: OR, t: W('резервы') - .05, stag: .03 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 545, s: 1.0 }, { t: 9.28, x: 990, y: 560, s: 1.04, d: 7, e: 'inOutSine' }], t, { drift: 5, driftS: .004 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t);
+    S.wat.set(S.dam.top + 40 - 14 * M.p(t, W('держит'), 1.2));
+    S.take.forEach((b, i) => {
+      const u = M.p(t, b.t0 + .2, .7, 'inOutCubic');
+      const dx = (1600 + (i === 1 ? 95 : 0) - b.x - (i === 2 ? 45 : 0)) * u, dy = ((DB - 4 - (i === 2 ? b.h - 4 : 0)) - (b.y + b.h)) * u - Math.sin(u * Math.PI) * 90;
+      b.g.setAttribute('transform', `translate(${M.f1(dx)},${M.f1(dy)})`);
+    });
+  }
+};
+
+</script>
+</body></html>

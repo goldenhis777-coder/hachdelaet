@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n3_b76 — что делать: подушка в рублях до 1,4 млн в одном банке; не всё в одном месте (третий пункт — у ведущего дальше)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Подушка", "t": 0.0}, {"w": "в", "t": 0.85}, {"w": "рублях,", "t": 0.96}, {"w": "на", "t": 1.56}, {"w": "вкладах", "t": 1.68}, {"w": "и", "t": 2.32}, {"w": "в", "t": 2.4}, {"w": "пределах", "t": 2.48}, {"w": "страховки.", "t": 3.0}, {"w": "Это", "t": 3.84}, {"w": "миллион", "t": 4.32}, {"w": "четыреста", "t": 4.72}, {"w": "тысяч", "t": 5.28}, {"w": "на", "t": 5.68}, {"w": "человека", "t": 5.76}, {"w": "в", "t": 6.28}, {"w": "одном", "t": 6.4}, {"w": "банке.", "t": 6.8}, {"w": "Больше", "t": 7.6}, {"w": "разнеси", "t": 8.35}, {"w": "по", "t": 8.72}, {"w": "разным.", "t": 8.88}, {"w": "В", "t": 9.68}, {"w": "девяносто", "t": 9.76}, {"w": "восьмом", "t": 10.16}, {"w": "такой", "t": 10.56}, {"w": "страховки", "t": 10.92}, {"w": "не", "t": 11.4}, {"w": "было", "t": 11.52}, {"w": "вообще.", "t": 11.76}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// что делать: подушка в рублях до 1,4 млн в одном банке; не всё в одном месте (третий пункт — у ведущего дальше)
+const X = 270;
+function box(y, tChk, tb) {
+  CK.stroke(world, s => M.rough.rect(X - 105, y - 58, 64, 64, { seed: s + y }), { t: tb, dur: .3, w: 5, color: CH, dbl: false });
+  CK.stroke(world, s => M.rough.poly([[X - 95, y - 30], [X - 72, y - 4], [X - 25, y - 72]], { seed: s }), { t: tChk, dur: .3, w: 11, color: OR, dbl: false, filt: false });
+}
+const SCENE = {
+  dur: 13.04,
+  keys() { return { k1: .25, k2: 3.4, k3: 7.0, k4: 9.2, k5: 13.0 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 52; CK.cfg.dimWrite = GR;
+    CK.heading(world, 'ЧТО ДЕЛАТЬ', { x: X - 105, y: 160, size: 84, anchor: 'start', color: OR, t: -.8, stag: .03 });
+    // пункт 1
+    const y1 = 300;
+    box(y1, W('банке') - .1, -.6);
+    const a = CK.heading(world, 'ПОДУШКА —', { x: X, y: y1, size: 66, anchor: 'start', t: -.35, stag: .02 });
+    const b = CK.heading(world, 'В РУБЛЯХ,', { x: X + a.width + 22, y: y1, size: 66, anchor: 'start', t: W('рублях') - .05, stag: .02 });
+    CK.heading(world, 'НА ВКЛАДАХ', { x: X + a.width + b.width + 44, y: y1, size: 66, anchor: 'start', t: W('вкладах') - .1, stag: .02 });
+    CK.write(world, 'в пределах страховки:', { x: X + 4, y: y1 + 85, size: 60, color: GR, t: W('пределах') - .1, dur: .7 });
+    const c = CK.heading(world, 'ДО 1,4 МЛН ₽', { x: X, y: y1 + 190, size: 92, anchor: 'start', color: OR, t: W('миллион') - .1, stag: .03 });
+    CK.write(world, 'на человека в одном банке', { x: X + c.width + 30, y: y1 + 185, size: 62, color: CH, t: W('человека') - .15, dur: 1.0 });
+    // пункт 2
+    const y2 = 640;
+    box(y2, W('разным') - .05, W('Больше') - .15);
+    CK.heading(world, 'НЕ ВСЁ В ОДНОМ МЕСТЕ', { x: X, y: y2, size: 66, anchor: 'start', t: W('Больше') - .05, stag: .02 });
+    CK.write(world, 'больше 1,4 млн ₽ — разнеси по разным банкам', { x: X + 4, y: y2 + 85, size: 60, color: GR, t: W('разнеси') - .3, dur: 1.2 });
+    // 1998
+    CK.write(world, 'в 1998-м такой страховки не было вообще', { x: X + 4, y: y2 + 200, size: 62, color: OR, t: W('девяносто') - .05, dur: 1.6 });
+    // плашка — внизу, в безопасной зоне
+    const P = M.el('g', {}, hud);
+    M.el('rect', { x: 960 - 540, y: 942, width: 1080, height: 72, rx: 36, fill: 'rgba(10,11,13,.88)', stroke: 'rgba(239,232,220,.25)', 'stroke-width': 2 }, P);
+    M.txt(P, 'Не является инвестиционной рекомендацией', { x: 960, y: 992, 'text-anchor': 'middle', fill: '#cfc8bd', style: 'font-family:Inter;font-weight:500;font-size:46px' });
+    CK.life(P, -.2, 1e9, .3);
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 520, s: 1.0 }, { t: W('Больше') + .6, x: 960, y: 545, s: 1.0, d: 1.2, e: 'inOutCubic' }, { t: 13.04, x: 960, y: 552, s: 1.0, d: 4, e: 'inOutSine' }], t, { drift: 4, driftS: .002 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t);
+  }
+};
+
+</script>
+</body></html>

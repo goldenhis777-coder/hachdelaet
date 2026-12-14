@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n3_b26 — пирамида расписок: старые гасят новыми; «гасим карту картой»</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Чтобы", "t": 0.0}, {"w": "отдать", "t": 0.48}, {"w": "по", "t": 0.88}, {"w": "старым", "t": 1.04}, {"w": "выпускали", "t": 1.71}, {"w": "новые.", "t": 2.24}, {"w": "Ещё", "t": 2.96}, {"w": "больше.", "t": 3.36}, {"w": "Если", "t": 4.48}, {"w": "ты", "t": 4.72}, {"w": "хоть", "t": 4.96}, {"w": "раз", "t": 5.32}, {"w": "гасил", "t": 5.48}, {"w": "одну", "t": 5.92}, {"w": "кредитку", "t": 6.24}, {"w": "другой", "t": 6.72}, {"w": "схему", "t": 7.57}, {"w": "ты", "t": 7.76}, {"w": "знаешь.", "t": 7.92}, {"w": "Работает", "t": 8.64}, {"w": "ровно", "t": 9.2}, {"w": "до", "t": 9.6}, {"w": "того", "t": 9.72}, {"w": "дня,", "t": 9.92}, {"w": "пока", "t": 10.29}, {"w": "тебе", "t": 10.48}, {"w": "дают", "t": 10.72}, {"w": "следующую.", "t": 11.2}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// пирамида расписок: старые гасят новыми; «гасим карту картой»
+const TX = 700, BASE = 900, PH = 88, PW = 380;
+function paper(parent, i, card) {
+  const g = M.el('g', {}, parent), p = M.el('g', {}, g);
+  M.el('rect', { x: -PW / 2, y: -PH + 6, width: PW, height: PH - 10, fill: '#1a1b1e' }, p);
+  CK.stroke(p, s => M.rough.rect(-PW / 2, -PH + 6, PW, PH - 10, { seed: s + i * 5 }), { t: -9, dur: .01, w: 5, dbl: false });
+  N3.mont(p, 'ГКО', { x: -PW / 2 + 26, y: -PH / 2 + 22, size: 52, color: CH, weight: 800 });
+  CK.stroke(p, s => M.rough.line(-PW / 2 + 150, -PH / 2, PW / 2 - 30, -PH / 2, { seed: s + i }), { t: -9, dur: .01, w: 3.5, color: DIM, dbl: false });
+  let c = null;
+  if (card) {
+    c = M.el('g', {}, g);
+    M.el('rect', { x: -PW / 2, y: -PH + 2, width: PW, height: PH - 4, rx: 16, fill: '#1d1a16' }, c);
+    CK.stroke(c, s => `M${-PW / 2 + 16},${-PH + 2} H${PW / 2 - 16} Q${PW / 2},${-PH + 2} ${PW / 2},${-PH + 18} V${-18} Q${PW / 2},${-2} ${PW / 2 - 16},${-2} H${-PW / 2 + 16} Q${-PW / 2},${-2} ${-PW / 2},${-18} V${-PH + 18} Q${-PW / 2},${-PH + 2} ${-PW / 2 + 16},${-PH + 2}`, { t: -9, dur: .01, w: 6, color: OR, dbl: false });
+    M.el('rect', { x: -PW / 2 + 30, y: -PH + 22, width: 46, height: 34, rx: 6, fill: 'none', stroke: OR, 'stroke-width': 4 }, c);
+    N3.mont(c, '•••• 4417', { x: PW / 2 - 24, y: -PH / 2 + 20, size: 52, color: CH, anchor: 'end', weight: 800 });
+    M.op(c, 0);
+  }
+  return { g, p, c };
+}
+const SCENE = {
+  dur: 12.48,
+  keys() { return { k1: .25, k2: 2.6, k3: 4.2, k4: 7.8, k5: 12.3 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 52; CK.cfg.dimWrite = GR;
+    CK.stroke(world, s => M.rough.line(300, BASE + 4, 1100, BASE + 6, { seed: s, j: .5 }), { t: -1, dur: .4, w: 6 });
+    S.tower = M.el('g', {}, world);
+    const ins = [W('выпускали'), W('Ещё') , W('больше') + .05];
+    S.P = [];
+    for (let k = 0; k < 5; k++) S.P.push({ ...paper(S.tower, k, k === 1 || k === 3), k0: k, born: -9 });
+    ins.forEach((tb, j) => S.P.push({ ...paper(S.tower, 10 + j, false), k0: 0, born: tb }));
+    S.ins = ins;
+    S.top = S.P[4];       // верхняя — старый выпуск, гасится новым
+    S.tOut = W('выпускали') + .35;
+    // подписи
+    S.lOld = M.el('g', {}, world);
+    CK.arrow(S.lOld, 1180, BASE - 5 * PH + 10, TX + PW / 2 + 30, BASE - 5 * PH + 40, { t: W('старым') - .15, color: OR, w: 6, head: 22, dur: .35 });
+    CK.write(S.lOld, 'старый долг', { x: 1200, y: BASE - 5 * PH + 25, size: 60, color: OR, t: W('старым') - .1, dur: .5 });
+    CK.life(S.lOld, -1, S.tOut, .01, .25);
+    S.lNew = M.el('g', {}, world);
+    CK.write(S.lNew, 'новый — снизу', { x: 1200, y: BASE - 30, size: 60, color: CH, t: W('новые') - .1, dur: .6 });
+    CK.write(S.lNew, 'ещё и ещё', { x: 1200, y: BASE - 105, size: 60, color: CH, t: W('Ещё') + .1, dur: .5 });
+    CK.life(S.lNew, -1, W('кредитку') - .3, .01, .35);
+    S.cardT = [W('кредитку') - .1, W('другой') - .1];
+    CK.heading(world, 'ГАСИМ КАРТУ', { x: 1110, y: 470, size: 74, anchor: 'start', color: OR, t: W('схему') - .05, stag: .025 });
+    CK.heading(world, 'КАРТОЙ', { x: 1110, y: 560, size: 74, anchor: 'start', color: OR, t: W('ты', 1) - .05, stag: .025 });
+    // «пока дают следующую»
+    S.next = M.el('g', {}, world); const nx = paper(S.next, 20, false);
+    S.nextIn = nx.g;
+    CK.write(S.next, 'а следующую дадут?', { x: 1110, y: 760, size: 64, color: CH, t: W('пока') - .05, dur: 1.0 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 900, y: 620, s: 1.08 }, { t: 3.6, x: 960, y: 560, s: 1.0, d: 1.4, e: 'inOutSine' }, { t: 12.48, x: 960, y: 555, s: 1.03, d: 6, e: 'inOutSine' }], t, { drift: 5, driftS: .004 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t);
+    const amp = M.lerp(0, 1.6, M.p(t, 2.9, 4, 'inOutSine')) + M.lerp(0, 2.6, M.p(t, W('Работает'), 2.6, 'inOutSine'));
+    const ang = amp * Math.sin(t * 2.4);
+    S.tower.setAttribute('transform', `translate(${TX},${BASE}) rotate(${M.f1(ang * 10) / 10})`);
+    S.P.forEach((q, i) => {
+      let k = q.k0;
+      for (const tb of S.ins) if (tb > q.born) k += M.p(t, tb, .45, 'inOutCubic');
+      let x = 0, y = -k * PH, o = 1, r = 0;
+      if (q.born > 0) { const u = M.p(t, q.born, .45, 'outCubic'); x = (1 - u) * 620; o = t >= q.born ? 1 : 0; }
+      if (q === S.top) { const u = M.p(t, S.tOut, .5, 'inCubic'); x -= u * 560; y -= u * 120; r = -u * 25; o = 1 - M.p(t, S.tOut + .15, .3); }
+      x += Math.sin(t * 2.4 + k * .5) * k * amp * .9;
+      q.g.setAttribute('transform', `translate(${M.f1(x)},${M.f1(y)}) rotate(${M.f1(r)})`);
+      M.op(q.g, o);
+    });
+    // две расписки превращаются в карты
+    [S.P[1], S.P[3]].forEach((q, j) => { const u = M.p(t, S.cardT[j], .45); M.op(q.p, 1 - u); M.op(q.c, u); });
+    // следующая расписка висит справа от вершины
+    const u = M.p(t, W('следующую') - .3, .6, 'outBack');
+    S.nextIn.setAttribute('transform', `translate(${M.f1(TX + 400 + (1 - u) * 300)},${M.f1(BASE - 6.6 * PH + Math.sin(t * 3) * 6)}) rotate(${M.f1(-6 + Math.sin(t * 2) * 3)})`);
+    M.op(S.nextIn, t >= W('следующую') - .3 ? .85 : 0);
+  }
+};
+
+</script>
+</body></html>

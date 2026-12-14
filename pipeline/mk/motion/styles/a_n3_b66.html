@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n3_b66 — блок решения Банка России 18.12 (вариант A — пауза 14 %; вариант B — снижение)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Высокая", "t": 0.0}, {"w": "ставка", "t": 0.48}, {"w": "это", "t": 1.12}, {"w": "цена", "t": 1.4}, {"w": "за", "t": 1.76}, {"w": "то,", "t": 2.04}, {"w": "чтобы", "t": 2.24}, {"w": "рубль", "t": 2.64}, {"w": "горел", "t": 3.08}, {"w": "медленнее.", "t": 3.44}, {"w": "Заёмщикам", "t": 4.48}, {"w": "больно.", "t": 5.28}, {"w": "А", "t": 6.48}, {"w": "вклады", "t": 6.56}, {"w": "в", "t": 6.96}, {"w": "крупных", "t": 7.04}, {"w": "банках", "t": 7.44}, {"w": "дают", "t": 8.08}, {"w": "около", "t": 8.32}, {"w": "тринадцати", "t": 8.68}, {"w": "процентов", "t": 9.28}, {"w": "выше", "t": 10.32}, {"w": "официальной", "t": 10.64}, {"w": "инфляции.", "t": 11.24}, {"w": "В", "t": 12.32}, {"w": "девяносто", "t": 12.4}, {"w": "втором", "t": 12.88}, {"w": "о", "t": 13.36}, {"w": "таком", "t": 13.44}, {"w": "и", "t": 13.84}, {"w": "не", "t": 13.92}, {"w": "мечтали.", "t": 14.04}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// блок решения Банка России 18.12 (вариант A — пауза 14 %; вариант B — снижение)
+// ============ РЕШЕНИЕ 18.12 — МЕНЯТЬ ТОЛЬКО ЗДЕСЬ ============
+// VARIANT: 'A' — ставку сохранили (14 %, третий раз подряд); 'B' — снизили.
+// Для B после 18.12 сверить с пресс-релизом Банка России: rate, note и третью отметку marks[2].
+// Тайминг слов вписывает fill_words.py (голос варианта Б — другой текст: cue — слова, на которые появляются блоки;
+// если слова нет в голосе, блок появляется в запасное время).
+const VARIANT = 'A';
+const VARIANTS = {
+  A: { rate: '14 %', note: '18.12 — без изменений',
+       marks: [['11.09', '14 %'], ['23.10', '14 %'], ['18.12', '14 %']],
+       left: ['ЗАЁМЩИКАМ —', 'БОЛЬНО'], right: ['ВКЛАДЧИКАМ —', 'ВЫШЕ ИНФЛЯЦИИ'], dep: 'вклады ≈ 13 %',
+       bill: 'рубль горит медленнее', n92: ['в 1992-м', 'о таком не мечтали'], tilt: 1,
+       cue: { bill: 'горел', left: 'Заёмщикам', dep: 'тринадцати', right: 'выше', n92: 'мечтали' } },
+  B: { rate: '13,75 %', note: '18.12 — снижение на 0,25 п. п.',
+       marks: [['11.09', '14 %'], ['23.10', '14 %'], ['18.12', '13,75 %']],
+       left: ['ЗАЁМЩИКАМ —', 'ЛЕГЧЕ'], right: ['ВКЛАДЧИКАМ —', 'СТАВКИ ВНИЗ'], dep: 'вклады ≈ 13 %',
+       bill: null, n92: null, tilt: -1,
+       cue: { bill: null, left: 'Заёмщикам', dep: 'тринадцати', right: 'вкладчикам', n92: null } },
+};
+// ===============================================================
+const V = VARIANTS[VARIANT];
+const C = (k, fb) => V.cue[k] ? N3.wt(V.cue[k], fb) : fb;
+const SX = 1230, SY = 520, SB = 300;   // весы: центр, высота коромысла, полуплечо
+const BX = 150, BY = 470, BWd = 500, BH = 230;
+const SCENE = {
+  dur: 15.59,
+  keys() { return { k1: .25, k2: 3.9, k3: 9.6, k4: 15.4 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 52; CK.cfg.dimWrite = GR;
+    // ставка — с первого кадра
+    CK.heading(world, 'КЛЮЧЕВАЯ СТАВКА', { x: BX, y: 150, size: 66, anchor: 'start', t: -.7, stag: .015 });
+    CK.heading(world, V.rate, { x: BX, y: 345, size: 190, anchor: 'start', color: OR, t: -.55, stag: .05 });
+    V.marks.forEach(([d, v], i) => {
+      const x = 1010 + i * 280, last = i === V.marks.length - 1;
+      CK.write(world, d, { x, y: 150, size: 56, color: GR, t: -.3 + i * .25, dur: .3 });
+      CK.heading(world, v, { x, y: 228, size: 62, anchor: 'start', color: last ? OR : CH, t: -.2 + i * .25, stag: .03 });
+    });
+    CK.under(world, 1005, 252, 1005 + 280 * 2 + 200, 248, { t: .6, w: 8, color: GR });
+    CK.write(world, V.note, { x: 1010, y: 325, size: 58, color: CH, t: .7, dur: .8 });
+    // купюра тлеет
+    S.billG = M.el('g', {}, world);
+    const cp = M.el('clipPath', { id: 'burn' }, world); S.burnR = M.el('rect', { x: BX - 20, y: BY - 40, width: BWd + 40, height: BH + 80 }, cp);
+    S.billG.setAttribute('clip-path', 'url(#burn)');
+    N3.bill(S.billG, BX, BY, BWd, BH, '₽', { t: -.9, size: 120 });
+    S.ember = M.el('path', { fill: 'none', stroke: OR, 'stroke-width': 8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, world);
+    S.glow = M.el('path', { fill: 'none', stroke: OR, 'stroke-width': 26, opacity: .35, filter: 'url(#glowS)' }, world);
+    S.smoke = [0, 1, 2].map(i => M.el('path', { fill: 'none', stroke: GR, 'stroke-width': 4, 'stroke-linecap': 'round', opacity: 0, filter: 'url(#chalk)' }, world));
+    if (V.bill) CK.write(world, V.bill, { x: BX, y: BY + BH + 85, size: 60, color: OR, t: C('bill', 3) - .05, dur: .9 });
+    if (V.n92) V.n92.forEach((s, j) => CK.write(world, s, { x: BX, y: BY + BH + 170 + j * 66, size: 58, color: GR, t: C('n92', 12.3) - 1.2 + j * .5, dur: .6 }));
+    // весы
+    S.sc = M.el('g', {}, world);
+    CK.stroke(S.sc, s => M.rough.line(SX, SY, SX, 815, { seed: s }), { t: C('left', 4.5) - .6, dur: .3, w: 7 });
+    CK.stroke(S.sc, s => M.rough.line(SX - 110, 815, SX + 110, 815, { seed: s }), { t: C('left', 4.5) - .45, dur: .2, w: 7 });
+    S.beam = M.el('g', {}, S.sc);
+    CK.stroke(S.beam, s => M.rough.line(SX - SB, SY, SX + SB, SY, { seed: s }), { t: C('left', 4.5) - .4, dur: .3, w: 7 });
+    CK.life(M.el('circle', { cx: SX, cy: SY, r: 12, fill: CH }, S.beam), C('left', 4.5) - .4, 1e9, .2);
+    S.pans = [-1, 1].map((sd, i) => {
+      const g = M.el('g', {}, S.sc), t0 = C('left', 4.5) - .3 + i * .1;
+      CK.stroke(g, s => M.rough.poly([[-90, 120], [0, 0], [90, 120]], { seed: s + i }), { t: t0, dur: .25, w: 4, color: GR, dbl: false });
+      CK.stroke(g, () => 'M-120,120 Q0,190 120,120 Z', { t: t0 + .15, dur: .3, w: 6 });
+      return { g, sd };
+    });
+    const lab = (x, ls, t, color) => ls.forEach((s, j) => CK.heading(world, s, { x, y: 880 + j * 66, size: 54, anchor: 'middle', t: t + j * .25, stag: .015, color, weight: 800 }));
+    lab(SX - SB - 20, V.left, C('left', 4.5) - .05, CH);
+    lab(SX + SB + 20, V.right, C('right', 10.3) - .05, OR);
+    S.dep = M.el('g', {}, world);
+    M.el('path', { d: 'M-112,0 L-100,-72 L100,-72 L112,0 Z', fill: '#2a2014' }, S.dep);
+    CK.stroke(S.dep, s => M.rough.poly([[-112, 0], [-100, -72], [100, -72], [112, 0]], { seed: s, closed: true }), { t: C('dep', 8.7) - .1, dur: .3, w: 6, color: OR });
+    N3.mont(S.dep, V.dep.replace('вклады ', ''), { x: 0, y: -18, size: 52, anchor: 'middle', color: OR });
+    CK.life(S.dep, C('dep', 8.7) - .1, 1e9, .25);
+    S.wt = M.el('g', {}, world);
+    M.el('path', { d: 'M-46,0 L-34,-70 L34,-70 L46,0 Z', fill: '#2a2b2f' }, S.wt);
+    CK.stroke(S.wt, s => M.rough.poly([[-46, 0], [-34, -70], [34, -70], [46, 0]], { seed: s, closed: true }), { t: C('left', 4.5) + .3, dur: .3, w: 6 });
+    N3.mont(S.wt, '%', { x: 0, y: -16, size: 52, anchor: 'middle', color: CH });
+    CK.life(S.wt, C('left', 4.5) + .3, 1e9, .2);
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 545, s: 1.0 }, { t: 15.59, x: 970, y: 545, s: 1.01, d: 12, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t);
+    // тление: край ползёт медленно справа налево
+    const xe = BX + BWd + 6 - 100 * M.p(t, 0, 15.59, 'lin'), on = M.p(t, -.3, .4);
+    S.burnR.setAttribute('width', M.f1(xe - (BX - 20)));
+    const pts = []; for (let i = 0; i <= 10; i++) { const y = BY - 4 + i * (BH + 8) / 10; pts.push([xe + Math.sin(i * 2.1 + t * 7) * 7 + (i % 2 ? -6 : 4), y]); }
+    const d = M.smooth(pts); S.ember.setAttribute('d', d); S.glow.setAttribute('d', d);
+    M.op(S.ember, on * (.75 + .25 * Math.sin(t * 11))); M.op(S.glow, on * (.25 + .15 * Math.sin(t * 6)));
+    S.smoke.forEach((p, i) => { const u = ((t * .45 + i / 3) % 1), y0 = BY - 10 - u * 160, x0 = xe - 10 + i * 6;
+      p.setAttribute('d', `M${M.f1(x0)},${M.f1(y0 + 40)} q${M.f1(18 * Math.sin(u * 6 + i))},-20 0,-40`); M.op(p, on * Math.sin(u * Math.PI) * .6); });
+    // весы: на «заёмщикам больно» — перекос влево, на «выше инфляции» — выравниваются
+    const a = V.tilt * (9 * M.p(t, C('left', 4.5) + .3, .7, 'outBack') - 9 * M.p(t, C('right', 10.3), .9, 'inOutCubic')) + Math.sin(t * 1.7) * .6;
+    const ar = a * Math.PI / 180;
+    S.beam.setAttribute('transform', `rotate(${M.f1(-a)} ${SX} ${SY})`);
+    S.pans.forEach(p => { const x = SX + p.sd * SB * Math.cos(ar), y = SY - p.sd * SB * Math.sin(ar); p.g.setAttribute('transform', `translate(${M.f1(x)},${M.f1(y)})`); });
+    const L = S.pans[0], Rr = S.pans[1];
+    const lx = SX - SB * Math.cos(ar), ly = SY + SB * Math.sin(ar), rx = SX + SB * Math.cos(ar), ry = SY - SB * Math.sin(ar);
+    S.wt.setAttribute('transform', `translate(${M.f1(lx)},${M.f1(ly + 128)})`);
+    S.dep.setAttribute('transform', `translate(${M.f1(rx)},${M.f1(ry + 128)})`);
+  }
+};
+
+</script>
+</body></html>

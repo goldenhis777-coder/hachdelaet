@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n3_b01 — «Запорожец» → пара килограммов картошки</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "А", "t": 0.0}, {"w": "через", "t": 0.08}, {"w": "четыре", "t": 0.4}, {"w": "года", "t": 0.8}, {"w": "на", "t": 1.2}, {"w": "те", "t": 1.36}, {"w": "же", "t": 1.6}, {"w": "деньги", "t": 1.72}, {"w": "пара", "t": 2.43}, {"w": "килограммов", "t": 2.64}, {"w": "картошки.", "t": 3.2}, {"w": "Не", "t": 4.24}, {"w": "машина.", "t": 4.4}, {"w": "Картошка.", "t": 5.28}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// «Запорожец» → пара килограммов картошки
+const SCENE = {
+  dur: 6.56,
+  keys() { return { k1: .25, k2: 1.0, k3: 3.0, k4: 6.4 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 52; CK.cfg.dimWrite = GR;
+    // сумма — с первого кадра
+    CK.heading(world, '4 500 ₽', { x: 960, y: 250, size: 150, color: OR, t: -.9, stag: .03 });
+    CK.under(world, 700, 285, 1220, 280, { t: -.5, w: 12 });
+    CK.write(world, 'те же деньги', { x: 960, y: 360, size: 60, color: GR, anchor: 'middle', t: W('те') - .05, dur: .55 });
+    // 1991: машина
+    S.old = M.el('g', {}, world);
+    N3.car(S.old, 960, 650, 1.15, { t: -1.6, dur: 1.0 });
+    CK.write(S.old, '«Запорожец»', { x: 1300, y: 470, size: 64, color: GR, anchor: 'start', t: -1.0, dur: .5 });
+    CK.heading(S.old, '1991', { x: 960, y: 900, size: 84, t: -1.0, stag: .03 });
+    N3.erase(world, S.old, 560, 1680, 430, 920, W('через') + .1, 1.0);
+    // 1995: картошка
+    const tp = W('пара') - .1;
+    N3.potato(world, 850, 660, 150, 100, { t: tp, seed: 3, rot: -8 });
+    N3.potato(world, 1085, 690, 125, 88, { t: tp + .35, seed: 8, rot: 12 });
+    S.lab = M.el('g', {}, world);
+    CK.heading(S.lab, '1995:', { x: 700, y: 900, size: 84, anchor: 'start', t: W('года') - .1, stag: .03 });
+    CK.heading(S.lab, '≈ 2,4 кг', { x: 960, y: 900, size: 84, anchor: 'start', color: OR, t: W('килограммов') - .05, stag: .03 });
+    CK.under(world, 955, 930, 1300, 925, { t: W('Картошка') - .05, w: 12 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 560, s: 1.0 }, { t: 6.56, x: 960, y: 585, s: 1.05, d: 6.56, e: 'inOutSine' }], t, { drift: 5, driftS: .005 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t);
+  }
+};
+
+</script>
+</body></html>

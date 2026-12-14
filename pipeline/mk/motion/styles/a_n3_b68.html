@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n3_b68 — 7,5 % в год: за 10 лет цены ×2 — купюру «откусывают» по году (наш расчёт, ф26)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Если", "t": 0.0}, {"w": "цены", "t": 0.32}, {"w": "растут", "t": 0.64}, {"w": "на", "t": 1.0}, {"w": "семь", "t": 1.2}, {"w": "с", "t": 1.36}, {"w": "половиной", "t": 1.52}, {"w": "процентов", "t": 1.92}, {"w": "в", "t": 2.48}, {"w": "год,", "t": 2.56}, {"w": "через", "t": 3.12}, {"w": "десять", "t": 3.44}, {"w": "лет", "t": 3.84}, {"w": "они", "t": 4.24}, {"w": "вдвое", "t": 4.56}, {"w": "выше.", "t": 5.12}, {"w": "Без", "t": 5.88}, {"w": "единого", "t": 6.16}, {"w": "«чёрного", "t": 6.68}, {"w": "понедельника».", "t": 7.12}, {"w": "Без", "t": 8.16}, {"w": "президента", "t": 8.36}, {"w": "в", "t": 8.92}, {"w": "телевизоре.", "t": 9.04}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// 7,5 % в год: за 10 лет цены ×2 — купюру «откусывают» по году (наш расчёт, ф26)
+const BX = 330, BY = 330, BW = 760, BH = 330, CXN = 1480;
+const frac = n => Math.pow(1.075, -n);
+const SCENE = {
+  dur: 10.4,
+  keys() { return { k1: .25, k2: 2.7, k3: 5.0, k4: 10.3 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 52; CK.cfg.dimWrite = GR;
+    const H = CK.heading(world, 'ЦЕНЫ', { x: BX, y: 190, size: 96, anchor: 'start', t: -.3, stag: .03 });
+    const P = CK.heading(world, '+7,5 %', { x: BX + H.width + 30, y: 190, size: 96, anchor: 'start', color: OR, t: W('семь') - .05, stag: .04 });
+    CK.heading(world, 'В ГОД', { x: BX + H.width + P.width + 60, y: 190, size: 96, anchor: 'start', t: W('год') - .1, stag: .04 });
+    // купюра с «укусами» справа
+    S.bill = M.el('g', {}, world);
+    const cp = M.el('clipPath', { id: 'bite' }, world); S.clip = M.el('path', {}, cp);
+    S.bill.setAttribute('clip-path', 'url(#bite)');
+    M.el('rect', { x: BX + 2, y: BY + 2, width: BW - 4, height: BH - 4, fill: '#1a1b1e', rx: 8 }, S.bill);
+    CK.stroke(S.bill, q => M.rough.rect(BX, BY, BW, BH, { seed: q }), { t: -1, dur: .4, w: 6 });
+    CK.stroke(S.bill, q => M.rough.rect(BX + 18, BY + 18, BW - 36, BH - 36, { seed: q + 3 }), { t: -.9, dur: .4, w: 3, color: DIM, dbl: false });
+    N3.mont(S.bill, '100 ₽', { x: BX + 34, y: BY + BH / 2 + 35, size: 96, color: CH });
+    CK.stroke(S.bill, q => M.rough.ellipse(BX + BW - 150, BY + BH / 2, 70, 70, { seed: q + 5 }), { t: -.8, dur: .3, w: 3.5, color: DIM, dbl: false });
+    S.edge = M.el('path', { fill: 'none', stroke: CH, 'stroke-width': 6, 'stroke-linecap': 'round', filter: 'url(#chalk)' }, world);
+    // счётчик лет
+    CK.write(world, 'год', { x: CXN, y: BY + 20, size: 64, color: GR, anchor: 'middle', t: W('через') - .3, dur: .3 });
+    S.yr = N3.mont(world, '', { x: CXN, y: BY + 230, size: 220, anchor: 'middle', color: CH });
+    S.t0 = W('через') - .2; S.t1 = W('вдвое') - .15;
+    // ценник ×2
+    S.tag = M.el('g', {}, world);
+    const tx = CXN - 195, ty = BY + 300;
+    M.el('path', { d: `M${tx},${ty + 80} L${tx + 50},${ty} L${tx + 390},${ty} L${tx + 390},${ty + 160} L${tx + 50},${ty + 160} Z`, fill: '#2a1c10' }, S.tag);
+    CK.stroke(S.tag, s => M.rough.poly([[tx, ty + 80], [tx + 50, ty], [tx + 390, ty], [tx + 390, ty + 160], [tx + 50, ty + 160]], { seed: s, closed: true }), { t: S.t1, dur: .4, w: 7, color: OR, dbl: false, filt: false });
+    CK.stroke(S.tag, s => M.rough.ellipse(tx + 48, ty + 80, 12, 12, { seed: s }), { t: S.t1 + .3, dur: .15, w: 5, color: OR, dbl: false });
+    N3.mont(S.tag, 'цены ×2', { x: tx + 232, y: ty + 102, size: 60, anchor: 'middle', color: OR });
+    CK.pop(S.tag, S.t1, tx + 195, ty + 80, .5, .3);
+    CK.write(world, 'без «чёрного понедельника»', { x: BX, y: BY + BH + 110, size: 62, color: CH, t: W('«чёрного') - .4, dur: 1.0 });
+    CK.write(world, 'без президента в телевизоре', { x: BX, y: BY + BH + 190, size: 62, color: CH, t: W('президента') - .2, dur: 1.0 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 545, s: 1.0 }, { t: 10.4, x: 960, y: 550, s: 1.03, d: 9, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t);
+    const u = M.clamp((t - S.t0) / (S.t1 - S.t0)), n = Math.min(10, Math.floor(u * 10 + 1e-6) + (u > 0 ? 1 : 0)) * (t >= S.t0 ? 1 : 0);
+    const nn = Math.min(10, u * 10);
+    S.yr.textContent = t < S.t0 ? '' : String(Math.max(1, Math.min(10, Math.ceil(nn + 1e-6))));
+    M.set(S.yr, { fill: nn >= 9.999 ? OR : CH });
+    // ступеньками: каждый год — укус
+    const k = Math.floor(nn), fr = nn - k, f = M.lerp(frac(k), frac(Math.min(10, k + 1)), M.E.outBack(M.clamp(fr * 2.2)));
+    const xe = t < S.t0 ? BX + BW + 90 : BX + BW * f + 6;
+    let d = `M${BX - 20},${BY - 20} L${M.f1(xe)},${BY - 20}`; const pts = [];
+    for (let i = 0; i < 6; i++) { const y0 = BY - 20 + i * (BH + 40) / 6, y1 = y0 + (BH + 40) / 6; d += ` L${M.f1(xe)},${M.f1(y0)} A${(BH + 40) / 12},${(BH + 40) / 12} 0 0 0 ${M.f1(xe)},${M.f1(y1)}`; }
+    d += ` L${BX - 20},${BY + BH + 20} Z`;
+    S.clip.setAttribute('d', d);
+    let e = ''; for (let i = 0; i < 6; i++) { const y0 = BY - 20 + i * (BH + 40) / 6, y1 = y0 + (BH + 40) / 6; if (y1 < BY + 10 || y0 > BY + BH - 10) continue; e += `M${M.f1(xe)},${M.f1(y0)} A${(BH + 40) / 12},${(BH + 40) / 12} 0 0 0 ${M.f1(xe)},${M.f1(y1)} `; }
+    S.edge.setAttribute('d', t < S.t0 ? '' : e);
+  }
+};
+
+</script>
+</body></html>

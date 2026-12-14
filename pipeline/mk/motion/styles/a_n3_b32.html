@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n3_b32 — доходность ГКО по месяцам 1998 (Банк России) и до 140 % перед дефолтом</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "А", "t": 0.0}, {"w": "государство", "t": 0.12}, {"w": "к", "t": 0.8}, {"w": "августу", "t": 0.88}, {"w": "занимало", "t": 1.36}, {"w": "под", "t": 1.92}, {"w": "сто", "t": 2.16}, {"w": "с", "t": 2.56}, {"w": "лишним", "t": 2.72}, {"w": "процентов", "t": 3.12}, {"w": "годовых.", "t": 3.68}, {"w": "Так", "t": 4.72}, {"w": "занимают", "t": 4.96}, {"w": "уже", "t": 5.52}, {"w": "не", "t": 5.84}, {"w": "на", "t": 6.0}, {"w": "дело,", "t": 6.16}, {"w": "а", "t": 6.64}, {"w": "лишь", "t": 6.8}, {"w": "бы", "t": 7.0}, {"w": "дотянуть", "t": 7.08}, {"w": "до", "t": 7.52}, {"w": "пятницы.", "t": 7.68}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// доходность ГКО по месяцам 1998 (Банк России) и до 140 % перед дефолтом
+const BASE = 900, TOPV = 140, YT = 330, U = (BASE - YT) / TOPV, X0 = 300, BW = 190, GAP = 76;
+const DATA = [['янв', 29], ['май', 44], ['июнь', 51], ['июль', 58], ['1–14 авг', 84]];
+function bar(i, v, color, t) {
+  const x = X0 + i * (BW + GAP), h = v * U, g = M.el('g', {}, world), id = 'b32_' + i;
+  const cp = M.el('clipPath', { id }, world); const r = M.el('rect', { x: x - 20, y: BASE, width: BW + 40, height: 0 }, cp);
+  g.setAttribute('clip-path', `url(#${id})`);
+  M.el('rect', { x, y: BASE - h, width: BW, height: h, fill: '#1b1c20' }, g);
+  CK.hatch(g, x, BASE - h, BW, h, { t: -9, dur: .01, color, gap: 16, sw: 4, rx: 0, op: .5 });
+  CK.stroke(g, s => M.rough.rect(x, BASE - h, BW, h, { seed: s + i * 9 }), { t: -9, dur: .01, w: 7, color, dbl: false });
+  const n = N3.mont(world, '', { x: x + BW / 2, y: 0, size: 64, color, anchor: 'middle' });
+  return { r, h, n, v, t, x };
+}
+const SCENE = {
+  dur: 9.2,
+  keys() { return { k1: .25, k2: 1.6, k3: 3.4, k4: 9.1 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 52; CK.cfg.dimWrite = GR;
+    CK.heading(world, 'ДОХОДНОСТЬ ГКО · 1998', { x: 150, y: 150, size: 78, anchor: 'start', t: -.6, stag: .015 });
+    CK.write(world, '% годовых, данные Банка России', { x: 155, y: 225, size: 54, color: GR, t: -.3, dur: .6 });
+    CK.stroke(world, s => M.rough.line(230, BASE, 1700, BASE + 2, { seed: s, j: .5 }), { t: -.7, dur: .5, w: 6 });
+    const tb = [-.05, .15, .35, .55, W('августу') - .05];
+    S.bars = DATA.map(([m, v], i) => {
+      const b = bar(i, v, i === 4 ? OR : CH, tb[i]);
+      CK.heading(world, m, { x: b.x + BW / 2, y: BASE + 68, size: 52, t: tb[i] - .2, stag: .02, weight: 800, color: i === 4 ? OR : CH });
+      return b;
+    });
+    // 100 % и «до 140 %»
+    const y100 = BASE - 100 * U, y140 = BASE - 140 * U;
+    S.l100 = M.el('g', {}, world);
+    const xg = X0 + 4 * (BW + GAP);
+    N3.dash(S.l100, 230, y100, xg - 20, { t: W('под') - .1, dur: .45, w: 3, color: GR, seg: 14, gap: 14 });
+    N3.dash(S.l100, xg + BW + 20, y100, 1700, { t: W('под') + .35, dur: .1, w: 3, color: GR, seg: 14, gap: 14 });
+    CK.heading(S.l100, '100 %', { x: 1710, y: y100 + 20, size: 52, anchor: 'start', t: W('сто') - .1, stag: .02, color: GR, weight: 800 });
+    S.l140 = M.el('g', {}, world);
+    N3.dash(S.l140, 230, y140, 1700, { t: W('лишним') - .2, dur: .5, w: 6, color: OR });
+    CK.heading(S.l140, 'ПЕРЕД ДЕФОЛТОМ — ДО 140 %', { x: 1700, y: y140 - 22, size: 60, anchor: 'end', t: W('лишним') - .05, stag: .015, color: OR });
+    S.arr = M.el('g', {}, world);
+    const xa = X0 + 4 * (BW + GAP) + BW / 2;
+    CK.arrow(S.arr, xa, BASE - 84 * U - 95, xa, y140 + 14, { t: W('процентов') - .1, color: OR, w: 7, head: 24, dur: .45 });
+    CK.write(world, 'лишь бы дотянуть', { x: 300, y: 438, size: 66, color: OR, t: W('лишь') - .05, dur: .6 });
+    CK.write(world, 'до пятницы', { x: 760, y: 438, size: 66, color: OR, t: W('пятницы') - .1, dur: .5 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 560, s: 1.0 }, { t: 9.2, x: 985, y: 555, s: 1.035, d: 8, e: 'inOutSine' }], t, { drift: 5, driftS: .004 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t);
+    S.bars.forEach(b => {
+      const u = M.p(t, b.t, .7, 'inOutCubic'), pad = u > 0 ? 20 : 0;
+      b.r.setAttribute('y', M.f1(BASE - b.h * u - pad)); b.r.setAttribute('height', M.f1(b.h * u + pad * 2));
+      b.n.setAttribute('y', M.f1(BASE - b.h * u - 24)); const v = Math.round(b.v * u); b.n.textContent = v >= 1 ? `${v} %` : ''; M.op(b.n, M.clamp(u * 5));
+    });
+  }
+};
+
+</script>
+</body></html>

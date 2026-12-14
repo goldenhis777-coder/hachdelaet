@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n3_b64 — два термометра: официальная 7,5 % и ощущаемая 15 % (ф25)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Официальная", "t": 0.0}, {"w": "инфляция", "t": 0.6}, {"w": "семь", "t": 1.42}, {"w": "с", "t": 1.6}, {"w": "половиной", "t": 1.68}, {"w": "процентов.", "t": 2.08}, {"w": "А", "t": 2.96}, {"w": "по", "t": 3.08}, {"w": "опросам", "t": 3.2}, {"w": "люди", "t": 3.92}, {"w": "ощущают", "t": 4.16}, {"w": "пятнадцать.", "t": 4.84}, {"w": "Вдвое", "t": 5.92}, {"w": "больше.", "t": 6.48}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// два термометра: официальная 7,5 % и ощущаемая 15 % (ф25)
+const XA = 760, XB = 1160, BY = 815, TOP = 215, U = (BY - 70 - TOP - 20) / 15;
+function thermo(x, color, t) {
+  const g = M.el('g', {}, world), tw = 64;
+  const d = `M${x - tw / 2},${BY - 52} L${x - tw / 2},${TOP + tw / 2} A${tw / 2},${tw / 2} 0 0 1 ${x + tw / 2},${TOP + tw / 2} L${x + tw / 2},${BY - 52}`;
+  M.el('path', { d: d + ` A70,70 0 1 1 ${x - tw / 2},${BY - 52} Z`, fill: '#17181b' }, g);
+  const id = 'mc' + x, cp = M.el('clipPath', { id }, g); const r = M.el('rect', { x: x - 80, y: BY, width: 160, height: 0 }, cp);
+  const m = M.el('g', { 'clip-path': `url(#${id})` }, g);
+  M.el('rect', { x: x - 18, y: TOP, width: 36, height: BY - TOP, fill: color, opacity: .9 }, m);
+  M.el('circle', { cx: x, cy: BY, r: 52, fill: color, opacity: .9 }, g);
+  CK.stroke(g, () => d + ` A70,70 0 1 1 ${x - tw / 2},${BY - 52}`, { t, dur: .7, w: 7 });
+  for (let i = 1; i <= 6; i++) { const y = BY - 70 - i * 2.5 * U; CK.stroke(g, s => M.rough.line(x + tw / 2 - 22, y, x + tw / 2 - 4, y, { seed: s + i }), { t: t + .3 + i * .04, dur: .1, w: 3.5, color: GR, dbl: false }); }
+  return { g, r, x };
+}
+const lvl = v => BY - 70 - v * U;
+const SCENE = {
+  dur: 7.75,
+  keys() { return { k1: .25, k2: 2.6, k3: 5.6, k4: 7.7 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 52; CK.cfg.dimWrite = GR;
+    S.a = thermo(XA, CH, -1.2); S.b = thermo(XB, OR, -1.0);
+    CK.heading(world, 'ОФИЦИАЛЬНАЯ', { x: XA - 110, y: BY - 20, size: 56, anchor: 'end', t: -.4, stag: .02, weight: 800 });
+    CK.heading(world, 'ИНФЛЯЦИЯ', { x: XA - 110, y: BY + 46, size: 56, anchor: 'end', t: W('инфляция') - .05, stag: .02, weight: 800 });
+    CK.heading(world, 'КАК ОЩУЩАЮТ', { x: XB + 110, y: BY - 20, size: 56, anchor: 'start', t: W('люди') - .05, stag: .02, weight: 800 });
+    CK.heading(world, 'ЛЮДИ', { x: XB + 110, y: BY + 46, size: 56, anchor: 'start', t: W('ощущают') - .05, stag: .02, weight: 800 });
+    CK.write(world, 'по опросам', { x: XB + 110, y: BY - 95, size: 58, color: GR, t: W('опросам') - .1, dur: .5 });
+    S.na = N3.mont(world, '', { x: XA - 70, y: 0, size: 96, color: CH, anchor: 'end' });
+    S.nb = N3.mont(world, '', { x: XB + 70, y: 0, size: 96, color: OR, anchor: 'start' });
+    CK.count(S.na, 0, 7.5, W('семь') - .05, 1.0, v => v < .5 ? '' : (Math.round(v * 2) / 2).toFixed(1).replace('.0', '').replace('.', ',') + ' %');
+    CK.count(S.nb, 0, 15, W('пятнадцать') - .1, 1.0, v => v < .5 ? '' : Math.round(v) + ' %');
+    // половина: пунктир на 7,5 и скобка ×2
+    N3.dash(world, XA + 40, lvl(7.5), XB + 50, { t: W('Вдвое') - .2, dur: .3, color: GR, w: 4, seg: 12, gap: 10 });
+    const bx = XB + 400;
+    CK.stroke(world, s => `M${bx - 20},${lvl(15)} Q${bx},${lvl(15)} ${bx},${lvl(15) + 20} L${bx},${lvl(7.5) - 20} Q${bx},${lvl(7.5)} ${bx - 20},${lvl(7.5)}`, { t: W('Вдвое') - .1, dur: .4, w: 7, color: OR, dbl: false, filt: false });
+    CK.heading(world, '×2', { x: bx + 30, y: (lvl(15) + lvl(7.5)) / 2 + 40, size: 120, anchor: 'start', color: OR, t: W('Вдвое'), stag: .05 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 545, s: 1.0 }, { t: 7.75, x: 990, y: 545, s: 1.03, d: 6, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t);
+    const ua = M.p(t, W('семь') - .05, 1.0, 'outCubic'), ub = M.p(t, W('пятнадцать') - .1, 1.0, 'outCubic');
+    [[S.a, ua, 7.5, S.na], [S.b, ub, 15, S.nb]].forEach(([th, u, v, n]) => {
+      const y = lvl(v * u); th.r.setAttribute('y', M.f1(y)); th.r.setAttribute('height', M.f1(BY + 60 - y));
+      n.setAttribute('y', M.f1(y + 34));
+    });
+  }
+};
+
+</script>
+</body></html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n3_b42 — копилки Галины: 1998 −46 %, 1992 −96 % (наш расчёт, ф2, ф9)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "А", "t": 0.0}, {"w": "Гали́на?", "t": 0.12}, {"w": "То,", "t": 0.96}, {"w": "что", "t": 1.12}, {"w": "она", "t": 1.28}, {"w": "по", "t": 1.44}, {"w": "крупи́цам", "t": 1.56}, {"w": "собрала", "t": 2.16}, {"w": "после", "t": 2.56}, {"w": "девяносто", "t": 2.88}, {"w": "второго,", "t": 3.36}, {"w": "за", "t": 4.04}, {"w": "девяносто", "t": 4.16}, {"w": "восьмой", "t": 4.56}, {"w": "обесценилось", "t": 5.04}, {"w": "почти", "t": 5.84}, {"w": "наполовину.", "t": 6.21}, {"w": "Больно.", "t": 7.28}, {"w": "Но", "t": 8.08}, {"w": "в", "t": 8.32}, {"w": "девяносто", "t": 8.4}, {"w": "втором", "t": 8.88}, {"w": "она", "t": 9.52}, {"w": "потеряла", "t": 9.68}, {"w": "почти", "t": 10.28}, {"w": "всё.", "t": 10.56}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// копилки Галины: 1998 −46 %, 1992 −96 % (наш расчёт, ф2, ф9)
+const P1 = [520, 600], P2 = [1380, 600], SC = 1.3;
+function pigFill(p, id) {
+  const cpB = M.el('clipPath', { id: id + 'b' }, world); M.el('path', { d: p.body }, cpB);
+  const cpL = M.el('clipPath', { id: id + 'l' }, world); const r = M.el('rect', { x: p.cx - p.rx - 20, y: p.cy + p.ry, width: p.rx * 2 + 40, height: 0 }, cpL);
+  const g1 = M.el('g', { 'clip-path': `url(#${id}b)` }); p.g.insertBefore(g1, p.g.firstChild.nextSibling); const g2 = M.el('g', { 'clip-path': `url(#${id}l)` }, g1);
+  M.el('rect', { x: p.cx - p.rx, y: p.cy - p.ry, width: p.rx * 2, height: p.ry * 2, fill: '#2a1c10' }, g2);
+  CK.hatch(g2, p.cx - p.rx, p.cy - p.ry, p.rx * 2, p.ry * 2, { t: -9, dur: .01, color: OR, gap: 16, sw: 4, op: .8, rx: 0 });
+  return lv => { const h = M.clamp(lv) * p.ry * 2; r.setAttribute('y', M.f1(p.cy + p.ry - h)); r.setAttribute('height', M.f1(h)); };
+}
+const SCENE = {
+  dur: 11.36,
+  keys() { return { k1: .25, k2: 3.4, k3: 6.9, k4: 11.3 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 52; CK.cfg.dimWrite = GR;
+    CK.heading(world, 'ГАЛИНА', { x: 960, y: 170, size: 100, t: -.4, stag: .03 });
+    CK.write(world, 'сбережения', { x: 960, y: 245, size: 58, color: GR, anchor: 'middle', t: W('крупи́цам') - .1, dur: .5 });
+    S.fillG = M.el('g', {}, world);
+    S.a = N3.pig(world, P1[0], P1[1], SC, { t: -1.2, dur: .8 });
+    S.b = N3.pig(world, P2[0], P2[1], SC, { t: -1.0, dur: .8 });
+    S.la = pigFill(S.a, 'pa'); S.lb = pigFill(S.b, 'pb');
+    CK.heading(world, '1992', { x: P1[0], y: P1[1] + 270, size: 80, t: W('девяносто') - .05, stag: .03 });
+    CK.heading(world, '1998', { x: P2[0], y: P2[1] + 270, size: 80, t: W('девяносто', 1) - .05, stag: .03 });
+    CK.heading(world, '−46 %', { x: P2[0] + 30, y: P2[1] - 230, size: 120, color: OR, t: W('почти') - .1, stag: .04 });
+    CK.heading(world, '−96 %', { x: P1[0] + 30, y: P1[1] - 230, size: 120, color: OR, t: W('почти', 1) - .1, stag: .04 });
+    // монетки: падают в правую копилку («собрала») и высыпаются из левой («потеряла»)
+    S.cin = [0, 1, 2, 3].map(i => { const g = M.el('g', {}, world); CK.coin(g, 0, 0, 30, { t: -9, sym: '₽', color: OR, w: 4 }); return { g, t0: W('собрала') - .3 + i * .28 }; });
+    S.cout = [0, 1, 2, 3, 4, 5].map(i => { const g = M.el('g', {}, world); CK.coin(g, 0, 0, 28, { t: -9, sym: '₽', color: OR, w: 4 }); return { g, t0: W('потеряла') - .3 + i * .14, dx: -60 + i * 38 }; });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 560, s: 1.0 }, { t: 11.36, x: 960, y: 560, s: 1.03, d: 10, e: 'inOutSine' }], t, { drift: 5, driftS: .004 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t);
+    S.lb(M.p(t, W('собрала') - .2, 1.4, 'inOutCubic') * (1 - .46 * M.p(t, W('обесценилось'), 1.4, 'inOutCubic')) * .92);
+    S.la(.92 * (1 - .96 * M.p(t, W('потеряла') - .2, 1.3, 'inOutCubic')));
+    S.cin.forEach(c => { const u = M.clamp((t - c.t0) / .45); c.g.setAttribute('transform', `translate(${P2[0]},${M.f1(P2[1] - 380 + u * u * 240)})`); M.op(c.g, u > 0 && u < 1 ? 1 : 0); });
+    S.cout.forEach(c => { const u = M.clamp((t - c.t0) / .7); c.g.setAttribute('transform', `translate(${M.f1(P1[0] + c.dx * 1.6 + u * c.dx * 2.2)},${M.f1(P1[1] + 110 + u * u * 150)})`); M.op(c.g, u > 0 && u < 1 ? 1 - u : 0); });
+    const sh = t > W('Больно') ? Math.sin(t * 34) * 5 * Math.exp(-(t - W('Больно')) * 2.5) : 0;
+    S.b.g.setAttribute('transform', `translate(${M.f1(sh)},0)`);
+    const sa = t > W('потеряла') ? Math.sin(t * 30) * 6 * Math.exp(-(t - W('потеряла')) * 2) : 0;
+    S.a.g.setAttribute('transform', `translate(${M.f1(sa)},0)`);
+  }
+};
+
+</script>
+</body></html>

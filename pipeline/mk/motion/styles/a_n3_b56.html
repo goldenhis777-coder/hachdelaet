@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n3_b56 — ФНБ — ликвидная часть: ведро тает (данные Минфина, ф21)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Дальше", "t": 0.0}, {"w": "подушка.", "t": 0.72}, {"w": "Ликвидная", "t": 1.44}, {"w": "часть", "t": 2.04}, {"w": "Фонда", "t": 2.32}, {"w": "национального", "t": 2.64}, {"w": "благосостояния", "t": 3.28}, {"w": "около", "t": 4.32}, {"w": "трёх", "t": 4.72}, {"w": "с", "t": 4.96}, {"w": "половиной", "t": 5.04}, {"w": "триллионов.", "t": 5.52}, {"w": "С", "t": 6.4}, {"w": "двадцать", "t": 6.48}, {"w": "второго", "t": 6.88}, {"w": "года", "t": 7.28}, {"w": "она", "t": 7.6}, {"w": "похудела", "t": 7.84}, {"w": "больше", "t": 8.4}, {"w": "чем", "t": 8.8}, {"w": "вдвое.", "t": 8.96}, {"w": "И", "t": 9.84}, {"w": "это", "t": 9.92}, {"w": "уже", "t": 10.16}, {"w": "меньше,", "t": 10.4}, {"w": "чем", "t": 10.88}, {"w": "дефицит", "t": 11.04}, {"w": "за", "t": 11.56}, {"w": "одиннадцать", "t": 11.68}, {"w": "месяцев.", "t": 12.16}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// ФНБ — ликвидная часть: ведро тает (данные Минфина, ф21)
+const B0 = 935, K = 55, BT = 395, XL0 = 180, XR0 = 640, XL1 = 225, XR1 = 595, LX = 700;
+const yv = v => B0 - v * K;
+const xr = y => XR1 + (XR0 - XR1) * (B0 - y) / (B0 - BT), xl = y => XL1 - (XL1 - XL0) * (B0 - y) / (B0 - BT);
+const SCENE = {
+  dur: 13.16,
+  keys() { return { k1: .25, k2: 5.8, k3: 9.6, k4: 13.0 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 52; CK.cfg.dimWrite = GR;
+    CK.heading(world, 'ПОДУШКА', { x: 120, y: 150, size: 92, anchor: 'start', color: OR, t: -.6, stag: .03 });
+    N3.type(world, 'ЛИКВИДНАЯ ЧАСТЬ', { x: 125, y: 222, size: 54, weight: 800, t: W('Ликвидная') - .05, dur: .5 });
+    N3.type(world, 'ФОНДА НАЦИОНАЛЬНОГО БЛАГОСОСТОЯНИЯ', { x: 125, y: 285, size: 54, weight: 800, t: W('Фонда') - .05, dur: 1.2 });
+    CK.write(world, 'данные Минфина', { x: 1800, y: 150, size: 54, color: GR, anchor: 'end', t: -.3, dur: .5 });
+    // ведро
+    const poly = [[XL0, BT], [XR0, BT], [XR1, B0], [XL1, B0]];
+    S.cp = M.el('clipPath', { id: 'bk' }, world); M.el('path', { d: `M${XL0},${BT} L${XR0},${BT} L${XR1},${B0} L${XL1},${B0} Z` }, S.cp);
+    M.el('path', { d: `M${XL0},${BT} L${XR0},${BT} L${XR1},${B0} L${XL1},${B0} Z`, fill: '#16171a' }, world);
+    const wg = M.el('g', { 'clip-path': 'url(#bk)' }, world);
+    const lc = M.el('clipPath', { id: 'lv' }, world); S.lv = M.el('rect', { x: XL0 - 10, y: 0, width: XR0 - XL0 + 20, height: 0 }, lc);
+    const wg2 = M.el('g', { 'clip-path': 'url(#lv)' }, wg);
+    M.el('rect', { x: XL0, y: BT, width: XR0 - XL0, height: B0 - BT, fill: '#22242a' }, wg2);
+    CK.hatch(wg2, XL0, BT, XR0 - XL0, B0 - BT, { t: -9, dur: .01, color: GR, gap: 16, sw: 3.5, op: .55, rx: 0 });
+    S.wave = M.el('path', { fill: 'none', stroke: CH, 'stroke-width': 5, 'stroke-linecap': 'round', filter: 'url(#chalk)' }, wg);
+    CK.stroke(world, s => M.rough.poly(poly, { seed: s, closed: true }), { t: -1.2, dur: .6, w: 7 });
+    CK.stroke(world, s => M.rough.line(XL1, B0, XR1, B0, { seed: s }), { t: -.8, dur: .2, w: 7, dbl: false });
+    CK.stroke(world, s => `M${XL0 + 20},${BT} C${XL0 + 40},${BT - 75} ${XR0 - 40},${BT - 75} ${XR0 - 20},${BT}`, { t: -.9, dur: .4, w: 6, dbl: false });
+    // отметки
+    const mark = (v, str, t, color, left = false, size = 54) => {
+      const g = M.el('g', {}, world), y = yv(v);
+      if (left) { N3.dash(g, 70, y, xl(y) + 8, { t, dur: .25, color, w: 4, seg: 14, gap: 10 }); }
+      else N3.dash(g, xl(y) + 4, y, LX - 16, { t, dur: .35, color, w: 4, seg: 14, gap: 10 });
+      CK.heading(g, str, { x: left ? 60 : LX, y: y + 19, size, anchor: left ? 'end' : 'start', t: t + .1, stag: .015, color, weight: 800 });
+      return g;
+    };
+    S.m41 = M.el('g', {}, world);
+    N3.dash(S.m41, xr(yv(4.085)) + 6, yv(4.085), LX - 16, { t: -.5, dur: .3, color: GR, w: 4, seg: 14, gap: 10 });
+    CK.heading(S.m41, '1.01.2026 — 4,1 трлн ₽', { x: LX, y: yv(4.085) + 19, size: 54, anchor: 'start', t: -.4, stag: .01, color: GR, weight: 800 });
+    CK.life(S.m41, -1, W('трёх') - .1, .01, .3);
+    mark(3.48, '1.12.2026 — 3,5 трлн ₽', W('трёх') - .05, CH);
+    mark(9.693, '1.04.2022 — 9,7 трлн ₽', W('двадцать') - .05, GR);
+    S.ar = M.el('g', {}, world);
+    CK.arrow(S.ar, 655, yv(9.693) + 18, 655, yv(3.48) - 18, { t: W('похудела') - .05, color: OR, w: 7, head: 24, dur: .6 });
+    CK.write(world, 'больше чем вдвое', { x: LX, y: yv(6.6), size: 64, color: OR, t: W('больше') - .05, dur: .6 });
+    mark(4.72, 'ДЕФИЦИТ: 4,7 трлн ₽ ЗА 11 МЕС.', W('дефицит') - .1, OR);
+    // дыра в днище
+    S.hole = M.el('g', {}, world);
+    CK.life(M.el('ellipse', { cx: 410, cy: B0 - 2, rx: 40, ry: 10, fill: '#07080a' }, S.hole), W('меньше') - .1, 1e9, .2);
+    CK.stroke(S.hole, s => M.rough.ellipse(410, B0 - 2, 40, 10, { seed: s }), { t: W('меньше') - .1, dur: .3, w: 5, color: OR, dbl: false, filt: false });
+    S.drips = [0, 1, 2, 3].map(i => M.el('path', { d: 'M0,0 q-6,12 0,18 q6,-6 0,-18 Z', fill: GR }, world));
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 545, s: 1.0 }, { t: 13.16, x: 960, y: 548, s: 1.02, d: 11, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t);
+    const v = M.lerp(4.085, 3.48, M.p(t, W('трёх') - .1, 1.2, 'inOutCubic')) - .12 * M.p(t, W('меньше'), 2.5, 'inOutSine');
+    const y = yv(v);
+    S.lv.setAttribute('y', M.f1(y)); S.lv.setAttribute('height', M.f1(B0 - y + 10));
+    const pts = []; for (let x = XL0; x <= XR0; x += 18) pts.push([x, y + Math.sin(x * .03 + t * 2.6) * 5]);
+    S.wave.setAttribute('d', M.smooth(pts));
+    const td = W('меньше');
+    S.drips.forEach((d, i) => { const u = ((t - td - i * .3) / 1.2) % 1, on = t > td + i * .3;
+      d.setAttribute('transform', `translate(410,${M.f1(B0 + 8 + (on ? u : 0) * 70)})`); M.op(d, on ? 1 - u : 0); });
+  }
+};
+
+</script>
+</body></html>

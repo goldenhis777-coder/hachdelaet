@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n3_b14 — облигация = расписка; ОФЗ сейчас, ГКО в 90-е</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Облигация", "t": 0.0}, {"w": "это", "t": 0.72}, {"w": "расписка:", "t": 1.0}, {"w": "даёшь", "t": 1.87}, {"w": "государству", "t": 2.12}, {"w": "деньги,", "t": 2.72}, {"w": "оно", "t": 3.28}, {"w": "обещает", "t": 3.52}, {"w": "вернуть", "t": 4.0}, {"w": "их", "t": 4.36}, {"w": "с", "t": 4.44}, {"w": "процентом", "t": 4.6}, {"w": "в", "t": 5.24}, {"w": "срок.", "t": 5.36}, {"w": "Сейчас", "t": 6.0}, {"w": "такие", "t": 6.37}, {"w": "расписки", "t": 6.64}, {"w": "называются", "t": 7.16}, {"w": "облигациями", "t": 7.84}, {"w": "федерального", "t": 8.64}, {"w": "за́йма.", "t": 9.36}, {"w": "А", "t": 10.0}, {"w": "в", "t": 10.08}, {"w": "девяностые", "t": 10.16}, {"w": "главными", "t": 10.92}, {"w": "были", "t": 11.36}, {"w": "краткосрочные", "t": 11.68}, {"w": "на", "t": 12.7}, {"w": "несколько", "t": 12.8}, {"w": "месяцев,", "t": 13.28}, {"w": "максимум", "t": 13.92}, {"w": "на", "t": 14.56}, {"w": "год.", "t": 14.72}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// облигация = расписка; ОФЗ сейчас, ГКО в 90-е
+const PX = 150, PY = 250, PW = 640, PH = 430;
+const SCENE = {
+  dur: 15.36,
+  keys() { return { k1: .25, k2: 5.9, k3: 9.8, k4: 15.2 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 52; CK.cfg.dimWrite = GR;
+    const H1 = CK.heading(world, 'ОБЛИГАЦИЯ', { x: PX, y: 170, size: 100, anchor: 'start', t: -.5, stag: .025 });
+    CK.heading(world, '= РАСПИСКА', { x: PX + H1.width + 40, y: 170, size: 100, anchor: 'start', color: OR, t: W('расписка') - .1, stag: .025 });
+    // расписка
+    S.p = M.el('g', {}, world);
+    CK.life(M.el('rect', { x: PX + 2, y: PY + 2, width: PW - 4, height: PH - 4, fill: '#191b1f' }, S.p), W('расписка'), 1e9, .3);
+    CK.stroke(S.p, s => M.rough.poly([[PX, PY], [PX + PW - 60, PY], [PX + PW, PY + 60], [PX + PW, PY + PH], [PX, PY + PH]], { closed: true, seed: s }), { t: W('расписка') - .1, dur: .5, w: 6 });
+    CK.stroke(S.p, s => M.rough.poly([[PX + PW - 60, PY], [PX + PW - 60, PY + 60], [PX + PW, PY + 60]], { seed: s }), { t: W('расписка') + .3, dur: .15, w: 4, dbl: false });
+    N3.type(S.p, 'ГОСУДАРСТВО', { x: PX + 40, y: PY + 85, size: 56, weight: 800, t: W('оно') - .05, dur: .5 });
+    N3.type(S.p, 'ДОЛЖНО:', { x: PX + 40, y: PY + 150, size: 56, weight: 800, t: W('обещает'), dur: .35 });
+    N3.type(S.p, '1 000 ₽', { x: PX + 40, y: PY + 265, size: 92, color: OR, t: W('вернуть') - .05, dur: .45 });
+    N3.type(S.p, '+ %', { x: PX + 430, y: PY + 265, size: 92, color: OR, t: W('процентом') - .05, dur: .35 });
+    N3.type(S.p, 'СРОК: ДАТА', { x: PX + 40, y: PY + 365, size: 56, weight: 800, color: GR, t: W('срок') - .05, dur: .5 });
+    CK.stroke(S.p, s => `M${PX + 470},${PY + 370} q30,-40 50,-5 q20,30 45,-15 q15,-25 35,0 q15,20 40,-10`, { t: W('срок') + .4, dur: .4, w: 5, color: GR, dbl: false });
+    // государство
+    S.gov = M.el('g', {}, world);
+    CK.columns(S.gov, 1480, 600, 380, 330, { t: W('государству') - .2 });
+    CK.write(S.gov, 'государство', { x: 1480, y: 670, size: 62, color: GR, anchor: 'middle', t: W('государству'), dur: .5 });
+    S.coin = M.el('g', {}, world); S.coinIn = M.el('g', {}, S.coin);
+    CK.coin(S.coinIn, 0, 0, 50, { t: W('даёшь') - .1, sym: '₽', color: OR, dur: .3 });
+    S.back = M.el('g', {}, world);
+    CK.arrow(S.back, 1260, 520, PX + PW + 30, PY + 250, { t: W('вернуть'), color: GR, w: 6, bend: -60, dur: .5, head: 24, dash: true });
+    // ОФЗ / ГКО
+    CK.write(world, 'сейчас', { x: PX, y: 820, size: 60, color: GR, t: W('Сейчас') - .05, dur: .4 });
+    CK.heading(world, 'ОФЗ', { x: PX + 220, y: 830, size: 96, anchor: 'start', color: OR, t: W('облигациями') - .05, stag: .04 });
+    CK.write(world, 'облигации федерального займа', { x: PX + 480, y: 820, size: 56, color: GR, t: W('федерального') - .1, dur: 1.0 });
+    CK.write(world, 'в 90-е', { x: PX, y: 960, size: 60, color: GR, t: W('девяностые') - .05, dur: .4 });
+    CK.heading(world, 'ГКО', { x: PX + 220, y: 970, size: 96, anchor: 'start', color: OR, t: W('краткосрочные') - .05, stag: .04 });
+    CK.heading(world, '· 3–12 МЕС.', { x: PX + 480, y: 970, size: 96, anchor: 'start', color: CH, t: W('несколько') - .05, stag: .03 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 520, s: 1.0 }, { t: 15.36, x: 960, y: 540, s: 1.03, d: 12, e: 'inOutSine' }], t, { drift: 5, driftS: .004 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t);
+    const u = M.p(t, W('государству'), .8, 'inOutCubic');
+    const x = M.lerp(1000, 1480, u), y = M.lerp(470, 430, u) - Math.sin(u * Math.PI) * 120;
+    S.coin.setAttribute('transform', `translate(${M.f1(x)},${M.f1(y)}) scale(${(1 - .5 * u).toFixed(3)})`);
+    M.op(S.coin, 1 - M.p(t, W('государству') + .7, .2));
+  }
+};
+
+</script>
+</body></html>

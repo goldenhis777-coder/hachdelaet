@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n3_b36 — 17 августа 1998: три решения; плотина трескается</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Торги", "t": 0.0}, {"w": "краткосрочными", "t": 0.44}, {"w": "облигациями", "t": 1.2}, {"w": "останавливают,", "t": 2.12}, {"w": "долг", "t": 3.2}, {"w": "будут", "t": 3.68}, {"w": "переписывать.", "t": 4.0}, {"w": "Коридор", "t": 5.2}, {"w": "для", "t": 5.64}, {"w": "рубля", "t": 5.76}, {"w": "раздвигают", "t": 6.16}, {"w": "до", "t": 6.8}, {"w": "девяти", "t": 6.92}, {"w": "с", "t": 7.36}, {"w": "половиной", "t": 7.44}, {"w": "за", "t": 8.0}, {"w": "доллар.", "t": 8.16}, {"w": "А", "t": 8.96}, {"w": "по", "t": 9.12}, {"w": "части", "t": 9.28}, {"w": "долгов", "t": 9.72}, {"w": "перед", "t": 10.08}, {"w": "иностранцами", "t": 10.32}, {"w": "пауза", "t": 11.52}, {"w": "на", "t": 12.0}, {"w": "девяносто", "t": 12.2}, {"w": "дней.", "t": 12.8}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// 17 августа 1998: три решения; плотина трескается
+const DCX = 1530, DB = 880, LX = 140;
+const SCENE = {
+  dur: 14.0,
+  keys() { return { k1: .25, k2: 4.6, k3: 8.6, k4: 13.9 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 52; CK.cfg.dimWrite = GR;
+    CK.heading(world, '17 АВГУСТА 1998', { x: LX, y: 165, size: 92, anchor: 'start', t: -.7, stag: .02 });
+    // плотина из прошлого места
+    S.dam = N3.dam(world, DCX, DB, { t: -1.6, dur: .8, s: .9, w: 5 });
+    CK.stroke(world, s => M.rough.line(1180, DB + 4, 1820, DB + 6, { seed: s, j: .5 }), { t: -1.2, dur: .4, w: 6 });
+    S.wat = N3.water(world, 1190, S.dam, S.dam.top + 30, { t: -1.0 });
+    CK.write(world, 'курс', { x: DCX, y: DB + 75, size: 60, color: GR, anchor: 'middle', t: -.6, dur: .3 });
+    // трещины
+    const T = S.dam.top, cx = DCX;
+    const cracks = [
+      { d: `M${cx - 10},${T + 4} L${cx + 14},${T + 50} L${cx - 8},${T + 95} L${cx + 22},${T + 140} L${cx + 4},${T + 190}`, t: W('раздвигают') - .05 },
+      { d: `M${cx + 14},${T + 50} L${cx + 60},${T + 78} L${cx + 82},${T + 130} L${cx + 130},${T + 160}`, t: W('доллар') - .1 },
+      { d: `M${cx + 4},${T + 190} L${cx - 40},${T + 230} L${cx - 20},${T + 270} L${cx - 70},${T + 300}`, t: W('пауза') - .05 },
+    ];
+    cracks.forEach((c, i) => { CK.stroke(world, () => c.d, { t: c.t, dur: .35, w: 7, color: OR, dbl: false, filt: false }); });
+    S.leaks = [[cx + 150, T + 165, W('доллар') + .2], [cx + 175, T + 110, W('иностранцами')], [cx + 190, T + 235, W('пауза') + .3]].map(([x, y, t0], i) => {
+      const g = M.el('g', {}, world), H = DB - y - 6, f = v => M.f1(v * H);
+      CK.stroke(g, () => `M${x},${y} q${f(.35)},${f(.08)} ${f(.5)},${f(.5)} q${f(.08)},${f(.3)} ${f(.12)},${f(.5)}`, { t: t0, dur: .7, w: 5, color: GR, dbl: false });
+      CK.stroke(g, () => `M${x},${y + 12} q${f(.25)},${f(.1)} ${f(.35)},${f(.5)} q${f(.05)},${f(.3)} ${f(.07)},${f(.5) - 12}`, { t: t0 + .15, dur: .7, w: 3, color: GR, dbl: false });
+      return g;
+    });
+    // три строки по словам
+    const L = (y, key, val, tk, tv, val2 = null, tv2 = 0, wrap = false) => {
+      const K = CK.heading(world, key, { x: LX, y, size: 66, anchor: 'start', color: OR, t: tk, stag: .02 });
+      const vx = wrap ? LX : LX + K.width + 26;
+      CK.heading(world, val, { x: vx, y: wrap ? y + 82 : y, size: 66, anchor: 'start', t: tv, stag: .02 });
+      if (val2) CK.heading(world, val2, { x: vx, y: y + 82, size: 66, anchor: 'start', t: tv2, stag: .02 });
+      return vx;
+    };
+    L(330, 'ГКО:', 'ТОРГИ СТОП,', -.3, W('останавливают') - .05, 'ДОЛГ ПЕРЕПИСАТЬ', W('переписывать') - .1);
+    const vx = L(570, 'КОРИДОР:', 'ДО 9,5 ₽ ЗА $', W('Коридор') - .05, W('девяти') - .1);
+    L(740, 'ИНОСТРАНЦАМ:', 'ПАУЗА 90 ДНЕЙ', W('иностранцами') - .05, W('пауза') - .05, null, 0, true);
+    CK.under(world, vx, 600, vx + 560, 594, { t: W('половиной'), w: 10 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 540, s: 1.0 }, { t: 14.0, x: 975, y: 545, s: 1.03, d: 12, e: 'inOutSine' }], t, { drift: 5, driftS: .004 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t);
+    const sh = t > W('раздвигают') ? Math.sin(t * 40) * 2.5 * Math.exp(-(t - W('раздвигают')) * 3) : 0;
+    S.dam.g.setAttribute('transform', `translate(${M.f1(sh)},0)`);
+    S.wat.set(S.dam.top + 30 + 40 * M.p(t, W('раздвигают'), 6, 'inOutSine'));
+  }
+};
+
+</script>
+</body></html>
