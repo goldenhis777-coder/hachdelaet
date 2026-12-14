@@ -1,0 +1,9 @@
+{
+ "out_dir": "samples/news/obuch_e03",
+ "items": [
+  {"id": "bybit_liq_before_stop", "url": "https://www.bybit.com/ru-RU/help-center/article/FAQ-Order-Execution-and-Liquidation",
+   "highlight": ["ваша позиция всё равно может быть ликвидирована"], "full": true},
+  {"id": "bybit_demo", "url": "https://www.bybit.com/ru-RU/learn/bybit-guide/what-is-bybit-demo-trading",
+   "highlight": ["50 000 USDT"], "full": true}
+ ]
+}
