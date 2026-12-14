@@ -1,0 +1,13 @@
+{"out": "samples/broll/obuch_e03", "per_query": 3, "max_per_item": 9, "sources": ["pixabay", "mixkit"],
+ "items": [
+  {"id": "e03_screens", "phrase": "каша из свечей и линий — монитор с быстро меняющимися биржевыми цифрами и графиками, крупно",
+   "queries": ["trading screen numbers changing close up", "stock market monitor data", "financial charts screen"], "mixkit": ["stock market", "trading"]},
+  {"id": "e03_concert", "phrase": "спрос как билеты на концерт — толпа у входа на концертную площадку вечером",
+   "queries": ["concert crowd entrance queue", "people queue concert night", "crowd entering festival"], "mixkit": ["concert", "crowd"]},
+  {"id": "e03_traffic", "phrase": "ждёте зелёный — пешеходный светофор переключается с красного на зелёный, крупно",
+   "queries": ["pedestrian traffic light turns green close up", "traffic light red to green", "crosswalk signal green"], "mixkit": ["traffic light"]},
+  {"id": "e03_mountain", "phrase": "как в горах — группа туристов на горной тропе, туман",
+   "queries": ["hikers mountain trail fog", "hiking group mountain path", "mountain trail mist people"], "mixkit": ["hiking", "mountain"]},
+  {"id": "e03_laptop", "phrase": "закрываете биржу — человек закрывает ноутбук и встаёт из-за стола (не тот клип, что в выпуске 2: pixabay 197)",
+   "queries": ["person closing laptop standing up desk", "man closes laptop leaves desk", "woman shuts laptop end of work"], "mixkit": ["laptop", "work from home"]}
+ ]}

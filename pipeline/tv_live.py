@@ -149,10 +149,11 @@ def main():
                 page = ctx.new_page()
                 try:
                     cfg = {"autosize": True, "symbol": it["symbol"], "interval": it.get("interval", "D"), "timezone": "Europe/Moscow",
-                           "theme": it.get("theme", "dark"), "style": "1", "locale": it.get("locale", "ru"), "allow_symbol_change": False,
+                           "theme": it.get("theme", "dark"), "style": str(it.get("style", "1")), "locale": it.get("locale", "ru"), "allow_symbol_change": False,
                            "hide_side_toolbar": False, "hide_volume": True, "calendar": False, "save_image": False, "withdateranges": False,
                            "support_host": "https://www.tradingview.com"}
                     if it.get("range"): cfg["range"] = it["range"]
+                    if it.get("studies"): cfg["studies"] = it["studies"]
                     open(os.path.join(root, it["id"] + ".html"), "w").write(WIDGET.replace("CFG", json.dumps(cfg)))
                     page.goto(f"http://127.0.0.1:8766/{it['id']}.html", wait_until="load", timeout=60000); page.wait_for_timeout(9000)
                     t = time.time(); record(page, it, od); print(f"{it['id']}: запись {time.time() - t:.0f} с")

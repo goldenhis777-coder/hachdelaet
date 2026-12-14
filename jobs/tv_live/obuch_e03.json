@@ -1,0 +1,11 @@
+{
+ "out_dir": "samples/tv_live/obuch_e03",
+ "items": [
+  {"id": "btc_1d", "symbol": "BYBIT:BTCUSDT.P", "interval": "D", "theme": "dark", "locale": "ru", "script": ["pan", "zoom"]},
+  {"id": "btc_4h", "symbol": "BYBIT:BTCUSDT.P", "interval": "240", "theme": "dark", "locale": "ru", "script": ["pan", "zoom"]},
+  {"id": "btc_1h", "symbol": "BYBIT:BTCUSDT.P", "interval": "60", "theme": "dark", "locale": "ru", "script": ["pan", "zoom"]},
+  {"id": "btc_4h_line", "symbol": "BYBIT:BTCUSDT.P", "interval": "240", "theme": "dark", "locale": "ru", "style": "2", "script": ["zoom"]},
+  {"id": "btc_4h_ind", "symbol": "BYBIT:BTCUSDT.P", "interval": "240", "theme": "dark", "locale": "ru",
+   "studies": ["STD;RSI", "STD;MACD", "STD;Bollinger_Bands", "STD;SMA", "STD;Stochastic"], "script": ["zoom"]}
+ ]
+}
