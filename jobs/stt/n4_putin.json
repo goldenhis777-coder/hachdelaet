@@ -1,0 +1,4 @@
+{"lang": "ru", "engine": "eleven",
+ "why": "Рынки №4: найти цитату Путина «дополнительную индексацию социальных выплат» в PAixSnubkjQ; звук на 2×, окна 195–265 и 60–195 (время ×2 + начало окна)",
+ "files": [{"in": "samples/stt/n4_putin_195_265_x2_a.mp3", "out": "samples/stt/n4_putin_195_265_x2"},
+           {"in": "samples/stt/n4_putin_060_195_x2_a.mp3", "out": "samples/stt/n4_putin_060_195_x2"}]}
