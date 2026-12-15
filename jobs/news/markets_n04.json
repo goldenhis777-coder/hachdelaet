@@ -108,12 +108,12 @@
   },
   {
    "id": "perevody",
-   "url": "https://finance.mail.ru/article/ekonomist-rasskazal-pridetsya-li-rossiyanam-platit-nalog-za-perevody-rodstvennikam-v-2027-godu-69237949/",
+   "url": "https://360.ru/tekst/obschestvo/fejk-s-2027-goda-perevody-ot-druzej-nachnut-oblagat-nalogom/",
    "highlight": [
-    "налог на переводы не вводится",
-    "никакой налог на переводы не вводится"
+    "не сам перевод, а факт получения дохода",
+    "облагается не сам перевод"
    ],
-   "retake": 1
+   "retake": 2
   },
   {
    "id": "tehsbor",
@@ -142,5 +142,5 @@
    ]
   }
  ],
- "retake": "15.12: karty20 — не снялся (навигация); perevody — в кадре рекламный блок, пересъёмка"
+ "retake": "15.12: perevody — «Финансы Mail» с рекламным блоком в кадре → 360.ru (фактчек 27.10.2026)"
 }
