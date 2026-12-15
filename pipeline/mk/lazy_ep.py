@@ -254,6 +254,13 @@ def r_news(p, NEWS):
         r = (m["x"], m["y"], m["x"] + m["w"], m["y"] + m["h"])
         if groups and groups[-1][0] == m["phrase"]: groups[-1][1].append(r)
         else: groups.append((m["phrase"], [r]))
+    # №4 приёмка: варианты написания одной фразы («7,7%» / «7,7 %», фраза и её кусок) закрашивали одно место дважды
+    # (две полосы и тёмный шов) — группа, чьи прямоугольники уже лежат внутри взятых, пропускается
+    def _inside(r, rs): return any(r[0] >= q[0] - 4 and r[1] >= q[1] - 4 and r[2] <= q[2] + 4 and r[3] <= q[3] + 4 for q in rs)
+    kept = []
+    for g in sorted(groups, key=lambda g: -sum((r[2] - r[0]) * (r[3] - r[1]) for r in g[1])):
+        if not all(_inside(r, [q for k in kept for q in k[1]]) for r in g[1]): kept.append(g)
+    groups = [g for g in groups if g in kept]
     if want: groups.sort(key=lambda g: min(want.index(w) for w in want if w in g[0]))
     h1 = dict(meta.get("h1") or {"x": 200, "y": 300, "w": img.shape[1] - 400, "h": 200})
     if spec.get("col"): h1["x"], h1["w"] = spec["col"]                 # №3: h1 нашёлся на всю ширину — окно по колонке текста
