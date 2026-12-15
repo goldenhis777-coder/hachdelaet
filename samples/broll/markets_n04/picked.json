@@ -1,0 +1,119 @@
+{
+ "s00": {
+  "mixkit:51569": {
+   "src": "mixkit",
+   "vid": "51569",
+   "page": "https://mixkit.co/free-stock-video/a-stream-of-effervescent-and-sparkling-champagne-slowly-fills-the-51569/",
+   "dur": 25.9,
+   "w": null,
+   "h": null,
+   "preview": "https://assets.mixkit.co/videos/51569/51569-360.mp4",
+   "hd": "https://assets.mixkit.co/videos/51569/51569-1080.mp4",
+   "hd_alt": [
+    "https://assets.mixkit.co/videos/51569/51569-720.mp4"
+   ],
+   "author": "Mixkit",
+   "license": "Mixkit Stock Video Free License",
+   "title": "A stream of effervescent and sparkling champagne slowly fills the elegant crystal glass with a golden drink and white foam - Free Stock Video",
+   "tag": "new-year",
+   "q": "new year table champagne tangerines",
+   "bright": 143.04815538194444,
+   "file": "s00__mixkit_51569.mp4"
+  }
+ },
+ "s32b": {
+  "mixkit:50131": {
+   "src": "mixkit",
+   "vid": "50131",
+   "page": "https://mixkit.co/free-stock-video/the-father-helps-his-young-son-with-the-academic-studies-50131/",
+   "dur": 11.6,
+   "w": null,
+   "h": null,
+   "preview": "https://assets.mixkit.co/videos/50131/50131-360.mp4",
+   "hd": "https://assets.mixkit.co/videos/50131/50131-1080.mp4",
+   "hd_alt": [
+    "https://assets.mixkit.co/videos/50131/50131-720.mp4"
+   ],
+   "author": "Mixkit",
+   "license": "Mixkit Stock Video Free License",
+   "title": "The father helps his young son with the academic studies sitting by his side on the cozy home library - Free Stock Video",
+   "tag": "teaching-student",
+   "q": "tutor teaching student at table",
+   "bright": 83.33047304730474,
+   "file": "s32b__mixkit_50131.mp4"
+  }
+ },
+ "s39": {
+  "pixabay:202987": {
+   "src": "pixabay",
+   "vid": "202987",
+   "page": "https://pixabay.com/videos/id-202987/",
+   "dur": 15,
+   "w": 3840,
+   "h": 2160,
+   "preview": "https://cdn.pixabay.com/video/2024/03/04/202987-919379330_small.mp4",
+   "hd": "https://cdn.pixabay.com/video/2024/03/04/202987-919379330_large.mp4",
+   "author": "Natures_Embrace",
+   "license": "Pixabay Content License",
+   "q": "mobile banking app phone screen",
+   "bright": 59.34026861019436,
+   "file": "s39__pixabay_202987.mp4"
+  }
+ },
+ "s45": {
+  "pixabay:206315": {
+   "src": "pixabay",
+   "vid": "206315",
+   "page": "https://pixabay.com/videos/id-206315/",
+   "dur": 19,
+   "w": 3840,
+   "h": 2160,
+   "preview": "https://cdn.pixabay.com/video/2024/03/31/206315_small.mp4",
+   "hd": "https://cdn.pixabay.com/video/2024/03/31/206315_large.mp4",
+   "author": "fokus_media",
+   "license": "Pixabay Content License",
+   "q": "residential buildings construction crane aerial",
+   "bright": 139.8249220755409,
+   "file": "s45__pixabay_206315.mp4"
+  }
+ },
+ "s50": {
+  "mixkit:42130": {
+   "src": "mixkit",
+   "vid": "42130",
+   "page": "https://mixkit.co/free-stock-video/delivering-a-package-to-a-woman-at-home-42130/",
+   "dur": 10.9,
+   "w": null,
+   "h": null,
+   "preview": "https://assets.mixkit.co/videos/42130/42130-360.mp4",
+   "hd": "https://assets.mixkit.co/videos/42130/42130-1080.mp4",
+   "hd_alt": [
+    "https://assets.mixkit.co/videos/42130/42130-720.mp4"
+   ],
+   "author": "Mixkit",
+   "license": "Mixkit Stock Video Free License",
+   "title": "Delivering a package to a woman at home - Free Stock Video",
+   "tag": "parcel",
+   "q": "parcel pickup point shelves boxes",
+   "bright": 109.34110286028603,
+   "file": "s50__mixkit_42130.mp4"
+  }
+ },
+ "s62": {
+  "pixabay:90": {
+   "src": "pixabay",
+   "vid": "90",
+   "page": "https://pixabay.com/videos/id-90/",
+   "dur": 13,
+   "w": 1920,
+   "h": 1080,
+   "preview": "https://cdn.pixabay.com/video/2015/08/08/90-135735293_small.mp4",
+   "hd": "https://cdn.pixabay.com/video/2015/08/08/90-135735293_large.mp4",
+   "author": "Coverr-Free-Footage",
+   "license": "Pixabay Content License",
+   "q": "scrolling messages smartphone screen",
+   "bright": 135.27290062339569,
+   "file": "s62__pixabay_90.mp4"
+  }
+ }
+}
