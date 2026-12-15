@@ -1,0 +1,35 @@
+{
+ "out_dir": "samples/music/markets_n04",
+ "tracks": [
+  {
+   "id": "hook_a",
+   "prompt": "Urgent modern news-documentary intro about new laws that hit everyone's wallet on New Year: punchy pulsing synth bass at 120 BPM, ticking clock and tight percussion, subtle sleigh-bell sparkle turned tense and minor, rising strings and risers building pressure, restrained enough for a narrator to speak over it, ends on one massive low impact hit with a short tail, no vocals",
+   "ms": 100000
+  },
+  {
+   "id": "hook_b",
+   "prompt": "Dark cinematic countdown music for a story about new taxes starting January 1st: driving 115 BPM pulse, gritty analog bass, glitchy newsroom ticks, eerie celesta melody with a winter feel, tension risers growing toward the end, sits under voiceover, final huge braam impact at the very end, no vocals",
+   "ms": 100000
+  },
+  {
+   "id": "mid_a",
+   "prompt": "Vibey modern documentary groove for an explainer about money and everyday prices: laid-back hip-hop beat at 90 BPM, warm deep bass, muted electric piano chords, light ironic plucks, curious and slightly playful but serious, a short 2 second intro then a clear downbeat drop into a steady groove for narration, no long pauses, no vocals",
+   "ms": 90000
+  },
+  {
+   "id": "mid_b",
+   "prompt": "Smooth lo-fi business explainer underscore: steady 95 BPM drums, round bass, mellow Rhodes and soft synth arpeggio, confident and engaging mood, brief intro then a strong drum drop, even energy under voiceover, no vocals",
+   "ms": 90000
+  },
+  {
+   "id": "outro_a",
+   "prompt": "Warm hopeful cinematic ending with a light winter holiday glow: soft piano and celesta growing into gentle strings and a light pulse, calm confidence and a clear plan, builds to an emotional final chord near the end and lets it ring out, no vocals",
+   "ms": 60000
+  },
+  {
+   "id": "outro_b",
+   "prompt": "Uplifting modern documentary outro: warm pads, bright piano arpeggios, steady soft drums growing to an optimistic climax, reassuring, clean resolved final chord with a natural ring-out, no vocals",
+   "ms": 60000
+  }
+ ]
+}
