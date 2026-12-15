@@ -15,23 +15,8 @@
     "new year table champagne tangerines",
     "sparklers champagne glasses celebration",
     "tangerines bowl christmas table"
-   ]
-  },
-  {
-   "id": "s14",
-   "phrase": "пенсии индексируют",
-   "queries": [
-    "elderly woman counting money pension",
-    "senior couple paying bills at home"
-   ]
-  },
-  {
-   "id": "s32a",
-   "phrase": "мастера маникюра на дому",
-   "queries": [
-    "manicurist working at home",
-    "manicure close up nail master"
-   ]
+   ],
+   "pick": "mixkit:51569"
   },
   {
    "id": "s32b",
@@ -39,15 +24,8 @@
    "queries": [
     "tutor teaching student at table",
     "private tutor home lesson"
-   ]
-  },
-  {
-   "id": "s32c",
-   "phrase": "сдаёт квартиру",
-   "queries": [
-    "handing over apartment keys",
-    "giving house keys hand"
-   ]
+   ],
+   "pick": "mixkit:50131"
   },
   {
    "id": "s39",
@@ -56,7 +34,8 @@
     "mobile banking app phone screen",
     "bank deposit phone hand",
     "bank office customer"
-   ]
+   ],
+   "pick": "pixabay:202987"
   },
   {
    "id": "s45",
@@ -65,7 +44,8 @@
     "residential buildings construction crane aerial",
     "new apartment buildings aerial",
     "apartment block city aerial"
-   ]
+   ],
+   "pick": "pixabay:206315"
   },
   {
    "id": "s50",
@@ -74,16 +54,8 @@
     "parcel pickup point shelves boxes",
     "customer receives package delivery point",
     "online order boxes warehouse shelves"
-   ]
-  },
-  {
-   "id": "s55",
-   "phrase": "утильсбор, машины",
-   "queries": [
-    "car carrier truck new cars",
-    "new cars parked port terminal aerial",
-    "car dealership lot new cars"
-   ]
+   ],
+   "pick": "mixkit:42130"
   },
   {
    "id": "s62",
@@ -91,7 +63,8 @@
    "queries": [
     "scrolling messages smartphone screen",
     "texting chat phone close up"
-   ]
+   ],
+   "pick": "pixabay:90"
   }
  ]
 }
