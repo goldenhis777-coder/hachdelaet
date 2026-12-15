@@ -1,0 +1,97 @@
+{
+ "out": "samples/broll/markets_n04",
+ "per_query": 3,
+ "max_per_item": 9,
+ "sources": [
+  "pexels",
+  "pixabay",
+  "mixkit"
+ ],
+ "items": [
+  {
+   "id": "s00",
+   "phrase": "Тридцать первого декабря вы поднимете бокал",
+   "queries": [
+    "new year table champagne tangerines",
+    "sparklers champagne glasses celebration",
+    "tangerines bowl christmas table"
+   ]
+  },
+  {
+   "id": "s14",
+   "phrase": "пенсии индексируют",
+   "queries": [
+    "elderly woman counting money pension",
+    "senior couple paying bills at home"
+   ]
+  },
+  {
+   "id": "s32a",
+   "phrase": "мастера маникюра на дому",
+   "queries": [
+    "manicurist working at home",
+    "manicure close up nail master"
+   ]
+  },
+  {
+   "id": "s32b",
+   "phrase": "репетиторы",
+   "queries": [
+    "tutor teaching student at table",
+    "private tutor home lesson"
+   ]
+  },
+  {
+   "id": "s32c",
+   "phrase": "сдаёт квартиру",
+   "queries": [
+    "handing over apartment keys",
+    "giving house keys hand"
+   ]
+  },
+  {
+   "id": "s39",
+   "phrase": "вклады, банк",
+   "queries": [
+    "mobile banking app phone screen",
+    "bank deposit phone hand",
+    "bank office customer"
+   ]
+  },
+  {
+   "id": "s45",
+   "phrase": "продажа квартиры",
+   "queries": [
+    "residential buildings construction crane aerial",
+    "new apartment buildings aerial",
+    "apartment block city aerial"
+   ]
+  },
+  {
+   "id": "s50",
+   "phrase": "посылки из-за границы",
+   "queries": [
+    "parcel pickup point shelves boxes",
+    "customer receives package delivery point",
+    "online order boxes warehouse shelves"
+   ]
+  },
+  {
+   "id": "s55",
+   "phrase": "утильсбор, машины",
+   "queries": [
+    "car carrier truck new cars",
+    "new cars parked port terminal aerial",
+    "car dealership lot new cars"
+   ]
+  },
+  {
+   "id": "s62",
+   "phrase": "слух про переводы",
+   "queries": [
+    "scrolling messages smartphone screen",
+    "texting chat phone close up"
+   ]
+  }
+ ]
+}
