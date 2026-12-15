@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n4_s2 — слух 2/3: «+5 000 ₽ к телефону из-за сбора» — неправда: техсбор с 27.12, платят производители и импортёры; смартфон до 496 ₽, ноутбук до 992 ₽</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Слух", "t": 0.06}, {"w": "второй:", "t": 0.38}, {"w": "«Смартфоны", "t": 1.22}, {"w": "и", "t": 1.94}, {"w": "ноутбуки", "t": 2.06}, {"w": "подорожают", "t": 2.7}, {"w": "на", "t": 3.38}, {"w": "пять", "t": 3.54}, {"w": "тысяч", "t": 3.9}, {"w": "из-за", "t": 4.3}, {"w": "нового", "t": 4.74}, {"w": "сбора».", "t": 5.02}, {"w": "Сбор", "t": 6.06}, {"w": "правда", "t": 6.58}, {"w": "есть,", "t": 6.94}, {"w": "с", "t": 7.42}, {"w": "двадцать", "t": 7.54}, {"w": "седьмого", "t": 7.86}, {"w": "декабря,", "t": 8.22}, {"w": "платят", "t": 9.02}, {"w": "его", "t": 9.38}, {"w": "производители", "t": 9.74}, {"w": "и", "t": 10.46}, {"w": "импортёры.", "t": 10.62}, {"w": "Но", "t": 11.66}, {"w": "за", "t": 12.02}, {"w": "смартфон", "t": 12.14}, {"w": "до", "t": 12.84}, {"w": "пятисот", "t": 12.94}, {"w": "рублей,", "t": 13.42}, {"w": "за", "t": 14.06}, {"w": "ноутбук", "t": 14.18}, {"w": "до", "t": 14.84}, {"w": "тысячи.", "t": 15.02}, {"w": "Неприятно,", "t": 15.82}, {"w": "но", "t": 16.91}, {"w": "не", "t": 17.1}, {"w": "пять", "t": 17.3}, {"w": "тысяч.", "t": 17.58}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// слух 2/3: «+5 000 ₽ к телефону из-за сбора» — неправда: техсбор с 27.12, платят производители и импортёры; смартфон до 496 ₽, ноутбук до 992 ₽
+// в shots.json: seq [anim 0 → статья на «Сбор» → эта же анимация на «за» со start = время «за» − 0,05]
+const SCENE = {
+  dur: 18.76,
+  keys() { return { k1: .1, k2: 4.3, k3: 9.8, k4: 13, k5: 15.5, k6: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    N4.counter(world, 2, 3, { x: 330, y: 330, t: -.3, size: 200, label: 'слух', cells: false });
+    S.big = M.el('g', {}, world);
+    CK.heading(S.big, '+5 000 ₽', { x: 640, y: 270, size: 120, anchor: 'start', color: OR, t: W('пять') - .1, stag: .04 });
+    CK.heading(world, 'К ТЕЛЕФОНУ?', { x: 640, y: 375, size: 80, anchor: 'start', t: W('сбора') - .5, stag: .03 });
+    // устройства
+    N4.phone(world, 300, 500, 200, 360, { t: W('Смартфоны') - .2, sw: 5 });
+    N4.laptop(world, 990, 560, 350, 240, { t: W('ноутбуки') - .2, sw: 5 });
+    // правда про сбор
+    CK.write(world, 'сбор есть — с 27 декабря,', { x: 180, y: 975, size: 60, color: CH, t: W('Сбор') - .05, dur: .9 });
+    CK.write(world, 'платят производители и импортёры', { x: 820, y: 975, size: 60, color: GR, t: W('платят') - .1, dur: 1.2 });
+    // вердикт — на «за» (сюда возвращается анимация после статьи)
+    const tv = W('за') - .05;
+    N4.strike(world, 630, 235, 1150, 222, { t: tv + .05, w: 12 });
+    N4.plate(world, 'rumor', [['СЛУХ', CH], [' · ', GR], ['НЕПРАВДА', RED]], { x: 640, y: 410, t: tv + .25, size: 52 });
+    CK.heading(world, 'до 496 ₽', { x: 540, y: 700, size: 76, anchor: 'start', color: OR, t: W('пятисот') - .2, stag: .03 });
+    CK.write(world, 'смартфон', { x: 545, y: 780, size: 60, color: GR, t: W('смартфон') - .05, dur: .4 });
+    CK.heading(world, 'до 992 ₽', { x: 1400, y: 700, size: 76, anchor: 'start', color: OR, t: W('тысячи') - .2, stag: .03 });
+    CK.write(world, 'ноутбук', { x: 1405, y: 780, size: 60, color: GR, t: W('ноутбук') - .05, dur: .4 });
+    CK.write(world, 'а не 5 000', { x: 1240, y: 262, size: 66, color: OR, t: W('пять', 1) - .3, dur: .6 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 520, s: 1.0 }, { t: 6, x: 960, y: 560, s: 1.0, d: 2 }, { t: W('за') + .3, x: 980, y: 545, s: 1.0, d: .8 }, { t: this.dur, x: 985, y: 550, s: 1.02, d: 5, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t);
+  }
+};
+
+</script>
+</body></html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n4_b53 — пункт 8: кроссовки 5 000 ₽ → 6 100 ₽, если площадка переложит весь налог (НДС 22 %; наш расчёт — верхняя граница)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Например,", "t": 0.01}, {"w": "кроссо́вки", "t": 0.57}, {"w": "за", "t": 1.23}, {"w": "пять", "t": 1.43}, {"w": "тысяч", "t": 1.71}, {"w": "на", "t": 2.15}, {"w": "зарубежной", "t": 2.23}, {"w": "площадке.", "t": 2.87}, {"w": "Если", "t": 3.87}, {"w": "продавец", "t": 4.19}, {"w": "переложит", "t": 4.67}, {"w": "налог", "t": 5.15}, {"w": "целиком", "t": 5.47}, {"w": "будет", "t": 6.3}, {"w": "шесть", "t": 6.67}, {"w": "тысяч", "t": 6.99}, {"w": "сто.", "t": 7.39}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// пункт 8: кроссовки 5 000 ₽ → 6 100 ₽, если площадка переложит весь налог (НДС 22 %; наш расчёт — верхняя граница)
+const TX = 1150, TY = 330, TW = 520, TH = 300;
+const SCENE = {
+  dur: 8.37,
+  keys() { return { k1: .1, k2: 2.5, k3: 5.3, k4: 7.2, k5: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    N4.sneaker(world, 230, 720, 1.4, { t: -.5, dur: 1.2 });
+    CK.write(world, 'зарубежная площадка', { x: 590, y: 830, size: 64, color: GR, anchor: 'middle', t: W('зарубежной') - .2, dur: .8 });
+    // ценник на нитке
+    S.tag = M.el('g', {}, world);
+    CK.stroke(S.tag, s => `M560,470 Q850,330 ${TX + 44},${TY + TH / 2}`, { t: W('пять') - .5, dur: .4, w: 3, color: GR, dbl: false });
+    N4.tag(S.tag, TX, TY, TW, TH, { t: W('пять') - .3 });
+    CK.heading(S.tag, '5 000 ₽', { x: TX + 90, y: TY + 120, size: 84, anchor: 'start', t: W('пять') - .1, stag: .03 });
+    N4.strike(S.tag, TX + 80, TY + 90, TX + 470, TY + 80, { t: W('целиком') - .05, w: 10 });
+    CK.heading(S.tag, '6 100 ₽', { x: TX + 90, y: TY + 250, size: 96, anchor: 'start', color: OR, t: W('шесть') - .1, stag: .04 });
+    CK.heading(world, '+22 % НДС', { x: TX + 30, y: TY - 60, size: 72, anchor: 'start', color: OR, t: W('налог') - .1, stag: .03 });
+    CK.write(world, 'если площадка переложит весь налог', { x: 960, y: 950, size: 62, color: CH, anchor: 'middle', t: W('Если') - .1, dur: 1.4 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 900, y: 560, s: 1.04 }, { t: W('Если') + .5, x: 960, y: 560, s: 1.0, d: 1.2 }, { t: this.dur, x: 990, y: 540, s: 1.03, d: 3, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t);
+    const sw = Math.sin(t * 1.6) * 1.6;
+    S.tag.setAttribute('transform', `rotate(${M.f1(sw)} 560 470)`);
+  }
+};
+
+</script>
+</body></html>

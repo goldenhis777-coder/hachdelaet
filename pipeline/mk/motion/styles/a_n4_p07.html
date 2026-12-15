@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n4_p07 — счётчик пункта 7/10 + статус «ЗАКОН · ПОДПИСАН» (вставка в начало реплики)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Седьмое", "t": 0.02}, {"w": "продажа", "t": 1.04}, {"w": "квартиры.", "t": 1.26}, {"w": "Если", "t": 2.26}, {"w": "она", "t": 2.5}, {"w": "у", "t": 2.7}, {"w": "вас", "t": 2.78}, {"w": "дольше", "t": 3.1}, {"w": "минимального", "t": 3.46}, {"w": "срока", "t": 4.02}, {"w": "три", "t": 4.66}, {"w": "года", "t": 4.82}, {"w": "или", "t": 5.34}, {"w": "пять,", "t": 5.5}, {"w": "смотря", "t": 5.86}, {"w": "как", "t": 6.18}, {"w": "досталась,", "t": 6.34}, {"w": "налога", "t": 7.14}, {"w": "нет,", "t": 7.78}, {"w": "тут", "t": 8.1}, {"w": "ничего", "t": 8.38}, {"w": "не", "t": 8.66}, {"w": "меняли.", "t": 8.86}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// счётчик пункта 7/10 + статус «ЗАКОН · ПОДПИСАН» (вставка в начало реплики)
+const SCENE = {
+  dur: 2.51,
+  keys() { return { k1: .1, k2: this.dur * .5, k3: this.dur - .05 }; },
+  init() {
+    world = N4.pointCard({ n: 7, title: 'ПРОДАЖА', sub: 'доходы 2027 года', kind: 'law', status: 'ЗАКОН · ПОДПИСАН', tTitle: .35, tSub: .9, tPlate: 1.1, title2: 'КВАРТИРЫ' });
+  },
+  render(t) { N4.pointCam(world, t, this.dur); CK.render(t); N3.render(t); N4.render(t); }
+};
+
+</script>
+</body></html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n4_p06 — счётчик пункта 6/10 + статус «ЗАКОН · ПОДПИСАН» (вставка в начало реплики)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Шестое", "t": 0.37}, {"w": "вклады.", "t": 1.33}, {"w": "С", "t": 2.45}, {"w": "первого", "t": 2.65}, {"w": "января", "t": 3.01}, {"w": "банк", "t": 3.65}, {"w": "становится", "t": 3.97}, {"w": "нало́говым", "t": 4.69}, {"w": "аге́нтом.", "t": 5.41}, {"w": "Если", "t": 6.29}, {"w": "по-русски", "t": 6.57}, {"w": "налог", "t": 7.29}, {"w": "с", "t": 7.57}, {"w": "процентов", "t": 7.65}, {"w": "он", "t": 8.29}, {"w": "удержит", "t": 8.53}, {"w": "сам.", "t": 9.09}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// счётчик пункта 6/10 + статус «ЗАКОН · ПОДПИСАН» (вставка в начало реплики)
+const SCENE = {
+  dur: 3.9,
+  keys() { return { k1: .1, k2: this.dur * .5, k3: this.dur - .05 }; },
+  init() {
+    world = N4.pointCard({ n: 6, title: 'ВКЛАДЫ', sub: 'с 1 января 2027', kind: 'law', status: 'ЗАКОН · ПОДПИСАН', tTitle: W('вклады') - .15, tSub: W('вклады') + .4, tPlate: W('С') - .3, note: 'банк — налоговый агент', tNote: W('января') - .2 });
+  },
+  render(t) { N4.pointCam(world, t, this.dur); CK.render(t); N3.render(t); N4.render(t); }
+};
+
+</script>
+</body></html>

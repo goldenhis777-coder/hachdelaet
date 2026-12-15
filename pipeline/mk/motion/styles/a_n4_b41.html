@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n4_b41 — пункт 6: вклад 2 000 000 ₽ под 13 % → 260 000 ₽; −160 000 ₽ без налога → 100 000 ₽ × 13 % = 13 000 ₽; письмо через год → банк сразу (наш расчёт)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Допустим,", "t": 0.02}, {"w": "на", "t": 0.58}, {"w": "вкладе", "t": 0.74}, {"w": "два", "t": 1.18}, {"w": "миллиона", "t": 1.46}, {"w": "под", "t": 2.06}, {"w": "тринадцать", "t": 2.26}, {"w": "процентов.", "t": 2.74}, {"w": "За", "t": 3.62}, {"w": "год", "t": 3.86}, {"w": "набежит", "t": 3.98}, {"w": "двести", "t": 4.54}, {"w": "шестьдесят", "t": 4.98}, {"w": "тысяч.", "t": 5.54}, {"w": "Сто", "t": 6.26}, {"w": "шестьдесят", "t": 6.42}, {"w": "без", "t": 7.19}, {"w": "налога,", "t": 7.38}, {"w": "а", "t": 8.02}, {"w": "с", "t": 8.1}, {"w": "остальных", "t": 8.26}, {"w": "ста", "t": 8.66}, {"w": "тысяч", "t": 8.82}, {"w": "тринадцать", "t": 9.36}, {"w": "процентов,", "t": 9.86}, {"w": "то", "t": 10.55}, {"w": "есть", "t": 10.66}, {"w": "тринадцать", "t": 10.98}, {"w": "тысяч.", "t": 11.54}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// пункт 6: вклад 2 000 000 ₽ под 13 % → 260 000 ₽; −160 000 ₽ без налога → 100 000 ₽ × 13 % = 13 000 ₽; письмо через год → банк сразу (наш расчёт)
+const X0 = 200;
+const SCENE = {
+  dur: 12.44,
+  keys() { return { k1: .1, k2: 3, k3: 5.8, k4: 8.9, k5: 11, k6: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    CK.write(world, 'пример: вклад на год', { x: X0, y: 120, size: 64, color: GR, t: -.4, dur: .7 });
+    N4.row(world, [{ s: '2 000 000 ₽', t: W('два') - .1 }, { s: '× 13 %', t: W('тринадцать') - .1 }], { x: X0, y: 240, size: 84 });
+    const r2 = N4.row(world, [{ s: '= 260 000 ₽', t: W('двести') - .1 }], { x: X0, y: 370, size: 84 });
+    CK.write(world, 'проценты за год', { x: X0 + r2[0].w + 30, y: 360, size: 62, color: GR, t: W('набежит') - .1, dur: .6 });
+    const r3 = N4.row(world, [{ s: '− 160 000 ₽', t: W('Сто') - .1, color: GRN }], { x: X0, y: 500, size: 84 });
+    CK.write(world, 'без налога', { x: X0 + r3[0].w + 30, y: 490, size: 62, color: GRN, t: W('без') - .1, dur: .5 });
+    CK.stroke(world, s => M.rough.line(X0 - 10, 540, X0 + 720, 542, { seed: s, j: .5 }), { t: W('а') - .1, dur: .4, w: 5 });
+    const r4 = N4.row(world, [{ s: '= 100 000 ₽', t: W('остальных') - .1 }], { x: X0, y: 640, size: 84 });
+    CK.write(world, 'облагается', { x: X0 + r4[0].w + 30, y: 630, size: 62, color: GR, t: W('ста') - .1, dur: .5 });
+    N4.row(world, [{ s: '× 13 %', t: W('тринадцать', 1) - .1 }], { x: X0, y: 770, size: 84 });
+    CK.heading(world, '=', { x: X0, y: 920, size: 120, anchor: 'start', color: OR, t: W('то') - .1, stag: .02 });
+    N4.countText(world, { x: X0 + 110, y: 920, size: 120, color: OR, b: 13000, t: W('тринадцать', 2) - .15, dur: .7, post: ' ₽' });
+    CK.under(world, X0 + 100, 950, X0 + 700, 945, { t: W('тысяч', 2) + .1, w: 12, dur: .4 });
+    // письмо через год → банк сразу
+    const tE = W('процентов', 1) - .1;
+    S.env = M.el('g', {}, world);
+    CK.envelope(S.env, 1240, 250, 380, 240, { t: tE });
+    CK.write(S.env, 'письмо через год', { x: 1430, y: 570, size: 62, color: GR, anchor: 'middle', t: tE + .3, dur: .6 });
+    CK.cross(world, 1430, 370, 120, { t: W('то') + .05, w: 12 });
+    N4.bank(world, 1330, 900, 260, 260, { t: W('есть') + .15, label: null });
+    CK.heading(world, 'СРАЗУ', { x: 1500, y: 860, size: 66, anchor: 'start', color: OR, t: W('тринадцать', 2) + .1, stag: .04 });
+    CK.write(world, 'банк', { x: 1330, y: 965, size: 60, color: CH, anchor: 'middle', t: W('есть') + .3, dur: .3 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 800, y: 330, s: 1.12 }, { t: W('Сто') + .3, x: 820, y: 470, s: 1.08, d: 1.2 }, { t: W('тринадцать', 1) + .2, x: 900, y: 560, s: 1.03, d: 1.0 },
+      { t: W('то') + .4, x: 960, y: 545, s: 1.0, d: .9 }, { t: this.dur, x: 960, y: 548, s: 1.01, d: 2, e: 'inOutSine' }], t, { drift: 4, driftS: .002 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t);
+  }
+};
+
+</script>
+</body></html>

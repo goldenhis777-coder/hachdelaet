@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n4_p01 — счётчик пункта 1/10 + статус «ЗАКОН · ПОДПИСАН» (вставка в начало реплики)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Пункт", "t": 0.02}, {"w": "первый", "t": 0.38}, {"w": "минимальный", "t": 1.02}, {"w": "размер", "t": 1.66}, {"w": "оплаты", "t": 2.14}, {"w": "труда.", "t": 2.58}, {"w": "С", "t": 3.38}, {"w": "первого", "t": 3.5}, {"w": "января", "t": 3.82}, {"w": "двадцать", "t": 4.57}, {"w": "восемь", "t": 4.94}, {"w": "тысяч", "t": 5.26}, {"w": "девятьсот", "t": 5.74}, {"w": "тридцать", "t": 6.22}, {"w": "пять", "t": 6.54}, {"w": "рублей,", "t": 6.78}, {"w": "а", "t": 7.42}, {"w": "было", "t": 7.58}, {"w": "двадцать", "t": 7.98}, {"w": "семь", "t": 8.38}, {"w": "тысяч", "t": 8.62}, {"w": "девяносто", "t": 9.1}, {"w": "три.", "t": 9.66}, {"w": "Это", "t": 10.42}, {"w": "уже", "t": 10.7}, {"w": "закон,", "t": 10.98}, {"w": "его", "t": 11.58}, {"w": "подписали", "t": 11.82}, {"w": "тридцатого", "t": 12.38}, {"w": "ноября.", "t": 12.94}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// счётчик пункта 1/10 + статус «ЗАКОН · ПОДПИСАН» (вставка в начало реплики)
+const SCENE = {
+  dur: 3.63,
+  keys() { return { k1: .1, k2: this.dur * .5, k3: this.dur - .05 }; },
+  init() {
+    world = N4.pointCard({ n: 1, title: 'МРОТ', sub: 'с 1 января 2027', kind: 'law', status: 'ЗАКОН · ПОДПИСАН', tTitle: W('минимальный') - .15, tSub: W('оплаты') - .3, tPlate: 1.35, note: '357-ФЗ от 30.11.2026', tNote: 2.2 });
+  },
+  render(t) { N4.pointCam(world, t, this.dur); CK.render(t); N3.render(t); N4.render(t); }
+};
+
+</script>
+</body></html>

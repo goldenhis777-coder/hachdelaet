@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n4_k35 — пункт 5 (вставка в реплику 35 на «цифры»): «2,4 МЛН ₽ В ГОД» гуляет по интернету — В ЗАКОНЕ НЕТ</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "цифры", "t": 0.05}, {"w": "два", "t": 0.53}, {"w": "и", "t": 0.85}, {"w": "четыре", "t": 1.01}, {"w": "миллиона", "t": 1.33}, {"w": "в", "t": 1.81}, {"w": "год,", "t": 1.89}, {"w": "которая", "t": 2.25}, {"w": "гуляет", "t": 2.61}, {"w": "по", "t": 2.93}, {"w": "интернету,", "t": 3.13}, {"w": "в", "t": 3.73}, {"w": "законе", "t": 3.81}, {"w": "нет.", "t": 4.53}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// пункт 5 (вставка в реплику 35 на «цифры»): «2,4 МЛН ₽ В ГОД» гуляет по интернету — В ЗАКОНЕ НЕТ
+const SCENE = {
+  dur: 5.39,
+  keys() { return { k1: .1, k2: 2.2, k3: 3.6, k4: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    CK.write(world, 'цифра из интернета:', { x: 960, y: 250, size: 70, color: GR, anchor: 'middle', t: -.35, dur: .7 });
+    S.num = M.el('g', {}, world);
+    CK.heading(S.num, '2,4 МЛН ₽ В ГОД', { x: 960, y: 470, size: 120, t: W('два') - .1, stag: .035 });
+    // «гуляет по интернету» — облачка-пересылки вокруг
+    [[150, 560, 'l'], [1510, 540, 'r'], [300, 770, 'l'], [1360, 760, 'r']].forEach(([x, y, tl], i) => {
+      const g = M.el('g', {}, world);
+      N4.bubble(g, x, y, 260, 80, { t: W('гуляет') - .2 + i * .15, tail: tl, color: '#77726a' });
+      CK.stroke(g, s => M.rough.line(x + 30, y + 40, x + 200 - i * 20, y + 40, { seed: s + i, j: .4 }), { t: W('гуляет') + i * .15, dur: .2, w: 4, color: '#6b675f', dbl: false });
+    });
+    N4.strike(world, 330, 430, 1590, 418, { t: W('законе') - .1, w: 12, dur: .4 });
+    CK.heading(world, 'В ЗАКОНЕ НЕТ', { x: 960, y: 680, size: 110, color: OR, t: W('законе') - .05, stag: .04 });
+    CK.write(world, 'признаки определят ЦБ и ФНС', { x: 960, y: 930, size: 64, color: CH, anchor: 'middle', t: W('нет') - .1, dur: .9 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 480, s: 1.05 }, { t: this.dur, x: 960, y: 560, s: 1.0, d: this.dur, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t);
+  }
+};
+
+</script>
+</body></html>

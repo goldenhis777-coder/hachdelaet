@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n4_s1 — слух 1/3: «С 1 января — 13 % со всех переводов на карту» — СЛУХ · НЕПРАВДА (поверх чата в телефоне)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Слух", "t": 0.22}, {"w": "первый:", "t": 0.7}, {"w": "«С", "t": 1.5}, {"w": "первого", "t": 1.66}, {"w": "января", "t": 2.14}, {"w": "тринадцать", "t": 2.81}, {"w": "процентов", "t": 3.34}, {"w": "со", "t": 3.98}, {"w": "всех", "t": 4.14}, {"w": "переводов", "t": 4.54}, {"w": "на", "t": 5.02}, {"w": "карту».", "t": 5.18}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// слух 1/3: «С 1 января — 13 % со всех переводов на карту» — СЛУХ · НЕПРАВДА (поверх чата в телефоне)
+const PX = 250, PY = 150, PW = 440, PH = 780;
+const SCENE = {
+  dur: 6.36,
+  keys() { return { k1: .1, k2: 2.4, k3: 4.4, k4: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 52; CK.cfg.dimWrite = GR;
+    N4.phone(world, PX, PY, PW, PH, { t: -.7 });
+    // чат: пара «чужих» сообщений (строчки) и пересланное
+    N4.bubble(world, PX + 40, PY + 90, 300, 90, { t: -.3, tail: 'l' });
+    [0, 1].forEach(i => CK.stroke(world, s => M.rough.line(PX + 70, PY + 125 + i * 30, PX + 70 + (220 - i * 80), PY + 125 + i * 30, { seed: s + i, j: .4 }), { t: -.1 + i * .1, dur: .25, w: 4, color: '#6b675f', dbl: false }));
+    N4.bubble(world, PX + 30, PY + 250, PW - 60, 380, { t: W('С') - .4, tail: 'l', color: OR, fill: '#22180f' });
+    CK.write(world, 'переслано', { x: PX + 60, y: PY + 315, size: 52, color: GR, t: W('С') - .3, dur: .3 });
+    CK.write(world, 'С 1 января —', { x: PX + 60, y: PY + 395, size: 60, color: CH, t: W('С') - .05, dur: .5 });
+    CK.write(world, '13 % со всех', { x: PX + 60, y: PY + 470, size: 60, color: CH, t: W('тринадцать') - .1, dur: .6 });
+    CK.write(world, 'переводов!!!', { x: PX + 60, y: PY + 545, size: 60, color: CH, t: W('переводов') - .1, dur: .5 });
+    S.pulse = PX + PW / 2;
+    // справа
+    N4.counter(world, 1, 3, { x: 1150, y: 420, t: -.3, size: 240, label: 'слух', cells: false });
+    N4.fit(world, '13 % СО ВСЕХ', { x: 830, y: 620, size: 100, maxW: 940, t: W('тринадцать') - .1, stag: .03 });
+    N4.fit(world, 'ПЕРЕВОДОВ?', { x: 830, y: 730, size: 100, maxW: 940, t: W('переводов') - .1, stag: .03, color: OR });
+    N4.plate(world, 'rumor', [['СЛУХ', CH], [' · ', GR], ['НЕПРАВДА', RED]], { x: 830, y: 790, t: W('карту') - .5, size: 56 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 940, y: 545, s: 1.03 }, { t: this.dur, x: 975, y: 545, s: 1.0, d: this.dur, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t);
+  }
+};
+
+</script>
+</body></html>

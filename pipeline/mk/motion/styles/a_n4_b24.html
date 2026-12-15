@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n4_b24 — пункт 4: платёжка в Москве 7 000 → 7 700 ₽ (+700 ₽ в месяц) — больше трети прибавки к МРОТ (+1 842 ₽); наш расчёт</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Вот", "t": 0.02}, {"w": "смотрите.", "t": 0.18}, {"w": "Платёжка", "t": 1.1}, {"w": "в", "t": 1.46}, {"w": "Москве", "t": 1.51}, {"w": "была", "t": 1.94}, {"w": "семь", "t": 2.42}, {"w": "тысяч,", "t": 2.66}, {"w": "с", "t": 3.35}, {"w": "июля", "t": 3.54}, {"w": "семь", "t": 4.1}, {"w": "тысяч", "t": 4.42}, {"w": "семьсот.", "t": 4.82}, {"w": "Плюс", "t": 5.62}, {"w": "семьсот", "t": 5.98}, {"w": "рублей", "t": 6.42}, {"w": "в", "t": 6.78}, {"w": "месяц,", "t": 6.9}, {"w": "а", "t": 7.43}, {"w": "это", "t": 7.54}, {"w": "больше", "t": 7.98}, {"w": "трети", "t": 8.38}, {"w": "всей", "t": 8.82}, {"w": "прибавки", "t": 9.06}, {"w": "к", "t": 9.5}, {"w": "минималке.", "t": 9.62}, {"w": "За", "t": 10.5}, {"w": "одну", "t": 10.66}, {"w": "квита́нцию.", "t": 10.98}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// пункт 4: платёжка в Москве 7 000 → 7 700 ₽ (+700 ₽ в месяц) — больше трети прибавки к МРОТ (+1 842 ₽); наш расчёт
+const RX = 170, RY = 170, RW = 540, RH = 640, CCX = 1430, CCY = 640, CR = 180, FR = 700 / 1842;
+const SCENE = {
+  dur: 12.28,
+  keys() { return { k1: .1, k2: 3.0, k3: 5.2, k4: 8.6, k5: 11, k6: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    S.rc = M.el('g', {}, world);
+    N4.receipt(S.rc, RX, RY, RW, RH, { t: -.6 });
+    CK.heading(S.rc, 'ПЛАТЁЖКА', { x: RX + 40, y: RY + 95, size: 60, anchor: 'start', t: -.2, stag: .02 });
+    CK.write(S.rc, 'Москва, в месяц', { x: RX + 44, y: RY + 170, size: 60, color: GR, t: W('Москве') - .15, dur: .6 });
+    [0, 1].forEach(i => CK.stroke(S.rc, s => M.rough.line(RX + 44, RY + 225 + i * 40, RX + RW - 60 - i * 120, RY + 225 + i * 40, { seed: s + i, j: .4 }), { t: .3 + i * .1, dur: .3, w: 4, color: '#5e5a54', dbl: false }));
+    CK.heading(S.rc, '7 000 ₽', { x: RX + 40, y: RY + 400, size: 96, anchor: 'start', t: W('семь') - .1, stag: .03 });
+    N4.strike(S.rc, RX + 30, RY + 368, RX + 420, RY + 360, { t: W('июля') - .05, w: 9 });
+    CK.write(S.rc, 'с июля:', { x: RX + 44, y: RY + 490, size: 62, color: OR, t: W('июля') - .1, dur: .4 });
+    CK.heading(S.rc, '7 700 ₽', { x: RX + 40, y: RY + 595, size: 104, anchor: 'start', color: OR, t: W('семь', 1) - .1, stag: .03 });
+    // +700 ₽
+    S.plus = M.el('g', {}, world);
+    CK.heading(S.plus, '+700 ₽', { x: 780, y: 300, size: 100, anchor: 'start', color: OR, t: W('Плюс') - .1, stag: .04 });
+    CK.write(S.plus, 'в месяц', { x: 786, y: 380, size: 64, color: CH, t: W('месяц') - .15, dur: .4 });
+    // монета = вся прибавка к МРОТ; кусок 700 ₽ выпадает
+    S.coin = M.el('g', {}, world);
+    const tc = W('а') - .1;
+    CK.heading(world, '+1 842 ₽', { x: CCX, y: CCY - CR - 40, size: 72, t: tc, stag: .03 });
+    CK.write(world, 'вся прибавка к МРОТ', { x: CCX, y: CCY + CR + 90, size: 62, color: GR, anchor: 'middle', t: W('прибавки') - .2, dur: .8 });
+    const a0 = Math.PI - FR * Math.PI, a1 = Math.PI + FR * Math.PI;
+    const big = `M${CCX},${CCY} L${M.f1(CCX + CR * Math.cos(a1))},${M.f1(CCY + CR * Math.sin(a1))} A${CR},${CR} 0 1 1 ${M.f1(CCX + CR * Math.cos(a0))},${M.f1(CCY + CR * Math.sin(a0))} Z`;
+    const wedge = `M${CCX},${CCY} L${M.f1(CCX + CR * Math.cos(a0))},${M.f1(CCY + CR * Math.sin(a0))} A${CR},${CR} 0 0 1 ${M.f1(CCX + CR * Math.cos(a1))},${M.f1(CCY + CR * Math.sin(a1))} Z`;
+    CK.life(M.el('path', { d: big, fill: '#1b1c20' }, S.coin), tc + .1, 1e9, .3);
+    CK.stroke(S.coin, () => big, { t: tc, dur: .6, w: 6 });
+    S.wedge = M.el('g', {}, world);
+    CK.life(M.el('path', { d: wedge, fill: '#2a1c10' }, S.wedge), tc + .1, 1e9, .3);
+    CK.hatch(S.wedge, CCX - CR, CCY - CR, CR, CR * 2, { t: W('больше') - .1, dur: .5, color: OR, gap: 14, sw: 4, clip: wedge, op: .8 });
+    CK.stroke(S.wedge, () => wedge, { t: tc + .2, dur: .5, w: 6, color: OR, dbl: false });
+    const lb = M.el('g', {}, S.wedge);
+    N3.mont(lb, '700 ₽', { x: CCX - CR - 40, y: CCY + CR + 10, size: 64, anchor: 'end', color: OR });
+    CK.life(lb, W('больше') + .2, 1e9, .3);
+    CK.write(world, 'больше трети', { x: 990, y: 560, size: 66, color: OR, anchor: 'middle', t: W('трети') - .1, dur: .5 });
+    // за одну квитанцию
+    CK.arrow(world, 1080, 700, RX + RW + 30, 620, { t: W('одну') - .15, color: OR, w: 7, head: 24, dur: .45, bend: 50 });
+    S.tw = W('больше') - .05; S.tq = W('квитанцию') - .3;
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 600, y: 520, s: 1.15 }, { t: W('Плюс') + .3, x: 960, y: 540, s: 1.0, d: 1.4 }, { t: this.dur, x: 965, y: 550, s: 1.02, d: 5, e: 'inOutSine' }], t, { drift: 4, driftS: .002 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t);
+    const u = M.p(t, S.tw, .6, 'outBack');
+    S.wedge.setAttribute('transform', `translate(${M.f1(-70 * u)},${M.f1(10 * u)})`);
+    const q = M.p(t, S.tq, .25) * (1 - M.p(t, S.tq + .35, .4));
+    S.rc.setAttribute('transform', `translate(${M.f1(RX + RW / 2)},${M.f1(RY + RH / 2)}) scale(${(1 + .03 * q).toFixed(4)}) translate(${M.f1(-RX - RW / 2)},${M.f1(-RY - RH / 2)})`);
+  }
+};
+
+</script>
+</body></html>

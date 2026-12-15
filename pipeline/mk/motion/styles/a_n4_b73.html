@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n4_b73 — финал: строка 4 — вклады → не снимать, посчитать: проценты за год больше 160 000 ₽? если нет — ничего не поменялось</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "И", "t": 0.06}, {"w": "вклады:", "t": 0.22}, {"w": "снимать", "t": 0.98}, {"w": "их", "t": 1.5}, {"w": "не", "t": 1.74}, {"w": "нужно.", "t": 1.9}, {"w": "Посчитайте", "t": 2.62}, {"w": "одно", "t": 3.3}, {"w": "набегает", "t": 3.98}, {"w": "процентов", "t": 4.54}, {"w": "больше", "t": 5.1}, {"w": "ста", "t": 5.42}, {"w": "шестидесяти", "t": 5.58}, {"w": "тысяч", "t": 6.22}, {"w": "за", "t": 6.54}, {"w": "год", "t": 6.78}, {"w": "или", "t": 7.1}, {"w": "нет.", "t": 7.34}, {"w": "Если", "t": 7.98}, {"w": "нет,", "t": 8.38}, {"w": "для", "t": 8.86}, {"w": "вас", "t": 9.02}, {"w": "не", "t": 9.26}, {"w": "поменялось", "t": 9.39}, {"w": "ничего.", "t": 10.06}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// финал: строка 4 — вклады → не снимать, посчитать: проценты за год больше 160 000 ₽? если нет — ничего не поменялось
+const SCENE = {
+  dur: 11.24,
+  keys() { return { k1: .1, k2: 2.4, k3: 5, k4: 8.5, k5: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    N4.listBoard(world, 3, { tBox: -.2, tA: W('вклады') - .1, tB: W('снимать') - .1, tChk: W('ничего') - .1 });
+    const y = N4.LB.Y0 + 3 * N4.LB.DY;
+    const tw = N4.measure('посчитайте: проценты за год больше', 60, { family: 'Hand', weight: 700, ls: 0 });
+    CK.write(world, 'посчитайте: проценты за год больше', { x: N4.LB.X + 4, y: y + 96, size: 60, color: CH, t: W('Посчитайте') - .1, dur: 1.6 });
+    CK.heading(world, '160 000 ₽?', { x: N4.LB.X + tw + 30, y: y + 100, size: 62, anchor: 'start', color: OR, t: W('ста') - .1, stag: .03 });
+    N4.listNote(world, 3, 1, 'если нет — для вас ничего не поменялось', W('Если') - .1, { color: CH, dur: 1.6 });
+    N4.disclaimer(hud, -9);
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 968, y: 1010, s: 1.02 }, { t: 1.0, x: 960, y: 1330, s: 1.0, d: 1.0, e: 'inOutCubic' }, { t: this.dur, x: 968, y: 1320, s: 1.02, d: 8, e: 'inOutSine' }], t, { drift: 4, driftS: .002 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t);
+  }
+};
+
+</script>
+</body></html>

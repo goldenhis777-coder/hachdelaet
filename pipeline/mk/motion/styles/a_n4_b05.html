@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n4_b05 — хук: два столбика — минималка +6,8 %, коммуналка до +20,5 % (потолок региона)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Минималку", "t": 0.06}, {"w": "поднимут", "t": 0.78}, {"w": "на", "t": 1.22}, {"w": "шесть", "t": 1.42}, {"w": "и", "t": 1.74}, {"w": "восемь", "t": 1.94}, {"w": "десятых", "t": 2.22}, {"w": "процента.", "t": 2.7}, {"w": "А", "t": 3.58}, {"w": "коммуналку", "t": 3.74}, {"w": "кое-где", "t": 4.46}, {"w": "до", "t": 5.15}, {"w": "двадцати", "t": 5.26}, {"w": "процентов", "t": 5.9}, {"w": "с", "t": 6.46}, {"w": "лишним.", "t": 6.54}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// хук: два столбика — минималка +6,8 %, коммуналка до +20,5 % (потолок региона)
+const BASE = 850, U = 27, B1 = 330, B2 = 900, BWd = 300;
+function bar(x, color) {
+  const g = M.el('g', {}, world), id = 'n4b05_' + x;
+  const cp = M.el('clipPath', { id }, world); const r = M.el('rect', { x: x - 20, y: BASE, width: BWd + 40, height: 0 }, cp);
+  g.setAttribute('clip-path', `url(#${id})`);
+  const H = 21 * U;
+  M.el('rect', { x, y: BASE - H, width: BWd, height: H, fill: '#1b1c20' }, g);
+  CK.hatch(g, x, BASE - H, BWd, H, { t: -9, dur: .01, color, gap: 16, sw: 4, rx: 0, op: .55 });
+  const top = M.el('path', { fill: 'none', stroke: color, 'stroke-width': 7, 'stroke-linecap': 'round', filter: 'url(#chalk)' }, world);
+  const val = N3.mont(world, '', { x: x + BWd / 2, y: 0, size: 76, color, anchor: 'middle' });
+  return { r, top, val, x };
+}
+function setBar(b, v, pre) {
+  const h = v * U, y = BASE - h;
+  b.r.setAttribute('y', M.f1(y - 12)); b.r.setAttribute('height', M.f1(v > .05 ? h + 24 : 0));
+  b.top.setAttribute('d', v > .05 ? `M${b.x},${BASE} L${b.x},${M.f1(y)} L${b.x + BWd},${M.f1(y)} L${b.x + BWd},${BASE}` : '');
+  b.val.setAttribute('y', M.f1(y - 26)); b.val.textContent = v > .05 ? (pre === '?' ? '?' : pre + v.toFixed(1).replace('.', ',') + ' %') : '';
+}
+const SCENE = {
+  dur: 7.48,
+  keys() { return { k1: .1, k2: 2.5, k3: 4.6, k4: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    CK.stroke(world, s => M.rough.line(230, BASE, 1300, BASE + 2, { seed: s, j: .5 }), { t: -.8, dur: .5, w: 6 });
+    CK.heading(world, 'МИНИМАЛКА', { x: B1 + BWd / 2, y: BASE + 75, size: 60, t: -.4, stag: .02 });
+    CK.heading(world, 'КОММУНАЛКА', { x: B2 + BWd / 2, y: BASE + 75, size: 60, t: W('коммуналку') - .2, stag: .02, color: OR });
+    S.b1 = bar(B1, CH); S.b2 = bar(B2, OR);
+    CK.write(world, 'с 1 января', { x: B1 + BWd / 2, y: BASE - 6.8 * U - 120, size: 58, color: GR, anchor: 'middle', t: W('поднимут'), dur: .5 });
+    CK.write(world, 'кое-где —', { x: 1260, y: 470, size: 66, color: CH, t: W('кое-где') - .05, dur: .5 });
+    CK.write(world, 'потолок региона', { x: 1260, y: 545, size: 66, color: CH, t: W('кое-где') + .35, dur: .7 });
+    CK.write(world, 'с 1 июля 2027', { x: 1260, y: 620, size: 62, color: GR, t: W('лишним') - .3, dur: .6 });
+    S.t1 = .1; S.t2 = W('коммуналку'); S.t3 = W('двадцати') - .1;
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 880, y: 600, s: 1.03 }, { t: S.t2 + .6, x: 940, y: 560, s: 1.0, d: 1.4, e: 'inOutCubic' }, { t: this.dur, x: 950, y: 540, s: 1.02, d: 2.5, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t);
+    setBar(S.b1, 6.8 * M.p(t, S.t1, W('восемь') - .1, 'inOutSine'), '+');
+    const v2 = 6 * M.p(t, S.t2, 1.2, 'outCubic') + 14.5 * M.p(t, S.t3, .8, 'outBack');
+    setBar(S.b2, v2, t >= S.t3 ? 'до +' : '?');
+  }
+};
+
+</script>
+</body></html>

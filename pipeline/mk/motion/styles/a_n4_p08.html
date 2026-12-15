@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n4_p08 — счётчик пункта 8/10 + статус «ЗАКОН · ПОДПИСАН» (вставка в начало реплики)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Восьмое", "t": 0.37}, {"w": "посылки", "t": 1.3}, {"w": "из-за", "t": 2.05}, {"w": "границы.", "t": 2.29}, {"w": "Закон", "t": 3.41}, {"w": "тот", "t": 3.81}, {"w": "же,", "t": 4.05}, {"w": "от", "t": 4.45}, {"w": "тридцатого", "t": 4.61}, {"w": "ноября:", "t": 5.09}, {"w": "на", "t": 5.97}, {"w": "покупки", "t": 6.09}, {"w": "онлайн", "t": 6.73}, {"w": "у", "t": 7.17}, {"w": "продавцов", "t": 7.25}, {"w": "за", "t": 7.89}, {"w": "пределами", "t": 8.21}, {"w": "Еврази́йского", "t": 8.61}, {"w": "союза", "t": 9.25}, {"w": "вводят", "t": 10.05}, {"w": "налог", "t": 10.45}, {"w": "на", "t": 10.81}, {"w": "добавленную", "t": 10.93}, {"w": "стоимость,", "t": 11.57}, {"w": "двадцать", "t": 12.37}, {"w": "два", "t": 12.77}, {"w": "процента.", "t": 12.93}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// счётчик пункта 8/10 + статус «ЗАКОН · ПОДПИСАН» (вставка в начало реплики)
+const SCENE = {
+  dur: 6.34,
+  keys() { return { k1: .1, k2: this.dur * .5, k3: this.dur - .05 }; },
+  init() {
+    world = N4.pointCard({ n: 8, title: 'ПОСЫЛКИ', sub: 'не раньше 1 января 2027', kind: 'law', status: 'ЗАКОН · ПОДПИСАН', tTitle: W('посылки') - .2, tSub: W('границы') + .1, tPlate: W('Закон') - .15, title2: 'ИЗ-ЗА ГРАНИЦЫ', note: 'от 30.11.2026 · НДС 22 %', tNote: W('тридцатого') - .1 });
+  },
+  render(t) { N4.pointCam(world, t, this.dur); CK.render(t); N3.render(t); N4.render(t); }
+};
+
+</script>
+</body></html>

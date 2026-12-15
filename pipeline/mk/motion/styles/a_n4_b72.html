@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n4_b72 — финал: строка 3 — вычет за 2023 → до 31.12 (лечение, учёба, спорт; потом сгорает)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Тратились", "t": 0.06}, {"w": "в", "t": 0.54}, {"w": "двадцать", "t": 0.62}, {"w": "третьем", "t": 0.94}, {"w": "году", "t": 1.34}, {"w": "на", "t": 1.66}, {"w": "лечение,", "t": 1.78}, {"w": "учёбу", "t": 2.54}, {"w": "или", "t": 3.1}, {"w": "спорт", "t": 3.34}, {"w": "вернуть", "t": 4.14}, {"w": "за", "t": 4.5}, {"w": "них", "t": 4.62}, {"w": "налог", "t": 4.86}, {"w": "можно", "t": 5.18}, {"w": "только", "t": 5.58}, {"w": "до", "t": 5.9}, {"w": "конца", "t": 6.06}, {"w": "этого", "t": 6.46}, {"w": "года.", "t": 6.86}, {"w": "Потом", "t": 7.42}, {"w": "всё,", "t": 7.98}, {"w": "сгорает.", "t": 8.54}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// финал: строка 3 — вычет за 2023 → до 31.12 (лечение, учёба, спорт; потом сгорает)
+const SCENE = {
+  dur: 9.72,
+  keys() { return { k1: .1, k2: 2.8, k3: 5, k4: 7.8, k5: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    N4.listBoard(world, 2, { tBox: -.2, tA: W('двадцать') - .1, tB: W('до') - .15, tChk: W('года') });
+    const X = N4.LB.X + 4;
+    N4.listNote(world, 2, 0, 'лечение', W('лечение') - .1, { x: X });
+    N4.listNote(world, 2, 0, '· учёба', W('учёбу') - .1, { x: X + 210 });
+    N4.listNote(world, 2, 0, '· спорт', W('спорт') - .1, { x: X + 400 });
+    N4.listNote(world, 2, 1, 'вернуть налог — только до конца этого года', W('вернуть') - .1, { color: CH, dur: 1.6 });
+    N4.listNote(world, 2, 2, 'потом — сгорает', W('Потом') - .1, { color: RED });
+    N4.disclaimer(hud, -9);
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 970, y: 680, s: 1.02 }, { t: 1.0, x: 960, y: 1000, s: 1.0, d: 1.0, e: 'inOutCubic' }, { t: this.dur, x: 968, y: 1010, s: 1.02, d: 7, e: 'inOutSine' }], t, { drift: 4, driftS: .002 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t);
+  }
+};
+
+</script>
+</body></html>

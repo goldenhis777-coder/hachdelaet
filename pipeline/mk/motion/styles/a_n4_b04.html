@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n4_b04 — хук: продать квартиру раньше срока станет дороже — +36 000 ₽ … +120 000 ₽</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Продать", "t": 0.06}, {"w": "квартиру", "t": 0.38}, {"w": "раньше", "t": 0.94}, {"w": "срока", "t": 1.26}, {"w": "станет", "t": 1.78}, {"w": "дороже.", "t": 2.26}, {"w": "У", "t": 2.86}, {"w": "кого-то", "t": 2.98}, {"w": "на", "t": 3.3}, {"w": "десятки", "t": 3.42}, {"w": "тысяч,", "t": 3.9}, {"w": "у", "t": 4.42}, {"w": "кого-то", "t": 4.54}, {"w": "на", "t": 5.07}, {"w": "сотню", "t": 5.26}, {"w": "с", "t": 5.62}, {"w": "лишним.", "t": 5.74}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// хук: продать квартиру раньше срока станет дороже — +36 000 ₽ … +120 000 ₽
+const HX = 480, HB = 900;
+const SCENE = {
+  dur: 6.68,
+  keys() { return { k1: .1, k2: 2.6, k3: 4.4, k4: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    N4.house(world, HX, HB, 1.15, { t: -.7, sign: 'ПРОДАЮ' });
+    CK.heading(world, 'ПРОДАТЬ РАНЬШЕ СРОКА', { x: 150, y: 175, size: 84, anchor: 'start', t: -.25, stag: .022 });
+    const w1 = N4.measure('ПРОДАТЬ ', 84);
+    CK.under(world, 150 + w1, 205, 150 + N4.measure('ПРОДАТЬ РАНЬШЕ СРОКА', 84), 200, { t: W('раньше') + .1, w: 11, dur: .5 });
+    CK.heading(world, 'ДОРОЖЕ', { x: 960, y: 330, size: 84, anchor: 'start', t: W('дороже') - .15, stag: .035 });
+    // пример 1
+    CK.arrow(world, HX + 70, 470, 930, 482, { t: W('дороже') - .1, color: OR, w: 7, head: 24, dur: .45, bend: -40 });
+    N4.countText(world, { x: 960, y: 520, size: 110, color: OR, b: 36000, t: W('дороже') + .1, dur: .9, pre: '+', post: ' ₽' });
+    CK.write(world, 'у кого-то — десятки тысяч', { x: 964, y: 600, size: 62, color: GR, t: W('десятки') - .2, dur: .9 });
+    // пример 2
+    CK.arrow(world, HX + 230, 700, 930, 778, { t: W('сотню') - .2, color: OR, w: 8, head: 26, dur: .4, bend: 30 });
+    N4.countText(world, { x: 960, y: 820, size: 124, color: OR, b: 120000, t: W('сотню') - .1, dur: .8, pre: '+', post: ' ₽' });
+    CK.write(world, 'у кого-то — сотня с лишним', { x: 964, y: 905, size: 62, color: GR, t: W('сотню') + .3, dur: .9 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 940, y: 545, s: 1.03 }, { t: W('сотню'), x: 980, y: 560, s: 1.0, d: 3.5, e: 'inOutSine' }, { t: this.dur, x: 985, y: 565, s: 1.02, d: 1.5, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t);
+  }
+};
+
+</script>
+</body></html>

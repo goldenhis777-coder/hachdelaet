@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n4_p05 — счётчик пункта 5/10 + статус «ЗАКОН · ПОДПИСАН» (вставка в начало реплики)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "С", "t": 0.02}, {"w": "первого", "t": 0.22}, {"w": "января", "t": 0.58}, {"w": "Центробанк", "t": 1.1}, {"w": "передаёт", "t": 1.9}, {"w": "в", "t": 2.29}, {"w": "налоговую", "t": 2.34}, {"w": "сведения", "t": 2.98}, {"w": "о", "t": 3.54}, {"w": "людях,", "t": 3.74}, {"w": "у", "t": 4.1}, {"w": "которых,", "t": 4.18}, {"w": "цитирую,", "t": 4.9}, {"w": "«операции", "t": 5.75}, {"w": "по", "t": 6.42}, {"w": "счетам", "t": 6.54}, {"w": "обладают", "t": 7.14}, {"w": "признаками", "t": 7.7}, {"w": "систематического", "t": 8.34}, {"w": "получения", "t": 9.38}, {"w": "доходов", "t": 10.02}, {"w": "от", "t": 10.58}, {"w": "иных", "t": 10.82}, {"w": "физических", "t": 11.26}, {"w": "лиц».", "t": 11.86}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// счётчик пункта 5/10 + статус «ЗАКОН · ПОДПИСАН» (вставка в начало реплики)
+const SCENE = {
+  dur: 3.23,
+  keys() { return { k1: .1, k2: this.dur * .5, k3: this.dur - .05 }; },
+  init() {
+    world = N4.pointCard({ n: 5, title: 'ПЕРЕВОДЫ', title2: 'НА КАРТУ', sub: 'с 1 января 2027', kind: 'law', status: 'ЗАКОН · ПОДПИСАН', tTitle: -.05, tSub: W('первого') + .05, tPlate: W('Центробанк') - .2, note: '363-ФЗ: ЦБ передаёт данные в ФНС', tNote: W('налоговую') - .35 });
+  },
+  render(t) { N4.pointCam(world, t, this.dur); CK.render(t); N3.render(t); N4.render(t); }
+};
+
+</script>
+</body></html>

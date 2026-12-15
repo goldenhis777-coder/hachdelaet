@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n4_b71 — финал: строка 2 — продажа квартиры → дата денег (посчитать разницу; год — по дате денег; не гнать сделку ради налога)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Продаёте", "t": 0.06}, {"w": "квартиру", "t": 0.54}, {"w": "раньше", "t": 1.1}, {"w": "срока", "t": 1.42}, {"w": "посчитайте", "t": 2.11}, {"w": "разницу.", "t": 2.82}, {"w": "Помните:", "t": 3.66}, {"w": "год", "t": 4.46}, {"w": "считают", "t": 4.74}, {"w": "по", "t": 5.18}, {"w": "дате,", "t": 5.34}, {"w": "когда", "t": 5.78}, {"w": "пришли", "t": 6.14}, {"w": "деньги.", "t": 6.7}, {"w": "Если", "t": 7.58}, {"w": "разница", "t": 7.9}, {"w": "ощутимая", "t": 8.42}, {"w": "и", "t": 9.18}, {"w": "деньги", "t": 9.34}, {"w": "реально", "t": 9.74}, {"w": "получить", "t": 10.14}, {"w": "до", "t": 10.54}, {"w": "конца", "t": 10.7}, {"w": "года", "t": 11.02}, {"w": "есть", "t": 11.66}, {"w": "смысл", "t": 11.98}, {"w": "не", "t": 12.38}, {"w": "тянуть.", "t": 12.54}, {"w": "Но", "t": 13.26}, {"w": "гнать", "t": 13.58}, {"w": "сделку", "t": 13.98}, {"w": "только", "t": 14.54}, {"w": "ради", "t": 14.86}, {"w": "налога", "t": 15.1}, {"w": "я", "t": 15.82}, {"w": "бы", "t": 15.98}, {"w": "не", "t": 16.1}, {"w": "стал.", "t": 16.22}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// финал: строка 2 — продажа квартиры → дата денег (посчитать разницу; год — по дате денег; не гнать сделку ради налога)
+const SCENE = {
+  dur: 17.16,
+  keys() { return { k1: .1, k2: 3.2, k3: 7, k4: 11, k5: 14.5, k6: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    N4.listBoard(world, 1, { tBox: -.2, tA: 0, tB: W('дате') - .2, tChk: W('разницу') });
+    N4.listNote(world, 1, 0, 'посчитайте разницу', W('посчитайте') - .1);
+    N4.listNote(world, 1, 0, 'год — по дате, когда пришли деньги', W('год') - .1, { x: N4.LB.X + 540, color: CH });
+    N4.listNote(world, 1, 1, 'разница ощутимая и деньги успеете до 31.12 — не тянуть', W('Если') - .1, { dur: 2.4 });
+    const pre = N4.measure('разница ощутимая и деньги успеете ', 60, { family: 'Hand', weight: 700, ls: 0 }), all = N4.measure('разница ощутимая и деньги успеете до 31.12 — не тянуть', 60, { family: 'Hand', weight: 700, ls: 0 });
+    const yl = N4.LB.Y0 + N4.LB.DY + 95 + 70 + 14;
+    CK.under(world, N4.LB.X + 4 + pre, yl, N4.LB.X + 4 + all, yl - 3, { t: W('смысл') - .1, w: 8, dur: .5 });
+    N4.listNote(world, 1, 2, 'но гнать сделку только ради налога — не стоит', W('гнать') - .2, { color: OR, dur: 1.8 });
+    N4.disclaimer(hud, -9);
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 975, y: 480, s: 1.02 }, { t: 1.2, x: 960, y: 670, s: 1.0, d: 1.1, e: 'inOutCubic' }, { t: this.dur, x: 970, y: 680, s: 1.02, d: 12, e: 'inOutSine' }], t, { drift: 4, driftS: .002 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t);
+  }
+};
+
+</script>
+</body></html>

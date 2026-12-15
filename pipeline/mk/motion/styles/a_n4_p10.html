@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n4_p10 — счётчик пункта 10/10 + статус «ЗАКОН · ПОДПИСАН» (вставка в начало реплики)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "И", "t": 0.02}, {"w": "десятое", "t": 0.1}, {"w": "уже", "t": 0.98}, {"w": "не", "t": 1.22}, {"w": "с", "t": 1.42}, {"w": "первого", "t": 1.58}, {"w": "января,", "t": 1.94}, {"w": "но", "t": 2.5}, {"w": "в", "t": 2.74}, {"w": "том", "t": 2.85}, {"w": "же", "t": 2.98}, {"w": "двадцать", "t": 3.14}, {"w": "седьмом", "t": 3.5}, {"w": "году.", "t": 3.86}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// счётчик пункта 10/10 + статус «ЗАКОН · ПОДПИСАН» (вставка в начало реплики)
+const SCENE = {
+  dur: 4.8,
+  keys() { return { k1: .1, k2: this.dur * .5, k3: this.dur - .05 }; },
+  init() {
+    world = N4.pointCard({ n: 10, title: 'БАНКОВСКИЕ', sub: 'с 1 января', kind: 'law', status: 'ЗАКОН · ПОДПИСАН', tTitle: .1, tSub: .55, tPlate: W('том') - .1, title2: 'КАРТЫ', strike: { t: W('не') - .05 }, sub2: { s: 'с 1 сентября 2027', t: W('двадцать') - .1 } });
+  },
+  render(t) { N4.pointCam(world, t, this.dur); CK.render(t); N3.render(t); N4.render(t); }
+};
+
+</script>
+</body></html>

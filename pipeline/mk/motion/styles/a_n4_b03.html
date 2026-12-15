@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n4_b03 — хук: налог с вклада — банк заберёт сам; монета «проценты» проходит через банк и худеет на 13 %</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Налог", "t": 0.06}, {"w": "с", "t": 0.42}, {"w": "процентов", "t": 0.54}, {"w": "по", "t": 1.02}, {"w": "вкладу", "t": 1.14}, {"w": "банк", "t": 1.66}, {"w": "будет", "t": 1.98}, {"w": "забирать", "t": 2.22}, {"w": "сам", "t": 2.62}, {"w": "проценты", "t": 3.34}, {"w": "вы", "t": 3.82}, {"w": "получите", "t": 3.98}, {"w": "уже", "t": 4.54}, {"w": "без", "t": 4.86}, {"w": "него.", "t": 5.26}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// хук: налог с вклада — банк заберёт сам; монета «проценты» проходит через банк и худеет на 13 %
+const BCX = 960, BBASE = 860, CX0 = 440, CX1 = 1490, CY = 640;
+const SCENE = {
+  dur: 6.04,
+  keys() { return { k1: .1, k2: 2.8, k3: 4.3, k4: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    CK.heading(world, 'НАЛОГ С ВКЛАДА —', { x: 960, y: 190, size: 100, t: -.35, stag: .03 });
+    CK.heading(world, 'БАНК ЗАБЕРЁТ САМ', { x: 960, y: 315, size: 100, color: OR, t: W('банк') - .1, stag: .035 });
+    // путь монеты
+    N3.dash(world, CX0 + 140, CY, CX1 - 140, { t: W('проценты') - .5, dur: .5, w: 3, color: '#5e5a54', seg: 14, gap: 16 });
+    // монета (позицию и размер задаёт render)
+    S.coin = M.el('g', {}, world); S.cin = M.el('g', {}, S.coin);
+    CK.coin(S.cin, 0, 0, 120, { t: -.5, sym: '₽', w: 6 });
+    S.lab = CK.write(world, 'проценты', { x: CX0, y: CY + 200, size: 66, color: GR, anchor: 'middle', t: W('процентов') - .1, dur: .45 });
+    CK.life(S.lab, -1, W('проценты') + .1, .01, .3);
+    // банк поверх пути
+    N4.bank(world, BCX, BBASE, 380, 340, { t: W('банк') - .3, label: null });
+    CK.write(world, 'банк', { x: BCX, y: BBASE + 72, size: 64, color: CH, anchor: 'middle', t: W('банк'), dur: .3 });
+    // налог остаётся в банке
+    S.tax = M.el('g', {}, world);
+    CK.heading(S.tax, '−13 %', { x: BCX, y: BBASE - 372, size: 90, color: OR, t: W('проценты') + .55, stag: .04 });
+    CK.arrow(S.tax, BCX + 150, BBASE - 400, BCX + 60, BBASE - 345, { t: W('проценты') + .7, color: OR, w: 6, head: 18, dur: .3, bend: -20 });
+    CK.write(world, 'проценты —', { x: CX1, y: CY + 200, size: 64, color: CH, anchor: 'middle', t: W('вы') - .1, dur: .5 });
+    CK.write(world, 'уже без налога', { x: CX1, y: CY + 272, size: 64, color: OR, anchor: 'middle', t: W('без') - .15, dur: .6 });
+    S.t0 = W('проценты') - .05; S.t1 = W('уже') - .1;
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 520, s: 1.04 }, { t: this.dur, x: 960, y: 545, s: 1.0, d: this.dur, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t);
+    const u = M.p(t, S.t0, S.t1 - S.t0, 'inOutCubic'), x = M.lerp(CX0, CX1, u);
+    const k = 1 - .2 * M.p(t, S.t0 + (S.t1 - S.t0) * .45, .35, 'outBack');
+    const bob = Math.sin(t * 2.2) * 6 * (1 - u) + Math.sin(t * 2.2) * 6 * M.p(t, S.t1, .3);
+    S.coin.setAttribute('transform', `translate(${M.f1(x)},${M.f1(CY + bob)}) scale(${k.toFixed(3)}) rotate(${M.f1(u * 360)})`);
+  }
+};
+
+</script>
+</body></html>

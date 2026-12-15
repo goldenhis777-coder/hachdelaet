@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n4_b22 — пункт 4: та же карта — камера отъезжает; минимум Ивановская обл. 7,9 %, максимум Северная Осетия 20,5 % (распоряжение № 3558-р)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Меньше", "t": 0.02}, {"w": "всех", "t": 0.38}, {"w": "Ива́новская", "t": 0.9}, {"w": "область,", "t": 1.5}, {"w": "семь", "t": 2.22}, {"w": "и", "t": 2.54}, {"w": "девять", "t": 2.7}, {"w": "десятых.", "t": 3.02}, {"w": "Больше", "t": 3.98}, {"w": "всех", "t": 4.34}, {"w": "Северная", "t": 5.02}, {"w": "Осе́тия,", "t": 5.58}, {"w": "двадцать", "t": 6.46}, {"w": "с", "t": 6.91}, {"w": "половиной.", "t": 7.02}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// пункт 4: та же карта — камера отъезжает; минимум Ивановская обл. 7,9 %, максимум Северная Осетия 20,5 % (распоряжение № 3558-р)
+const SCENE = {
+  dur: 8.2,
+  keys() { return { k1: .1, k2: 2.6, k3: 4.4, k4: 6.6, k5: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    N4.graticule(world, { t: -9 });
+    const sp = N4.city(world, 'spb', { t: -9 });
+    CK.heading(world, 'САНКТ-ПЕТЕРБУРГ', { x: sp.x + 34, y: sp.y + 14, size: 52, anchor: 'start', t: -9, stag: .01, weight: 800 });
+    CK.heading(world, '15 %', { x: sp.x + 34, y: sp.y + 86, size: 64, anchor: 'start', t: -9, stag: .01 });
+    const m = N4.city(world, 'msk', { t: -9, t2: -9, r: 15 });
+    CK.heading(world, 'МОСКВА', { x: m.x - 34, y: m.y + 18, size: 64, anchor: 'end', t: -9, stag: .01 });
+    CK.heading(world, '+10 %', { x: m.x - 34, y: m.y + 118, size: 100, anchor: 'end', color: OR, t: -9, stag: .01 });
+    // хвост из прошлой анимации (распоряжение мэра) — уходит при отъезде камеры
+    S.tail = M.el('g', {}, world);
+    CK.write(S.tail, 'распоряжение мэра', { x: m.x + 34, y: m.y + 100, size: 60, color: GR, t: -9, dur: .1 });
+    CK.write(S.tail, '№ 694-РМ', { x: m.x + 34, y: m.y + 168, size: 60, color: GR, t: -9, dur: .1 });
+    CK.write(S.tail, 'с 1 июля 2027', { x: m.x + 34, y: m.y + 236, size: 60, color: OR, t: -9, dur: .1 });
+    CK.life(S.tail, -9, .35, .01, .4);
+    // Ивановская — минимум
+    const iv = N4.city(world, 'iva', { t: -9, color: '#6b675f', r: 10 });
+    const ti = W('Ивановская') - .1;
+    S.ivR = M.el('g', {}, world);
+    N4.city(S.ivR, 'iva', { t: ti, t2: ti + .1, r: 13 });
+    CK.heading(world, 'ИВАНОВСКАЯ ОБЛ.', { x: iv.x + 44, y: iv.y + 20, size: 56, anchor: 'start', t: ti + .1, stag: .02, weight: 800 });
+    CK.heading(world, '7,9 %', { x: iv.x + 44, y: iv.y + 115, size: 92, anchor: 'start', color: OR, t: W('семь') - .1, stag: .04 });
+    CK.write(world, 'меньше всех', { x: iv.x + 330, y: iv.y + 107, size: 62, color: GR, t: W('десятых') - .2, dur: .5 });
+    // Северная Осетия — максимум
+    const vk = N4.city(world, 'vlk', { t: -9, color: '#6b675f', r: 10 });
+    const tv = W('Северная') - .1;
+    N4.city(world, 'vlk', { t: tv, t2: tv + .1, r: 13 });
+    CK.heading(world, 'СЕВЕРНАЯ ОСЕТИЯ', { x: vk.x + 40, y: vk.y - 50, size: 56, anchor: 'start', t: tv, stag: .02, weight: 800 });
+    CK.heading(world, '20,5 %', { x: vk.x + 40, y: vk.y + 40, size: 92, anchor: 'start', color: OR, t: W('двадцать') - .1, stag: .04 });
+    CK.write(world, 'больше всех', { x: vk.x - 40, y: vk.y + 32, size: 62, color: GR, anchor: 'end', t: W('половиной') - .1, dur: .5 });
+    // подпись схемы
+    CK.write(world, 'потолки роста', { x: 1260, y: 600, size: 64, color: CH, t: .2, dur: .6 });
+    CK.write(world, 'с 1 июля 2027', { x: 1260, y: 672, size: 64, color: GR, t: .6, dur: .6 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 770, y: 390, s: 1.36 }, { t: 1.4, x: 960, y: 545, s: 1.0, d: 1.3, e: 'inOutCubic' }, { t: this.dur, x: 965, y: 560, s: 1.02, d: 5, e: 'inOutSine' }], t, { drift: 3, driftS: .002 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t);
+  }
+};
+
+</script>
+</body></html>

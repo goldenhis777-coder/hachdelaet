@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n4_b43 — пункт 6: проценты ложатся сверху на зарплату (свыше 2,4 млн — 15 %), ставку на зарплату не поднимают; пример pnz.ru: 135 200 → 156 000 ₽ (+20 800 ₽)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Доплачивать", "t": 0.02}, {"w": "будут", "t": 0.66}, {"w": "те,", "t": 0.98}, {"w": "у", "t": 1.27}, {"w": "кого", "t": 1.34}, {"w": "зарплата", "t": 1.62}, {"w": "вместе", "t": 2.18}, {"w": "с", "t": 2.5}, {"w": "процентами", "t": 2.58}, {"w": "больше", "t": 3.38}, {"w": "двух", "t": 3.86}, {"w": "и", "t": 4.14}, {"w": "четырёх", "t": 4.26}, {"w": "миллионов", "t": 4.66}, {"w": "в", "t": 5.18}, {"w": "год:", "t": 5.5}, {"w": "проценты", "t": 5.89}, {"w": "теперь", "t": 6.3}, {"w": "ложатся", "t": 6.58}, {"w": "сверху", "t": 7.22}, {"w": "на", "t": 7.7}, {"w": "зарплату.", "t": 7.82}, {"w": "Ставку", "t": 8.66}, {"w": "на", "t": 9.1}, {"w": "саму", "t": 9.22}, {"w": "зарплату", "t": 9.5}, {"w": "вклад", "t": 10.1}, {"w": "не", "t": 10.5}, {"w": "поднимет.", "t": 10.66}, {"w": "Скажем,", "t": 11.46}, {"w": "зарплата", "t": 12.02}, {"w": "два", "t": 12.66}, {"w": "миллиона", "t": 12.9}, {"w": "четыреста", "t": 13.42}, {"w": "и", "t": 14.26}, {"w": "десять", "t": 14.42}, {"w": "миллионов", "t": 14.66}, {"w": "на", "t": 15.14}, {"w": "вкладе", "t": 15.3}, {"w": "под", "t": 15.78}, {"w": "двенадцать", "t": 15.94}, {"w": "процентов.", "t": 16.5}, {"w": "Налог", "t": 17.38}, {"w": "с", "t": 17.7}, {"w": "процентов", "t": 17.86}, {"w": "был", "t": 18.34}, {"w": "сто", "t": 18.66}, {"w": "тридцать", "t": 18.9}, {"w": "пять", "t": 19.26}, {"w": "тысяч", "t": 19.54}, {"w": "двести,", "t": 19.86}, {"w": "станет", "t": 20.74}, {"w": "сто", "t": 21.14}, {"w": "пятьдесят", "t": 21.3}, {"w": "шесть", "t": 21.86}, {"w": "плюс", "t": 22.42}, {"w": "двадцать", "t": 22.9}, {"w": "тысяч", "t": 23.3}, {"w": "восемьсот.", "t": 23.62}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// пункт 6: проценты ложатся сверху на зарплату (свыше 2,4 млн — 15 %), ставку на зарплату не поднимают; пример pnz.ru: 135 200 → 156 000 ₽ (+20 800 ₽)
+const SX = 760, SW = 680, GND = 900, H1 = 230, H2 = 150, OX = 1920;
+const SCENE = {
+  dur: 24.68,
+  keys() { return { k1: .1, k2: 4.8, k3: 7.6, k4: 10.9, k5: 16.5, k6: 20, k7: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    // ===== панель А: стопка =====
+    CK.write(world, 'кто доплатит', { x: 960, y: 150, size: 66, color: GR, anchor: 'middle', t: -.4, dur: .6 });
+    N4.row(world, [{ s: 'ЗАРПЛАТА', t: W('зарплата') - .1 }, { s: '+ ПРОЦЕНТЫ', t: W('процентами') - .1, color: OR }], { x: 960, y: 240, anchor: 'middle', size: 72 });
+    N4.row(world, [{ s: 'БОЛЬШЕ 2,4 МЛН В ГОД', t: W('больше') - .1 }], { x: 960, y: 330, anchor: 'middle', size: 72 });
+    CK.stroke(world, s => M.rough.line(SX - 460, GND, SX + 460, GND + 2, { seed: s, j: .5 }), { t: -.6, dur: .5, w: 6 });
+    // нижний блок — зарплата
+    const b1 = M.el('g', {}, world), y1 = GND - H1, tz = W('зарплата') - .1;
+    CK.life(M.el('rect', { x: SX - SW / 2, y: y1, width: SW, height: H1, fill: '#1b1c20' }, b1), tz, 1e9, .3);
+    S.b1s = CK.stroke(b1, s => M.rough.rect(SX - SW / 2, y1, SW, H1, { seed: s }), { t: tz, dur: .6, w: 6 });
+    CK.heading(b1, 'ЗАРПЛАТА', { x: SX, y: y1 + 95, size: 64, t: tz + .2, stag: .02 });
+    CK.heading(b1, 'ДО 2,4 МЛН · 13 %', { x: SX, y: y1 + 180, size: 60, t: W('миллионов') - .2, stag: .02 });
+    // порог 2,4 млн
+    N3.dash(world, SX - SW / 2 - 40, y1, SX + SW / 2 + 40, { t: W('четырёх') - .2, dur: .5, w: 4, color: OR, seg: 16, gap: 14 });
+    CK.write(world, '2,4 млн', { x: SX - SW / 2 - 55, y: y1 + 14, size: 60, color: OR, anchor: 'end', t: W('миллионов') - .1, dur: .4 });
+    // верхний блок — проценты падают сверху
+    S.b2 = M.el('g', {}, world); const y2 = y1 - H2;
+    M.el('rect', { x: SX - SW / 2, y: y2, width: SW, height: H2, fill: '#2a1c10' }, S.b2);
+    CK.hatch(S.b2, SX - SW / 2, y2, SW, H2, { t: -9, dur: .01, color: OR, gap: 18, sw: 3, rx: 0, op: .35 });
+    CK.stroke(S.b2, s => M.rough.rect(SX - SW / 2, y2, SW, H2, { seed: s + 3 }), { t: -9, dur: .01, w: 6, color: OR, dbl: false });
+    N3.mont(S.b2, 'ПРОЦЕНТЫ · 15 %', { x: SX, y: y2 + H2 / 2 + 22, size: 62, anchor: 'middle', color: OR });
+    S.tDrop = W('ложатся') - .1;
+    CK.write(world, 'ложатся сверху', { x: SX + SW / 2 + 40, y: y2 + 90, size: 64, color: OR, t: W('сверху') - .1, dur: .6 });
+    // ставка на зарплату — как была
+    CK.arrow(world, SX + SW / 2 + 60, y1 + 150, SX + SW / 2 + 12, y1 + 150, { t: W('Ставку') - .1, w: 6, head: 20, dur: .3 });
+    CK.write(world, 'ставка на зарплату', { x: SX + SW / 2 + 80, y: y1 + 120, size: 60, color: CH, t: W('Ставку'), dur: .7 });
+    N4.check(world, SX + SW / 2 + 110, y1 + 180, 1.2, { t: W('не') - .05, color: GRN, w: 10 });
+    CK.write(world, '13 % — как было', { x: SX + SW / 2 + 160, y: y1 + 200, size: 62, color: GRN, t: W('поднимет') - .1, dur: .6 });
+    // ===== панель Б: пример =====
+    const tS = W('Скажем');
+    CK.write(world, 'пример', { x: OX + 960, y: 140, size: 66, color: GR, anchor: 'middle', t: tS, dur: .4 });
+    N4.row(world, [{ s: 'ЗАРПЛАТА 2,4 МЛН', t: W('зарплата', 1) - .1 }], { x: OX + 960, y: 250, anchor: 'middle', size: 70 });
+    N4.row(world, [{ s: 'ВКЛАД 10 МЛН', t: W('десять') - .1 }, { s: '× 12 %', t: W('двенадцать') - .1, color: OR }], { x: OX + 960, y: 360, anchor: 'middle', size: 70 });
+    CK.write(world, 'налог с процентов', { x: OX + 960, y: 470, size: 64, color: GR, anchor: 'middle', t: W('Налог') - .1, dur: .6 });
+    const C1 = OX + 560, C2 = OX + 1360;
+    CK.heading(world, 'БЫЛО', { x: C1, y: 570, size: 60, t: W('был') - .1, stag: .03 });
+    N4.countText(world, { x: C1, y: 690, size: 100, anchor: 'middle', b: 135200, t: W('сто') - .1, dur: 1.2, post: ' ₽' });
+    CK.heading(world, 'СТАЛО', { x: C2, y: 570, size: 60, color: OR, t: W('станет') - .1, stag: .03 });
+    N4.countText(world, { x: C2, y: 690, size: 100, anchor: 'middle', color: OR, b: 156000, t: W('сто', 1) - .1, dur: 1.0, post: ' ₽' });
+    CK.arrow(world, OX + 870, 655, OX + 1060, 655, { t: W('станет') - .1, color: OR, w: 7, head: 24, dur: .4 });
+    CK.stroke(world, s => M.rough.line(OX + 300, 760, OX + 1620, 762, { seed: s, j: .5 }), { t: W('плюс') - .3, dur: .4, w: 4, color: DIM, dbl: false });
+    N4.countText(world, { x: OX + 960, y: 900, size: 130, anchor: 'middle', color: OR, b: 20800, t: W('плюс') - .1, dur: 1.0, pre: '+', post: ' ₽' });
+    CK.write(world, 'доплата', { x: OX + 1430, y: 885, size: 66, color: GR, t: W('восемьсот') - .2, dur: .4 });
+  },
+  render(t) {
+    const tS = W('Скажем');
+    cam = M.cam([{ t: 0, x: 960, y: 520, s: 1.0 }, { t: S.tDrop + .5, x: 960, y: 560, s: 1.01, d: 1.2 }, { t: W('Ставку') + .8, x: 990, y: 560, s: 1.02, d: 1.2 },
+      { t: tS + .7, x: OX + 960, y: 540, s: 1.0, d: 1.1, e: 'inOutCubic' }, { t: this.dur, x: OX + 960, y: 560, s: 1.02, d: 8, e: 'inOutSine' }], t, { drift: 4, driftS: .002 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t);
+    const u = M.p(t, S.tDrop, .55, 'outBack'), hy = -700 * (1 - u);
+    S.b2.setAttribute('transform', `translate(0,${M.f1(hy)})`); M.op(S.b2, t < S.tDrop ? 0 : 1);
+  }
+};
+
+</script>
+</body></html>

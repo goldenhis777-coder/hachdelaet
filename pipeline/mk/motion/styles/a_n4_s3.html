@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n4_s3 — слух 3/3: «Налог на подарки деньгами?» — СПОРНО, правда наполовину</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "И", "t": 0.06}, {"w": "третий", "t": 0.22}, {"w": "тот", "t": 0.86}, {"w": "самый,", "t": 1.02}, {"w": "который", "t": 1.39}, {"w": "правда", "t": 1.94}, {"w": "наполовину:", "t": 2.22}, {"w": "«Подарок", "t": 3.3}, {"w": "деньгами", "t": 3.66}, {"w": "от", "t": 4.22}, {"w": "друга", "t": 4.38}, {"w": "теперь", "t": 4.94}, {"w": "облагается", "t": 5.34}, {"w": "налогом».", "t": 5.98}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// слух 3/3: «Налог на подарки деньгами?» — СПОРНО, правда наполовину
+const SCENE = {
+  dur: 7.08,
+  keys() { return { k1: .1, k2: 2.6, k3: 4.6, k4: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    N4.counter(world, 3, 3, { x: 360, y: 360, t: -.3, size: 220, label: 'слух', cells: false });
+    N4.gift(world, 400, 900, 1.05, { t: W('третий') });
+    S.coins = [0, 1, 2].map(i => { const g = M.el('g', {}, world); CK.coin(g, 0, 0, 46, { t: W('деньгами') - .1 + i * .15, sym: '₽', w: 4, color: OR }); return g; });
+    const pl = N4.plate(world, 'half', 'СПОРНО', { x: 760, y: 170, t: W('правда') - .15, size: 60 });
+    CK.write(world, 'правда наполовину', { x: 760 + pl.w + 36, y: 235, size: 66, color: OR, t: W('наполовину') - .1, dur: .8 });
+    N4.fit(world, 'НАЛОГ НА ПОДАРКИ', { x: 760, y: 500, size: 104, maxW: 1010, t: W('Подарок') - .1, stag: .03 });
+    N4.fit(world, 'ДЕНЬГАМИ?', { x: 760, y: 625, size: 104, maxW: 1010, t: W('деньгами') - .1, stag: .03, color: OR });
+    CK.write(world, 'от друга', { x: 766, y: 740, size: 66, color: GR, t: W('друга') - .1, dur: .5 });
+    CK.write(world, '«теперь облагается»?', { x: 1030, y: 740, size: 66, color: CH, t: W('облагается') - .2, dur: .9 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 540, s: 1.03 }, { t: this.dur, x: 975, y: 550, s: 1.0, d: this.dur, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t);
+    S.coins.forEach((g, i) => {
+      const t0 = W('деньгами') - .1 + i * .15, u = M.p(t, t0, .7, 'outCubic');
+      const x = 400 + (i - 1) * 120 * u, y = 560 - 110 * u - (i === 1 ? 30 * u : 0) + Math.sin(t * 2 + i) * 6;
+      g.setAttribute('transform', `translate(${M.f1(x)},${M.f1(y)})`); M.op(g, t < t0 ? 0 : 1);
+    });
+  }
+};
+
+</script>
+</body></html>

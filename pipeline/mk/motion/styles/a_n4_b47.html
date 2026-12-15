@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n4_b47 — пункт 7: пример «Сравни»: зарплата 150 000 × 12 = 1,8 млн; купили 8 млн → продаёте 11 млн = доход 3 млн; налог 636 000 → 672 000 ₽ (+36 000 ₽)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "На", "t": 0.03}, {"w": "примере:", "t": 0.13}, {"w": "зарплата", "t": 0.89}, {"w": "сто", "t": 1.61}, {"w": "пятьдесят", "t": 1.77}, {"w": "тысяч", "t": 2.33}, {"w": "в", "t": 2.69}, {"w": "месяц,", "t": 2.81}, {"w": "квартиру", "t": 3.45}, {"w": "купили", "t": 3.97}, {"w": "за", "t": 4.41}, {"w": "восемь", "t": 4.61}, {"w": "миллионов,", "t": 4.97}, {"w": "продаёте", "t": 5.74}, {"w": "за", "t": 6.41}, {"w": "одиннадцать", "t": 6.57}, {"w": "три", "t": 7.37}, {"w": "миллиона", "t": 7.53}, {"w": "дохода.", "t": 8.01}, {"w": "По", "t": 8.83}, {"w": "старым", "t": 8.97}, {"w": "правилам", "t": 9.29}, {"w": "налог", "t": 9.85}, {"w": "за", "t": 10.25}, {"w": "год", "t": 10.49}, {"w": "шестьсот", "t": 10.73}, {"w": "тридцать", "t": 11.21}, {"w": "шесть", "t": 11.53}, {"w": "тысяч,", "t": 11.85}, {"w": "по", "t": 12.46}, {"w": "новым", "t": 12.57}, {"w": "шестьсот", "t": 13.13}, {"w": "семьдесят", "t": 13.57}, {"w": "две.", "t": 14.05}, {"w": "Плюс", "t": 14.65}, {"w": "тридцать", "t": 15.13}, {"w": "шесть", "t": 15.53}, {"w": "тысяч", "t": 15.85}, {"w": "за", "t": 16.33}, {"w": "ту", "t": 16.45}, {"w": "же", "t": 16.57}, {"w": "сделку.", "t": 16.73}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// пункт 7: пример «Сравни»: зарплата 150 000 × 12 = 1,8 млн; купили 8 млн → продаёте 11 млн = доход 3 млн; налог 636 000 → 672 000 ₽ (+36 000 ₽)
+const SCENE = {
+  dur: 17.69,
+  keys() { return { k1: .1, k2: 3, k3: 8.4, k4: 12.2, k5: 15.6, k6: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    CK.write(world, 'пример', { x: 180, y: 130, size: 64, color: GR, t: -.4, dur: .4 });
+    CK.heading(world, 'ЗАРПЛАТА', { x: 180, y: 230, size: 64, anchor: 'start', t: W('зарплата') - .1, stag: .02 });
+    N4.row(world, [{ s: '150 000 ₽', t: W('сто') - .1 }, { s: '× 12', t: W('месяц') - .2 }], { x: 180, y: 330, size: 64 });
+    CK.heading(world, '= 1,8 МЛН', { x: 180, y: 430, size: 64, anchor: 'start', color: OR, t: W('месяц') + .1, stag: .03 });
+    // квартира
+    N4.house(world, 990, 450, .62, { t: -.3, dur: 1.0 });
+    const XL = 1170;
+    N4.fit(world, 'КУПИЛИ 8 МЛН', { x: XL, y: 230, size: 60, maxW: 1770 - XL, minSize: 52, t: W('купили') - .1, stag: .02 });
+    N4.fit(world, 'ПРОДАЁТЕ 11 МЛН', { x: XL, y: 330, size: 60, maxW: 1770 - XL, minSize: 52, t: W('продаёте') - .1, stag: .02 });
+    N4.fit(world, 'ДОХОД 3 МЛН', { x: XL, y: 430, size: 60, maxW: 1770 - XL, minSize: 52, color: OR, t: W('три') - .1, stag: .03 });
+    // налог за год: старые / новые правила
+    CK.stroke(world, s => M.rough.line(180, 500, 1740, 502, { seed: s, j: .5 }), { t: W('По') - .3, dur: .5, w: 4, color: DIM, dbl: false });
+    CK.write(world, 'налог за год', { x: 960, y: 575, size: 64, color: GR, anchor: 'middle', t: W('налог') - .1, dur: .5 });
+    const C1 = 520, C2 = 1400, BW = 620;
+    CK.heading(world, 'СТАРЫЕ ПРАВИЛА', { x: C1, y: 660, size: 56, t: W('старым') - .1, stag: .02 });
+    N4.countText(world, { x: C1, y: 775, size: 100, anchor: 'middle', b: 636000, t: W('шестьсот') - .1, dur: 1.0, post: ' ₽' });
+    CK.heading(world, 'НОВЫЕ ПРАВИЛА', { x: C2, y: 660, size: 56, color: OR, t: W('новым') - .1, stag: .02 });
+    N4.countText(world, { x: C2, y: 775, size: 100, anchor: 'middle', color: OR, b: 672000, t: W('шестьсот', 1) - .1, dur: 1.0, post: ' ₽' });
+    CK.arrow(world, 880, 740, 1040, 740, { t: W('новым') - .1, color: OR, w: 7, head: 24, dur: .35 });
+    CK.heading(world, '+36 000 ₽', { x: 960, y: 925, size: 110, color: OR, t: W('Плюс') - .1, stag: .04 });
+    CK.write(world, 'за ту же сделку', { x: 1290, y: 915, size: 64, color: CH, t: W('ту') - .2, dur: .6 });
+    CK.under(world, 700, 950, 1220, 945, { t: W('тридцать', 1) + .1, w: 10, dur: .4 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 390, s: 1.05 }, { t: W('По') + .2, x: 960, y: 545, s: 1.0, d: 1.2 }, { t: this.dur, x: 960, y: 555, s: 1.02, d: 6, e: 'inOutSine' }], t, { drift: 4, driftS: .002 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t);
+  }
+};
+
+</script>
+</body></html>

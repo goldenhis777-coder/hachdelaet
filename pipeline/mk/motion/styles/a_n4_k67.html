@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n4_k67 — слух 3 (вставка в реплику 67 на «Налоговому»): безналичные деньги = имущество, а не право (п. 2 ст. 11 НК) → перевод другу поправка не задела; разъяснений после закона пока нет</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Налоговому", "t": 0.05}, {"w": "кодексу", "t": 0.65}, {"w": "безналичные", "t": 1.21}, {"w": "деньги", "t": 1.93}, {"w": "имущество,", "t": 2.49}, {"w": "а", "t": 3.33}, {"w": "не", "t": 3.37}, {"w": "право,", "t": 3.65}, {"w": "так", "t": 4.22}, {"w": "что", "t": 4.41}, {"w": "большинство", "t": 4.73}, {"w": "юристов", "t": 5.21}, {"w": "считают:", "t": 5.65}, {"w": "перевод", "t": 6.44}, {"w": "другу", "t": 6.81}, {"w": "поправка", "t": 7.29}, {"w": "не", "t": 8.01}, {"w": "задела.", "t": 8.21}, {"w": "Но", "t": 9.05}, {"w": "отдельного", "t": 9.37}, {"w": "разъяснения", "t": 10.01}, {"w": "после", "t": 10.77}, {"w": "нового", "t": 11.05}, {"w": "закона", "t": 11.41}, {"w": "пока", "t": 11.97}, {"w": "не", "t": 12.33}, {"w": "было.", "t": 12.49}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// слух 3 (вставка в реплику 67 на «Налоговому»): безналичные деньги = имущество, а не право (п. 2 ст. 11 НК) → перевод другу поправка не задела; разъяснений после закона пока нет
+const SCENE = {
+  dur: 13.47,
+  keys() { return { k1: .1, k2: 3.2, k3: 6.0, k4: 9.6, k5: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    CK.write(world, 'Налоговый кодекс, п. 2 ст. 11', { x: 960, y: 160, size: 70, color: GR, anchor: 'middle', t: -.35, dur: .9 });
+    CK.heading(world, 'БЕЗНАЛИЧНЫЕ ДЕНЬГИ', { x: 960, y: 300, size: 92, t: W('безналичные') - .1, stag: .025 });
+    const r = N4.row(world, [{ s: '= ИМУЩЕСТВО', t: W('имущество') - .1, color: OR }, { s: '≠ ПРАВО', t: W('право') - .15, color: GR }], { x: 960, y: 420, anchor: 'middle', size: 92, gap: 70 });
+    CK.write(world, 'большинство юристов:', { x: 960, y: 560, size: 66, color: GR, anchor: 'middle', t: W('большинство') - .1, dur: .7 });
+    N4.fit(world, 'ПЕРЕВОД ДРУГУ ПОПРАВКА НЕ ЗАДЕЛА', { x: 960, y: 670, size: 72, maxW: 1280, anchor: 'middle', t: W('перевод') - .1, stag: .015 });
+    N4.check(world, 228, 645, 1.4, { t: W('задела') - .05, color: GRN, w: 11 });
+    S.pl = N4.plate(world, 'half', [['НО: ', OR], ['РАЗЪЯСНЕНИЙ ПОСЛЕ ЗАКОНА ПОКА НЕТ', CH]], { x: 960, y: 790, anchor: 'middle', t: W('Но') - .1, size: 54, maxW: 1500 });
+    CK.under(world, 960 - S.pl.w / 2 + 20, 900, 960 + S.pl.w / 2 - 20, 896, { t: W('пока') - .1, w: 10, dur: .5 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 420, s: 1.06 }, { t: W('большинство') + .3, x: 960, y: 540, s: 1.0, d: 1.2 }, { t: this.dur, x: 960, y: 555, s: 1.03, d: 4, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t);
+  }
+};
+
+</script>
+</body></html>

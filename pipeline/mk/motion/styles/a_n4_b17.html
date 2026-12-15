@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n4_b17 — пункт 2: средняя пенсия по старости (расчёт СФР): +6,8 % с 1.02 и +3,3 % с 1.04 → ≈ 30 200 ₽ (+2 400 ₽); 6,8 % — инфляция по плану</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "В", "t": 0.0}, {"w": "рублях", "t": 0.04}, {"w": "так:", "t": 0.48}, {"w": "по", "t": 1.05}, {"w": "расчёту", "t": 1.16}, {"w": "Соцфо́нда,", "t": 1.52}, {"w": "средняя", "t": 2.4}, {"w": "пенсия", "t": 2.88}, {"w": "по", "t": 3.32}, {"w": "старости", "t": 3.48}, {"w": "у", "t": 3.96}, {"w": "неработающих", "t": 4.04}, {"w": "за", "t": 5.08}, {"w": "два", "t": 5.28}, {"w": "раза", "t": 5.6}, {"w": "вырастет", "t": 5.88}, {"w": "примерно", "t": 6.4}, {"w": "на", "t": 7.0}, {"w": "две", "t": 7.12}, {"w": "тысячи", "t": 7.4}, {"w": "четыреста,", "t": 7.72}, {"w": "до", "t": 8.68}, {"w": "тридцати", "t": 8.92}, {"w": "тысяч", "t": 9.4}, {"w": "двухсот.", "t": 9.76}, {"w": "И", "t": 10.65}, {"w": "это", "t": 10.76}, {"w": "по", "t": 11.08}, {"w": "минимуму", "t": 11.24}, {"w": "инфляцию", "t": 11.96}, {"w": "в", "t": 12.52}, {"w": "плане", "t": 12.72}, {"w": "взяли", "t": 12.92}, {"w": "шесть", "t": 13.4}, {"w": "и", "t": 13.76}, {"w": "восемь.", "t": 13.88}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// пункт 2: средняя пенсия по старости (расчёт СФР): +6,8 % с 1.02 и +3,3 % с 1.04 → ≈ 30 200 ₽ (+2 400 ₽); 6,8 % — инфляция по плану
+const X = [200, 450, 760, 1060], Y = [880, 720, 560];
+const SCENE = {
+  dur: 15.26,
+  keys() { return { k1: .1, k2: 4.5, k3: 7.5, k4: 10, k5: 12.8, k6: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    CK.write(world, 'по расчёту Соцфонда', { x: 200, y: 160, size: 64, color: GR, t: W('расчёту') - .15, dur: .7 });
+    N4.fit(world, 'СРЕДНЯЯ ПЕНСИЯ ПО СТАРОСТИ', { x: 200, y: 265, size: 80, maxW: 1450, t: -.3, stag: .02 });
+    CK.write(world, 'у неработающих', { x: 204, y: 345, size: 64, color: GR, t: W('неработающих') - .1, dur: .6 });
+    // лестница двух индексаций: нижняя ступень — сразу, две верхние — на «за два раза»
+    CK.stroke(world, s => M.rough.line(X[0], Y[0], X[1], Y[0], { seed: s }), { t: -.2, dur: .5, w: 7 });
+    CK.write(world, 'сейчас', { x: (X[0] + X[1]) / 2, y: Y[0] + 70, size: 60, color: GR, anchor: 'middle', t: .1, dur: .4 });
+    [[W('два') - .15, 1, '1 ФЕВ', '+6,8 %'], [W('раза') - .1, 2, '1 АПР', '+3,3 %']].forEach(([tt, k, d, v]) => {
+      CK.stroke(world, s => M.rough.poly([[X[k], Y[k - 1]], [X[k], Y[k]], [X[k + 1], Y[k]]], { seed: s + k, j: .5 }), { t: tt, dur: .5, w: 7 });
+      CK.heading(world, d, { x: (X[k] + X[k + 1]) / 2, y: Y[k] + 66, size: 56, t: tt + .2, stag: .02 });
+      CK.heading(world, v, { x: X[k] - 18, y: Y[k] - 34, size: 66, anchor: 'end', color: OR, t: tt + .1, stag: .03 });
+    });
+    S.dot = M.el('circle', { r: 16, fill: OR }, world); S.glow = M.el('circle', { r: 40, fill: OR, opacity: .35, filter: 'url(#glowS)' }, world);
+    // итог
+    const XR = 1140;
+    CK.write(world, 'примерно', { x: XR + 4, y: 420, size: 60, color: GR, t: W('примерно') - .1, dur: .4 });
+    N4.countText(world, { x: XR, y: 520, size: 96, color: OR, b: 2400, t: W('две') - .1, dur: .8, pre: '+', post: ' ₽' });
+    const r = N4.fit(world, '≈ 30 200 ₽', { x: XR, y: 680, size: 100, maxW: 620, t: W('тридцати') - .1, stag: .03 });
+    CK.under(world, XR, 712, XR + N4.measure('≈ 30 200 ₽', r.size) + 10, 707, { t: W('минимуму') - .2, w: 12, dur: .4 });
+    CK.write(world, 'это минимум:', { x: XR + 6, y: 800, size: 66, color: OR, t: W('минимуму') - .05, dur: .5 });
+    CK.write(world, '6,8 % —', { x: XR + 6, y: 880, size: 64, color: CH, t: W('инфляцию') - .2, dur: .4 });
+    CK.write(world, 'инфляция по плану', { x: XR + 6, y: 950, size: 64, color: CH, t: W('инфляцию') + .15, dur: .7 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 520, s: 1.0 }, { t: W('за') + .2, x: 960, y: 560, s: 1.0, d: 1.2 }, { t: this.dur, x: 975, y: 565, s: 1.03, d: 8, e: 'inOutSine' }], t, { drift: 4, driftS: .002 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t);
+    // точка «пенсия» прыгает по ступеням
+    const h1 = M.p(t, W('два') + .1, .5, 'inOutCubic'), h2 = M.p(t, W('раза') + .15, .5, 'inOutCubic');
+    const x = M.lerp(M.lerp((X[0] + X[1]) / 2, (X[1] + X[2]) / 2, h1), (X[2] + X[3]) / 2, h2);
+    const y = M.lerp(M.lerp(Y[0], Y[1], h1), Y[2], h2) - 22 - 70 * (Math.sin(h1 * Math.PI) + Math.sin(h2 * Math.PI));
+    const o = M.p(t, .2, .3);
+    [S.dot, S.glow].forEach(e => { e.setAttribute('cx', M.f1(x)); e.setAttribute('cy', M.f1(y)); M.op(e, o * (e === S.glow ? .35 : 1)); });
+  }
+};
+
+</script>
+</body></html>

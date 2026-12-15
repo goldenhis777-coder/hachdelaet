@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n4_b70 — финал: доска «до 31 декабря», строка 1 — деньги за работу на карту → самозанятость (в приложении; с января операции на виду)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Получаете", "t": 0.3}, {"w": "на", "t": 0.86}, {"w": "карту", "t": 1.02}, {"w": "деньги", "t": 1.34}, {"w": "за", "t": 1.74}, {"w": "работу", "t": 2.02}, {"w": "или", "t": 2.38}, {"w": "аренду", "t": 2.62}, {"w": "оформите", "t": 3.45}, {"w": "самозаня́тость", "t": 3.98}, {"w": "сейчас,", "t": 4.74}, {"w": "это", "t": 5.54}, {"w": "делается", "t": 5.74}, {"w": "в", "t": 6.18}, {"w": "приложении.", "t": 6.3}, {"w": "С", "t": 7.18}, {"w": "января", "t": 7.34}, {"w": "такие", "t": 7.9}, {"w": "операции", "t": 8.22}, {"w": "уже", "t": 8.78}, {"w": "на", "t": 9.06}, {"w": "виду.", "t": 9.18}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// финал: доска «до 31 декабря», строка 1 — деньги за работу на карту → самозанятость (в приложении; с января операции на виду)
+const SCENE = {
+  dur: 10.12,
+  keys() { return { k1: .1, k2: 3, k3: 5, k4: 7.5, k5: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    N4.listBoard(world, 0, { tBox: -.3, tA: W('Получаете') - .1, tB: W('самозанятость') - .2, tChk: W('сейчас') });
+    N4.listNote(world, 0, 1, 'оформляется в приложении', W('делается') - .2);
+    CK.eye(world, N4.LB.X + 40, N4.LB.Y0 + 95 + 140 - 20, 1.1, { t: W('С') - .1 });
+    N4.listNote(world, 0, 2, 'с января такие операции на виду', W('С'), { x: N4.LB.X + 110, color: OR });
+    N4.disclaimer(hud);
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 470, s: 1.0 }, { t: this.dur, x: 975, y: 480, s: 1.02, d: this.dur, e: 'inOutSine' }], t, { drift: 4, driftS: .002 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t);
+  }
+};
+
+</script>
+</body></html>

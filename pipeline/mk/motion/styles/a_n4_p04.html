@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n4_p04 — счётчик пункта 4/10 + статус «УТВЕРЖДЕНО ПРАВИТЕЛЬСТВОМ» (вставка в начало реплики)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Четвёртый", "t": 0.37}, {"w": "пункт", "t": 0.93}, {"w": "коммуналка.", "t": 1.68}, {"w": "Правительство", "t": 2.81}, {"w": "уже", "t": 3.61}, {"w": "утвердило:", "t": 3.89}, {"w": "с", "t": 4.73}, {"w": "первого", "t": 4.85}, {"w": "июля", "t": 5.33}, {"w": "плата", "t": 5.97}, {"w": "снова", "t": 6.45}, {"w": "вырастет,", "t": 6.93}, {"w": "и", "t": 7.93}, {"w": "у", "t": 8.13}, {"w": "каждого", "t": 8.25}, {"w": "региона", "t": 8.61}, {"w": "свой", "t": 9.25}, {"w": "потолок.", "t": 9.65}, {"w": "В", "t": 10.49}, {"w": "Петербу́рге", "t": 10.69}, {"w": "пятнадцать", "t": 11.49}, {"w": "процентов.", "t": 11.97}, {"w": "А", "t": 12.93}, {"w": "Москва", "t": 13.09}, {"w": "уже", "t": 13.65}, {"w": "решила", "t": 13.89}, {"w": "за", "t": 14.37}, {"w": "себя:", "t": 14.49}, {"w": "плюс", "t": 15.05}, {"w": "десять.", "t": 15.41}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {};
+// счётчик пункта 4/10 + статус «УТВЕРЖДЕНО ПРАВИТЕЛЬСТВОМ» (вставка в начало реплики)
+const SCENE = {
+  dur: 5.1,
+  keys() { return { k1: .1, k2: this.dur * .5, k3: this.dur - .05 }; },
+  init() {
+    world = N4.pointCard({ n: 4, title: 'КОММУНАЛКА', sub: 'с 1 июля 2027', kind: 'gov', status: 'УТВЕРЖДЕНО\nПРАВИТЕЛЬСТВОМ', tTitle: W('коммуналка') - .2, tSub: W('коммуналка') + .45, tPlate: W('утвердило') - .15, note: 'распоряжение № 3558-р', tNote: W('утвердило') + .3 });
+  },
+  render(t) { N4.pointCam(world, t, this.dur); CK.render(t); N3.render(t); N4.render(t); }
+};
+
+</script>
+</body></html>
