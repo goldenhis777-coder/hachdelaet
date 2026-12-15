@@ -13,21 +13,15 @@ let world, hud, cam; const S = {};
 // финал: строка 3 — вычет за 2023 → до 31.12 (лечение, учёба, спорт; потом сгорает)
 const SCENE = {
   dur: 9.72,
-  keys() { return { k1: .1, k2: 2.8, k3: 5, k4: 7.8, k5: this.dur - .05 }; },
+  keys() { return { k1: .1, k2: this.dur * .3, k3: this.dur * .6, k4: this.dur - .05 }; },
   init() {
     ({ world, hud } = CK.setup());
     CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
     N4.listBoard(world, 2, { tBox: -.2, tA: W('двадцать') - .1, tB: W('до') - .15, tChk: W('года') });
-    const X = N4.LB.X + 4;
-    N4.listNote(world, 2, 0, 'лечение', W('лечение') - .1, { x: X });
-    N4.listNote(world, 2, 0, '· учёба', W('учёбу') - .1, { x: X + 210 });
-    N4.listNote(world, 2, 0, '· спорт', W('спорт') - .1, { x: X + 400 });
-    N4.listNote(world, 2, 1, 'вернуть налог — только до конца этого года', W('вернуть') - .1, { color: CH, dur: 1.6 });
-    N4.listNote(world, 2, 2, 'потом — сгорает', W('Потом') - .1, { color: RED });
     N4.disclaimer(hud, -9);
   },
   render(t) {
-    cam = M.cam([{ t: 0, x: 970, y: 680, s: 1.02 }, { t: 1.0, x: 960, y: 1000, s: 1.0, d: 1.0, e: 'inOutCubic' }, { t: this.dur, x: 968, y: 1010, s: 1.02, d: 7, e: 'inOutSine' }], t, { drift: 4, driftS: .002 });
+    cam = M.cam([{ t: 0, x: 975, y: N4.listCamY[1], s: 1.02 }, { t: 1.1, x: 960, y: N4.listCamY[2] - 10, s: 1.0, d: 1.0, e: 'inOutCubic' }, { t: this.dur, x: 975, y: N4.listCamY[2], s: 1.02, d: this.dur - 1.1, e: 'inOutSine' }], t, { drift: 4, driftS: .002 });
     world.setAttribute('transform', cam.tf);
     CK.render(t); N3.render(t); N4.render(t);
   }

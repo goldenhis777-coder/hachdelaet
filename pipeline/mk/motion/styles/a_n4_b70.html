@@ -13,15 +13,12 @@ let world, hud, cam; const S = {};
 // финал: доска «до 31 декабря», строка 1 — деньги за работу на карту → самозанятость (в приложении; с января операции на виду)
 const SCENE = {
   dur: 10.12,
-  keys() { return { k1: .1, k2: 3, k3: 5, k4: 7.5, k5: this.dur - .05 }; },
+  keys() { return { k1: .1, k2: this.dur * .3, k3: this.dur * .6, k4: this.dur - .05 }; },
   init() {
     ({ world, hud } = CK.setup());
     CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
     N4.listBoard(world, 0, { tBox: -.3, tA: W('Получаете') - .1, tB: W('самозанятость') - .2, tChk: W('сейчас') });
-    N4.listNote(world, 0, 1, 'оформляется в приложении', W('делается') - .2);
-    CK.eye(world, N4.LB.X + 40, N4.LB.Y0 + 95 + 140 - 20, 1.1, { t: W('С') - .1 });
-    N4.listNote(world, 0, 2, 'с января такие операции на виду', W('С'), { x: N4.LB.X + 110, color: OR });
-    N4.disclaimer(hud);
+    N4.disclaimer(hud, -.2);
   },
   render(t) {
     cam = M.cam([{ t: 0, x: 960, y: 470, s: 1.0 }, { t: this.dur, x: 975, y: 480, s: 1.02, d: this.dur, e: 'inOutSine' }], t, { drift: 4, driftS: .002 });

@@ -18,8 +18,9 @@ const SCENE = {
   init() {
     ({ world, hud } = CK.setup());
     CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
-    CK.write(world, 'кстати, вопрос к вам', { x: 960, y: 170, size: 76, color: OR, anchor: 'middle', t: -.3, dur: .8 });
-    CK.heading(world, 'ПОДРАБОТКА НА КАРТУ?', { x: 960, y: 330, size: 100, t: W('деньги') - .1, stag: .03 });
+    CK.write(world, 'кстати, вопрос к вам', { x: 960, y: 170, size: 76, color: OR, anchor: 'middle', t: -.45, dur: .8 });
+    CK.under(world, 560, 362, 1360, 357, { t: W('подработку') - .1, w: 10, dur: .6 });
+    CK.heading(world, 'ПОДРАБОТКА НА КАРТУ?', { x: 960, y: 330, size: 100, t: -.25, stag: .03 });
     N4.box(world, BX - 110, 470, 72, { t: W('будете') - .3 });
     CK.heading(world, 'САМОЗАНЯТОСТЬ — ДА', { x: BX, y: 530, size: 76, anchor: 'start', t: W('оформлять') - .1, stag: .025 });
     N4.box(world, BX - 110, 630, 72, { t: W('или') - .2 });

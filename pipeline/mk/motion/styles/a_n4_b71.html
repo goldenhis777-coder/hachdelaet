@@ -13,22 +13,15 @@ let world, hud, cam; const S = {};
 // финал: строка 2 — продажа квартиры → дата денег (посчитать разницу; год — по дате денег; не гнать сделку ради налога)
 const SCENE = {
   dur: 17.16,
-  keys() { return { k1: .1, k2: 3.2, k3: 7, k4: 11, k5: 14.5, k6: this.dur - .05 }; },
+  keys() { return { k1: .1, k2: this.dur * .3, k3: this.dur * .6, k4: this.dur - .05 }; },
   init() {
     ({ world, hud } = CK.setup());
     CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
     N4.listBoard(world, 1, { tBox: -.2, tA: 0, tB: W('дате') - .2, tChk: W('разницу') });
-    N4.listNote(world, 1, 0, 'посчитайте разницу', W('посчитайте') - .1);
-    N4.listNote(world, 1, 0, 'год — по дате, когда пришли деньги', W('год') - .1, { x: N4.LB.X + 540, color: CH });
-    N4.listNote(world, 1, 1, 'разница ощутимая и деньги успеете до 31.12 — не тянуть', W('Если') - .1, { dur: 2.4 });
-    const pre = N4.measure('разница ощутимая и деньги успеете ', 60, { family: 'Hand', weight: 700, ls: 0 }), all = N4.measure('разница ощутимая и деньги успеете до 31.12 — не тянуть', 60, { family: 'Hand', weight: 700, ls: 0 });
-    const yl = N4.LB.Y0 + N4.LB.DY + 95 + 70 + 14;
-    CK.under(world, N4.LB.X + 4 + pre, yl, N4.LB.X + 4 + all, yl - 3, { t: W('смысл') - .1, w: 8, dur: .5 });
-    N4.listNote(world, 1, 2, 'но гнать сделку только ради налога — не стоит', W('гнать') - .2, { color: OR, dur: 1.8 });
     N4.disclaimer(hud, -9);
   },
   render(t) {
-    cam = M.cam([{ t: 0, x: 975, y: 480, s: 1.02 }, { t: 1.2, x: 960, y: 670, s: 1.0, d: 1.1, e: 'inOutCubic' }, { t: this.dur, x: 970, y: 680, s: 1.02, d: 12, e: 'inOutSine' }], t, { drift: 4, driftS: .002 });
+    cam = M.cam([{ t: 0, x: 975, y: N4.listCamY[0], s: 1.02 }, { t: 1.1, x: 960, y: N4.listCamY[1] - 10, s: 1.0, d: 1.0, e: 'inOutCubic' }, { t: this.dur, x: 975, y: N4.listCamY[1], s: 1.02, d: this.dur - 1.1, e: 'inOutSine' }], t, { drift: 4, driftS: .002 });
     world.setAttribute('transform', cam.tf);
     CK.render(t); N3.render(t); N4.render(t);
   }

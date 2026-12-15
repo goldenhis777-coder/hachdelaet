@@ -251,8 +251,8 @@
   /** плашка «Не является инвестиционной рекомендацией» внизу (в hud, вне камеры) */
   N4.disclaimer = (hud, t = -.2) => {
     const P = M.el('g', {}, hud);
-    M.el('rect', { x: 960 - 560, y: 930, width: 1120, height: 72, rx: 36, fill: 'rgba(10,11,13,.88)', stroke: 'rgba(239,232,220,.25)', 'stroke-width': 2 }, P);
-    M.txt(P, 'Не является инвестиционной рекомендацией', { x: 960, y: 980, 'text-anchor': 'middle', fill: '#cfc8bd', style: 'font-family:Mont;font-weight:600;font-size:42px' });
+    M.el('rect', { x: 960 - 640, y: 920, width: 1280, height: 82, rx: 41, fill: 'rgba(10,11,13,.88)', stroke: 'rgba(239,232,220,.25)', 'stroke-width': 2 }, P);
+    M.txt(P, 'Не является инвестиционной рекомендацией', { x: 960, y: 978, 'text-anchor': 'middle', fill: '#cfc8bd', style: 'font-family:Mont;font-weight:600;font-size:48px' });
     CK.life(P, t, 1e9, .3);
     return P;
   };
@@ -260,26 +260,23 @@
   // ---------- карта (схема без границ: точки городов по широте/долготе + сетка) ----------
   const MP = N4.MAP = { lon0: 37.5, lat0: 51.5, cx: 760, cy: 510, kx: 40, ky: 41 };
   N4.proj = (lon, lat) => [MP.cx + (lon - MP.lon0) * MP.kx, MP.cy - (lat - MP.lat0) * MP.ky];
-  N4.CITY = { msk: [37.62, 55.75], spb: [30.32, 59.94], iva: [40.98, 57.0], vlk: [44.68, 43.02] };
-  /** сетка: параллели 45/50/55/60 и меридианы 30–50, пунктиром мелом (без подписей) */
+  /** схема (не в масштабе): взаимное расположение городов сохранено — СПб северо-западнее Москвы, Иваново северо-восточнее, Владикавказ далеко на юге */
+  N4.CITYXY = { spb: [430, 200], msk: [640, 430], iva: [900, 330], vlk: [860, 850] };
+  /** сетка мелом: горизонтали и вертикали пунктиром (без подписей) */
   N4.graticule = (parent, { t }) => {
     const g = M.el('g', {}, parent);
-    [45, 50, 55, 60].forEach((la, i) => {
-      const [x1, y] = N4.proj(26, la), [x2] = N4.proj(52, la);
-      N3.dash(g, x1, y, x2, { t: t + i * .05, dur: .5, w: 2.5, color: '#4a4741', seg: 10, gap: 16 });
-    });
-    [30, 35, 40, 45, 50].forEach((lo, i) => {
-      const [x, y1] = N4.proj(lo, 62.5), [, y2] = N4.proj(lo, 42);
-      const p = M.el('g', {}, g);
-      const n = 40; for (let k = 0; k < n; k++) { const a = M.lerp(y1, y2, k / n), b = M.lerp(y1, y2, (k + .4) / n);
-        const pp = M.el('path', { d: `M${M.f1(x)},${M.f1(a)} L${M.f1(x)},${M.f1(b)}`, stroke: '#4a4741', 'stroke-width': 2.5, 'stroke-linecap': 'round' }, p);
+    [250, 450, 650, 850].forEach((y, i) => N3.dash(g, 240, y, 1520, { t: t + i * .05, dur: .5, w: 2.5, color: '#4a4741', seg: 10, gap: 16 }));
+    [400, 650, 900, 1150, 1400].forEach((x, i) => {
+      const p = M.el('g', {}, g), n = 40, y1 = 120, y2 = 960;
+      for (let k = 0; k < n; k++) { const a = M.lerp(y1, y2, k / n), b = M.lerp(y1, y2, (k + .4) / n);
+        const pp = M.el('path', { d: `M${x},${M.f1(a)} L${x},${M.f1(b)}`, stroke: '#4a4741', 'stroke-width': 2.5, 'stroke-linecap': 'round' }, p);
         CK.items.push({ k: 'draw', el: pp, t: t + i * .05 + k * .01, dur: .05, ease: 'lin' }); }
     });
     return g;
   };
   /** точка города: кольцо + (по t2) оранжевая заливка и свечение */
   N4.city = (parent, key, { t, t2 = 1e9, color = CH, r = 13 }) => {
-    const [x, y] = N4.proj(...N4.CITY[key]), g = M.el('g', {}, parent);
+    const [x, y] = N4.CITYXY[key], g = M.el('g', {}, parent);
     const glow = M.el('circle', { cx: x, cy: y, r: 46, fill: OR, opacity: 0, filter: 'url(#glow)' }, g);
     const dot = M.el('circle', { cx: x, cy: y, r, fill: color }, g); CK.pop(dot, t, x, y, .4, .1);
     const ring = M.el('circle', { cx: x, cy: y, r: r + 10, fill: 'none', stroke: OR, 'stroke-width': 4, opacity: 0 }, g);
@@ -294,7 +291,7 @@
   };
 
   // ---------- доска «до 31 декабря» (места b70–b73: одна доска, камера едет вниз) ----------
-  const LB = N4.LB = { X: 300, Y0: 290, DY: 330 };
+  const LB = N4.LB = { X: 300, Y0: 290, DY: 400 };
   N4.listRows = [
     { a: 'ДЕНЬГИ ЗА РАБОТУ НА КАРТУ', b: 'САМОЗАНЯТОСТЬ' },
     { a: 'ПРОДАЖА КВАРТИРЫ', b: 'ДАТА ДЕНЕГ' },
@@ -319,19 +316,52 @@
     return g;
   };
 
-  /** вся доска: заголовок; строки < active — готовы (с галочкой), active — по tm, > active — пустые клетки */
+  /** подробности строк: k — строка под заголовком, w/dt — слово голоса (только для активной строки), x — сдвиг */
+  N4.listNotesDef = [
+    [{ k: 1, s: 'оформляется в приложении', w: 'делается', dt: -.2 }, { k: 2, s: 'с января такие операции на виду', w: 'С', dt: 0, c: 'OR', x: 110, eye: true }],
+    [{ k: 0, s: 'посчитайте разницу', w: 'посчитайте', dt: -.1 }, { k: 1, s: 'год — по дате, когда пришли деньги', w: 'год', dt: -.1, c: 'CH' },
+     { k: 2, s: 'разница ощутимая и деньги успеете до 31.12 — не тянуть', w: 'Если', dt: -.1, dur: 2.4, under: ['разница ощутимая и деньги успеете ', 'смысл'] },
+     { k: 3, s: 'но гнать сделку только ради налога — не стоит', w: 'гнать', dt: -.2, c: 'OR', dur: 1.8 }],
+    [{ k: 0, s: 'лечение', w: 'лечение', dt: -.1 }, { k: 0, s: '· учёба', w: 'учёбу', dt: -.1, x: 210 }, { k: 0, s: '· спорт', w: 'спорт', dt: -.1, x: 400 },
+     { k: 1, s: 'вернуть налог — только до конца этого года', w: 'вернуть', dt: -.1, c: 'CH', dur: 1.6 }, { k: 2, s: 'потом — сгорает', w: 'Потом', dt: -.1, c: 'RED' }],
+    [{ k: 0, s: 'посчитайте: проценты за год больше', w: 'Посчитайте', dt: -.1, c: 'CH', dur: 1.6, mont: ['160 000 ₽?', 'ста'] },
+     { k: 1, s: 'если нет — для вас ничего не поменялось', w: 'Если', dt: -.1, c: 'CH', dur: 1.6 }],
+  ];
+  N4.listNotes = (parent, i, live) => {
+    const C = { OR, CH, RED, GR };
+    N4.listNotesDef[i].forEach(n => {
+      const t = live ? CK.wt(n.w) + n.dt : -9, x = LB.X + 4 + (n.x || 0), y = LB.Y0 + i * LB.DY + 95 + n.k * 70, col = C[n.c || 'GR'];
+      if (n.eye) CK.eye(parent, x - 70, y - 20, 1.1, { t: t - .1 });
+      CK.write(parent, n.s, { x, y, size: 60, color: col, t, dur: live ? (n.dur || Math.min(1.4, .3 + n.s.length * .025)) : .01 });
+      if (n.under) {
+        const fm = { family: 'Hand', weight: 700, ls: 0 }, a = N4.measure(n.under[0], 60, fm), b = N4.measure(n.s, 60, fm);
+        CK.under(parent, x + a, y + 14, x + b, y + 11, { t: live ? CK.wt(n.under[1]) - .1 : -9, w: 8, dur: .5 });
+      }
+      if (n.mont) {
+        const w = N4.measure(n.s, 60, { family: 'Hand', weight: 700, ls: 0 });
+        CK.heading(parent, n.mont[0], { x: x + w + 26, y: y + 4, size: 62, anchor: 'start', color: OR, t: live ? CK.wt(n.mont[1]) - .1 : -9, stag: .03 });
+      }
+    });
+  };
+  /** вся доска: заголовок; строки < active — готовы (с подробностями), active — по tm, следующая — пустая клетка.
+      Строка active-2 и заголовок (при active = 1) гаснут в начале места — камера уходит вниз, обрезанных строк у края нет. */
   N4.listBoard = (world, active, tm) => {
-    CK.heading(world, 'ДО 31 ДЕКАБРЯ', { x: LB.X - 120, y: 150, size: 84, anchor: 'start', color: OR, t: active === 0 ? -.4 : -9, stag: .03 });
-    CK.write(world, 'четыре вещи', { x: LB.X - 120 + N4.measure('ДО 31 ДЕКАБРЯ', 84) + 40, y: 145, size: 64, color: GR, t: active === 0 ? .1 : -9, dur: .5 });
-    for (let i = 0; i < 4; i++) {
-      if (i < active) N4.listRow(world, i, { tBox: -9, tA: -9, tB: -9, tChk: -9 });
-      else if (i === active) N4.listRow(world, i, tm);
-      else if (i === active + 1) N4.listRow(world, i, { tBox: active === 0 ? -.4 : 1.4, tA: 1e9, tB: 1e9, tChk: 1e9, dim: true });
+    const fadeOut = g => CK.life(g, -9, .3, .01, .6);
+    if (active <= 1) {
+      const hg = M.el('g', {}, world);
+      CK.heading(hg, 'ДО 31 ДЕКАБРЯ', { x: LB.X - 120, y: 150, size: 84, anchor: 'start', color: OR, t: active === 0 ? -.4 : -9, stag: .03 });
+      CK.write(hg, 'четыре вещи', { x: LB.X - 120 + N4.measure('ДО 31 ДЕКАБРЯ', 84) + 40, y: 145, size: 64, color: GR, t: active === 0 ? .1 : -9, dur: .5 });
+      if (active === 1) fadeOut(hg);
+    }
+    for (let i = Math.max(0, active - 2); i < 4; i++) {
+      const g = M.el('g', {}, world);
+      if (i < active) { N4.listRow(g, i, { tBox: -9, tA: -9, tB: -9, tChk: -9 }); N4.listNotes(g, i, false); if (i === active - 2) fadeOut(g); }
+      else if (i === active) { N4.listRow(g, i, tm); N4.listNotes(g, i, true); }
+      else if (i === active + 1 && active <= 1) N4.listRow(g, i, { tBox: active === 0 ? -.4 : 1.4, tA: 1e9, tB: 1e9, tChk: 1e9, dim: true });
     }
   };
-  /** подробности строки i (рукописно, строка k = 0,1,2 под заголовком строки) */
-  N4.listNote = (world, i, k, str, t, { color = GR, x = null, dur = null } = {}) =>
-    CK.write(world, str, { x: x === null ? LB.X + 4 : x, y: LB.Y0 + i * LB.DY + 95 + k * 70, size: 60, color, t, dur: dur || Math.min(1.4, .3 + str.length * .025) });
+  /** камера доски: центр по y для места active (строки active-1 и active целиком в кадре) */
+  N4.listCamY = [480, 650, 980, 1310];
 
   window.N4 = N4;
 })();

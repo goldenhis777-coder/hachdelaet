@@ -13,20 +13,15 @@ let world, hud, cam; const S = {};
 // финал: строка 4 — вклады → не снимать, посчитать: проценты за год больше 160 000 ₽? если нет — ничего не поменялось
 const SCENE = {
   dur: 11.24,
-  keys() { return { k1: .1, k2: 2.4, k3: 5, k4: 8.5, k5: this.dur - .05 }; },
+  keys() { return { k1: .1, k2: this.dur * .3, k3: this.dur * .6, k4: this.dur - .05 }; },
   init() {
     ({ world, hud } = CK.setup());
     CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
-    N4.listBoard(world, 3, { tBox: -.2, tA: W('вклады') - .1, tB: W('снимать') - .1, tChk: W('ничего') - .1 });
-    const y = N4.LB.Y0 + 3 * N4.LB.DY;
-    const tw = N4.measure('посчитайте: проценты за год больше', 60, { family: 'Hand', weight: 700, ls: 0 });
-    CK.write(world, 'посчитайте: проценты за год больше', { x: N4.LB.X + 4, y: y + 96, size: 60, color: CH, t: W('Посчитайте') - .1, dur: 1.6 });
-    CK.heading(world, '160 000 ₽?', { x: N4.LB.X + tw + 30, y: y + 100, size: 62, anchor: 'start', color: OR, t: W('ста') - .1, stag: .03 });
-    N4.listNote(world, 3, 1, 'если нет — для вас ничего не поменялось', W('Если') - .1, { color: CH, dur: 1.6 });
+    N4.listBoard(world, 3, { tBox: .6, tA: W('вклады') - .1, tB: W('снимать') - .1, tChk: W('ничего') - .1 });
     N4.disclaimer(hud, -9);
   },
   render(t) {
-    cam = M.cam([{ t: 0, x: 968, y: 1010, s: 1.02 }, { t: 1.0, x: 960, y: 1330, s: 1.0, d: 1.0, e: 'inOutCubic' }, { t: this.dur, x: 968, y: 1320, s: 1.02, d: 8, e: 'inOutSine' }], t, { drift: 4, driftS: .002 });
+    cam = M.cam([{ t: 0, x: 975, y: N4.listCamY[2], s: 1.02 }, { t: 1.1, x: 960, y: N4.listCamY[3] - 10, s: 1.0, d: 1.0, e: 'inOutCubic' }, { t: this.dur, x: 975, y: N4.listCamY[3], s: 1.02, d: this.dur - 1.1, e: 'inOutSine' }], t, { drift: 4, driftS: .002 });
     world.setAttribute('transform', cam.tf);
     CK.render(t); N3.render(t); N4.render(t);
   }

@@ -18,8 +18,6 @@ const SCENE = {
     ({ world, hud } = CK.setup());
     CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
     N4.graticule(world, { t: -1.2 });
-    N4.city(world, 'iva', { t: -1, color: '#6b675f', r: 10 });
-    N4.city(world, 'vlk', { t: -1, color: '#6b675f', r: 10 });
     const sp = N4.city(world, 'spb', { t: -1.1 });
     CK.heading(world, 'САНКТ-ПЕТЕРБУРГ', { x: sp.x + 34, y: sp.y + 14, size: 52, anchor: 'start', t: -1, stag: .01, weight: 800 });
     CK.heading(world, '15 %', { x: sp.x + 34, y: sp.y + 86, size: 64, anchor: 'start', t: -.9, stag: .01, color: CH });
@@ -31,7 +29,7 @@ const SCENE = {
     CK.write(world, 'с 1 июля 2027', { x: m.x + 34, y: m.y + 236, size: 60, color: OR, t: W('десять') - .1, dur: .5 });
   },
   render(t) {
-    cam = M.cam([{ t: 0, x: 760, y: 385, s: 1.28 }, { t: this.dur, x: 770, y: 390, s: 1.36, d: this.dur, e: 'inOutSine' }], t, { drift: 3, driftS: .002 });
+    cam = M.cam([{ t: 0, x: 640, y: 420, s: 1.28 }, { t: this.dur, x: 650, y: 425, s: 1.36, d: this.dur, e: 'inOutSine' }], t, { drift: 3, driftS: .002 });
     world.setAttribute('transform', cam.tf);
     CK.render(t); N3.render(t); N4.render(t);
   }
