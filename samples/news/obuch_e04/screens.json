@@ -1,0 +1,17 @@
+{
+ "note": "Настоящие скрины русских страниц Bybit, сняты во встроенном браузере (увеличение ×2, колонка сужена, всплывающие баннеры скрыты; текст не менялся).",
+ "items": [
+  {
+   "file": "bybit_tradfi_weekend.png",
+   "url": "https://www.bybit.com/ru-RU/learn/bybit-tradfi/what-is-bybit-tradfi",
+   "marker": "Сделки по CFD на акции, индексы и форекс на Bybit останавливаются на выходные и праздничные дни.",
+   "date": "16.12.2026"
+  },
+  {
+   "file": "bybit_fee_table.png",
+   "url": "https://www.bybit.com/ru-RU/help-center/article/Trading-Fee-Structure",
+   "marker": "строка VIP 0: бессрочные — тейкер 0.100 %, мейкер 0.0360 %",
+   "date": "13.12.2026 (из выпуска 2)"
+  }
+ ]
+}
