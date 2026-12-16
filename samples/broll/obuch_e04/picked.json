@@ -1,0 +1,63 @@
+{
+ "e04_taxi": {
+  "mixkit:4331": {
+   "src": "mixkit",
+   "vid": "4331",
+   "page": "https://mixkit.co/free-stock-video/traffic-on-a-rainy-night-4331/",
+   "dur": 14.9,
+   "w": null,
+   "h": null,
+   "preview": "https://assets.mixkit.co/videos/4331/4331-360.mp4",
+   "hd": "https://assets.mixkit.co/videos/4331/4331-1080.mp4",
+   "hd_alt": [
+    "https://assets.mixkit.co/videos/4331/4331-720.mp4"
+   ],
+   "author": "Mixkit",
+   "license": "Mixkit Stock Video Free License",
+   "title": "Traffic on a rainy night - Free Stock Video",
+   "tag": "taxi",
+   "q": "passenger getting into taxi",
+   "bright": 52.68679867986799,
+   "file": "e04_taxi__mixkit_4331.mp4"
+  }
+ },
+ "e04_alarm": {
+  "mixkit:31407": {
+   "src": "mixkit",
+   "vid": "31407",
+   "page": "https://mixkit.co/free-stock-video/woman-stretching-in-the-morning-before-starting-her-day-31407/",
+   "dur": 8.5,
+   "w": null,
+   "h": null,
+   "preview": "https://assets.mixkit.co/videos/31407/31407-360.mp4",
+   "hd": "https://assets.mixkit.co/videos/31407/31407-1080.mp4",
+   "hd_alt": [
+    "https://assets.mixkit.co/videos/31407/31407-720.mp4"
+   ],
+   "author": "Mixkit",
+   "license": "Mixkit Stock Video Free License",
+   "title": "Woman stretching in the morning before starting her day - Free Stock Video",
+   "tag": "morning",
+   "q": "alarm clock hand turns off morning",
+   "bright": 150.39759809314265,
+   "file": "e04_alarm__mixkit_31407.mp4"
+  }
+ },
+ "e04_night": {
+  "pixabay:26537": {
+   "src": "pixabay",
+   "vid": "26537",
+   "page": "https://pixabay.com/videos/id-26537/",
+   "dur": 18,
+   "w": 1920,
+   "h": 1080,
+   "preview": "https://cdn.pixabay.com/video/2019/09/04/26537-357886155_small.mp4",
+   "hd": "https://cdn.pixabay.com/video/2019/09/04/26537-357886155_large.mp4",
+   "author": "ninosouza",
+   "license": "Pixabay Content License",
+   "q": "man night monitor charts dark room",
+   "bright": 41.403456178951224,
+   "file": "e04_night__pixabay_26537.mp4"
+  }
+ }
+}
