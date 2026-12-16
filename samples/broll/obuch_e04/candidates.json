@@ -1,0 +1,533 @@
+{
+ "e04_taxi": [
+  {
+   "src": "pixabay",
+   "vid": "3586",
+   "page": "https://pixabay.com/videos/id-3586/",
+   "dur": 53,
+   "w": 1920,
+   "h": 1080,
+   "preview": "https://cdn.pixabay.com/video/2016/06/27/3586-172490363_small.mp4",
+   "hd": "https://cdn.pixabay.com/video/2016/06/27/3586-172490363_large.mp4",
+   "author": "Life-Of-Vids",
+   "license": "Pixabay Content License",
+   "q": "passenger getting into taxi",
+   "bright": 215.93124770810414
+  },
+  {
+   "src": "pixabay",
+   "vid": "1383",
+   "page": "https://pixabay.com/videos/id-1383/",
+   "dur": 7,
+   "w": 1920,
+   "h": 1080,
+   "preview": "https://cdn.pixabay.com/video/2015/11/26/1383-147055496_small.mp4",
+   "hd": "https://cdn.pixabay.com/video/2015/11/26/1383-147055496_large.mp4",
+   "author": "Activedia",
+   "license": "Pixabay Content License",
+   "q": "passenger getting into taxi",
+   "bright": 97.99861569490282
+  },
+  {
+   "src": "pixabay",
+   "vid": "23838",
+   "page": "https://pixabay.com/videos/id-23838/",
+   "dur": 59,
+   "w": 3840,
+   "h": 2160,
+   "preview": "https://cdn.pixabay.com/video/2019/05/21/23838-337674789_small.mp4",
+   "hd": "https://cdn.pixabay.com/video/2019/05/21/23838-337674789_large.mp4",
+   "author": "Engin_Akyurt",
+   "license": "Pixabay Content License",
+   "q": "passenger getting into taxi",
+   "bright": 107.40580308030803
+  },
+  {
+   "src": "mixkit",
+   "vid": "4272",
+   "page": "https://mixkit.co/free-stock-video/traffic-light-directing-traffic-4272/",
+   "dur": 26.7,
+   "w": null,
+   "h": null,
+   "preview": "https://assets.mixkit.co/videos/4272/4272-360.mp4",
+   "hd": "https://assets.mixkit.co/videos/4272/4272-1080.mp4",
+   "hd_alt": [
+    "https://assets.mixkit.co/videos/4272/4272-720.mp4"
+   ],
+   "author": "Mixkit",
+   "license": "Mixkit Stock Video Free License",
+   "title": "Traffic light directing traffic - Free Stock Video",
+   "tag": "taxi",
+   "q": "passenger getting into taxi",
+   "bright": 76.27638430509717
+  },
+  {
+   "src": "mixkit",
+   "vid": "4331",
+   "page": "https://mixkit.co/free-stock-video/traffic-on-a-rainy-night-4331/",
+   "dur": 14.9,
+   "w": null,
+   "h": null,
+   "preview": "https://assets.mixkit.co/videos/4331/4331-360.mp4",
+   "hd": "https://assets.mixkit.co/videos/4331/4331-1080.mp4",
+   "hd_alt": [
+    "https://assets.mixkit.co/videos/4331/4331-720.mp4"
+   ],
+   "author": "Mixkit",
+   "license": "Mixkit Stock Video Free License",
+   "title": "Traffic on a rainy night - Free Stock Video",
+   "tag": "taxi",
+   "q": "passenger getting into taxi",
+   "bright": 52.68679867986799
+  },
+  {
+   "src": "mixkit",
+   "vid": "4000",
+   "page": "https://mixkit.co/free-stock-video/busy-street-in-the-city-4000/",
+   "dur": 13.4,
+   "w": null,
+   "h": null,
+   "preview": "https://assets.mixkit.co/videos/4000/4000-360.mp4",
+   "hd": "https://assets.mixkit.co/videos/4000/4000-1080.mp4",
+   "hd_alt": [
+    "https://assets.mixkit.co/videos/4000/4000-720.mp4"
+   ],
+   "author": "Mixkit",
+   "license": "Mixkit Stock Video Free License",
+   "title": "Busy street in the city - Free Stock Video",
+   "tag": "taxi",
+   "q": "passenger getting into taxi",
+   "bright": 101.8639622295563
+  },
+  {
+   "src": "mixkit",
+   "vid": "4332",
+   "page": "https://mixkit.co/free-stock-video/times-square-during-a-rainy-night-4332/",
+   "dur": 19.9,
+   "w": null,
+   "h": null,
+   "preview": "https://assets.mixkit.co/videos/4332/4332-360.mp4",
+   "hd": "https://assets.mixkit.co/videos/4332/4332-1080.mp4",
+   "hd_alt": [
+    "https://assets.mixkit.co/videos/4332/4332-720.mp4"
+   ],
+   "author": "Mixkit",
+   "license": "Mixkit Stock Video Free License",
+   "title": "Times Square during a rainy night - Free Stock Video",
+   "tag": "taxi",
+   "q": "passenger getting into taxi",
+   "bright": 71.66596534653466
+  },
+  {
+   "src": "mixkit",
+   "vid": "4343",
+   "page": "https://mixkit.co/free-stock-video/traffic-in-a-crossroads-4343/",
+   "dur": 7.2,
+   "w": null,
+   "h": null,
+   "preview": "https://assets.mixkit.co/videos/4343/4343-360.mp4",
+   "hd": "https://assets.mixkit.co/videos/4343/4343-1080.mp4",
+   "hd_alt": [
+    "https://assets.mixkit.co/videos/4343/4343-720.mp4"
+   ],
+   "author": "Mixkit",
+   "license": "Mixkit Stock Video Free License",
+   "title": "Traffic in a crossroads - Free Stock Video",
+   "tag": "taxi",
+   "q": "passenger getting into taxi",
+   "bright": 88.19548038137147
+  },
+  {
+   "src": "mixkit",
+   "vid": "4442",
+   "page": "https://mixkit.co/free-stock-video/times-square-during-a-sunny-day-4442/",
+   "dur": 9.0,
+   "w": null,
+   "h": null,
+   "preview": "https://assets.mixkit.co/videos/4442/4442-360.mp4",
+   "hd": "https://assets.mixkit.co/videos/4442/4442-1080.mp4",
+   "hd_alt": [
+    "https://assets.mixkit.co/videos/4442/4442-720.mp4"
+   ],
+   "author": "Mixkit",
+   "license": "Mixkit Stock Video Free License",
+   "title": "Times Square during a sunny day - Free Stock Video",
+   "tag": "taxi",
+   "q": "passenger getting into taxi",
+   "bright": 108.91218371837185
+  }
+ ],
+ "e04_driving": [
+  {
+   "src": "pixabay",
+   "vid": "1406",
+   "page": "https://pixabay.com/videos/id-1406/",
+   "dur": 18,
+   "w": 0,
+   "h": 0,
+   "preview": "https://cdn.pixabay.com/video/2015/11/27/1406-147169807_small.mp4",
+   "hd": "https://cdn.pixabay.com/video/2015/11/27/1406-147169807_medium.mp4",
+   "author": "Vimeo-Free-Videos",
+   "license": "Pixabay Content License",
+   "q": "driving test instructor car",
+   "bright": 133.84257425742575
+  },
+  {
+   "src": "pixabay",
+   "vid": "1295",
+   "page": "https://pixabay.com/videos/id-1295/",
+   "dur": 10,
+   "w": 1920,
+   "h": 1080,
+   "preview": "https://cdn.pixabay.com/video/2015/11/09/1295-145209438_small.mp4",
+   "hd": "https://cdn.pixabay.com/video/2015/11/09/1295-145209438_large.mp4",
+   "author": "Vimeo-Free-Videos",
+   "license": "Pixabay Content License",
+   "q": "driving test instructor car",
+   "bright": 160.51835350201688
+  },
+  {
+   "src": "pixabay",
+   "vid": "325502",
+   "page": "https://pixabay.com/videos/id-325502/",
+   "dur": 20,
+   "w": 3840,
+   "h": 2160,
+   "preview": "https://cdn.pixabay.com/video/2026/01/02/325502_small.mp4",
+   "hd": "https://cdn.pixabay.com/video/2026/01/02/325502_large.mp4",
+   "author": "Motionwell",
+   "license": "Pixabay Content License",
+   "q": "driving test instructor car",
+   "bright": 135.92728731206455
+  },
+  {
+   "src": "pixabay",
+   "vid": "29948",
+   "page": "https://pixabay.com/videos/id-29948/",
+   "dur": 18,
+   "w": 1920,
+   "h": 1080,
+   "preview": "https://cdn.pixabay.com/video/2019/12/07/29948-378294529_small.mp4",
+   "hd": "https://cdn.pixabay.com/video/2019/12/07/29948-378294529_large.mp4",
+   "author": "BestEdmontonMall",
+   "license": "Pixabay Content License",
+   "q": "driving lesson instructor",
+   "bright": 141.77992757609093
+  },
+  {
+   "src": "pixabay",
+   "vid": "142038",
+   "page": "https://pixabay.com/videos/id-142038/",
+   "dur": 26,
+   "w": 3840,
+   "h": 2160,
+   "preview": "https://cdn.pixabay.com/video/2022/12/07/142038-779071822_small.mp4",
+   "hd": "https://cdn.pixabay.com/video/2022/12/07/142038-779071822_large.mp4",
+   "author": "Matthias_Groeneveld",
+   "license": "Pixabay Content License",
+   "q": "driving lesson instructor",
+   "bright": 158.50683443344334
+  },
+  {
+   "src": "pixabay",
+   "vid": "154950",
+   "page": "https://pixabay.com/videos/id-154950/",
+   "dur": 12,
+   "w": 3840,
+   "h": 2160,
+   "preview": "https://cdn.pixabay.com/video/2023/03/16/154950-809834548_small.mp4",
+   "hd": "https://cdn.pixabay.com/video/2023/03/16/154950-809834548_large.mp4",
+   "author": "AlexKopeykin",
+   "license": "Pixabay Content License",
+   "q": "student driver instructor clipboard",
+   "bright": 112.71741382471579
+  },
+  {
+   "src": "pixabay",
+   "vid": "43459",
+   "page": "https://pixabay.com/videos/id-43459/",
+   "dur": 9,
+   "w": 3840,
+   "h": 2160,
+   "preview": "https://cdn.pixabay.com/video/2020/06/30/43459-436106182_small.mp4",
+   "hd": "https://cdn.pixabay.com/video/2020/06/30/43459-436106182_large.mp4",
+   "author": "Nicolas_Garay",
+   "license": "Pixabay Content License",
+   "q": "student driver instructor clipboard",
+   "bright": 187.75858085808582
+  },
+  {
+   "src": "pixabay",
+   "vid": "215471",
+   "page": "https://pixabay.com/videos/id-215471/",
+   "dur": 9,
+   "w": 3840,
+   "h": 2160,
+   "preview": "https://cdn.pixabay.com/video/2024/06/06/215471_small.mp4",
+   "hd": "https://cdn.pixabay.com/video/2024/06/06/215471_large.mp4",
+   "author": "Vacampbe",
+   "license": "Pixabay Content License",
+   "q": "student driver instructor clipboard",
+   "bright": 150.93926934360104
+  }
+ ],
+ "e04_alarm": [
+  {
+   "src": "pixabay",
+   "vid": "15629",
+   "page": "https://pixabay.com/videos/id-15629/",
+   "dur": 11,
+   "w": 4096,
+   "h": 2160,
+   "preview": "https://cdn.pixabay.com/video/2018/04/16/15629-265015278_small.mp4",
+   "hd": "https://cdn.pixabay.com/video/2018/04/16/15629-265015278_large.mp4",
+   "author": "wastedgeneration",
+   "license": "Pixabay Content License",
+   "q": "alarm clock hand turns off morning",
+   "bright": 124.32332846003898
+  },
+  {
+   "src": "pixabay",
+   "vid": "7549",
+   "page": "https://pixabay.com/videos/id-7549/",
+   "dur": 10,
+   "w": 1718,
+   "h": 1080,
+   "preview": "https://cdn.pixabay.com/video/2017/01/27/7549-201442276_small.mp4",
+   "hd": "https://cdn.pixabay.com/video/2017/01/27/7549-201442276_large.mp4",
+   "author": "PIRO4D",
+   "license": "Pixabay Content License",
+   "q": "alarm clock hand turns off morning",
+   "bright": 65.63064568993772
+  },
+  {
+   "src": "pixabay",
+   "vid": "224421",
+   "page": "https://pixabay.com/videos/id-224421/",
+   "dur": 59,
+   "w": 3840,
+   "h": 2160,
+   "preview": "https://cdn.pixabay.com/video/2024/08/02/224421_small.mp4",
+   "hd": "https://cdn.pixabay.com/video/2024/08/02/224421_large.mp4",
+   "author": "Engin_Akyurt",
+   "license": "Pixabay Content License",
+   "q": "alarm clock hand turns off morning",
+   "bright": 46.59999083241657
+  },
+  {
+   "src": "mixkit",
+   "vid": "51110",
+   "page": "https://mixkit.co/free-stock-video/sun-flares-seen-under-two-trees-51110/",
+   "dur": 9.6,
+   "w": null,
+   "h": null,
+   "preview": "https://assets.mixkit.co/videos/51110/51110-360.mp4",
+   "hd": "https://assets.mixkit.co/videos/51110/51110-1080.mp4",
+   "hd_alt": [
+    "https://assets.mixkit.co/videos/51110/51110-720.mp4"
+   ],
+   "author": "Mixkit",
+   "license": "Mixkit Stock Video Free License",
+   "title": "Sun flares seen under two trees - Free Stock Video",
+   "tag": "morning",
+   "q": "alarm clock hand turns off morning",
+   "bright": 122.99813439677301
+  },
+  {
+   "src": "mixkit",
+   "vid": "3981",
+   "page": "https://mixkit.co/free-stock-video/silhouette-of-a-lighthouse-during-sunset-3981/",
+   "dur": 19.0,
+   "w": null,
+   "h": null,
+   "preview": "https://assets.mixkit.co/videos/3981/3981-360.mp4",
+   "hd": "https://assets.mixkit.co/videos/3981/3981-1080.mp4",
+   "hd_alt": [
+    "https://assets.mixkit.co/videos/3981/3981-720.mp4"
+   ],
+   "author": "Mixkit",
+   "license": "Mixkit Stock Video Free License",
+   "title": "Silhouette of a lighthouse during sunset - Free Stock Video",
+   "tag": "morning",
+   "q": "alarm clock hand turns off morning",
+   "bright": 116.77145254629629
+  },
+  {
+   "src": "mixkit",
+   "vid": "42897",
+   "page": "https://mixkit.co/free-stock-video/woman-turning-off-her-alarm-clock-42897/",
+   "dur": 15.0,
+   "w": null,
+   "h": null,
+   "preview": "https://assets.mixkit.co/videos/42897/42897-360.mp4",
+   "hd": "https://assets.mixkit.co/videos/42897/42897-1080.mp4",
+   "hd_alt": [
+    "https://assets.mixkit.co/videos/42897/42897-720.mp4"
+   ],
+   "author": "Mixkit",
+   "license": "Mixkit Stock Video Free License",
+   "title": "Woman turning off her alarm clock  - Free Stock Video",
+   "tag": "morning",
+   "q": "alarm clock hand turns off morning",
+   "bright": 118.6487577924459
+  },
+  {
+   "src": "mixkit",
+   "vid": "31407",
+   "page": "https://mixkit.co/free-stock-video/woman-stretching-in-the-morning-before-starting-her-day-31407/",
+   "dur": 8.5,
+   "w": null,
+   "h": null,
+   "preview": "https://assets.mixkit.co/videos/31407/31407-360.mp4",
+   "hd": "https://assets.mixkit.co/videos/31407/31407-1080.mp4",
+   "hd_alt": [
+    "https://assets.mixkit.co/videos/31407/31407-720.mp4"
+   ],
+   "author": "Mixkit",
+   "license": "Mixkit Stock Video Free License",
+   "title": "Woman stretching in the morning before starting her day - Free Stock Video",
+   "tag": "morning",
+   "q": "alarm clock hand turns off morning",
+   "bright": 150.39759809314265
+  },
+  {
+   "src": "mixkit",
+   "vid": "4831",
+   "page": "https://mixkit.co/free-stock-video/view-of-a-park-while-a-girl-runs-across-4831/",
+   "dur": 8.3,
+   "w": null,
+   "h": null,
+   "preview": "https://assets.mixkit.co/videos/4831/4831-360.mp4",
+   "hd": "https://assets.mixkit.co/videos/4831/4831-1080.mp4",
+   "hd_alt": [
+    "https://assets.mixkit.co/videos/4831/4831-720.mp4"
+   ],
+   "author": "Mixkit",
+   "license": "Mixkit Stock Video Free License",
+   "title": "View of a park while a girl runs across - Free Stock Video",
+   "tag": "morning",
+   "q": "alarm clock hand turns off morning",
+   "bright": 108.90140722405575
+  },
+  {
+   "src": "mixkit",
+   "vid": "51104",
+   "page": "https://mixkit.co/free-stock-video/huge-forest-full-of-trees-covered-in-clouds-51104/",
+   "dur": 17.4,
+   "w": null,
+   "h": null,
+   "preview": "https://assets.mixkit.co/videos/51104/51104-360.mp4",
+   "hd": "https://assets.mixkit.co/videos/51104/51104-1080.mp4",
+   "hd_alt": [
+    "https://assets.mixkit.co/videos/51104/51104-720.mp4"
+   ],
+   "author": "Mixkit",
+   "license": "Mixkit Stock Video Free License",
+   "title": "Huge forest full of trees covered in clouds - Free Stock Video",
+   "tag": "morning",
+   "q": "alarm clock hand turns off morning",
+   "bright": 118.14837733773378
+  }
+ ],
+ "e04_night": [
+  {
+   "src": "pixabay",
+   "vid": "26537",
+   "page": "https://pixabay.com/videos/id-26537/",
+   "dur": 18,
+   "w": 1920,
+   "h": 1080,
+   "preview": "https://cdn.pixabay.com/video/2019/09/04/26537-357886155_small.mp4",
+   "hd": "https://cdn.pixabay.com/video/2019/09/04/26537-357886155_large.mp4",
+   "author": "ninosouza",
+   "license": "Pixabay Content License",
+   "q": "man night monitor charts dark room",
+   "bright": 41.403456178951224
+  },
+  {
+   "src": "pixabay",
+   "vid": "42305",
+   "page": "https://pixabay.com/videos/id-42305/",
+   "dur": 15,
+   "w": 1920,
+   "h": 1080,
+   "preview": "https://cdn.pixabay.com/video/2020/06/16/42305-431511171_small.mp4",
+   "hd": "https://cdn.pixabay.com/video/2020/06/16/42305-431511171_large.mp4",
+   "author": "CycleZyklusCiclo",
+   "license": "Pixabay Content License",
+   "q": "man night monitor charts dark room",
+   "bright": 133.36424642464246
+  },
+  {
+   "src": "pixabay",
+   "vid": "4360",
+   "page": "https://pixabay.com/videos/id-4360/",
+   "dur": 20,
+   "w": 1920,
+   "h": 1080,
+   "preview": "https://cdn.pixabay.com/video/2016/08/11/4360-178617258_small.mp4",
+   "hd": "https://cdn.pixabay.com/video/2016/08/11/4360-178617258_large.mp4",
+   "author": "F1Digitals",
+   "license": "Pixabay Content License",
+   "q": "man night monitor charts dark room",
+   "bright": 62.67240557389073
+  },
+  {
+   "src": "mixkit",
+   "vid": "5230",
+   "page": "https://mixkit.co/free-stock-video/man-betting-all-his-chips-in-a-poker-game-5230/",
+   "dur": 10.0,
+   "w": null,
+   "h": null,
+   "preview": "https://assets.mixkit.co/videos/5230/5230-360.mp4",
+   "hd": "https://assets.mixkit.co/videos/5230/5230-1080.mp4",
+   "hd_alt": [
+    "https://assets.mixkit.co/videos/5230/5230-720.mp4"
+   ],
+   "author": "Mixkit",
+   "license": "Mixkit Stock Video Free License",
+   "title": "Man betting all his chips in a poker game - Free Stock Video",
+   "tag": "trader",
+   "q": "man night monitor charts dark room",
+   "bright": 45.71552988632197
+  },
+  {
+   "src": "mixkit",
+   "vid": "40512",
+   "page": "https://mixkit.co/free-stock-video/placing-poker-cards-on-a-gaming-table-by-a-dealer-40512/",
+   "dur": 12.1,
+   "w": null,
+   "h": null,
+   "preview": "https://assets.mixkit.co/videos/40512/40512-360.mp4",
+   "hd": "https://assets.mixkit.co/videos/40512/40512-1080.mp4",
+   "hd_alt": [
+    "https://assets.mixkit.co/videos/40512/40512-720.mp4"
+   ],
+   "author": "Mixkit",
+   "license": "Mixkit Stock Video Free License",
+   "title": "Placing Poker Cards on a Gaming Table by a Dealer - Free Stock Video",
+   "tag": "trader",
+   "q": "man night monitor charts dark room",
+   "bright": 77.40344039351852
+  },
+  {
+   "src": "mixkit",
+   "vid": "40500",
+   "page": "https://mixkit.co/free-stock-video/player-throwing-his-poker-cards-40500/",
+   "dur": 11.0,
+   "w": null,
+   "h": null,
+   "preview": "https://assets.mixkit.co/videos/40500/40500-360.mp4",
+   "hd": "https://assets.mixkit.co/videos/40500/40500-1080.mp4",
+   "hd_alt": [
+    "https://assets.mixkit.co/videos/40500/40500-720.mp4"
+   ],
+   "author": "Mixkit",
+   "license": "Mixkit Stock Video Free License",
+   "title": "Player throwing his poker cards - Free Stock Video",
+   "tag": "trader",
+   "q": "man night monitor charts dark room",
+   "bright": 54.073601943527684
+  }
+ ]
+}
