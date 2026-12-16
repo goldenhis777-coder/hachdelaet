@@ -1,0 +1,9 @@
+{
+ "out_dir": "samples/tv_live/obuch_e04",
+ "items": [
+  {"id": "btc_4h", "symbol": "BYBIT:BTCUSDT.P", "interval": "240", "theme": "dark", "locale": "ru", "script": ["pan", "zoom"]},
+  {"id": "btc_1h", "symbol": "BYBIT:BTCUSDT.P", "interval": "60", "theme": "dark", "locale": "ru", "script": ["pan", "zoom"]},
+  {"id": "eth_4h", "symbol": "BYBIT:ETHUSDT.P", "interval": "240", "theme": "dark", "locale": "ru", "script": ["pan", "zoom"]},
+  {"id": "eth_1h", "symbol": "BYBIT:ETHUSDT.P", "interval": "60", "theme": "dark", "locale": "ru", "script": ["pan", "zoom"]}
+ ]
+}
