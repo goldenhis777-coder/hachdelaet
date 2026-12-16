@@ -1,11 +1,52 @@
-{"out": "samples/broll/obuch_e04", "per_query": 3, "max_per_item": 9, "sources": ["pixabay", "mixkit"],
+{
+ "out": "samples/broll/obuch_e04",
+ "per_query": 3,
+ "max_per_item": 9,
+ "sources": [
+  "pixabay",
+  "mixkit"
+ ],
  "items": [
-  {"id": "e04_taxi", "phrase": "такси с платой за посадку — пассажир садится в такси, дверь закрывается",
-   "queries": ["passenger getting into taxi", "woman gets into taxi cab door", "taxi passenger closes door"], "mixkit": ["taxi"]},
-  {"id": "e04_driving", "phrase": "как экзамен на права — учебная машина, инструктор на пассажирском сиденье отмечает в планшете",
-   "queries": ["driving test instructor car", "driving lesson instructor", "student driver instructor clipboard"], "mixkit": ["driving lesson", "car driver"]},
-  {"id": "e04_alarm", "phrase": "восемь утра — будильник на тумбочке, рука выключает его",
-   "queries": ["alarm clock hand turns off morning", "alarm clock bedside morning", "hand stops alarm clock"], "mixkit": ["alarm clock", "morning"]},
-  {"id": "e04_night", "phrase": "вечер у монитора — человек поздно ночью в тёмной комнате у монитора с графиками, лицо освещено экраном",
-   "queries": ["man night monitor charts dark room", "trader night screen face light", "person late night computer dark room"], "mixkit": ["night computer", "trader"]}
- ]}
+  {
+   "id": "e04_taxi",
+   "phrase": "такси с платой за посадку — пассажир садится в такси, дверь закрывается",
+   "queries": [
+    "passenger getting into taxi",
+    "woman gets into taxi cab door",
+    "taxi passenger closes door"
+   ],
+   "mixkit": [
+    "taxi"
+   ],
+   "pick": "mixkit:4331"
+  },
+  {
+   "id": "e04_alarm",
+   "phrase": "восемь утра — будильник на тумбочке, рука выключает его",
+   "queries": [
+    "alarm clock hand turns off morning",
+    "alarm clock bedside morning",
+    "hand stops alarm clock"
+   ],
+   "mixkit": [
+    "alarm clock",
+    "morning"
+   ],
+   "pick": "mixkit:31407"
+  },
+  {
+   "id": "e04_night",
+   "phrase": "вечер у монитора — человек поздно ночью в тёмной комнате у монитора с графиками, лицо освещено экраном",
+   "queries": [
+    "man night monitor charts dark room",
+    "trader night screen face light",
+    "person late night computer dark room"
+   ],
+   "mixkit": [
+    "night computer",
+    "trader"
+   ],
+   "pick": "pixabay:26537"
+  }
+ ]
+}
