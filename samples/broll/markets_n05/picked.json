@@ -1,0 +1,58 @@
+{
+ "s00": {
+  "pixabay:31782": {
+   "src": "pixabay",
+   "vid": "31782",
+   "page": "https://pixabay.com/videos/id-31782/",
+   "dur": 13,
+   "w": 1920,
+   "h": 1080,
+   "preview": "https://cdn.pixabay.com/video/2020/01/30/31782-388997475_small.mp4",
+   "hd": "https://cdn.pixabay.com/video/2020/01/30/31782-388997475_large.mp4",
+   "author": "Expatsiam",
+   "license": "Pixabay Content License",
+   "q": "metro turnstile card tap",
+   "bright": 102.49067656765676,
+   "file": "s00__pixabay_31782.mp4"
+  }
+ },
+ "s20": {
+  "pixabay:197208": {
+   "src": "pixabay",
+   "vid": "197208",
+   "page": "https://pixabay.com/videos/id-197208/",
+   "dur": 24,
+   "w": 3840,
+   "h": 2160,
+   "preview": "https://cdn.pixabay.com/video/2024/01/18/197208-904265119_small.mp4",
+   "hd": "https://cdn.pixabay.com/video/2024/01/18/197208-904265119_large.mp4",
+   "author": "ListosParaRodar",
+   "license": "Pixabay Content License",
+   "q": "data center server racks lights",
+   "bright": 54.83633571690502,
+   "file": "s20__pixabay_197208.mp4"
+  }
+ },
+ "s29": {
+  "mixkit:42137": {
+   "src": "mixkit",
+   "vid": "42137",
+   "page": "https://mixkit.co/free-stock-video/hands-of-two-people-sealing-a-package-with-tape-42137/",
+   "dur": 13.6,
+   "w": null,
+   "h": null,
+   "preview": "https://assets.mixkit.co/videos/42137/42137-360.mp4",
+   "hd": "https://assets.mixkit.co/videos/42137/42137-1080.mp4",
+   "hd_alt": [
+    "https://assets.mixkit.co/videos/42137/42137-720.mp4"
+   ],
+   "author": "Mixkit",
+   "license": "Mixkit Stock Video Free License",
+   "title": "Hands of two people sealing a package with tape - Free Stock Video",
+   "tag": "parcel",
+   "q": "parcel sorting center conveyor",
+   "bright": 97.33477141203703,
+   "file": "s29__mixkit_42137.mp4"
+  }
+ }
+}
