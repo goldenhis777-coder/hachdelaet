@@ -1,0 +1,64 @@
+{
+ "out": "samples/broll/markets_n05",
+ "per_query": 3,
+ "max_per_item": 9,
+ "sources": [
+  "pexels",
+  "pixabay",
+  "mixkit"
+ ],
+ "items": [
+  {
+   "id": "s00",
+   "phrase": "проездной, метро",
+   "queries": [
+    "metro turnstile card tap",
+    "subway turnstiles people walking",
+    "metro station crowd"
+   ]
+  },
+  {
+   "id": "s05",
+   "phrase": "машины",
+   "queries": [
+    "car carrier truck new cars",
+    "new cars dealership lot"
+   ]
+  },
+  {
+   "id": "s20",
+   "phrase": "память, дата-центры",
+   "queries": [
+    "data center server racks lights",
+    "memory chip production",
+    "computer chip factory"
+   ]
+  },
+  {
+   "id": "s29",
+   "phrase": "корзина, посылки",
+   "queries": [
+    "parcel sorting center conveyor",
+    "packages conveyor belt warehouse",
+    "online shopping cart laptop"
+   ]
+  },
+  {
+   "id": "s31",
+   "phrase": "машина, сборка",
+   "queries": [
+    "car factory assembly line",
+    "car production line robots"
+   ]
+  },
+  {
+   "id": "s51",
+   "phrase": "не скупайте впрок",
+   "queries": [
+    "supermarket full shopping carts",
+    "grocery shelves buckwheat",
+    "people shopping supermarket queue"
+   ]
+  }
+ ]
+}
