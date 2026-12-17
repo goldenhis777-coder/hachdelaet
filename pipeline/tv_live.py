@@ -76,6 +76,12 @@ def record(page, it, od):
     box = page.query_selector("iframe").bounding_box(); clip = {"x": box["x"], "y": box["y"], "width": box["width"], "height": box["height"]}
     R = Rec(page, clip, d); fr = page.frames[1] if len(page.frames) > 1 else page.main_frame
     cx, cy = clip["x"] + clip["width"] * 0.55, clip["y"] + clip["height"] * 0.5
+    back = int(it.get("back_px", 0))                  # тихо уехать в прошлое (без кадров): тянем график вправо порциями
+    while back > 0:
+        step = min(700, back); page.mouse.move(cx - step / 2, cy); page.mouse.down()
+        for j in range(1, 15): page.mouse.move(cx - step / 2 + step * j / 14, cy)
+        page.mouse.up(); page.wait_for_timeout(350); back -= step
+    if it.get("back_px"): page.wait_for_timeout(2500)
     R.hold(0.6)
     script = it.get("script", ["pan", "zoom", "trend", "long"])
     if "pan" in script:
