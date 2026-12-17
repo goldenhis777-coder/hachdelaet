@@ -159,7 +159,7 @@ JS_SECTION = r"""
     if (el.contains(hd) || el.contains(h1) || (lead && el.contains(lead))) continue;
     const pe = el.parentElement;
     if (inside(el, y0, y1) && !(pe && inside(pe, y0, y1))) kill.push(el);
-    else if (inside(el, top, y1) && empty(el) && !(pe && inside(pe, top, y1) && empty(pe))) kill.push(el);
+    else if (inside(el, top, 1e9) && empty(el) && !(pe && inside(pe, top, 1e9) && empty(pe))) kill.push(el);   // пустые заглушки рекламы ниже заголовка
   }
   kill.forEach(e => e.style.setProperty('display', 'none', 'important'));
   return 'section: убрано блоков ' + kill.length;
