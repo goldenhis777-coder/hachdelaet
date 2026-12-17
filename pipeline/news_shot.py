@@ -44,6 +44,22 @@ JS_PREP = r"""
       hide(el);
   }
   for (const el of document.querySelectorAll('aside, ins, [data-ad], [data-advertising], [id^=yandex_rtb], [id^=adfox]')) if (!(art && (el === art || el.contains(art)))) hide(el);
+  // правка 17.12: нативная реклама с подписью «Реклама» внутри блока (vbr.ru «Повышенная ставка…», finance.mail.ru) —
+  // от подписи поднимаемся до самого крупного небольшого блока (не статья, не заголовок, ≤ 500 знаков, ≤ 2 абзацев) и прячем его
+  const h1t = [...document.querySelectorAll('h1')].find(e => e.getBoundingClientRect().height > 10);
+  const y1 = h1t ? h1t.getBoundingClientRect().bottom : 0;
+  for (const lb of document.querySelectorAll('body *')) {
+    if (lb.children.length || !/^реклама(\s*\d+\+)?$/i.test((lb.textContent || '').trim())) continue;
+    if (lb.getBoundingClientRect().top < y1) continue;
+    let blk = null;
+    for (let a = lb.parentElement; a && a !== document.body; a = a.parentElement) {
+      if ((art && (a === art || a.contains(art))) || (h1t && a.contains(h1t))) break;
+      const t = (a.innerText || '').trim();
+      if (t.length > 500 || a.getBoundingClientRect().height > 900 || a.querySelectorAll('p').length > 2) break;
+      blk = a;
+    }
+    if (blk) hide(blk);
+  }
   document.documentElement.style.setProperty('scroll-behavior', 'auto', 'important');
   return true;
 }
