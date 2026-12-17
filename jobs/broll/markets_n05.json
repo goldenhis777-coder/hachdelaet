@@ -15,15 +15,8 @@
     "metro turnstile card tap",
     "subway turnstiles people walking",
     "metro station crowd"
-   ]
-  },
-  {
-   "id": "s05",
-   "phrase": "машины",
-   "queries": [
-    "car carrier truck new cars",
-    "new cars dealership lot"
-   ]
+   ],
+   "pick": "pixabay:31782"
   },
   {
    "id": "s20",
@@ -32,7 +25,8 @@
     "data center server racks lights",
     "memory chip production",
     "computer chip factory"
-   ]
+   ],
+   "pick": "pixabay:197208"
   },
   {
    "id": "s29",
@@ -41,24 +35,8 @@
     "parcel sorting center conveyor",
     "packages conveyor belt warehouse",
     "online shopping cart laptop"
-   ]
-  },
-  {
-   "id": "s31",
-   "phrase": "машина, сборка",
-   "queries": [
-    "car factory assembly line",
-    "car production line robots"
-   ]
-  },
-  {
-   "id": "s51",
-   "phrase": "не скупайте впрок",
-   "queries": [
-    "supermarket full shopping carts",
-    "grocery shelves buckwheat",
-    "people shopping supermarket queue"
-   ]
+   ],
+   "pick": "mixkit:42137"
   }
  ]
 }
