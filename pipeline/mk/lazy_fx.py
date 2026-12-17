@@ -205,6 +205,9 @@ def marker_rects(img, rects, progress, color=(255, 168, 64), pad=(10, 6)):
     total = sum(r[2] - r[0] for r in rects) or 1
     left = progress * total
     col = np.array(color, np.float32) / 255
+    # №5 приёмка: соседние прямоугольники одной фразы перекрывались отступами, а дубли прямоугольников
+    # заливались дважды-трижды (тёмные полосы) — собираем общую маску и умножаем один раз
+    mask = np.zeros(img.shape[:2], bool)
     for x0, y0, x1, y1 in rects:
         if left <= 0:
             break
@@ -215,7 +218,8 @@ def marker_rects(img, rects, progress, color=(255, 168, 64), pad=(10, 6)):
         X0, Y0 = max(0, X0), max(0, Y0)
         X1, Y1 = min(img.shape[1], X1), min(img.shape[0], Y1)
         if X1 > X0 and Y1 > Y0:
-            out[Y0:Y1, X0:X1] *= col
+            mask[Y0:Y1, X0:X1] = True
+    out[mask] *= col
     return np.clip(out, 0, 255).astype(np.uint8)
 
 
