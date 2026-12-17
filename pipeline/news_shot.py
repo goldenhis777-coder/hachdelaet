@@ -2,6 +2,8 @@
     python3 pipeline/news_shot.py                  # все jobs/news/*.json: пункты без готового PNG
 job: {"out_dir": "samples/news/<name>", "items": [{"id": "trump", "url": "...", "highlight": ["фраза из заголовка"], "full": true}]}
 «full»: true — статья целиком до конца текста (а не 6–8 первых абзацев).
+«section»: "Подзаголовок" — длинная статья: оставить заголовок и лид, а всё между лидом и этим подзаголовком (и пустые
+заглушки рекламы) убрать, чтобы нужный раздел встал сразу под лид (17.12: Т—Ж «Что подорожает в 2027» — проезд в регионах).
 На выходе <id>.png (верх страницы: шапка с логотипом, заголовок, лид; масштаб 2×) и <id>.json:
 прямоугольники заголовка, лида, логотипа и фраз для жёлтого маркера (в пикселях PNG)."""
 import glob, json, os, sys, time, urllib.parse, urllib.request
@@ -138,6 +140,29 @@ JS_TEXTS = r"""
   return out;
 }
 """
+JS_SECTION = r"""
+(sec) => {
+  const norm = s => (s || '').replace(/[\s\u00a0]+/g, ' ').trim().toLowerCase();
+  const h1 = [...document.querySelectorAll('h1')].find(e => e.getBoundingClientRect().height > 10);
+  const hd = [...document.querySelectorAll('h2, h3, h4')].find(e => norm(e.innerText) === norm(sec));
+  if (!h1 || !hd) return 'section: не нашёл ' + (h1 ? 'подзаголовок' : 'h1');
+  const Y = el => { const r = el.getBoundingClientRect(); return [r.top + scrollY, r.bottom + scrollY, r.height]; };
+  const top = Y(h1)[1];
+  const lead = [...document.querySelectorAll('p')].find(p => Y(p)[0] > top && Y(p)[2] > 0 && (p.innerText || '').trim().length > 60);
+  const y0 = lead ? Y(lead)[1] + 2 : top, y1 = Y(hd)[0] - 2;
+  const inside = (el, a, b) => { const [t, bt, h] = Y(el); return h > 0 && t >= a && bt <= b; };
+  const empty = el => !(el.innerText || '').trim() && !el.querySelector('img, svg, video, picture, canvas') && Y(el)[2] > 60;
+  const kill = [];
+  for (const el of document.querySelectorAll('body *')) {
+    if (el.contains(hd) || el.contains(h1) || (lead && el.contains(lead))) continue;
+    const pe = el.parentElement;
+    if (inside(el, y0, y1) && !(pe && inside(pe, y0, y1))) kill.push(el);
+    else if (inside(el, top, y1) && empty(el) && !(pe && inside(pe, top, y1) && empty(pe))) kill.push(el);
+  }
+  kill.forEach(e => e.style.setProperty('display', 'none', 'important'));
+  return 'section: убрано блоков ' + kill.length;
+}
+"""
 JS_SET = r"""(tr) => { tr.forEach((t, i) => { if (t !== null && window.__tn[i]) window.__tn[i].nodeValue = t; }); return true; }"""
 JS_DUMP = r"""() => [...document.querySelectorAll('h1, article p, main p, p, li')].filter(e => e.innerText && e.innerText.trim().length > 20)
   .slice(0, 60).map(e => e.innerText.trim())"""
@@ -200,6 +225,7 @@ def shoot(page, item, out_dir):
     page.goto(item["url"], wait_until="domcontentloaded", timeout=60000)
     page.wait_for_timeout(3500)
     page.evaluate(JS_PREP); page.wait_for_timeout(800); page.evaluate(JS_PREP)
+    if item.get("section"): print(item["id"], page.evaluate(JS_SECTION, item["section"])); page.wait_for_timeout(500)
     if item.get("translate") == "ru": print(item["id"], "переведено фрагментов:", translate_page(page))
     arg = {"phrases": item.get("highlight", []), "full": bool(item.get("full"))}
     m = page.evaluate(JS_MEASURE, arg)
