@@ -1,10 +1,9 @@
 {
  "out_dir": "samples/tv_live/obuch_e05",
  "items": [
-  {"id": "btc_4h_now", "symbol": "BYBIT:BTCUSDT.P", "interval": "240", "theme": "dark", "locale": "ru", "script": ["pan", "zoom"]},
-  {"id": "btc_4h_sep_a", "symbol": "BYBIT:BTCUSDT.P", "interval": "240", "theme": "dark", "locale": "ru", "back_px": 4500, "script": ["zoom"]},
-  {"id": "btc_4h_sep_b", "symbol": "BYBIT:BTCUSDT.P", "interval": "240", "theme": "dark", "locale": "ru", "back_px": 6500, "script": ["zoom"]},
-  {"id": "btc_1h_nov_a", "symbol": "BYBIT:BTCUSDT.P", "interval": "60", "theme": "dark", "locale": "ru", "back_px": 6000, "script": ["zoom"]},
-  {"id": "btc_1h_nov_b", "symbol": "BYBIT:BTCUSDT.P", "interval": "60", "theme": "dark", "locale": "ru", "back_px": 9000, "script": ["zoom"]}
+  {"id": "btc_4h_sep", "symbol": "BYBIT:BTCUSDT.P", "interval": "240", "theme": "dark", "locale": "ru", "back_px": 2900, "script": ["zoom"]},
+  {"id": "btc_4h_sep2", "symbol": "BYBIT:BTCUSDT.P", "interval": "240", "theme": "dark", "locale": "ru", "back_px": 2600, "script": ["zoom"]},
+  {"id": "btc_1h_nov", "symbol": "BYBIT:BTCUSDT.P", "interval": "60", "theme": "dark", "locale": "ru", "back_px": 4200, "script": ["zoom"]},
+  {"id": "btc_1h_nov2", "symbol": "BYBIT:BTCUSDT.P", "interval": "60", "theme": "dark", "locale": "ru", "back_px": 3800, "script": ["zoom"]}
  ]
 }
