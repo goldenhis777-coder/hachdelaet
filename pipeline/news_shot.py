@@ -143,7 +143,9 @@ JS_TEXTS = r"""
 JS_SECTION = r"""
 (sec) => {
   const norm = s => (s || '').replace(/[\s\u00a0]+/g, ' ').trim().toLowerCase();
-  const h1 = [...document.querySelectorAll('h1')].find(e => e.getBoundingClientRect().height > 10);
+  const vis = el => { const r = el.getBoundingClientRect(); return r.width > 50 && r.height > 10; };
+  let h1 = [...document.querySelectorAll('h1')].filter(vis)[0];   // как в JS_MEASURE: нет <h1> — самый крупный «title»
+  if (!h1) h1 = [...document.querySelectorAll('[class*=title], [class*=headline]')].filter(vis).sort((a, b) => parseFloat(getComputedStyle(b).fontSize) - parseFloat(getComputedStyle(a).fontSize))[0];
   const hd = [...document.querySelectorAll('h2, h3, h4')].find(e => norm(e.innerText) === norm(sec));
   if (!h1 || !hd) return 'section: не нашёл ' + (h1 ? 'подзаголовок' : 'h1');
   const Y = el => { const r = el.getBoundingClientRect(); return [r.top + scrollY, r.bottom + scrollY, r.height]; };
