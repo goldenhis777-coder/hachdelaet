@@ -1,0 +1,35 @@
+{
+ "out_dir": "samples/music/markets_n05",
+ "tracks": [
+  {
+   "id": "hook_a",
+   "prompt": "Urgent countdown music for a video about prices jumping on New Year: driving 120 BPM pulse, ticking clock, tight percussion, tense minor celesta and sleigh-bell sparkle, rising strings and risers building pressure, sits under a narrator, ends on one massive low impact hit with a short tail, no vocals",
+   "ms": 100000
+  },
+  {
+   "id": "hook_b",
+   "prompt": "Tense modern news countdown for a story about deadlines before New Year: 115 BPM gritty synth bass, glitchy ticks, eerie music-box winter melody, growing risers, restrained under voiceover, final big braam impact at the very end, no vocals",
+   "ms": 100000
+  },
+  {
+   "id": "mid_a",
+   "prompt": "Playful confident explainer groove about saving money before the holidays: 92 BPM hip-hop beat, warm bass, muted electric piano, light festive plucks, short 2 second intro then a clear drum drop into a steady groove for narration, no long pauses, no vocals",
+   "ms": 90000
+  },
+  {
+   "id": "mid_b",
+   "prompt": "Smooth lo-fi business underscore with a subtle winter holiday feel: 95 BPM drums, round bass, mellow Rhodes and soft bells, engaging and upbeat, brief intro then a strong drum drop, even energy under voiceover, no vocals",
+   "ms": 90000
+  },
+  {
+   "id": "outro_a",
+   "prompt": "Warm hopeful New Year ending: soft piano and celesta with gentle bells growing into strings and a light pulse, calm confidence, builds to an emotional final chord near the end and rings out, no vocals",
+   "ms": 60000
+  },
+  {
+   "id": "outro_b",
+   "prompt": "Uplifting cozy documentary outro with winter glow: warm pads, bright piano arpeggios, soft drums growing to an optimistic climax, clean resolved final chord ringing out, no vocals",
+   "ms": 60000
+  }
+ ]
+}
