@@ -25,17 +25,17 @@ const SCENE = {
     S.g2 = M.el('g', {}, world);
     const g = S.g2;
     // «не ступенька»: маленькая ступенька, зачёркнута
-    const sx = PX + 160, sy = 700;
+    const sx = PX + 300, sy = 700;
     const ta = W('Так') + .15;
     S_(g, q => R.poly([[sx, sy + 120], [sx + 150, sy + 120], [sx + 150, sy], [sx + 300, sy]], { seed: q }), { t: ta + .2, dur: .45, w: 7 });
     CK.write(g, 'ступенька', { x: sx + 150, y: sy + 200, size: 60, color: GR, anchor: 'middle', t: W('ступенька') - .2, dur: .5 });
     CK.cross(g, sx + 150, sy + 60, 120, { t: W('ступенька') + .35, w: 12 });
     // обрыв: плато, край, пропасть
-    const pl = [[PX + 520, PY], [EDGE, PY]];
+    const pl = [[PX + 680, PY], [EDGE, PY]];
     S_(g, q => R.poly(pl, { seed: q, j: .5 }), { t: ta, dur: .6, w: 8 });
     S_(g, q => R.poly([[EDGE, PY], [EDGE + 25, PY + 90], [EDGE - 10, PY + 170], [EDGE + 30, PY + 260], [EDGE + 5, PY + 360], [EDGE + 40, PY + 470]], { seed: q, j: .8 }), { t: W('обрыв') - .2, dur: .45, w: 8 });
-    CK.hatch(g, PX + 520, PY + 8, EDGE - PX - 520, 120, { t: ta + .4, dur: .6, color: GR, gap: 22, sw: 3, op: .35, rx: 0 });
-    CK.heading(g, 'ОБРЫВ', { x: PX + 520, y: 330, size: 150, anchor: 'start', color: RED, t: W('обрыв') - .1, stag: .05 });
+    CK.hatch(g, PX + 680, PY + 8, EDGE - PX - 680, 120, { t: ta + .4, dur: .6, color: GR, gap: 22, sw: 3, op: .35, rx: 0 });
+    CK.heading(g, 'ОБРЫВ', { x: PX + 680, y: 330, size: 150, anchor: 'start', color: RED, t: W('обрыв') - .1, stag: .05 });
     // дата на краю
     CK.heading(g, '31.12', { x: EDGE + 50, y: PY - 120, size: 110, anchor: 'start', color: OR, t: W('тридцать') - .1, stag: .04 });
     CK.heading(g, '00:00', { x: EDGE + 54, y: PY - 10, size: 86, anchor: 'start', color: CH, t: W('полночь') - .15, stag: .04 });
@@ -52,7 +52,7 @@ const SCENE = {
       { t: tm + 1.0, x: PX + 1000, y: 560, s: 1.0, d: 1.1, e: 'inOutCubic' }, { t: this.dur, x: PX + 1040, y: 560, s: 1.05, d: this.dur - tm - 1.0, e: 'inOutSine' }], t, { drift: 3, driftS: .002 });
     world.setAttribute('transform', cam.tf);
     CK.render(t); N3.render(t); N4.render(t); N5.render(t);
-    const u = M.p(t, S.tw0, S.tw1 - S.tw0, 'inOutSine'), x = M.lerp(PX + 620, EDGE - 130, u);
+    const u = M.p(t, S.tw0, S.tw1 - S.tw0, 'inOutSine'), x = M.lerp(PX + 760, EDGE - 130, u);
     const walking = t > S.tw0 && t < S.tw1;
     CK.pose(S.f, x, PY - 4, walking ? t * 9 : 0, { amp: walking ? .5 : .05, lean: walking ? .08 : -.05, armUp: t > S.tw1 ? .2 + Math.sin(t * 6) * .1 : 0 });
   }

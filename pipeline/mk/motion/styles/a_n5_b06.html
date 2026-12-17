@@ -29,11 +29,11 @@ const SCENE = {
     S.lab = CK.write(world, 'от государства', { x: S.slot[0] + 110, y: 430, size: 60, color: OR, t: W('само') - .1, dur: .6 });
     CK.life(S.lab, -9, S.tc[0] + .3, .01, .3);
     N4.countText(world, { x: 1060, y: 520, size: 110, color: OR, a: 0, b: 36000, t: W('До') - .05, dur: 1.2, pre: 'до ', post: ' ₽' });
-    CK.write(world, 'в год', { x: 1070, y: 600, size: 64, color: GR, t: W('тысяч') - .05, dur: .4 });
-    CK.write(world, 'только за взносы этого года', { x: 1070, y: 685, size: 60, color: CH, t: W('только') - .1, dur: 1.1 });
+    CK.write(world, 'в год', { x: 1070, y: 605, size: 74, color: GR, t: W('тысяч') - .05, dur: .4 });
+    CK.write(world, 'только за взносы этого года', { x: 1070, y: 695, size: 70, color: CH, t: W('только') - .1, dur: 1.1 });
     // календарь с обведённым «31»
-    N5.sheet(world, 1300, 735, 300, 230, { t: W('внести') - .3, top: 'ДЕКАБРЬ', big: '31', bigSize: 120 });
-    S_(world, q => R.ellipse(1450, 890, 110, 76, { seed: q, j: 1.2 }), { t: W('этом') - .05, dur: .45, w: 8, color: OR, dbl: false, filt: false });
+    N5.sheet(world, 1300, 765, 300, 225, { t: W('внести') - .3, top: 'ДЕКАБРЬ', big: '31', bigSize: 120 });
+    S_(world, q => R.ellipse(1450, 918, 110, 74, { seed: q, j: 1.2 }), { t: W('этом') - .05, dur: .45, w: 8, color: OR, dbl: false, filt: false });
   },
   render(t) {
     cam = M.cam([{ t: 0, x: 900, y: 560, s: 1.04 }, { t: W('До') + .4, x: 960, y: 545, s: 1.0, d: 1.6 }, { t: this.dur, x: 990, y: 560, s: 1.03, d: this.dur - W('До') - .4, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });

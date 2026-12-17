@@ -25,10 +25,9 @@ const SCENE = {
     CK.heading(world, 'ДО 31 ДЕКАБРЯ?', { x: 1020, y: 465, size: 78, anchor: 'start', color: OR, t: W('тридцать') - .1, stag: .03 });
     // плашка налога падает на телефон
     S.tax = M.el('g', {}, world);
-    const tx = C.x - 40, ty = C.y + 30, tw = C.w + 80, th = 150;
-    M.el('rect', { x: tx, y: ty, width: tw, height: th, rx: 16, fill: '#2a1c10' }, S.tax);
-    S_(S.tax, q => R.rect(tx, ty, tw, th, { seed: q + 5, j: .5 }), { t: -9, dur: .1, w: 7, color: OR, dbl: false, filt: false });
-    N3.mont(S.tax, '+22 % НАЛОГ', { x: tx + tw / 2, y: ty + th / 2 + 30, size: 84, anchor: 'middle', color: OR, weight: 900, ls: 2 });
+    const tx = 1020, ty = 540, tw = 560, th = 120;
+    N4.tag(S.tax, tx, ty, tw, th, { t: -9 });
+    N3.mont(S.tax, '+22 % НАЛОГ', { x: tx + 46 + (tw - 46) / 2, y: ty + th / 2 + 24, size: 66, anchor: 'middle', color: OR, weight: 900, ls: 2 });
     S.tTax = W('сверху') - .05;
     // итог
     const ty2 = cart.ty;
@@ -41,12 +40,11 @@ const SCENE = {
     cam = M.cam([{ t: 0, x: 900, y: 540, s: 1.03 }, { t: this.dur, x: 985, y: 545, s: 1.0, d: this.dur, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
     world.setAttribute('transform', cam.tf);
     CK.render(t); N3.render(t); N4.render(t); N5.render(t);
-    const u = M.p(t, S.tTax, .4, 'inCubic'), dy = (1 - u) * -700;
-    S.tax.setAttribute('transform', `translate(0,${M.f1(dy)}) rotate(${M.f1(-3 * (1 - u) + 2)} 590 190)`);
-    S.tax.style.visibility = t < S.tTax ? 'hidden' : 'visible';
-    // корзина «приседает» под тяжестью
-    const hit = t > S.tTax + .4 ? Math.exp(-(t - S.tTax - .4) * 4) * Math.sin((t - S.tTax - .4) * 16) : 0;
-    S.cartG.setAttribute('transform', `translate(0,${M.f1(hit * 14)}) rotate(${M.f1(hit * 1.5)} 590 970)`);
+    const u = M.p(t, S.tTax, .4, 'inCubic'), dy = (1 - u) * -620;
+    const bo = t > S.tTax + .4 ? Math.exp(-(t - S.tTax - .4) * 5) * Math.sin((t - S.tTax - .4) * 14) * 12 : 0;
+    S.tax.setAttribute('transform', `translate(0,${M.f1(dy - Math.abs(bo))})`);
+    S.tax.style.display = t < S.tTax ? 'none' : 'inline';
+
   }
 };
 

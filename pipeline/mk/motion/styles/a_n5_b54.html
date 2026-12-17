@@ -34,10 +34,10 @@ const SCENE = {
     });
     // груз: справа переплата, слева сбор
     const tR = W('десяти') - .15, tL = W('сбор') - .1;
-    CK.heading(S.pans[1], '≈ 10 200 ₽', { x: 0, y: HANG - 20, size: 76, color: OR, t: tR, stag: .03 });
-    CK.write(S.pans[1], 'переплата банку', { x: 0, y: HANG + 150, size: 62, color: OR, anchor: 'middle', t: W('переплаты') - .2, dur: .7 });
-    CK.heading(S.pans[0], 'до 496 ₽', { x: 0, y: HANG - 20, size: 64, color: CH, t: tL, stag: .03 });
-    CK.write(S.pans[0], 'сбор', { x: 0, y: HANG + 150, size: 62, color: GR, anchor: 'middle', t: W('сбор') + .1, dur: .4 });
+    CK.heading(S.pans[1], '≈ 10 200 ₽', { x: 0, y: HANG + 125, size: 76, color: OR, t: tR, stag: .03 });
+    CK.write(S.pans[1], 'переплата банку', { x: 0, y: HANG + 205, size: 66, color: OR, anchor: 'middle', t: W('переплаты') - .2, dur: .7 });
+    CK.heading(S.pans[0], 'до 496 ₽', { x: 0, y: HANG + 125, size: 72, color: CH, t: tL, stag: .03 });
+    CK.write(S.pans[0], 'сбор', { x: 0, y: HANG + 205, size: 66, color: GR, anchor: 'middle', t: W('сбор') + .1, dur: .4 });
     CK.write(world, 'около 30 % годовых', { x: 960, y: 245, size: 60, color: GR, anchor: 'middle', t: W('кредит') - .1, dur: .8 });
     S.tR = tR + .25; S.tL = W('пятьсот') - .1;
   },

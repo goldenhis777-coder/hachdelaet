@@ -41,8 +41,8 @@ const SCENE = {
     S.crowd = [0, 1, 2, 3].map(i => ({ f: N5.fig(world, { s: .72, color: CH }), x: 880 + i * 65, ph: i * 1.3 }));
     S.crowd.forEach(c => CK.life(c.f.g, -9));
     S.tDrag = W('протащат') - .1;
-    CK.arrow(world, 900, ry(900) - 190, XS + 150, YT - 40, { t: S.tDrag, color: OR, w: 7, head: 24, dur: .5, bend: -60 });
-    CK.write(world, 'всех разом', { x: 980, y: ry(980) - 250, size: 62, color: OR, t: W('всех') - .1, dur: .5 });
+    CK.arrow(world, 900, 505, XS + 190, YT - 70, { t: S.tDrag, color: OR, w: 7, head: 24, dur: .5, bend: -40 });
+    CK.write(world, 'всех разом', { x: 985, y: 568, size: 60, anchor: 'middle', color: OR, t: W('всех') - .1, dur: .5 });
     // тот, кто перешагнул заранее
     S.me = N5.fig(world, { s: .8, color: OR, w: 7 });
     CK.life(S.me.g, W('Перешагнуть') - .3);
@@ -54,7 +54,7 @@ const SCENE = {
     // 2 января — поздно
     S.tLate = W('Второго') - .1;
     S_(world, q => R.line(XS + 6, YS + 6, XS + 6, YT - 6, { seed: q }), { t: S.tLate, dur: .25, w: 16, color: RED, dbl: false, filt: false });
-    CK.heading(world, '2 ЯНВАРЯ — ПОЗДНО', { x: X0, y: 420, size: 80, anchor: 'start', color: RED, t: S.tLate, stag: .03 });
+    CK.heading(world, '2 ЯНВАРЯ — ПОЗДНО', { x: X0, y: 395, size: 74, anchor: 'start', color: RED, t: S.tLate, stag: .03 });
   },
   render(t) {
     cam = M.cam([{ t: 0, x: 800, y: 530, s: 1.08 }, { t: W('ступенька') + .5, x: 970, y: 560, s: 1.0, d: 1.6 }, { t: this.dur, x: 990, y: 570, s: 1.04, d: this.dur - W('ступенька') - .5, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
@@ -63,14 +63,13 @@ const SCENE = {
     // ценник: ползёт вверх, на ступеньке — прыжок
     const u = M.p(t, S.tTag[0], S.tTag[1] - S.tTag[0], 'inOutSine');
     let tx = M.lerp(200, 440, u), ty = ry(tx + 210);
-    const j = M.p(t, W('ступенька') + .3, .5, 'outBack'), k = 1 - .3 * j;
-    tx = M.lerp(tx, XS + 30, j); ty = M.lerp(ty, YT, j);
+    const j = 0, k = 1;
     S.tag.setAttribute('transform', `translate(${M.f1(tx)},${M.f1(ty)}) scale(${k.toFixed(3)}) rotate(${M.f1(-13 * (1 - j))} 210 -70)`);
     // толпа: стоят, при «протащат» тянутся к ступеньке, на «второго» — их закидывает наверх
     const drag = M.p(t, S.tDrag, .6), up = M.p(t, S.tLate + .2, .7, 'outBack');
     S.crowd.forEach((c, i) => {
       let x = c.x + drag * 30, y = ry(x);
-      const xu = XS + 460 + i * 62; x = M.lerp(x, xu, up); y = M.lerp(y, YT, up) - Math.sin(up * Math.PI) * 120;
+      const xu = XS + 420 + i * 58; x = M.lerp(x, xu, up); y = M.lerp(y, YT, up) - Math.sin(up * Math.PI) * 120;
       CK.pose(c.f, x, y, t * 2 + c.ph, { amp: .08 + drag * .1, lean: drag * .35 * (1 - up), armUp: drag * (1 - up) * .8 });
     });
     // «я»: идёт к ступеньке и перешагивает до 31.12

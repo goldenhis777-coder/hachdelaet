@@ -22,10 +22,10 @@ const SCENE = {
     CK.write(world, 'ерунда?', { x: 300, y: 545, size: 72, color: CH, t: W('ерунда') - .1, dur: .5, rot: -4 });
     const xa = 230 + N4.measure('+9 ₽', 150) + 50;
     CK.heading(world, '× 2', { x: xa, y: 430, size: 120, anchor: 'start', t: W('обратно') - .2, stag: .04 });
-    CK.write(world, 'туда и обратно', { x: xa + 10, y: 300, size: 58, color: GR, t: W('обратно') + .05, dur: .6 });
+    CK.write(world, 'туда и обратно', { x: xa + 10, y: 305, size: 72, color: GR, t: W('обратно') + .05, dur: .6 });
     const xb = xa + N4.measure('× 2', 120) + 50;
     CK.heading(world, '× РАБОЧИЕ ДНИ', { x: xb, y: 430, size: 86, anchor: 'start', t: W('каждый') - .15, stag: .03 });
-    CK.write(world, '≈ 247 в году', { x: xb + 90, y: 520, size: 58, color: GR, t: W('день') + .05, dur: .5 });
+    CK.write(world, '≈ 247 в году', { x: xb + 90, y: 525, size: 72, color: GR, t: W('день') + .05, dur: .5 });
     S_(world, q => R.line(230, 610, 1700, 612, { seed: q, j: .6 }), { t: W('это') - .3, dur: .5, w: 5, color: DIM, dbl: false });
     N4.countText(world, { x: 960, y: 800, size: 150, color: OR, anchor: 'middle', a: 0, b: 4500, t: W('четыре') - .15, dur: 1.0, pre: '≈ +', post: ' ₽' });
     CK.write(world, 'за год', { x: 960, y: 900, size: 70, color: CH, anchor: 'middle', t: W('год') - .1, dur: .4 });

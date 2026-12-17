@@ -20,9 +20,10 @@ const SCENE = {
     ({ world, hud } = CK.setup());
     CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
     const A = M.el('g', {}, world);
-    CK.heading(A, 'IDC', { x: 620, y: 200, size: 120, anchor: 'start', t: -1.1, stag: .05 });
-    N4.plate(A, 'prognoz', 'ПРОГНОЗ', { x: 900, y: 118, t: -.7, size: 58 });
-    CK.write(A, '2 декабря 2026 · средняя цена в мире, 2027', { x: 960, y: 300, size: 62, color: GR, anchor: 'middle', t: W('средняя') - .15, dur: 1.3 });
+    CK.heading(A, 'IDC', { x: 520, y: 200, size: 120, anchor: 'start', t: -1.1, stag: .05 });
+    N4.plate(A, 'prognoz', 'ПРОГНОЗ', { x: 790, y: 118, t: -.7, size: 58 });
+    CK.write(A, '2 декабря 2026', { x: 1345, y: 195, size: 66, color: GR, t: -.5, dur: .5 });
+    CK.heading(A, 'СРЕДНЯЯ ЦЕНА В МИРЕ, 2027', { x: 960, y: 310, size: 64, t: -1.0, stag: .015 });
     // смартфон
     N4.phone(A, 470, 370, 180, 300, { t: W('смартфона') - .3, sw: 6 });
     CK.heading(A, 'СМАРТФОН', { x: 560, y: 760, size: 60, t: W('смартфона') - .1, stag: .025 });
@@ -39,7 +40,7 @@ const SCENE = {
     // на наши деньги
     const B = M.el('g', {}, world);
     CK.heading(B, 'НА НАШИ ДЕНЬГИ', { x: 960, y: Y2 + 170, size: 84, t: W('На') - .1, stag: .03 });
-    CK.write(B, 'если у нас будет так же', { x: 960, y: Y2 + 260, size: 64, color: GR, anchor: 'middle', t: W('если') - .1, dur: .8 });
+    CK.write(B, 'если у нас будет так же', { x: 960, y: Y2 + 270, size: 76, color: GR, anchor: 'middle', t: W('если') - .1, dur: .8 });
     N4.phone(B, 300, Y2 + 360, 220, 380, { t: W('наши') + .3, sw: 6 });
     CK.heading(B, '40 000 ₽', { x: 640, y: Y2 + 470, size: 110, anchor: 'start', t: W('сорок') - .1, stag: .03 });
     CK.arrow(B, 700, Y2 + 510, 700, Y2 + 590, { t: W('станет') - .1, color: OR, w: 7, head: 22, dur: .3 });

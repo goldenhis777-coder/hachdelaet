@@ -18,13 +18,16 @@ const SCENE = {
   init() {
     ({ world, hud } = CK.setup());
     CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
-    N4.disclaimer(hud, -9);
+    { const P = M.el('g', {}, hud);
+      M.el('rect', { x: 960 - 760, y: 918, width: 1520, height: 96, rx: 48, fill: 'rgba(10,11,13,.9)', stroke: 'rgba(239,232,220,.28)', 'stroke-width': 2 }, P);
+      M.txt(P, 'Не является инвестиционной рекомендацией', { x: 960, y: 985, 'text-anchor': 'middle', fill: '#d8d1c6', style: 'font-family:Mont;font-weight:600;font-size:56px' }); }
     CK.heading(world, 'КАЛЕНДАРЬ · ДЕКАБРЬ', { x: X18 - 40, y: 170, size: 80, anchor: 'start', t: -1.1, stag: .025 });
     // лента
     S_(world, q => R.line(X18 - 120, RY, dx(31) + 200, RY + 2, { seed: q, j: .4 }), { t: -9, dur: .1, w: 6 });
+    S.early = M.el('g', {}, world);
     for (let d = 18; d <= 31; d++) {
       S_(world, q => R.line(dx(d), RY - 16, dx(d), RY + 16, { seed: q + d }), { t: -9, dur: .1, w: 4, color: DIM, dbl: false });
-      CK.write(world, String(d), { x: dx(d), y: RY + 80, size: 56, color: d === 27 || d === 31 ? OR : GR, anchor: 'middle', t: -9, dur: .1 });
+      CK.write(d <= 25 ? S.early : world, String(d), { x: dx(d), y: RY + 80, size: 56, color: d === 27 || d === 31 ? OR : GR, anchor: 'middle', t: -9, dur: .1 });
     }
     const chk = (x, y, t) => N4.check(world, x, y, 1.2, { t, color: OR, w: 11 });
     // 1. ближайшие дни
@@ -55,9 +58,11 @@ const SCENE = {
     chk((dx(29) + dx(31)) / 2 - 430, RY + 208, W('проездной') + .4);
   },
   render(t) {
-    const b = W('Двадцать'), c = W('До');
-    cam = M.cam([{ t: 0, x: 1030, y: 520, s: 1.0 }, { t: b + .4, x: 2300, y: 520, s: 1.0, d: 1.2 }, { t: c + .5, x: 2930, y: 520, s: 1.0, d: 1.1 },
-      { t: this.dur, x: 2950, y: 530, s: 1.02, d: this.dur - c - .5, e: 'inOutSine' }], t, { drift: 4, driftS: .002 });
+    const b = W('Двадцать'), c = W('До'), ov = this.dur - 3.0;
+    cam = M.cam([{ t: 0, x: 1030, y: 520, s: 1.0 }, { t: b + .4, x: 2300, y: 520, s: 1.0, d: 1.2 }, { t: c + .5, x: 2905, y: 520, s: 1.0, d: 1.1 },
+      { t: ov, x: 2915, y: 525, s: 1.01, d: ov - c - .5, e: 'inOutSine' }, { t: ov + 1.3, x: 1895, y: 440, s: .46, d: 1.3, e: 'inOutCubic' },
+      { t: this.dur, x: 1895, y: 440, s: .465, d: 1.7, e: 'inOutSine' }], t, { drift: 2, driftS: .001 });
+    M.op(S.early, Math.max(1 - M.p(t, c + .1, .4), M.p(t, ov + .3, .5)));
     world.setAttribute('transform', cam.tf);
     CK.render(t); N3.render(t); N4.render(t); N5.render(t);
   }

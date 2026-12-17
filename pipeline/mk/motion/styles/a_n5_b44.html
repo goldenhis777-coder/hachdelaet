@@ -45,7 +45,7 @@ const SCENE = {
     S.burn = M.el('path', { d: '', fill: '#121316' }, B);
     S.edge = M.el('path', { d: '', fill: 'none', stroke: OR, 'stroke-width': 6, 'stroke-linecap': 'round', filter: 'url(#chalk)' }, B);
     S.tBurn = W('сгорел') - .1; S.bx = bx; S.by = by;
-    N5.flame(B, bx - 60, by + 40, .8, { t: S.tBurn });
+    N5.flame(B, bx - 25, by + 25, .75, { t: S.tBurn });
     CK.write(B, 'не использовали — сгорел', { x: PX + PW / 2, y: PY + PH + 100, size: 66, color: RED, anchor: 'middle', t: W('не', 2) - .1, dur: .9 });
     CK.arrow(B, PX + PW + 40, PY + 200, 1460, PY + 200, { t: W('следующий') - .15, color: GR, w: 6, head: 22, dur: .35 });
     CK.heading(B, '2027', { x: 1600, y: PY + 235, size: 96, t: W('следующий'), stag: .04, color: GR });
@@ -58,7 +58,7 @@ const SCENE = {
     world.setAttribute('transform', cam.tf);
     CK.render(t); N3.render(t); N4.render(t); N5.render(t);
     // прогорающий уголок: рваный край растёт из правого верхнего угла
-    const u = M.p(t, S.tBurn, 1.4, 'outCubic'), r = u * 230, pts = [];
+    const u = M.p(t, S.tBurn, 1.4, 'outCubic'), r = u * 92, pts = [];
     for (let i = 0; i <= 12; i++) { const a = Math.PI / 2 + i / 12 * Math.PI / 2, rr = r * (1 + .12 * Math.sin(i * 2.7 + t * 6)); pts.push([S.bx + Math.cos(a) * rr, S.by + Math.sin(a) * rr]); }
     if (r > 1) {
       const d = 'M' + pts.map(p => p.map(M.f1).join(',')).join(' L');

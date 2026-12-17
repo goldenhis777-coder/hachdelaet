@@ -19,7 +19,7 @@ const SCENE = {
     ({ world, hud } = CK.setup());
     CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
     CK.write(world, 'кстати, вопрос к вам', { x: 960, y: 150, size: 84, color: OR, anchor: 'middle', t: -.8, dur: .7 });
-    CK.heading(world, 'ЧТО ВЫ ОТКЛАДЫВАЛИ', { x: 960, y: 270, size: 92, t: W('Что') - .15, stag: .025 });
+    CK.heading(world, 'ЧТО ВЫ ОТКЛАДЫВАЛИ', { x: 960, y: 270, size: 92, t: -1.1, stag: .025 });
     CK.heading(world, '«НА ПОСЛЕ ПРАЗДНИКОВ»?', { x: 960, y: 380, size: 84, color: OR, t: W('после') - .25, stag: .025 });
     const tt = [W('Машину') - .2, W('ноутбук') - .2, W('ремонт') - .2], lab = ['МАШИНУ', 'НОУТБУК', 'РЕМОНТ'];
     N5.auto(world, OX[0], OY + 50, .42, { t: tt[0], dur: .6, w: 5 });

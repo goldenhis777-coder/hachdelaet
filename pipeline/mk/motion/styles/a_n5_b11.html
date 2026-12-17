@@ -39,8 +39,8 @@ const SCENE = {
     CK.write(world, '· алкоголь', { x: TX + 440, y: Y1 + 72, size: 60, color: GR, t: W('алкоголь') - .1, dur: .45 });
     CK.heading(world, 'УТИЛЬСБОР', { x: TX, y: Y1 + 185, size: 72, anchor: 'start', t: W('Сборы') - .1, stag: .03 });
     N4.fit(world, 'НДС НА ЗАРУБЕЖНЫЕ ПОКУПКИ', { x: TX, y: Y1 + 290, size: 72, maxW: 1050, t: W('налоги') - .1, stag: .02 });
-    CK.write(world, 'тарифы', { x: TX + 4, y: Y1 + 370, size: 60, color: GR, t: W('тарифы') - .1, dur: .4 });
-    CK.arrow(world, TX + 200, Y1 + 352, TX + 260, Y2 - 95, { t: W('тарифы') + .2, color: GR, w: 5, head: 18, dur: .4, bend: -30 });
+    CK.write(world, 'тарифы', { x: TX + 4, y: Y1 + 372, size: 72, color: GR, t: W('тарифы') - .1, dur: .4 });
+    CK.arrow(world, TX + 230, Y1 + 352, TX + 260, Y2 - 95, { t: W('тарифы') + .2, color: GR, w: 5, head: 18, dur: .4, bend: -30 });
     // скобка «всё это — с первого января»
     S_(world, q => R.poly([[1690, Y1 - 75], [1730, Y1 - 75], [1730, Y1 + 315], [1690, Y1 + 315]], { seed: q }), { t: W('всё', 1) - .05, dur: .45, w: 7, color: OR, dbl: false });
     // 2 января

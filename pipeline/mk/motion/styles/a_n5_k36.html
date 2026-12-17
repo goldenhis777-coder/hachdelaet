@@ -21,8 +21,8 @@ const SCENE = {
     // 1: слух из интернета
     const A = M.el('g', {}, world);
     CK.write(A, 'по интернету гуляет:', { x: 960, y: 235, size: 84, color: GR, anchor: 'middle', t: -.8, dur: .7 });
-    N4.bubble(A, 330, 330, 1260, 300, { t: -.4, color: CH });
-    CK.heading(A, '«ИНОМАРКИ', { x: 960, y: 450, size: 80, t: W('иномарки') - .1, stag: .03 });
+    N4.bubble(A, 330, 330, 1260, 300, { t: -1.2, color: CH });
+    CK.heading(A, '«ИНОМАРКИ', { x: 960, y: 450, size: 80, t: -1.1, stag: .03 });
     CK.heading(A, 'ПОДОРОЖАЮТ НА 25–30 %»', { x: 960, y: 565, size: 80, color: OR, t: W('подорожают') - .1, stag: .025 });
     N4.strike(A, 380, 560, 1540, 430, { t: W('не') - .05, w: 14 });
     CK.write(A, 'я в это не верю', { x: 960, y: 800, size: 84, color: OR, anchor: 'middle', t: W('Вот') - .1, dur: .9 });
@@ -46,8 +46,8 @@ const SCENE = {
     CK.life(N3.mont(S.tag, '2 500 000 ₽', { x: 1040, y: Y3 + 400, size: 80, color: CH, weight: 900 }), tc + .3, 1e9, .25);
     CK.heading(C, 'УТИЛЬСБОР +80 000 ₽', { x: 960, y: Y3 + 590, size: 64, anchor: 'start', color: OR, t: W('восемьдесят') - .15, stag: .025 });
     CK.heading(C, '≈ 3 %', { x: 960, y: Y3 + 760, size: 130, anchor: 'start', color: OR, t: W('трёх') - .15, stag: .05 });
-    CK.write(C, 'а не 25–30 %', { x: 1360, y: Y3 + 745, size: 70, color: GR, t: W('машины') - .1, dur: .6 });
-    N4.strike(C, 1350, Y3 + 722, 1730, Y3 + 716, { t: W('за'), w: 9 });
+    CK.write(C, 'а не 25–30 %', { x: 1345, y: Y3 + 748, size: 86, color: CH, t: W('машины') - .1, dur: .6 });
+    N4.strike(C, 1335, Y3 + 728, 1790, Y3 + 722, { t: W('за'), w: 5 });
   },
   render(t) {
     const b = W('Налог'), c = W('Это', 1);

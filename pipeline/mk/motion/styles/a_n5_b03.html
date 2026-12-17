@@ -23,11 +23,10 @@ const SCENE = {
     CK.heading(world, 'СМАРТФОН', { x: CX0, y: 225, size: 110, anchor: 'start', t: -1.2, stag: .03 });
     // ярлык техсбора падает сверху и раскачивается
     S.tag = M.el('g', {}, world);
-    const tw = 450, th = 180, tx = 195, ty = 430;
-    M.el('rect', { x: tx, y: ty, width: tw, height: th, rx: 12, fill: '#2a1c10' }, S.tag);
-    S_(S.tag, q => R.rect(tx, ty, tw, th, { seed: q + 3, j: .5 }), { t: -9, dur: .1, w: 6, color: OR, dbl: false, filt: false });
-    N3.mont(S.tag, 'С 27.12', { x: tx + tw / 2, y: ty + 78, size: 64, anchor: 'middle', color: OR, weight: 900, ls: 2 });
-    N3.mont(S.tag, 'ТЕХСБОР', { x: tx + tw / 2, y: ty + 150, size: 64, anchor: 'middle', color: OR, weight: 900, ls: 2 });
+    const tw = 500, th = 180, tx = 170, ty = 430;
+    N4.tag(S.tag, tx, ty, tw, th, { t: -9 });
+    N3.mont(S.tag, 'С 27.12', { x: tx + 46 + (tw - 46) / 2, y: ty + 78, size: 64, anchor: 'middle', color: OR, weight: 900, ls: 2 });
+    N3.mont(S.tag, 'ТЕХСБОР', { x: tx + 46 + (tw - 46) / 2, y: ty + 150, size: 64, anchor: 'middle', color: OR, weight: 900, ls: 2 });
     S.tTag = W('двадцать') - .05;
     CK.write(world, 'новый сбор', { x: 420, y: 1005, size: 62, color: GR, anchor: 'middle', t: W('новый') - .1, dur: .5 });
     // карточка прогноза
@@ -51,9 +50,9 @@ const SCENE = {
     CK.render(t); N3.render(t); N4.render(t); N5.render(t);
     // падение ярлыка: сверху, удар, затухающее покачивание
     const u = M.p(t, S.tTag, .45, 'inCubic'), dy = (1 - u) * -760;
-    const sw = t > S.tTag + .45 ? Math.exp(-(t - S.tTag - .45) * 1.8) * Math.sin((t - S.tTag - .45) * 9) * 5 : 0;
-    S.tag.setAttribute('transform', `translate(0,${M.f1(dy)}) rotate(${M.f1(-6 + sw)} 420 520)`);
-    S.tag.style.visibility = t < S.tTag ? 'hidden' : 'visible';
+    const bo = t > S.tTag + .45 ? Math.exp(-(t - S.tTag - .45) * 5) * Math.sin((t - S.tTag - .45) * 14) * 14 : 0;
+    S.tag.setAttribute('transform', `translate(0,${M.f1(dy - Math.abs(bo))})`);
+    S.tag.style.display = t < S.tTag ? 'none' : 'inline';
   }
 };
 

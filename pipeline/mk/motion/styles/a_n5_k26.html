@@ -17,7 +17,7 @@ const SCENE = {
   init() {
     ({ world, hud } = CK.setup());
     CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
-    CK.write(world, 'налоговая уточняет:', { x: 960, y: 210, size: 92, color: OR, anchor: 'middle', t: -.8, dur: .7 });
+    CK.heading(world, 'ПРАВИЛО НАЛОГОВОЙ', { x: 960, y: 210, size: 96, color: OR, t: -1.1, stag: .025 });
     CK.heading(world, 'НАЛОГ — С ТОГО, ЧТО', { x: 960, y: 330, size: 64, color: GR, t: W('налог') - .1, stag: .02, weight: 800 });
     CK.heading(world, 'КУПЛЕНО', { x: 960, y: 490, size: 130, t: W('куплено') - .1, stag: .04 });
     CK.heading(world, 'И ОПЛАЧЕНО', { x: 960, y: 650, size: 130, color: OR, t: W('оплачено') - .15, stag: .04 });
