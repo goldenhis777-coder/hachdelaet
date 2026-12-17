@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n5_p03 — счётчик пункта 3/5 «ЗАРУБЕЖНЫЕ ЗАКАЗЫ» + статус «ЗАКОН · НДС 22 %» (на всю реплику 24 ведущего)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Третье", "t": 0.06}, {"w": "и", "t": 0.94}, {"w": "это,", "t": 1.26}, {"w": "подозреваю,", "t": 1.66}, {"w": "есть", "t": 2.3}, {"w": "почти", "t": 2.66}, {"w": "у", "t": 3.1}, {"w": "каждого", "t": 3.22}, {"w": "в", "t": 3.7}, {"w": "телефоне.", "t": 3.78}, {"w": "Корзина", "t": 4.67}, {"w": "на", "t": 5.42}, {"w": "зарубежном", "t": 5.54}, {"w": "сайте.", "t": 6.18}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// счётчик пункта 3/5 «ЗАРУБЕЖНЫЕ ЗАКАЗЫ» + статус «ЗАКОН · НДС 22 %» (на всю реплику 24 ведущего)
+const SCENE = {
+  dur: 7.48,
+  keys() { return { k1: 0, k2: 3.2, k3: 5.2, k4: this.dur - .05 }; },
+  init() {
+    world = N5.pointCard({ n: 3, title: 'ЗАРУБЕЖНЫЕ', title2: 'ЗАКАЗЫ', sub: 'есть почти у каждого в телефоне', tSub: W('есть') - .15,
+      sub2: { s: 'корзина на зарубежном сайте', t: W('Корзина') - .15 }, kind: 'law', status: 'ЗАКОН · НДС 22 %', tPlate: W('зарубежном') - .1, note: 'с 1 января 2027', tNote: W('сайте') }).world;
+  },
+  render(t) { N5.pointCam(world, t, this.dur, 1.06); CK.render(t); N3.render(t); N4.render(t); N5.render(t); }
+};
+
+</script>
+</body></html>

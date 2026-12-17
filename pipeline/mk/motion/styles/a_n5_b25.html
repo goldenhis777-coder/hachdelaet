@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n5_b25 — пункт 3: корзина на зарубежном сайте — кроссовки, наушники, куртка на весну; лежит с ноября, ждёт распродажи; итого 50 000 ₽ (ф8 — пример)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Знакомая", "t": 0.06}, {"w": "картина:", "t": 0.54}, {"w": "кроссовки,", "t": 1.23}, {"w": "наушники,", "t": 2.06}, {"w": "куртка", "t": 3.02}, {"w": "на", "t": 3.38}, {"w": "весну.", "t": 3.54}, {"w": "Всё", "t": 4.26}, {"w": "выбрано,", "t": 4.54}, {"w": "лежит", "t": 5.18}, {"w": "ещё", "t": 5.58}, {"w": "с", "t": 5.86}, {"w": "ноября,", "t": 5.98}, {"w": "ждёт", "t": 6.62}, {"w": "распродажи.", "t": 7.1}, {"w": "Итого", "t": 8.19}, {"w": "пятьдесят", "t": 8.84}, {"w": "тысяч.", "t": 9.34}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// пункт 3: корзина на зарубежном сайте — кроссовки, наушники, куртка на весну; лежит с ноября, ждёт распродажи; итого 50 000 ₽ (ф8 — пример)
+const SCENE = {
+  dur: 10.84,
+  keys() { return { k1: 0, k2: 2.4, k3: 4.8, k4: 7.4, k5: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    N5.cart(world, { t: -9, tHead: -1.0, tRows: [W('кроссовки') - .1, W('наушники') - .1, W('куртка') - .1], tChk: W('выбрано') - .1, tTotal: W('пятьдесят') - .15 });
+    CK.write(world, 'знакомая картина', { x: 1060, y: 210, size: 72, color: OR, t: -.7, dur: .7 });
+    N5.sheet(world, 1080, 330, 300, 250, { t: W('ноября') - .35, top: '2026', big: 'НОЯ', bigSize: 110 });
+    CK.write(world, 'лежит с ноября', { x: 1420, y: 480, size: 62, color: GR, t: W('лежит') - .1, dur: .7 });
+    S.tag = M.el('g', {}, world);
+    const tt = W('распродажи') - .25;
+    S_(S.tag, () => `M1020,640 Q1060,700 1100,745`, { t: tt - .1, dur: .3, w: 3, color: GR, dbl: false });
+    N4.tag(S.tag, 1100, 690, 680, 120, { t: tt });
+    CK.life(N3.mont(S.tag, 'ЖДЁМ СКИДКУ…', { x: 1165, y: 772, size: 60, color: OR, weight: 900 }), tt + .25, 1e9, .25);
+    CK.write(world, 'всё выбрано', { x: 1080, y: 930, size: 62, color: GR, t: W('Всё') - .1, dur: .6 });
+    S.tt = tt;
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 900, y: 540, s: 1.05 }, { t: this.dur, x: 985, y: 550, s: 1.0, d: this.dur, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t); N5.render(t);
+    const sw = t > S.tt ? Math.sin((t - S.tt) * 2.4) * 2.2 * (1 - .5 * M.p(t, S.tt, 3)) : 0;
+    S.tag.setAttribute('transform', `rotate(${M.f1(sw)} 1020 640)`);
+  }
+};
+
+</script>
+</body></html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n5_b27 — пункт 3: та же корзина в январе — 61 000 ₽, +11 000 ₽ сверху за то, что нажали «оплатить» после праздников; если продавец переложит налог целиком (ф8а — расчёт)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Если", "t": 0.06}, {"w": "продавец", "t": 0.34}, {"w": "переложит", "t": 0.82}, {"w": "налог", "t": 1.34}, {"w": "целиком,", "t": 1.66}, {"w": "та", "t": 2.57}, {"w": "же", "t": 2.7}, {"w": "корзина", "t": 2.86}, {"w": "в", "t": 3.22}, {"w": "январе", "t": 3.34}, {"w": "шестьдесят", "t": 3.98}, {"w": "одна", "t": 4.54}, {"w": "тысяча.", "t": 4.78}, {"w": "Одиннадцать", "t": 5.82}, {"w": "тысяч", "t": 6.46}, {"w": "сверху", "t": 6.78}, {"w": "просто", "t": 7.54}, {"w": "за", "t": 7.9}, {"w": "то,", "t": 8.1}, {"w": "что", "t": 8.3}, {"w": "нажали", "t": 8.5}, {"w": "«оплатить»", "t": 8.98}, {"w": "после", "t": 9.79}, {"w": "праздников.", "t": 10.1}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// пункт 3: та же корзина в январе — 61 000 ₽, +11 000 ₽ сверху за то, что нажали «оплатить» после праздников; если продавец переложит налог целиком (ф8а — расчёт)
+const RX = 1060;
+const SCENE = {
+  dur: 11.52,
+  keys() { return { k1: 0, k2: 3.0, k3: 5.0, k4: 7.0, k5: 9.4, k6: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    const C = N5.CART;
+    const cart = N5.cart(world, { t: -9, tHead: -9, tRows: [-9, -9, -9], tChk: -9, tTotal: -9 });
+    CK.write(world, 'если продавец переложит', { x: RX, y: 165, size: 62, color: GR, t: W('Если') - .05, dur: .7 });
+    CK.write(world, 'налог целиком', { x: RX, y: 232, size: 62, color: GR, t: W('налог') - .1, dur: .5 });
+    N5.sheet(world, RX, 300, 280, 190, { t: W('январе') - .3, top: 'ЯНВАРЬ', big: '2027', bigSize: 80 });
+    N4.strike(world, C.x + C.w - 320, cart.ty - 20, C.x + C.w - 40, cart.ty - 26, { t: W('шестьдесят') - .1, w: 10 });
+    CK.arrow(world, C.x + C.w + 20, cart.ty - 40, RX - 20, 600, { t: W('шестьдесят') - .05, color: GR, w: 6, head: 22, dur: .35, bend: 40 });
+    N4.countText(world, { x: RX, y: 630, size: 120, color: CH, a: 50000, b: 61000, t: W('шестьдесят') + .1, dur: .9, post: ' ₽' });
+    N4.countText(world, { x: RX, y: 755, size: 100, color: OR, a: 0, b: 11000, t: W('Одиннадцать') - .1, dur: .7, pre: '+', post: ' ₽' });
+    CK.write(world, 'сверху', { x: RX + N4.measure('+11 000 ₽', 100) + 30, y: 750, size: 62, color: GR, t: W('сверху') - .1, dur: .4 });
+    // кнопка «оплатить»
+    S.btn = M.el('g', {}, world);
+    const bx = RX, by = 810, bw = 360, bh = 90;
+    CK.life(M.el('rect', { x: bx, y: by, width: bw, height: bh, rx: 45, fill: '#2a1c10' }, S.btn), W('нажали') - .3, 1e9, .25);
+    S_(S.btn, q => R.rect(bx, by, bw, bh, { seed: q, j: .4 }), { t: W('нажали') - .3, dur: .4, w: 5, color: OR, dbl: false, filt: false });
+    CK.life(N3.mont(S.btn, 'ОПЛАТИТЬ', { x: bx + bw / 2, y: by + 62, size: 54, anchor: 'middle', color: OR, weight: 900, ls: 3 }), W('нажали') - .1, 1e9, .2);
+    S.tap = W('оплатить') + .15;
+    S.ring = M.el('circle', { cx: bx + bw * .7, cy: by + bh / 2, r: 10, fill: 'none', stroke: CH, 'stroke-width': 5 }, world);
+    CK.write(world, 'после праздников', { x: bx + bw + 25, y: by + 66, size: 60, color: CH, t: W('после') - .1, dur: .6 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 930, y: 540, s: 1.03 }, { t: this.dur, x: 1000, y: 545, s: 1.0, d: this.dur, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t); N5.render(t);
+    const u = M.p(t, S.tap, .6, 'outCubic');
+    S.ring.setAttribute('r', M.f1(10 + u * 70)); M.op(S.ring, t < S.tap ? 0 : (1 - u) * .9);
+    const k = 1 - .06 * Math.sin(M.clamp((t - S.tap) / .25) * Math.PI);
+    S.btn.setAttribute('transform', `translate(1240,855) scale(${k.toFixed(3)}) translate(-1240,-855)`);
+  }
+};
+
+</script>
+</body></html>

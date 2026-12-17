@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n5_b15 — пункт 1: нюанс проездного — купили до 2.01 → 10 дней на первый проход → на 11-й включится сам → брать 29–31 декабря; «Кошелёк» +5 000 ₽ впрок бесполезен — со 2.01 спишут по новой цене (ф4, ф1)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Только", "t": 0.02}, {"w": "нюанс.", "t": 0.34}, {"w": "Включить", "t": 1.17}, {"w": "его", "t": 1.7}, {"w": "надо", "t": 1.9}, {"w": "первым", "t": 2.38}, {"w": "проходом", "t": 2.74}, {"w": "за", "t": 3.22}, {"w": "десять", "t": 3.5}, {"w": "дней,", "t": 3.78}, {"w": "иначе", "t": 4.42}, {"w": "на", "t": 4.82}, {"w": "одиннадцатый", "t": 4.98}, {"w": "он", "t": 5.7}, {"w": "включится", "t": 5.86}, {"w": "сам.", "t": 6.42}, {"w": "Так", "t": 7.14}, {"w": "что", "t": 7.3}, {"w": "берите", "t": 7.54}, {"w": "в", "t": 7.86}, {"w": "самые", "t": 8.02}, {"w": "последние", "t": 8.38}, {"w": "дни", "t": 8.98}, {"w": "декабря,", "t": 9.22}, {"w": "а", "t": 9.83}, {"w": "не", "t": 9.94}, {"w": "сегодня,", "t": 10.06}, {"w": "иначе", "t": 10.9}, {"w": "дни", "t": 11.3}, {"w": "нового", "t": 11.54}, {"w": "пропадут,", "t": 12.02}, {"w": "пока", "t": 12.63}, {"w": "вы", "t": 12.9}, {"w": "ездите", "t": 13.06}, {"w": "по", "t": 13.46}, {"w": "старому.", "t": 13.62}, {"w": "А", "t": 14.58}, {"w": "вот", "t": 14.66}, {"w": "закинуть", "t": 14.86}, {"w": "на", "t": 15.34}, {"w": "«Тройку»", "t": 15.42}, {"w": "пять", "t": 15.9}, {"w": "тысяч", "t": 16.18}, {"w": "впрок", "t": 16.58}, {"w": "бесполезно.", "t": 17.14}, {"w": "Со", "t": 18.26}, {"w": "второго", "t": 18.34}, {"w": "января", "t": 18.74}, {"w": "с", "t": 19.22}, {"w": "кошелька", "t": 19.33}, {"w": "спишут", "t": 19.78}, {"w": "уже", "t": 20.18}, {"w": "по", "t": 20.5}, {"w": "новой", "t": 20.66}, {"w": "цене.", "t": 21.02}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// пункт 1: нюанс проездного — купили до 2.01 → 10 дней на первый проход → на 11-й включится сам → брать 29–31 декабря; «Кошелёк» +5 000 ₽ впрок бесполезен — со 2.01 спишут по новой цене (ф4, ф1)
+const RX = 590, YA = [250, 450, 650, 850], YB = 1200, YC = 2420;
+const SCENE = {
+  dur: 21.87,
+  keys() { return { k1: 0, k2: 3.0, k3: 8.5, k4: 12.5, k5: 17.5, k6: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    // --- A: цепочка
+    const A = M.el('g', {}, world); S.A = A;
+    N5.card(A, 130, 180, 360, 220, { t: -9 });
+    CK.write(A, 'только нюанс', { x: 140, y: 500, size: 66, color: OR, t: -.7, dur: .6 });
+    const rows = [['КУПИЛИ ДО 2.01', -1.0, CH], ['10 ДНЕЙ НА ПЕРВЫЙ ПРОХОД', W('Включить') - .1, CH], ['11-Й ДЕНЬ — ВКЛЮЧИТСЯ САМ', W('иначе') - .1, CH], ['БРАТЬ: 29–31 ДЕКАБРЯ', W('берите') - .1, OR]];
+    rows.forEach(([s, t, c], i) => {
+      N4.fit(A, s, { x: RX, y: YA[i], size: 66, maxW: 1180, t, stag: .02, color: c });
+      const dot = M.el('circle', { cx: RX - 45, cy: YA[i] - 24, r: 11, fill: c }, A); CK.pop(dot, t - .1, RX - 45, YA[i] - 24, .35, .1);
+      if (i) CK.arrow(A, RX - 45, YA[i - 1] + 5, RX - 45, YA[i] - 52, { t: t - .35, color: GR, w: 5, head: 16, dur: .3 });
+    });
+    CK.under(A, RX + N4.measure('10 ДНЕЙ НА ', 66), YA[1] + 18, RX + N4.measure('10 ДНЕЙ НА ПЕРВЫЙ ПРОХОД', 66), YA[1] + 15, { t: W('первым') - .05, w: 9, dur: .4 });
+    CK.write(A, 'в самые последние дни декабря', { x: RX + 4, y: YA[3] + 80, size: 60, color: GR, t: W('последние') - .2, dur: 1.0 });
+    N5.out(A, W('иначе', 1) + .2, .6);
+    // --- B: два проездных внахлёст — дни нового пропадают
+    const B = M.el('g', {}, world); S.B = B;
+    const tb = W('иначе', 1) - .1, bx0 = 300, bx1 = 1300, nx0 = 900, nx1 = 1700;
+    CK.heading(B, 'ЕСЛИ КУПИТЬ НОВЫЙ СЕГОДНЯ', { x: 300, y: YB + 170, size: 70, anchor: 'start', t: tb - .2, stag: .02 });
+    const bar = (x0, x1, y, col, t, lab, below = false) => {
+      M.el('rect', { x: x0, y, width: x1 - x0, height: 80, fill: '#1b1c20' }, B);
+      CK.hatch(B, x0, y, x1 - x0, 80, { t, dur: .6, color: col, gap: 16, sw: 3, op: .5, rx: 0 });
+      S_(B, q => R.rect(x0, y, x1 - x0, 80, { seed: q + x0 }), { t, dur: .5, w: 5, color: col, dbl: false });
+      CK.heading(B, lab, { x: below ? x1 - 10 : x0 + 20, y: below ? y + 140 : y - 22, anchor: below ? 'end' : 'start', size: 52, t: t + .1, stag: .02, color: col, weight: 800 });
+    };
+    bar(bx0, bx1, YB + 330, GR, tb, 'СТАРЫЙ — ЕЩЁ ДЕЙСТВУЕТ');
+    bar(nx0, nx1, YB + 560, OR, tb + .4, 'НОВЫЙ — ВКЛЮЧИЛСЯ САМ', true);
+    [YB + 330, YB + 560].forEach(y => CK.hatch(B, nx0, y, bx1 - nx0, 80, { t: W('пропадут') - .1, dur: .5, color: RED, gap: 12, sw: 5, op: .9, rx: 0 }));
+    CK.write(B, 'эти дни пропадают', { x: (nx0 + bx1) / 2, y: YB + 515, size: 66, color: RED, anchor: 'middle', t: W('пропадут'), dur: .7 });
+    N5.out(B, W('А', 1) + .2, .6);
+    // --- C: кошелёк
+    const C = M.el('g', {}, world);
+    const tc = W('закинуть') - .1;
+    CK.heading(C, 'ЗАКИНУТЬ ВПРОК?', { x: 260, y: YC + 120, size: 84, anchor: 'start', t: tc - .2, stag: .03 });
+    N5.wallet(C, 260, YC + 230, 480, 300, { t: tc });
+    CK.write(C, '«Кошелёк» на «Тройке»', { x: 260, y: YC + 610, size: 60, color: GR, t: tc + .4, dur: .8 });
+    CK.heading(C, '+5 000 ₽', { x: 900, y: YC + 330, size: 106, anchor: 'start', color: OR, t: W('пять') - .1, stag: .04 });
+    N4.strike(C, 880, YC + 300, 1400, YC + 284, { t: W('бесполезно') - .05, w: 12 });
+    CK.write(C, 'бесполезно', { x: 1440, y: YC + 318, size: 66, color: RED, t: W('бесполезно') + .1, dur: .5 });
+    CK.heading(C, 'СО 2.01 СПИШУТ', { x: 900, y: YC + 470, size: 72, anchor: 'start', t: W('Со') - .1, stag: .025 });
+    CK.heading(C, 'ПО НОВОЙ ЦЕНЕ', { x: 900, y: YC + 560, size: 72, anchor: 'start', color: OR, t: W('новой') - .15, stag: .025 });
+    N4.row(C, [{ s: '84 ₽', t: W('цене') - .05, color: OR }, { s: 'ВМЕСТО 75 ₽', t: W('цене') + .15, color: GR }], { x: 900, y: YC + 660, size: 60, gap: 24 });
+  },
+  render(t) {
+    const b = W('иначе', 1), c = W('А', 1);
+    cam = M.cam([{ t: 0, x: 880, y: 330, s: 1.12 }, { t: W('иначе') + .4, x: 930, y: 500, s: 1.03, d: 1.5 }, { t: W('берите') + .4, x: 960, y: 560, s: 1.02, d: 1.2 },
+      { t: b + .8, x: 960, y: YB + 500, s: 1.0, d: 1.1 }, { t: c - .1, x: 975, y: YB + 510, s: 1.04, d: c - b - .9, e: 'inOutSine' },
+      { t: c + .8, x: 960, y: YC + 420, s: 1.0, d: 1.0 }, { t: this.dur, x: 985, y: YC + 430, s: 1.04, d: this.dur - c - .8, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t); N5.render(t);
+  }
+};
+
+</script>
+</body></html>

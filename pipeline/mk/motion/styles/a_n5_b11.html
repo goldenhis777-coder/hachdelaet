@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n5_b11 — почему январь: календарь-лента — 27.12 техсбор; 1.01 пачкой: акцизы +6–7 % (бензин, сигареты, алкоголь), утильсбор, НДС на зарубежные покупки; 2.01 проезд в Москве (ф3, ф7, ф8, ф12, ф1)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "А", "t": 0.02}, {"w": "сверху", "t": 0.18}, {"w": "всё,", "t": 0.82}, {"w": "что", "t": 1.14}, {"w": "регулирует", "t": 1.3}, {"w": "государство.", "t": 1.82}, {"w": "Его", "t": 2.82}, {"w": "переписывают", "t": 3.06}, {"w": "пачкой,", "t": 3.78}, {"w": "в", "t": 4.34}, {"w": "один", "t": 4.42}, {"w": "день.", "t": 4.74}, {"w": "Акцизы", "t": 5.3}, {"w": "на", "t": 5.78}, {"w": "бензин,", "t": 5.9}, {"w": "на", "t": 6.5}, {"w": "сигареты,", "t": 6.62}, {"w": "на", "t": 7.27}, {"w": "алкоголь", "t": 7.38}, {"w": "плюс", "t": 8.15}, {"w": "шесть-семь", "t": 8.58}, {"w": "процентов.", "t": 9.14}, {"w": "Сборы,", "t": 10.18}, {"w": "налоги,", "t": 10.82}, {"w": "тарифы.", "t": 11.3}, {"w": "И", "t": 12.1}, {"w": "всё", "t": 12.26}, {"w": "это", "t": 12.5}, {"w": "с", "t": 12.98}, {"w": "первого", "t": 13.06}, {"w": "января.", "t": 13.46}, {"w": "Где-то", "t": 14.18}, {"w": "со", "t": 14.62}, {"w": "второго.", "t": 14.74}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// почему январь: календарь-лента — 27.12 техсбор; 1.01 пачкой: акцизы +6–7 % (бензин, сигареты, алкоголь), утильсбор, НДС на зарубежные покупки; 2.01 проезд в Москве (ф3, ф7, ф8, ф12, ф1)
+const LX = 470, DX = 150, TX = 560;
+const Y27 = 190, Y1 = 420, Y2 = 900;
+const SCENE = {
+  dur: 15.72,
+  keys() { return { k1: 0, k2: 4.8, k3: 8.6, k4: 11.4, k5: 13.6, k6: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    // вертикальная лента
+    S_(world, q => R.line(LX, 110, LX + 2, 1000, { seed: q, j: .5 }), { t: -9, dur: .1, w: 5, color: DIM, dbl: false });
+    const dot = (y, t, c = CH) => { const e = M.el('circle', { cx: LX + 1, cy: y - 25, r: 14, fill: c }, world); CK.pop(e, t, LX + 1, y - 25, .4, .1); return e; };
+    // 27.12 — уже на доске
+    dot(Y27, -9);
+    CK.heading(world, '27.12', { x: LX - 40, y: Y27, size: 84, anchor: 'end', t: -9 });
+    CK.heading(world, 'ТЕХСБОР', { x: TX, y: Y27, size: 72, anchor: 'start', t: -1.0, stag: .03 });
+    CK.write(world, 'смартфоны, ноутбуки', { x: TX + 4, y: Y27 + 70, size: 58, color: GR, t: -.4, dur: .6 });
+    CK.write(world, 'всё, что регулирует государство', { x: TX + 4, y: Y27 + 140, size: 58, color: GR, t: W('регулирует') - .4, dur: 1.0 });
+    // 1 января — пачкой, в один день
+    dot(Y1, W('переписывают') - .1, OR);
+    CK.heading(world, '1.01', { x: LX - 40, y: Y1, size: 110, anchor: 'end', color: OR, t: W('переписывают') - .1, stag: .04 });
+    S_(world, q => R.ellipse(LX - 150, Y1 - 38, 135, 82, { seed: q, j: 1.2 }), { t: W('один') - .05, dur: .45, w: 7, color: OR, dbl: false, filt: false });
+    CK.write(world, 'в один день', { x: LX - 150, y: Y1 + 95, size: 58, color: OR, anchor: 'middle', t: W('день') - .1, dur: .5 });
+    const r1 = N4.row(world, [{ s: 'АКЦИЗЫ', t: W('Акцизы') - .1 }, { s: '+6–7 %', t: W('плюс') - .1, color: OR }], { x: TX, y: Y1, size: 72, gap: 30 });
+    CK.write(world, 'бензин', { x: TX + 4, y: Y1 + 72, size: 60, color: GR, t: W('бензин') - .1, dur: .4 });
+    CK.write(world, '· сигареты', { x: TX + 190, y: Y1 + 72, size: 60, color: GR, t: W('сигареты') - .1, dur: .45 });
+    CK.write(world, '· алкоголь', { x: TX + 440, y: Y1 + 72, size: 60, color: GR, t: W('алкоголь') - .1, dur: .45 });
+    CK.heading(world, 'УТИЛЬСБОР', { x: TX, y: Y1 + 185, size: 72, anchor: 'start', t: W('Сборы') - .1, stag: .03 });
+    N4.fit(world, 'НДС НА ЗАРУБЕЖНЫЕ ПОКУПКИ', { x: TX, y: Y1 + 290, size: 72, maxW: 1050, t: W('налоги') - .1, stag: .02 });
+    CK.write(world, 'тарифы', { x: TX + 4, y: Y1 + 370, size: 60, color: GR, t: W('тарифы') - .1, dur: .4 });
+    CK.arrow(world, TX + 200, Y1 + 352, TX + 260, Y2 - 95, { t: W('тарифы') + .2, color: GR, w: 5, head: 18, dur: .4, bend: -30 });
+    // скобка «всё это — с первого января»
+    S_(world, q => R.poly([[1690, Y1 - 75], [1730, Y1 - 75], [1730, Y1 + 315], [1690, Y1 + 315]], { seed: q }), { t: W('всё', 1) - .05, dur: .45, w: 7, color: OR, dbl: false });
+    // 2 января
+    dot(Y2, W('Где-то') - .1);
+    CK.heading(world, '2.01', { x: LX - 40, y: Y2, size: 90, anchor: 'end', t: W('Где-то') - .1, stag: .04 });
+    CK.heading(world, 'ПРОЕЗД В МОСКВЕ', { x: TX, y: Y2, size: 72, anchor: 'start', t: W('второго') - .15, stag: .025 });
+  },
+  render(t) {
+    const a = W('Акцизы'), b = W('И'), c = W('Где-то');
+    cam = M.cam([{ t: 0, x: 860, y: 380, s: 1.28 }, { t: a + .3, x: 900, y: 520, s: 1.12, d: 1.2 }, { t: b + .3, x: 960, y: 545, s: 1.0, d: 1.1 },
+      { t: c + .4, x: 940, y: 555, s: 1.03, d: .9 }, { t: this.dur, x: 945, y: 560, s: 1.04, d: this.dur - c - .4, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t); N5.render(t);
+  }
+};
+
+</script>
+</body></html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n5_k26 — пункт 3 (вставка в реплику 26 на «Налоговая»): налог — с того, что КУПЛЕНО И ОПЛАЧЕНО в 2027 → +22 % (ф8, информация ФНС)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Налоговая", "t": 0.05}, {"w": "уточняет:", "t": 0.69}, {"w": "налог", "t": 1.65}, {"w": "с", "t": 2.27}, {"w": "того,", "t": 2.33}, {"w": "что", "t": 2.61}, {"w": "куплено", "t": 2.93}, {"w": "и", "t": 3.57}, {"w": "оплачено", "t": 3.65}, {"w": "уже", "t": 4.45}, {"w": "в", "t": 4.85}, {"w": "новом", "t": 4.93}, {"w": "году.", "t": 5.37}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// пункт 3 (вставка в реплику 26 на «Налоговая»): налог — с того, что КУПЛЕНО И ОПЛАЧЕНО в 2027 → +22 % (ф8, информация ФНС)
+const SCENE = {
+  dur: 6.51,
+  keys() { return { k1: 0, k2: 2.4, k3: 4.3, k4: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    CK.write(world, 'налоговая уточняет:', { x: 960, y: 210, size: 92, color: OR, anchor: 'middle', t: -.8, dur: .7 });
+    CK.heading(world, 'НАЛОГ — С ТОГО, ЧТО', { x: 960, y: 330, size: 64, color: GR, t: W('налог') - .1, stag: .02, weight: 800 });
+    CK.heading(world, 'КУПЛЕНО', { x: 960, y: 490, size: 130, t: W('куплено') - .1, stag: .04 });
+    CK.heading(world, 'И ОПЛАЧЕНО', { x: 960, y: 650, size: 130, color: OR, t: W('оплачено') - .15, stag: .04 });
+    const w = N4.measure('И ОПЛАЧЕНО', 130);
+    CK.under(world, 960 - w / 2 + N4.measure('И ', 130), 680, 960 + w / 2, 676, { t: W('оплачено') + .35, w: 12, dur: .45 });
+    N4.row(world, [{ s: 'В 2027', t: W('новом') - .15 }, { s: '→', t: W('году') - .1, color: GR }, { s: '+22 %', t: W('году') + .1, color: OR }], { x: 960, y: 860, anchor: 'middle', size: 110, gap: 40 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 450, s: 1.1 }, { t: W('новом') + .5, x: 960, y: 550, s: 1.0, d: 1.4 }, { t: this.dur, x: 965, y: 555, s: 1.02, d: .6, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t); N5.render(t);
+  }
+};
+
+</script>
+</body></html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n5_b58 — финал: календарь-лента декабря с оранжевыми галочками — в ближайшие дни взнос в программу сбережений; 27.12 техсбор; до 31.12 заграничные заказы · договор ИИС · взнос · вычет за 2023; 29–31.12 проездной; плашка «Не является инвестиционной рекомендацией»</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Ну", "t": 0.06}, {"w": "и", "t": 0.3}, {"w": "календарь.", "t": 0.46}, {"w": "В", "t": 1.38}, {"w": "ближайшие", "t": 1.5}, {"w": "дни", "t": 2.06}, {"w": "взнос", "t": 2.65}, {"w": "в", "t": 3.06}, {"w": "программу", "t": 3.14}, {"w": "сбережений,", "t": 3.58}, {"w": "если", "t": 4.54}, {"w": "вы", "t": 4.74}, {"w": "в", "t": 4.86}, {"w": "ней.", "t": 4.94}, {"w": "Двадцать", "t": 5.66}, {"w": "седьмое", "t": 5.98}, {"w": "сбор", "t": 6.81}, {"w": "на", "t": 7.1}, {"w": "технику.", "t": 7.26}, {"w": "До", "t": 8.22}, {"w": "тридцать", "t": 8.38}, {"w": "первого", "t": 8.78}, {"w": "заграничные", "t": 9.5}, {"w": "заказы,", "t": 10.22}, {"w": "договор", "t": 10.94}, {"w": "на", "t": 11.38}, {"w": "инвестиционный", "t": 11.5}, {"w": "счёт,", "t": 12.3}, {"w": "взнос", "t": 12.86}, {"w": "на", "t": 13.3}, {"w": "него", "t": 13.42}, {"w": "и", "t": 13.82}, {"w": "вычет", "t": 14.06}, {"w": "за", "t": 14.42}, {"w": "двадцать", "t": 14.54}, {"w": "третий.", "t": 14.94}, {"w": "В", "t": 15.74}, {"w": "последние", "t": 15.86}, {"w": "дни", "t": 16.46}, {"w": "декабря", "t": 16.62}, {"w": "проездной.", "t": 17.45}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// финал: календарь-лента декабря с оранжевыми галочками — в ближайшие дни взнос в программу сбережений; 27.12 техсбор; до 31.12 заграничные заказы · договор ИИС · взнос · вычет за 2023; 29–31.12 проездной; плашка «Не является инвестиционной рекомендацией»
+const RY = 560, DX = 240, X18 = 260, dx = d => X18 + (d - 18) * DX;
+const SCENE = {
+  dur: 19.08,
+  keys() { return { k1: 0, k2: 3.8, k3: 7.2, k4: 12.0, k5: 17.6, k6: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    N4.disclaimer(hud, -9);
+    CK.heading(world, 'КАЛЕНДАРЬ · ДЕКАБРЬ', { x: X18 - 40, y: 170, size: 80, anchor: 'start', t: -1.1, stag: .025 });
+    // лента
+    S_(world, q => R.line(X18 - 120, RY, dx(31) + 200, RY + 2, { seed: q, j: .4 }), { t: -9, dur: .1, w: 6 });
+    for (let d = 18; d <= 31; d++) {
+      S_(world, q => R.line(dx(d), RY - 16, dx(d), RY + 16, { seed: q + d }), { t: -9, dur: .1, w: 4, color: DIM, dbl: false });
+      CK.write(world, String(d), { x: dx(d), y: RY + 80, size: 56, color: d === 27 || d === 31 ? OR : GR, anchor: 'middle', t: -9, dur: .1 });
+    }
+    const chk = (x, y, t) => N4.check(world, x, y, 1.2, { t, color: OR, w: 11 });
+    // 1. ближайшие дни
+    const t1 = W('ближайшие') - .15;
+    S_(world, q => R.poly([[dx(18), RY - 40], [dx(18), RY - 60], [dx(22), RY - 60], [dx(22), RY - 40]], { seed: q }), { t: t1, dur: .45, w: 6, color: OR, dbl: false });
+    CK.write(world, 'в ближайшие дни', { x: (dx(18) + dx(22)) / 2, y: RY - 90, size: 60, color: OR, anchor: 'middle', t: t1 + .1, dur: .6 });
+    CK.heading(world, 'ВЗНОС В ПРОГРАММУ', { x: dx(18) + 80, y: 310, size: 64, anchor: 'start', t: W('взнос') - .1, stag: .02 });
+    CK.heading(world, 'СБЕРЕЖЕНИЙ', { x: dx(18) + 80, y: 390, size: 64, anchor: 'start', t: W('сбережений') - .1, stag: .02 });
+    chk(dx(18) + 20, 290, W('сбережений') + .2);
+    CK.write(world, 'если вы в ней', { x: (dx(18) + dx(22)) / 2, y: RY + 170, size: 60, color: GR, anchor: 'middle', t: W('если') - .1, dur: .5 });
+    // 2. 27.12
+    const t2 = W('Двадцать') - .1, d27 = M.el('circle', { cx: dx(27), cy: RY, r: 16, fill: OR }, world); CK.pop(d27, t2, dx(27), RY, .4, .1);
+    CK.heading(world, '27.12 — ТЕХСБОР', { x: dx(27), y: RY - 70, size: 64, t: W('сбор') - .15, stag: .02 });
+    chk(dx(27) - 355, RY - 92, W('технику'));
+    // 3. до 31.12
+    const t3 = W('До') - .1, d31 = M.el('circle', { cx: dx(31), cy: RY, r: 20, fill: OR }, world); CK.pop(d31, t3, dx(31), RY, .4, .1);
+    const IX = dx(29) - 60;
+    CK.heading(world, 'ДО 31.12', { x: IX, y: 170, size: 80, anchor: 'start', color: OR, t: t3, stag: .03 });
+    [['ЗАГРАНИЧНЫЕ ЗАКАЗЫ', 'заграничные'], ['ДОГОВОР НА ИИС', 'договор'], ['ВЗНОС НА ИИС', 'взнос', 1], ['ВЫЧЕТ ЗА 2023', 'вычет']].forEach(([s, w, n], i) => {
+      const y = 265 + i * 68, tw = W(w, n || 0);
+      CK.heading(world, s, { x: IX + 70, y, size: 54, anchor: 'start', t: tw - .1, stag: .015, weight: 800 });
+      N4.check(world, IX + 25, y - 20, .85, { t: tw + .3, color: OR, w: 9 });
+    });
+    // 4. 29–31 — проездной
+    const t4 = W('последние') - .15;
+    S_(world, q => R.poly([[dx(29), RY + 120], [dx(29), RY + 140], [dx(31), RY + 140], [dx(31), RY + 120]], { seed: q }), { t: t4, dur: .45, w: 6, color: OR, dbl: false });
+    CK.heading(world, '29–31.12 — ПРОЕЗДНОЙ', { x: (dx(29) + dx(31)) / 2, y: RY + 230, size: 60, t: W('проездной') - .2, stag: .02 });
+    chk((dx(29) + dx(31)) / 2 - 430, RY + 208, W('проездной') + .4);
+  },
+  render(t) {
+    const b = W('Двадцать'), c = W('До');
+    cam = M.cam([{ t: 0, x: 1030, y: 520, s: 1.0 }, { t: b + .4, x: 2300, y: 520, s: 1.0, d: 1.2 }, { t: c + .5, x: 2930, y: 520, s: 1.0, d: 1.1 },
+      { t: this.dur, x: 2950, y: 530, s: 1.02, d: this.dur - c - .5, e: 'inOutSine' }], t, { drift: 4, driftS: .002 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t); N5.render(t);
+  }
+};
+
+</script>
+</body></html>

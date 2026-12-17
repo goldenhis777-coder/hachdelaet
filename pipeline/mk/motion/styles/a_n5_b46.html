@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n5_b46 — пункт 5: программа долгосрочных сбережений — вы 36 000 ₽ + государство до 36 000 ₽ (рубль на рубль при доходе до 80 000 ₽/мес), сверху вычет 4 680 ₽; доход 80–150 тыс. → 72 000 ₽, выше 150 тыс. → 144 000 ₽ (ф17)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "А", "t": 0.02}, {"w": "теперь", "t": 0.14}, {"w": "то", "t": 0.7}, {"w": "самое", "t": 0.82}, {"w": "«государство", "t": 1.33}, {"w": "доплачивает».", "t": 2.06}, {"w": "Программа", "t": 3.06}, {"w": "долгосрочных", "t": 3.7}, {"w": "сбережений.", "t": 4.46}, {"w": "Если", "t": 5.54}, {"w": "доход", "t": 5.86}, {"w": "до", "t": 6.26}, {"w": "восьмидесяти", "t": 6.42}, {"w": "тысяч", "t": 7.06}, {"w": "в", "t": 7.38}, {"w": "месяц,", "t": 7.46}, {"w": "вносите", "t": 8.02}, {"w": "тридцать", "t": 8.66}, {"w": "шесть", "t": 9.06}, {"w": "тысяч", "t": 9.38}, {"w": "за", "t": 9.7}, {"w": "год", "t": 10.06}, {"w": "и", "t": 10.38}, {"w": "государство", "t": 10.46}, {"w": "добавляет", "t": 11.18}, {"w": "ещё", "t": 11.62}, {"w": "до", "t": 12.02}, {"w": "тридцати", "t": 12.18}, {"w": "шести.", "t": 12.58}, {"w": "Рубль", "t": 13.38}, {"w": "на", "t": 13.7}, {"w": "рубль,", "t": 13.9}, {"w": "ни", "t": 14.34}, {"w": "один", "t": 14.54}, {"w": "вклад", "t": 14.82}, {"w": "так", "t": 15.22}, {"w": "не", "t": 15.42}, {"w": "умеет.", "t": 15.54}, {"w": "Плюс", "t": 16.3}, {"w": "налоговый", "t": 16.74}, {"w": "вычет", "t": 17.3}, {"w": "четыре", "t": 17.78}, {"w": "тысячи", "t": 18.18}, {"w": "шестьсот", "t": 18.62}, {"w": "восемьдесят.", "t": 19.06}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// пункт 5: программа долгосрочных сбережений — вы 36 000 ₽ + государство до 36 000 ₽ (рубль на рубль при доходе до 80 000 ₽/мес), сверху вычет 4 680 ₽; доход 80–150 тыс. → 72 000 ₽, выше 150 тыс. → 144 000 ₽ (ф17)
+const LX = 640, RXs = 1280, BASE = 640;
+const SCENE = {
+  dur: 20.24,
+  keys() { return { k1: 0, k2: 4.6, k3: 9.6, k4: 13.4, k5: 17.6, k6: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    S.hd = M.el('g', {}, world); N5.out(S.hd, W('ни') - .2, .5);
+    CK.heading(S.hd, '«ГОСУДАРСТВО ДОПЛАЧИВАЕТ»', { x: 960, y: 135, size: 76, t: -1.1, stag: .02 });
+    CK.write(S.hd, 'программа долгосрочных сбережений', { x: 960, y: 215, size: 62, color: GR, anchor: 'middle', t: W('Программа') - .1, dur: 1.1 });
+    CK.heading(world, 'ДОХОД ДО 80 000 ₽ В МЕСЯЦ', { x: 960, y: 300, size: 54, color: OR, t: W('доход') - .1, stag: .02, weight: 800 });
+    // стопки монет
+    S.st = [[LX, W('вносите') - .1, CH], [RXs, W('добавляет') - .2, OR]].map(([x, t0, c]) => {
+      const coins = [];
+      for (let i = 0; i < 6; i++) {
+        const g = M.el('g', {}, world), y = BASE - i * 28;
+        M.el('path', { d: `M${x - 130},${y} L${x - 130},${y - 22} A130,32 0 0 1 ${x + 130},${y - 22} L${x + 130},${y} A130,32 0 0 1 ${x - 130},${y} Z`, fill: '#1b1c20' }, g);
+        M.el('path', { d: `M${x - 130},${y} A130,32 0 0 0 ${x + 130},${y} M${x - 130},${y} L${x - 130},${y - 22} M${x + 130},${y} L${x + 130},${y - 22}`, fill: 'none', stroke: c, 'stroke-width': 5, filter: 'url(#chalk)' }, g);
+        M.el('ellipse', { cx: x, cy: y - 22, rx: 130, ry: 32, fill: '#1b1c20', stroke: c, 'stroke-width': 5, filter: 'url(#chalk)' }, g);
+        coins.push({ g, t: t0 + i * .12, y });
+      }
+      return coins;
+    });
+    N4.countText(world, { x: LX, y: BASE + 108, size: 76, anchor: 'middle', a: 0, b: 36000, t: W('тридцать') - .1, dur: .8, post: ' ₽' });
+    CK.write(world, 'вы', { x: LX, y: BASE + 178, size: 58, color: GR, anchor: 'middle', t: W('вносите') - .1, dur: .3 });
+    N4.countText(world, { x: RXs, y: BASE + 108, size: 76, anchor: 'middle', color: OR, a: 0, b: 36000, t: W('тридцати') - .1, dur: .8, pre: 'до ', post: ' ₽' });
+    CK.write(world, 'государство', { x: RXs, y: BASE + 178, size: 58, color: GR, anchor: 'middle', t: W('государство', 1) - .1, dur: .5 });
+    CK.heading(world, '1 : 1', { x: 960, y: 540, size: 90, color: OR, t: W('Рубль') - .1, stag: .05 });
+    CK.write(world, 'рубль на рубль', { x: 960, y: 620, size: 60, color: CH, anchor: 'middle', t: W('рубль') - .1, dur: .5 });
+    // вычет — монетка сверху
+    S.ded = M.el('g', {}, world);
+    const dc = M.el('g', {}, S.ded); CK.coin(dc, 0, 0, 44, { t: -9, sym: '₽', color: OR, w: 5 });
+    S.tDed = W('Плюс') - .1;
+    CK.heading(world, '+4 680 ₽ ВЫЧЕТ', { x: 960, y: 390, size: 60, color: OR, t: W('четыре') - .15, stag: .02 });
+    // другие доходы — дописываются строки
+    S_(world, q => R.line(380, 852, 1540, 854, { seed: q, j: .5 }), { t: W('ни') - .3, dur: .4, w: 3, color: DIM, dbl: false });
+    N4.row(world, [{ s: 'ДОХОД 80–150 ТЫС. →', t: W('ни') - .1, color: GR }, { s: 'ВНЕСТИ 72 000 ₽', t: W('ни') + .25 }], { x: 960, y: 918, anchor: 'middle', size: 52, gap: 22 });
+    N4.row(world, [{ s: 'ВЫШЕ 150 ТЫС. →', t: W('вклад') - .1, color: GR }, { s: 'ВНЕСТИ 144 000 ₽', t: W('вклад') + .25 }], { x: 960, y: 990, anchor: 'middle', size: 52, gap: 22 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 450, s: 1.08 }, { t: W('вносите') + .3, x: 960, y: 520, s: 1.02, d: 1.4 }, { t: W('ни') + .2, x: 960, y: 560, s: 1.0, d: 1.2 }, { t: this.dur, x: 970, y: 560, s: 1.015, d: this.dur - W('ни') - .2, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t); N5.render(t);
+    S.st.forEach(cs => cs.forEach(c => { const u = M.p(t, c.t, .35, 'outBack'); c.g.setAttribute('transform', `translate(0,${M.f1((1 - M.clamp(u)) * -160)})`); M.op(c.g, M.p(t, c.t, .12)); c.g.style.visibility = t < c.t ? 'hidden' : 'visible'; }));
+    const u = M.p(t, S.tDed, .55, 'outBack');
+    S.ded.setAttribute('transform', `translate(${M.f1(M.lerp(960, 600, M.clamp(u)))},${M.f1(M.lerp(-120, 368, M.clamp(u)))}) rotate(${M.f1((1 - M.clamp(u)) * 200)})`);
+    S.ded.style.visibility = t < S.tDed ? 'hidden' : 'visible';
+  }
+};
+
+</script>
+</body></html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n5_b06 — хук: в одном пункте государство доплачивает — монеты «от государства» падают в копилку, до 36 000 ₽ в год; только взносы этого года — 31 декабря (ф17)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "А", "t": 0.06}, {"w": "в", "t": 0.18}, {"w": "одном", "t": 0.26}, {"w": "пункте", "t": 0.54}, {"w": "государство", "t": 1.02}, {"w": "само", "t": 1.74}, {"w": "доплачивает", "t": 2.14}, {"w": "вам", "t": 2.78}, {"w": "деньги.", "t": 2.94}, {"w": "До", "t": 3.66}, {"w": "тридцати", "t": 3.82}, {"w": "шести", "t": 4.3}, {"w": "тысяч.", "t": 4.7}, {"w": "Но", "t": 5.5}, {"w": "только", "t": 5.66}, {"w": "за", "t": 5.9}, {"w": "то,", "t": 6.06}, {"w": "что", "t": 6.46}, {"w": "вы", "t": 6.58}, {"w": "успели", "t": 6.7}, {"w": "внести", "t": 7.06}, {"w": "в", "t": 7.5}, {"w": "этом", "t": 7.62}, {"w": "году.", "t": 7.9}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// хук: в одном пункте государство доплачивает — монеты «от государства» падают в копилку, до 36 000 ₽ в год; только взносы этого года — 31 декабря (ф17)
+const PGX = 540, PGY = 730;
+const SCENE = {
+  dur: 8.84,
+  keys() { return { k1: 0, k2: 2.6, k3: 4.4, k4: 6.6, k5: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    S.pig = M.el('g', {}, world);
+    const pg = N5.piggy(S.pig, PGX, PGY, 1.25, { t: -9 });
+    S.slot = pg.slotXY;
+    CK.write(world, 'в одном пункте', { x: 960, y: 165, size: 76, color: GR, anchor: 'middle', t: -.9, dur: .6 });
+    CK.heading(world, 'ГОСУДАРСТВО ДОПЛАЧИВАЕТ', { x: 960, y: 270, size: 78, color: CH, t: W('государство') - .2, stag: .025 });
+    // монеты
+    S.coins = [0, 1, 2].map(i => { const g = M.el('g', {}, world), c = M.el('g', {}, g); CK.coin(c, 0, 0, i ? 64 : 80, { t: -9, sym: '₽', w: 6, color: i ? CH : OR }); return g; });
+    S.tc = [W('доплачивает') + .05, W('тридцати') + .1, W('шести') + .2];
+    S.lab = CK.write(world, 'от государства', { x: S.slot[0] + 110, y: 430, size: 60, color: OR, t: W('само') - .1, dur: .6 });
+    CK.life(S.lab, -9, S.tc[0] + .3, .01, .3);
+    N4.countText(world, { x: 1060, y: 520, size: 110, color: OR, a: 0, b: 36000, t: W('До') - .05, dur: 1.2, pre: 'до ', post: ' ₽' });
+    CK.write(world, 'в год', { x: 1070, y: 600, size: 64, color: GR, t: W('тысяч') - .05, dur: .4 });
+    CK.write(world, 'только за взносы этого года', { x: 1070, y: 685, size: 60, color: CH, t: W('только') - .1, dur: 1.1 });
+    // календарь с обведённым «31»
+    N5.sheet(world, 1300, 735, 300, 230, { t: W('внести') - .3, top: 'ДЕКАБРЬ', big: '31', bigSize: 120 });
+    S_(world, q => R.ellipse(1450, 890, 110, 76, { seed: q, j: 1.2 }), { t: W('этом') - .05, dur: .45, w: 8, color: OR, dbl: false, filt: false });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 900, y: 560, s: 1.04 }, { t: W('До') + .4, x: 960, y: 545, s: 1.0, d: 1.6 }, { t: this.dur, x: 990, y: 560, s: 1.03, d: this.dur - W('До') - .4, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t); N5.render(t);
+    let bump = 0;
+    S.coins.forEach((g, i) => {
+      const t0 = S.tc[i], y0 = i ? 160 : 410, y1 = S.slot[1] + 10;
+      const u = M.p(t, t0, .5, 'inCubic');
+      const show = i === 0 ? M.p(t, W('само') - .3, .3) : M.p(t, t0 - .25, .2);
+      const sink = M.p(t, t0 + .5, .25);
+      g.setAttribute('transform', `translate(${M.f1(S.slot[0] + (i - 1) * 6)},${M.f1(M.lerp(y0, y1, u) + sink * 40)}) scale(${(1 - sink * .2).toFixed(3)},${(1 - sink * .9).toFixed(3)})`);
+      M.op(g, Math.min(show, 1 - sink)); g.style.visibility = show * (1 - sink) > 0 ? 'visible' : 'hidden';
+      if (t > t0 + .5) bump += Math.exp(-(t - t0 - .5) * 5) * Math.sin((t - t0 - .5) * 18);
+    });
+    S.pig.setAttribute('transform', `translate(0,${M.f1(bump * 6)}) rotate(${M.f1(bump * 1.2)} ${PGX} ${PGY + 200})`);
+  }
+};
+
+</script>
+</body></html>

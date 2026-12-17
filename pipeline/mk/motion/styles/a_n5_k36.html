@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n5_k36 — пункт 4 (реплика 36 ведущего, на всю реплику): «иномарки +25–30 %» — не верю; НДС 22 % уже год в ценах; утильсбор +10 % — сам сбор, не машина; +80 000 ₽ ≈ 3 % от машины за 2,5 млн (ф15, ф12 — расчёт)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "А", "t": 0.02}, {"w": "ещё", "t": 0.1}, {"w": "по", "t": 0.46}, {"w": "интернету", "t": 0.66}, {"w": "гуляет", "t": 1.06}, {"w": "«иномарки", "t": 1.58}, {"w": "подорожают", "t": 2.26}, {"w": "на", "t": 2.9}, {"w": "двадцать", "t": 3.06}, {"w": "пять", "t": 3.54}, {"w": "тридцать", "t": 3.86}, {"w": "процентов».", "t": 4.3}, {"w": "Вот", "t": 5.18}, {"w": "в", "t": 5.41}, {"w": "это", "t": 5.46}, {"w": "я", "t": 5.78}, {"w": "не", "t": 5.94}, {"w": "верю.", "t": 6.14}, {"w": "Налог", "t": 6.66}, {"w": "на", "t": 6.98}, {"w": "добавленную", "t": 7.18}, {"w": "стоимость", "t": 7.7}, {"w": "уже", "t": 8.18}, {"w": "год", "t": 8.5}, {"w": "как", "t": 8.74}, {"w": "в", "t": 8.9}, {"w": "ценах.", "t": 9.02}, {"w": "А", "t": 9.62}, {"w": "утильсбо́р", "t": 9.74}, {"w": "растёт", "t": 10.42}, {"w": "на", "t": 10.94}, {"w": "десять", "t": 11.18}, {"w": "процентов", "t": 11.5}, {"w": "сам", "t": 12.24}, {"w": "сбор,", "t": 12.5}, {"w": "не", "t": 12.98}, {"w": "машина.", "t": 13.14}, {"w": "Это", "t": 13.86}, {"w": "плюс", "t": 14.14}, {"w": "восемьдесят", "t": 14.5}, {"w": "тысяч", "t": 15.14}, {"w": "около", "t": 15.78}, {"w": "трёх", "t": 16.1}, {"w": "процентов", "t": 16.42}, {"w": "от", "t": 16.94}, {"w": "машины", "t": 17.06}, {"w": "за", "t": 17.62}, {"w": "два", "t": 17.74}, {"w": "с", "t": 17.94}, {"w": "половиной", "t": 18.06}, {"w": "миллиона.", "t": 18.5}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// пункт 4 (реплика 36 ведущего, на всю реплику): «иномарки +25–30 %» — не верю; НДС 22 % уже год в ценах; утильсбор +10 % — сам сбор, не машина; +80 000 ₽ ≈ 3 % от машины за 2,5 млн (ф15, ф12 — расчёт)
+const Y2 = 1200, Y3 = 2400;
+const SCENE = {
+  dur: 19.52,
+  keys() { return { k1: 0, k2: 3.6, k3: 6.4, k4: 8.6, k5: 12.8, k6: 16.6, k7: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    // 1: слух из интернета
+    const A = M.el('g', {}, world);
+    CK.write(A, 'по интернету гуляет:', { x: 960, y: 235, size: 84, color: GR, anchor: 'middle', t: -.8, dur: .7 });
+    N4.bubble(A, 330, 330, 1260, 300, { t: -.4, color: CH });
+    CK.heading(A, '«ИНОМАРКИ', { x: 960, y: 450, size: 80, t: W('иномарки') - .1, stag: .03 });
+    CK.heading(A, 'ПОДОРОЖАЮТ НА 25–30 %»', { x: 960, y: 565, size: 80, color: OR, t: W('подорожают') - .1, stag: .025 });
+    N4.strike(A, 380, 560, 1540, 430, { t: W('не') - .05, w: 14 });
+    CK.write(A, 'я в это не верю', { x: 960, y: 800, size: 84, color: OR, anchor: 'middle', t: W('Вот') - .1, dur: .9 });
+    N5.out(A, W('Налог') + .2, .6);
+    // 2: НДС и утильсбор
+    const B = M.el('g', {}, world);
+    CK.heading(B, 'ПОЧЕМУ НЕ +30 %', { x: 300, y: Y2 + 180, size: 72, anchor: 'start', color: GR, t: W('Налог') + .2, stag: .02, weight: 800 });
+    N4.check(B, 330, Y2 + 340, 1.4, { t: W('ценах') - .2, color: GRN, w: 11 });
+    CK.heading(B, 'НДС 22 %', { x: 420, y: Y2 + 370, size: 96, anchor: 'start', t: W('добавленную') - .2, stag: .03 });
+    CK.write(B, 'уже год как в ценах', { x: 424 + N4.measure('НДС 22 % ', 96), y: Y2 + 365, size: 66, color: GR, t: W('уже') - .1, dur: .7 });
+    CK.heading(B, 'УТИЛЬСБОР +10 %', { x: 420, y: Y2 + 560, size: 96, anchor: 'start', t: W('утильсбор') - .1, stag: .03 });
+    CK.write(B, 'растёт сам сбор, а не машина', { x: 424, y: Y2 + 660, size: 70, color: OR, t: W('сам') - .1, dur: 1.0 });
+    CK.under(B, 424 + N4.measure('растёт ', 70, { family: 'Hand', weight: 700, ls: 0 }), Y2 + 680, 424 + N4.measure('растёт сам сбор', 70, { family: 'Hand', weight: 700, ls: 0 }), Y2 + 677, { t: W('сбор') + .1, w: 9, dur: .35 });
+    N5.out(B, W('Это', 1) + .2, .6);
+    // 3: машина за 2,5 млн
+    const C = M.el('g', {}, world);
+    const tc = W('Это', 1) - .1;
+    N5.auto(C, 560, Y3 + 800, 1.1, { t: tc - .2, dur: .8 });
+    S.tag = M.el('g', {}, C);
+    N4.tag(S.tag, 960, Y3 + 300, 660, 150, { t: tc });
+    CK.life(N3.mont(S.tag, '2 500 000 ₽', { x: 1040, y: Y3 + 400, size: 80, color: CH, weight: 900 }), tc + .3, 1e9, .25);
+    CK.heading(C, 'УТИЛЬСБОР +80 000 ₽', { x: 960, y: Y3 + 590, size: 64, anchor: 'start', color: OR, t: W('восемьдесят') - .15, stag: .025 });
+    CK.heading(C, '≈ 3 %', { x: 960, y: Y3 + 760, size: 130, anchor: 'start', color: OR, t: W('трёх') - .15, stag: .05 });
+    CK.write(C, 'а не 25–30 %', { x: 1360, y: Y3 + 745, size: 70, color: GR, t: W('машины') - .1, dur: .6 });
+    N4.strike(C, 1350, Y3 + 722, 1730, Y3 + 716, { t: W('за'), w: 9 });
+  },
+  render(t) {
+    const b = W('Налог'), c = W('Это', 1);
+    cam = M.cam([{ t: 0, x: 960, y: 520, s: 1.04 }, { t: b - .2, x: 960, y: 545, s: 1.0, d: b - .2, e: 'inOutSine' },
+      { t: b + .8, x: 960, y: Y2 + 450, s: 1.0, d: 1.0 }, { t: c - .2, x: 975, y: Y2 + 460, s: 1.04, d: c - b - 1.0, e: 'inOutSine' },
+      { t: c + .8, x: 960, y: Y3 + 560, s: 1.0, d: 1.0 }, { t: this.dur, x: 985, y: Y3 + 565, s: 1.04, d: this.dur - c - .8, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t); N5.render(t);
+    S.tag.setAttribute('transform', `rotate(${M.f1(Math.sin(t * 1.5) * 1.5)} 960 ${Y3 + 375})`);
+  }
+};
+
+</script>
+</body></html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n5_b43 — пункт 5: ИИС — лестница сроков (2026 — 5 лет, 2027 — 6, 2028 — 7 … 2031 — 10); срок — с даты договора; открыть до 31.12 можно пустым — минус год заморозки; у брокера тоже Новый год (ф16)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Причём", "t": 0.02}, {"w": "срок", "t": 0.5}, {"w": "считают", "t": 0.82}, {"w": "со", "t": 1.3}, {"w": "дня", "t": 1.46}, {"w": "догово́ра.", "t": 1.7}, {"w": "Так", "t": 2.55}, {"w": "что", "t": 2.74}, {"w": "если", "t": 3.06}, {"w": "вы", "t": 3.3}, {"w": "вообще", "t": 3.46}, {"w": "собирались", "t": 3.94}, {"w": "его", "t": 4.42}, {"w": "открывать", "t": 4.58}, {"w": "открыть", "t": 5.3}, {"w": "до", "t": 5.78}, {"w": "тридцать", "t": 5.94}, {"w": "первого", "t": 6.26}, {"w": "можно", "t": 6.9}, {"w": "даже", "t": 7.1}, {"w": "пустым.", "t": 7.54}, {"w": "Год", "t": 8.18}, {"w": "заморозки", "t": 8.42}, {"w": "уже", "t": 9.14}, {"w": "сэкономлен.", "t": 9.42}, {"w": "Только", "t": 10.34}, {"w": "не", "t": 10.82}, {"w": "тяните", "t": 10.98}, {"w": "до", "t": 11.38}, {"w": "последнего", "t": 11.5}, {"w": "дня", "t": 12.06}, {"w": "у", "t": 12.5}, {"w": "брокера", "t": 12.62}, {"w": "тоже", "t": 13.14}, {"w": "Новый", "t": 13.42}, {"w": "год.", "t": 13.94}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// пункт 5: ИИС — лестница сроков (2026 — 5 лет, 2027 — 6, 2028 — 7 … 2031 — 10); срок — с даты договора; открыть до 31.12 можно пустым — минус год заморозки; у брокера тоже Новый год (ф16)
+const ST = [['2026', '5 ЛЕТ'], ['2027', '6 ЛЕТ'], ['2028', '7 ЛЕТ'], ['…', ''], ['2031', '10 ЛЕТ']];
+const SX = 560, SW = 240, SH = 100, SB = 940, ZB = 1920;
+const SCENE = {
+  dur: 14.52,
+  keys() { return { k1: 0, k2: 2.4, k3: 6.0, k4: 9.2, k5: 12.6, k6: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    const A = M.el('g', {}, world);
+    CK.heading(A, 'ИИС: СРОК ЗАМОРОЗКИ', { x: 140, y: 175, size: 80, anchor: 'start', t: -9 });
+    // лестница уже нарисована
+    const pts = [[SX, SB]];
+    ST.forEach((_, i) => { const top = SB - (i + 1) * SH; pts.push([SX + i * SW, top], [SX + (i + 1) * SW, top]); });
+    pts.push([SX + ST.length * SW, SB]);
+    S_(A, q => R.poly(pts, { seed: q, j: .4 }), { t: -9, dur: .1, w: 6 });
+    ST.forEach(([y, l], i) => {
+      const x = SX + i * SW + SW / 2, top = SB - (i + 1) * SH;
+      CK.heading(A, y, { x, y: top - 22, size: 54, t: -9, color: i ? CH : OR });
+      if (l) CK.heading(A, l, { x, y: top + 70, size: 52, t: -9, color: i ? GR : OR, weight: 800 });
+    });
+    // договор → срок с даты договора
+    CK.doc(A, 170, 470, 260, 330, { t: W('договора') - .5, lines: 5 });
+    CK.heading(A, 'ДОГОВОР', { x: 300, y: 870, size: 54, t: W('договора') - .2, stag: .02, weight: 800 });
+    CK.arrow(A, 440, 600, SX + SW / 2 - 20, SB - SH - 110, { t: W('договора'), color: OR, w: 7, head: 24, dur: .4, bend: -50 });
+    CK.heading(A, 'СРОК — С ДАТЫ ДОГОВОРА,', { x: 140, y: 300, size: 64, anchor: 'start', color: OR, t: W('со') - .1, stag: .02 });
+    CK.heading(A, 'НЕ С ПОПОЛНЕНИЯ', { x: 140, y: 385, size: 64, anchor: 'start', color: GR, t: W('договора') + .2, stag: .02 });
+    N5.out(A, W('открыть') + .2, .6);
+    // B: пустой счёт до 31.12, минус год, ёлка
+    const B = M.el('g', {}, world);
+    const tb = W('открыть') - .1;
+    CK.life(M.el('rect', { x: ZB + 260, y: 230, width: 440, height: 290, rx: 20, fill: '#18191d' }, B), tb, 1e9, .3);
+    S_(B, q => R.rect(ZB + 260, 230, 440, 290, { seed: q, j: .5 }), { t: tb, dur: .5, w: 6 });
+    CK.heading(B, 'СЧЁТ', { x: ZB + 480, y: 310, size: 56, t: tb + .2, stag: .03, color: GR, weight: 800 });
+    CK.heading(B, '0 ₽', { x: ZB + 480, y: 460, size: 130, t: W('пустым') - .2, stag: .05 });
+    N5.sheet(B, ZB + 780, 230, 300, 290, { t: tb + .2, top: 'ДЕКАБРЬ', big: '31', bigSize: 130 });
+    S_(B, q => R.ellipse(ZB + 930, 420, 115, 85, { seed: q, j: 1.2 }), { t: W('тридцать') - .05, dur: .4, w: 8, color: OR, dbl: false, filt: false });
+    CK.write(B, 'открыть можно даже пустым', { x: ZB + 260, y: 620, size: 66, color: OR, t: W('можно') - .2, dur: .9 });
+    CK.heading(B, '−1 ГОД ЗАМОРОЗКИ', { x: ZB + 260, y: 770, size: 84, anchor: 'start', t: W('Год') - .1, stag: .03 });
+    CK.heading(B, '5 ЛЕТ, А НЕ 6', { x: ZB + 260, y: 870, size: 64, anchor: 'start', color: GR, t: W('сэкономлен') - .1, stag: .03, weight: 800 });
+    N5.tree(B, ZB + 1500, 600, .9, { t: W('Только') - .2 });
+    CK.write(B, 'не тяните', { x: ZB + 1500, y: 700, size: 60, color: CH, anchor: 'middle', t: W('тяните') - .2, dur: .5 });
+    CK.write(B, 'до последнего дня —', { x: ZB + 1500, y: 770, size: 60, color: CH, anchor: 'middle', t: W('последнего') - .1, dur: .6 });
+    CK.write(B, 'у брокера тоже Новый год', { x: ZB + 1500, y: 840, size: 60, color: OR, anchor: 'middle', t: W('брокера') - .2, dur: .8 });
+  },
+  render(t) {
+    const o = W('открыть');
+    cam = M.cam([{ t: 0, x: 960, y: 545, s: 1.0 }, { t: o - .2, x: 900, y: 520, s: 1.04, d: o - .2, e: 'inOutSine' },
+      { t: o + .9, x: ZB + 960, y: 545, s: 1.0, d: 1.1 }, { t: this.dur, x: ZB + 990, y: 550, s: 1.03, d: this.dur - o - .9, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t); N5.render(t);
+  }
+};
+
+</script>
+</body></html>

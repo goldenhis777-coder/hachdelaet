@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n5_p05 — счётчик пункта 5/5 «ДЕНЬГИ ОТ ГОСУДАРСТВА» + статус «ЗАКОН»; затем «не ступенька — обрыв: 31.12, полночь» (на всю реплику 40 ведущего)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "И", "t": 0.06}, {"w": "пятое,", "t": 0.22}, {"w": "самое", "t": 0.94}, {"w": "денежное.", "t": 1.42}, {"w": "В", "t": 2.34}, {"w": "начале", "t": 2.5}, {"w": "обещал", "t": 2.81}, {"w": "пункт,", "t": 3.22}, {"w": "где", "t": 3.62}, {"w": "государство", "t": 3.9}, {"w": "само", "t": 4.7}, {"w": "доплачивает.", "t": 5.06}, {"w": "Так", "t": 6.1}, {"w": "вот,", "t": 6.3}, {"w": "тут", "t": 6.7}, {"w": "уже", "t": 6.94}, {"w": "не", "t": 7.34}, {"w": "ступенька.", "t": 7.58}, {"w": "Тут", "t": 8.34}, {"w": "обрыв:", "t": 8.7}, {"w": "тридцать", "t": 9.5}, {"w": "первое", "t": 9.9}, {"w": "декабря,", "t": 10.22}, {"w": "полночь.", "t": 11.02}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// счётчик пункта 5/5 «ДЕНЬГИ ОТ ГОСУДАРСТВА» + статус «ЗАКОН»; затем «не ступенька — обрыв: 31.12, полночь» (на всю реплику 40 ведущего)
+const PX = 1920, EDGE = 3150, PY = 560;
+const SCENE = {
+  dur: 12.12,
+  keys() { return { k1: 0, k2: 4.0, k3: 7.8, k4: 9.6, k5: this.dur - .05 }; },
+  init() {
+    const P = N5.pointCard({ n: 5, title: 'ДЕНЬГИ ОТ', title2: 'ГОСУДАРСТВА', title2Color: OR, sub: 'самое денежное', tSub: W('самое') - .1,
+      kind: 'law', status: 'ЗАКОН', tPlate: W('государство') - .2, note: 'вычеты · программа сбережений', tNote: W('доплачивает') - .1 });
+    world = P.world;
+    // всё, что было на первом экране, гаснет до отъезда камеры
+    S.part1 = [...world.childNodes];
+    const g1 = M.el('g', {}, world); S.part1.forEach(n => g1.appendChild(n)); N5.out(g1, W('Так') + .3, .6);
+    S.g2 = M.el('g', {}, world);
+    const g = S.g2;
+    // «не ступенька»: маленькая ступенька, зачёркнута
+    const sx = PX + 160, sy = 700;
+    const ta = W('Так') + .15;
+    S_(g, q => R.poly([[sx, sy + 120], [sx + 150, sy + 120], [sx + 150, sy], [sx + 300, sy]], { seed: q }), { t: ta + .2, dur: .45, w: 7 });
+    CK.write(g, 'ступенька', { x: sx + 150, y: sy + 200, size: 60, color: GR, anchor: 'middle', t: W('ступенька') - .2, dur: .5 });
+    CK.cross(g, sx + 150, sy + 60, 120, { t: W('ступенька') + .35, w: 12 });
+    // обрыв: плато, край, пропасть
+    const pl = [[PX + 520, PY], [EDGE, PY]];
+    S_(g, q => R.poly(pl, { seed: q, j: .5 }), { t: ta, dur: .6, w: 8 });
+    S_(g, q => R.poly([[EDGE, PY], [EDGE + 25, PY + 90], [EDGE - 10, PY + 170], [EDGE + 30, PY + 260], [EDGE + 5, PY + 360], [EDGE + 40, PY + 470]], { seed: q, j: .8 }), { t: W('обрыв') - .2, dur: .45, w: 8 });
+    CK.hatch(g, PX + 520, PY + 8, EDGE - PX - 520, 120, { t: ta + .4, dur: .6, color: GR, gap: 22, sw: 3, op: .35, rx: 0 });
+    CK.heading(g, 'ОБРЫВ', { x: PX + 520, y: 330, size: 150, anchor: 'start', color: RED, t: W('обрыв') - .1, stag: .05 });
+    // дата на краю
+    CK.heading(g, '31.12', { x: EDGE + 50, y: PY - 120, size: 110, anchor: 'start', color: OR, t: W('тридцать') - .1, stag: .04 });
+    CK.heading(g, '00:00', { x: EDGE + 54, y: PY - 10, size: 86, anchor: 'start', color: CH, t: W('полночь') - .15, stag: .04 });
+    S_(g, q => R.line(EDGE + 2, PY, EDGE + 2, PY - 240, { seed: q }), { t: W('тридцать') - .3, dur: .25, w: 6, color: OR, dbl: false });
+    S.clock = N5.clock(g, EDGE + 470, PY + 260, 120, { t: W('полночь') - .3 });
+    // человечек идёт к краю
+    S.f = N5.fig(g, { s: .85 });
+    CK.life(S.f.g, W('Тут', 1) - .2, 1e9, .3);
+    S.tw0 = W('Тут', 1); S.tw1 = W('декабря');
+  },
+  render(t) {
+    const tm = W('Так');
+    cam = M.cam([{ t: 0, x: 960, y: 545, s: 1.0 }, { t: tm - .1, x: 985, y: 540, s: 1.04, d: tm - .1, e: 'inOutSine' },
+      { t: tm + 1.0, x: PX + 1000, y: 560, s: 1.0, d: 1.1, e: 'inOutCubic' }, { t: this.dur, x: PX + 1040, y: 560, s: 1.05, d: this.dur - tm - 1.0, e: 'inOutSine' }], t, { drift: 3, driftS: .002 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t); N5.render(t);
+    const u = M.p(t, S.tw0, S.tw1 - S.tw0, 'inOutSine'), x = M.lerp(PX + 620, EDGE - 130, u);
+    const walking = t > S.tw0 && t < S.tw1;
+    CK.pose(S.f, x, PY - 4, walking ? t * 9 : 0, { amp: walking ? .5 : .05, lean: walking ? .08 : -.05, armUp: t > S.tw1 ? .2 + Math.sin(t * 6) * .1 : 0 });
+  }
+};
+
+</script>
+</body></html>

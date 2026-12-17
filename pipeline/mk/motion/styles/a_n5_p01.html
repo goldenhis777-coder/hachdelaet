@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n5_p01 — счётчик пункта 1/5 «ПРОЕЗД» + статус «РЕШЕНИЕ ГОРОДА» (вставка в начало реплики 13, до «поездка»)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Первое", "t": 0.06}, {"w": "проезд.", "t": 0.94}, {"w": "В", "t": 2.02}, {"w": "Москве", "t": 2.14}, {"w": "со", "t": 2.7}, {"w": "второго", "t": 2.82}, {"w": "января", "t": 3.26}, {"w": "поездка", "t": 3.82}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// счётчик пункта 1/5 «ПРОЕЗД» + статус «РЕШЕНИЕ ГОРОДА» (вставка в начало реплики 13, до «поездка»)
+const SCENE = {
+  dur: 4.07,
+  keys() { return { k1: 0, k2: this.dur * .5, k3: this.dur - .05 }; },
+  init() {
+    world = N5.pointCard({ n: 1, title: 'ПРОЕЗД', sub: 'Москва · со 2 января 2027', tSub: W('Москве') - .25, kind: 'gov', status: 'РЕШЕНИЕ ГОРОДА', tPlate: W('второго') - .35, note: 'тарифы утверждены', tNote: W('января') + .05 }).world;
+  },
+  render(t) { N5.pointCam(world, t, this.dur); CK.render(t); N3.render(t); N4.render(t); N5.render(t); }
+};
+
+</script>
+</body></html>

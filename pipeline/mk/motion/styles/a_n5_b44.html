@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n5_b44 — пункт 5: взнос → вычет 13 %: 400 000 → до 52 000 ₽, 100 000 → 13 000 ₽; не больше уплаченного налога на доходы; лимит 2026 годовой — сгорает, не переносится (ф16 — расчёт)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Теперь", "t": 0.02}, {"w": "сам", "t": 0.5}, {"w": "взнос.", "t": 0.82}, {"w": "Внесёте", "t": 1.62}, {"w": "в", "t": 2.1}, {"w": "этом", "t": 2.18}, {"w": "году", "t": 2.46}, {"w": "до", "t": 2.82}, {"w": "четырёхсот", "t": 2.98}, {"w": "тысяч", "t": 3.54}, {"w": "налоговая", "t": 4.1}, {"w": "вернёт", "t": 4.66}, {"w": "до", "t": 5.14}, {"w": "пятидесяти", "t": 5.26}, {"w": "двух.", "t": 5.86}, {"w": "Внесёте", "t": 6.5}, {"w": "сто", "t": 6.98}, {"w": "вернёт", "t": 7.58}, {"w": "тринадцать.", "t": 7.98}, {"w": "Но", "t": 8.86}, {"w": "только", "t": 9.1}, {"w": "если", "t": 9.46}, {"w": "вы", "t": 9.7}, {"w": "платите", "t": 9.9}, {"w": "налог", "t": 10.26}, {"w": "на", "t": 10.54}, {"w": "доходы,", "t": 10.66}, {"w": "и", "t": 11.3}, {"w": "не", "t": 11.62}, {"w": "больше,", "t": 11.9}, {"w": "чем", "t": 12.21}, {"w": "заплатили.", "t": 12.3}, {"w": "И", "t": 13.38}, {"w": "лимит", "t": 13.54}, {"w": "годовой:", "t": 13.94}, {"w": "не", "t": 14.63}, {"w": "использовали", "t": 14.74}, {"w": "в", "t": 15.33}, {"w": "этом", "t": 15.38}, {"w": "году", "t": 15.62}, {"w": "он", "t": 16.14}, {"w": "сгорел,", "t": 16.26}, {"w": "на", "t": 16.82}, {"w": "следующий", "t": 16.98}, {"w": "не", "t": 17.62}, {"w": "переносится.", "t": 17.78}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// пункт 5: взнос → вычет 13 %: 400 000 → до 52 000 ₽, 100 000 → 13 000 ₽; не больше уплаченного налога на доходы; лимит 2026 годовой — сгорает, не переносится (ф16 — расчёт)
+const LX = 560, RX = 1360, Y2 = 1200;
+const SCENE = {
+  dur: 19.0,
+  keys() { return { k1: 0, k2: 3.8, k3: 8.2, k4: 12.0, k5: 16.8, k6: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    const A = M.el('g', {}, world);
+    CK.heading(A, 'ВЗНОС', { x: LX, y: 200, size: 84, t: -9 });
+    CK.heading(A, 'ВЫЧЕТ', { x: RX, y: 200, size: 84, color: OR, t: -9 });
+    CK.write(A, '13 % от взноса', { x: RX, y: 275, size: 60, color: GR, anchor: 'middle', t: -.7, dur: .6 });
+    S_(A, q => R.line(200, 320, 1720, 322, { seed: q, j: .5 }), { t: -9, dur: .1, w: 4, color: DIM, dbl: false });
+    CK.heading(A, '400 000 ₽', { x: LX, y: 470, size: 100, t: W('четырёхсот') - .15, stag: .03 });
+    CK.arrow(A, 860, 435, 1010, 435, { t: W('налоговая') - .1, color: OR, w: 7, head: 24, dur: .35 });
+    N4.countText(A, { x: RX, y: 470, size: 100, color: OR, anchor: 'middle', a: 0, b: 52000, t: W('пятидесяти') - .15, dur: .8, pre: 'до ', post: ' ₽' });
+    CK.heading(A, '100 000 ₽', { x: LX, y: 650, size: 100, t: W('сто') - .15, stag: .03 });
+    CK.arrow(A, 860, 615, 1010, 615, { t: W('вернёт', 1) - .1, color: OR, w: 7, head: 24, dur: .35 });
+    N4.countText(A, { x: RX, y: 650, size: 100, color: OR, anchor: 'middle', a: 0, b: 13000, t: W('тринадцать') - .1, dur: .7, post: ' ₽' });
+    CK.write(A, 'если вы платите налог на доходы', { x: 960, y: 820, size: 64, color: CH, anchor: 'middle', t: W('только') - .1, dur: 1.1 });
+    CK.write(A, 'и не больше, чем заплатили', { x: 960, y: 905, size: 64, color: GR, anchor: 'middle', t: W('больше') - .25, dur: 1.0 });
+    N5.out(A, W('лимит') + .1, .6);
+    // лимит года сгорает
+    const B = M.el('g', {}, world);
+    const tb = W('лимит') - .2, PX = 460, PY = Y2 + 260, PW = 760, PH = 380;
+    S.plq = M.el('g', {}, B);
+    CK.life(M.el('rect', { x: PX, y: PY, width: PW, height: PH, rx: 18, fill: '#1b1c20' }, S.plq), tb, 1e9, .3);
+    S_(S.plq, q => R.rect(PX, PY, PW, PH, { seed: q, j: .5 }), { t: tb, dur: .5, w: 7 });
+    CK.heading(S.plq, 'ЛИМИТ 2026', { x: PX + PW / 2, y: PY + 130, size: 80, t: tb + .2, stag: .03 });
+    CK.heading(S.plq, '400 000 ₽', { x: PX + PW / 2, y: PY + 280, size: 100, color: OR, t: W('годовой') - .15, stag: .03 });
+    // уголок сгорает
+    const bx = PX + PW, by = PY;
+    S.burn = M.el('path', { d: '', fill: '#121316' }, B);
+    S.edge = M.el('path', { d: '', fill: 'none', stroke: OR, 'stroke-width': 6, 'stroke-linecap': 'round', filter: 'url(#chalk)' }, B);
+    S.tBurn = W('сгорел') - .1; S.bx = bx; S.by = by;
+    N5.flame(B, bx - 60, by + 40, .8, { t: S.tBurn });
+    CK.write(B, 'не использовали — сгорел', { x: PX + PW / 2, y: PY + PH + 100, size: 66, color: RED, anchor: 'middle', t: W('не', 2) - .1, dur: .9 });
+    CK.arrow(B, PX + PW + 40, PY + 200, 1460, PY + 200, { t: W('следующий') - .15, color: GR, w: 6, head: 22, dur: .35 });
+    CK.heading(B, '2027', { x: 1600, y: PY + 235, size: 96, t: W('следующий'), stag: .04, color: GR });
+    CK.cross(B, 1600, PY + 200, 95, { t: W('переносится') - .1, w: 12 });
+  },
+  render(t) {
+    const l = W('лимит');
+    cam = M.cam([{ t: 0, x: 960, y: 500, s: 1.06 }, { t: l - .2, x: 960, y: 545, s: 1.0, d: l - .2, e: 'inOutSine' },
+      { t: l + .9, x: 960, y: Y2 + 470, s: 1.0, d: 1.1 }, { t: this.dur, x: 985, y: Y2 + 475, s: 1.04, d: this.dur - l - .9, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t); N5.render(t);
+    // прогорающий уголок: рваный край растёт из правого верхнего угла
+    const u = M.p(t, S.tBurn, 1.4, 'outCubic'), r = u * 230, pts = [];
+    for (let i = 0; i <= 12; i++) { const a = Math.PI / 2 + i / 12 * Math.PI / 2, rr = r * (1 + .12 * Math.sin(i * 2.7 + t * 6)); pts.push([S.bx + Math.cos(a) * rr, S.by + Math.sin(a) * rr]); }
+    if (r > 1) {
+      const d = 'M' + pts.map(p => p.map(M.f1).join(',')).join(' L');
+      S.burn.setAttribute('d', `M${S.bx + 12},${S.by - 12} L` + pts.map(p => p.map(M.f1).join(',')).join(' L') + ' Z');
+      S.edge.setAttribute('d', d); M.op(S.edge, .9);
+    } else { S.burn.setAttribute('d', ''); S.edge.setAttribute('d', ''); }
+  }
+};
+
+</script>
+</body></html>

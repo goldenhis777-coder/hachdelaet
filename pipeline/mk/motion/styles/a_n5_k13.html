@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n5_k13 — пункт 1 (вставка в реплику 13 на «Девять», до «Проездной»): +9 ₽ × 2 поездки × рабочие дни (~247) ≈ +4 500 ₽ в год (ф1 — расчёт)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Девять", "t": 0.05}, {"w": "рублей,", "t": 0.33}, {"w": "ерунда?", "t": 0.89}, {"w": "Если", "t": 1.93}, {"w": "ездить", "t": 2.33}, {"w": "на", "t": 2.61}, {"w": "работу", "t": 2.73}, {"w": "и", "t": 3.21}, {"w": "обратно", "t": 3.29}, {"w": "каждый", "t": 3.85}, {"w": "день", "t": 4.29}, {"w": "это", "t": 4.81}, {"w": "под", "t": 5.13}, {"w": "четыре", "t": 5.29}, {"w": "с", "t": 5.69}, {"w": "половиной", "t": 5.81}, {"w": "тысячи", "t": 6.33}, {"w": "за", "t": 6.73}, {"w": "год.", "t": 6.97}, {"w": "Проездной", "t": 7.69}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// пункт 1 (вставка в реплику 13 на «Девять», до «Проездной»): +9 ₽ × 2 поездки × рабочие дни (~247) ≈ +4 500 ₽ в год (ф1 — расчёт)
+const SCENE = {
+  dur: 7.94,
+  keys() { return { k1: 0, k2: 2.6, k3: 4.6, k4: 6.4, k5: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    N4.row(world, [{ s: '75 ₽', t: -9, color: GR }, { s: '→', t: -9, color: GR }, { s: '84 ₽', t: -9, color: GR }], { x: 230, y: 210, size: 64, gap: 24 });
+    CK.heading(world, '+9 ₽', { x: 230, y: 430, size: 150, anchor: 'start', color: OR, t: -1.0, stag: .04 });
+    CK.write(world, 'ерунда?', { x: 300, y: 545, size: 72, color: CH, t: W('ерунда') - .1, dur: .5, rot: -4 });
+    const xa = 230 + N4.measure('+9 ₽', 150) + 50;
+    CK.heading(world, '× 2', { x: xa, y: 430, size: 120, anchor: 'start', t: W('обратно') - .2, stag: .04 });
+    CK.write(world, 'туда и обратно', { x: xa + 10, y: 300, size: 58, color: GR, t: W('обратно') + .05, dur: .6 });
+    const xb = xa + N4.measure('× 2', 120) + 50;
+    CK.heading(world, '× РАБОЧИЕ ДНИ', { x: xb, y: 430, size: 86, anchor: 'start', t: W('каждый') - .15, stag: .03 });
+    CK.write(world, '≈ 247 в году', { x: xb + 90, y: 520, size: 58, color: GR, t: W('день') + .05, dur: .5 });
+    S_(world, q => R.line(230, 610, 1700, 612, { seed: q, j: .6 }), { t: W('это') - .3, dur: .5, w: 5, color: DIM, dbl: false });
+    N4.countText(world, { x: 960, y: 800, size: 150, color: OR, anchor: 'middle', a: 0, b: 4500, t: W('четыре') - .15, dur: 1.0, pre: '≈ +', post: ' ₽' });
+    CK.write(world, 'за год', { x: 960, y: 900, size: 70, color: CH, anchor: 'middle', t: W('год') - .1, dur: .4 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 620, y: 420, s: 1.18 }, { t: W('каждый') + .2, x: 960, y: 520, s: 1.0, d: 1.6 }, { t: this.dur, x: 965, y: 555, s: 1.01, d: this.dur - W('каждый') - .2, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t); N5.render(t);
+  }
+};
+
+</script>
+</body></html>

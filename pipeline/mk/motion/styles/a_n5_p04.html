@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n5_p04 — счётчик пункта 4/5 «МАШИНА» + утильсбор +10 % с 1 января + статус «УТВЕРЖДЕНО ПРАВИТЕЛЬСТВОМ» (вставка в начало реплики 31, до «На»)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Четвёртое", "t": 0.37}, {"w": "машина.", "t": 1.41}, {"w": "Утильсбо́р", "t": 2.29}, {"w": "я", "t": 2.93}, {"w": "подробно", "t": 3.09}, {"w": "считал", "t": 3.57}, {"w": "в", "t": 3.93}, {"w": "прошлом", "t": 4.05}, {"w": "выпуске:", "t": 4.53}, {"w": "с", "t": 5.21}, {"w": "первого", "t": 5.33}, {"w": "января", "t": 5.73}, {"w": "плюс", "t": 6.25}, {"w": "десять", "t": 6.73}, {"w": "процентов.", "t": 6.93}, {"w": "На", "t": 7.89}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// счётчик пункта 4/5 «МАШИНА» + утильсбор +10 % с 1 января + статус «УТВЕРЖДЕНО ПРАВИТЕЛЬСТВОМ» (вставка в начало реплики 31, до «На»)
+const SCENE = {
+  dur: 8.14,
+  keys() { return { k1: 0, k2: 3.5, k3: 6.0, k4: this.dur - .05 }; },
+  init() {
+    world = N5.pointCard({ n: 4, title: 'МАШИНА', sub: 'утильсбор — считал в прошлом выпуске', tSub: W('Утильсбор') - .15,
+      sub2: { s: '+10 % с 1 января 2027', t: W('с') - .1 }, kind: 'gov', status: 'УТВЕРЖДЕНО\nПРАВИТЕЛЬСТВОМ', tPlate: W('плюс') - .1 }).world;
+  },
+  render(t) { N5.pointCam(world, t, this.dur, 1.06); CK.render(t); N3.render(t); N4.render(t); N5.render(t); }
+};
+
+</script>
+</body></html>

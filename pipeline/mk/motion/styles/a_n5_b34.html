@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n5_b34 — пункт 4: машина за 2 500 000 ₽ — в январе +1,5…3 % = +37 500 … +75 000 ₽, «просто перевернули календарь» ДЕК → ЯНВ (ф13 — расчёт)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Машина", "t": 0.03}, {"w": "за", "t": 0.46}, {"w": "два", "t": 0.62}, {"w": "с", "t": 0.78}, {"w": "половиной", "t": 0.86}, {"w": "миллиона", "t": 1.26}, {"w": "это", "t": 1.94}, {"w": "от", "t": 2.22}, {"w": "тридцати", "t": 2.38}, {"w": "семи", "t": 2.86}, {"w": "до", "t": 3.34}, {"w": "семидесяти", "t": 3.54}, {"w": "пяти", "t": 4.22}, {"w": "тысяч", "t": 4.54}, {"w": "сверху.", "t": 4.94}, {"w": "Просто", "t": 5.69}, {"w": "потому,", "t": 6.06}, {"w": "что", "t": 6.46}, {"w": "перевернули", "t": 6.7}, {"w": "календарь.", "t": 7.26}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// пункт 4: машина за 2 500 000 ₽ — в январе +1,5…3 % = +37 500 … +75 000 ₽, «просто перевернули календарь» ДЕК → ЯНВ (ф13 — расчёт)
+const SCENE = {
+  dur: 8.36,
+  keys() { return { k1: 0, k2: 2.8, k3: 4.4, k4: 7.0, k5: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    N5.auto(world, 560, 800, 1.1, { t: -9 });
+    S.tag = M.el('g', {}, world);
+    S_(S.tag, () => `M760,600 Q880,420 980,375`, { t: -9, dur: .1, w: 3, color: GR, dbl: false });
+    N4.tag(S.tag, 980, 300, 640, 150, { t: -9 });
+    N3.mont(S.tag, '2 500 000 ₽', { x: 1060, y: 400, size: 80, color: OR, weight: 900 });
+    N5.flipCal(world, 200, 150, 300, 230, { t: -9, tFlip: W('перевернули') + .1, front: { top: 'ДЕКАБРЬ', big: 'ДЕК', bigSize: 90 }, back: { top: 'ЯНВАРЬ', big: 'ЯНВ', bigColor: OR, bigSize: 90 } });
+    CK.write(world, 'в январе сверху:', { x: 1000, y: 560, size: 62, color: GR, t: W('это') - .2, dur: .7 });
+    N4.countText(world, { x: 1000, y: 690, size: 100, color: OR, a: 0, b: 37500, t: W('тридцати') - .1, dur: .7, pre: '+', post: ' ₽' });
+    CK.write(world, '+1,5 %', { x: 1560, y: 685, size: 62, color: GR, t: W('семи') - .05, dur: .4 });
+    CK.write(world, 'до', { x: 1000, y: 775, size: 62, color: GR, t: W('до') - .1, dur: .3 });
+    N4.countText(world, { x: 1000, y: 880, size: 100, color: OR, a: 0, b: 75000, t: W('семидесяти') - .1, dur: .7, pre: '+', post: ' ₽' });
+    CK.write(world, '+3 %', { x: 1560, y: 875, size: 62, color: GR, t: W('пяти') - .05, dur: .4 });
+    CK.write(world, 'просто перевернули календарь', { x: 350, y: 980, size: 62, color: CH, anchor: 'start', t: W('Просто') - .1, dur: 1.1 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 940, y: 545, s: 1.04 }, { t: this.dur, x: 975, y: 545, s: 1.0, d: this.dur, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t); N5.render(t);
+    S.tag.setAttribute('transform', `rotate(${M.f1(Math.sin(t * 1.5) * 1.5)} 760 600)`);
+  }
+};
+
+</script>
+</body></html>

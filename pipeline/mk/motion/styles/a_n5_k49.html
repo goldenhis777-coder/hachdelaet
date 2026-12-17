@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n5_k49 — пункт 5 (вставка в реплику 49 на «Лечили»): лечение 100 000 ₽ → вычет 13 000 ₽; подать до 31.12; 1 января право исчезнет (ф18 — расчёт)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Лечили", "t": 0.05}, {"w": "зубы", "t": 0.45}, {"w": "на", "t": 0.69}, {"w": "сто", "t": 0.85}, {"w": "тысяч", "t": 1.09}, {"w": "это", "t": 1.63}, {"w": "тринадцать", "t": 1.97}, {"w": "тысяч", "t": 2.53}, {"w": "обратно.", "t": 2.85}, {"w": "Подать", "t": 3.65}, {"w": "можно", "t": 4.05}, {"w": "до", "t": 4.45}, {"w": "тридцать", "t": 4.61}, {"w": "первого.", "t": 5.01}, {"w": "Первого", "t": 5.73}, {"w": "января", "t": 6.13}, {"w": "это", "t": 6.65}, {"w": "право", "t": 6.97}, {"w": "просто", "t": 7.33}, {"w": "исчезнет.", "t": 7.81}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// пункт 5 (вставка в реплику 49 на «Лечили»): лечение 100 000 ₽ → вычет 13 000 ₽; подать до 31.12; 1 января право исчезнет (ф18 — расчёт)
+const SCENE = {
+  dur: 8.87,
+  keys() { return { k1: 0, k2: 2.6, k3: 4.6, k4: 6.8, k5: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    CK.heading(world, 'ВЫЧЕТ ЗА 2023', { x: 960, y: 175, size: 86, t: -9 });
+    N5.tooth(world, 330, 470, 1.25, { t: -1.2 });
+    CK.heading(world, 'ЛЕЧЕНИЕ', { x: 590, y: 380, size: 60, anchor: 'start', color: GR, t: W('зубы') - .2, stag: .02, weight: 800 });
+    CK.heading(world, '100 000 ₽', { x: 590, y: 490, size: 100, anchor: 'start', t: W('сто') - .1, stag: .03 });
+    CK.arrow(world, 1135, 455, 1235, 455, { t: W('это') - .1, color: OR, w: 7, head: 22, dur: .3 });
+    CK.heading(world, 'ВЫЧЕТ', { x: 1280, y: 380, size: 60, anchor: 'start', color: GR, t: W('это') + .05, stag: .02, weight: 800 });
+    S.ded = M.el('g', {}, world);
+    N4.countText(S.ded, { x: 1280, y: 490, size: 100, color: OR, a: 0, b: 13000, t: W('тринадцать') - .1, dur: .7, post: ' ₽' });
+    CK.write(world, 'обратно', { x: 1285, y: 575, size: 62, color: GR, t: W('обратно') - .1, dur: .4 });
+    N5.sheet(world, 600, 660, 300, 240, { t: W('Подать') - .3, top: 'ДЕКАБРЬ', big: '31', bigSize: 120 });
+    CK.write(world, 'подать до 31 декабря', { x: 940, y: 770, size: 64, color: CH, t: W('Подать') - .05, dur: .9 });
+    CK.write(world, '1 января — право исчезнет', { x: 940, y: 870, size: 66, color: RED, t: W('Первого') - .1, dur: 1.0 });
+    N4.strike(world, 1270, 470, 1770, 445, { t: W('исчезнет') - .05, w: 10 });
+    S.tGone = W('исчезнет');
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 860, y: 440, s: 1.08 }, { t: W('Подать') + .3, x: 960, y: 555, s: 1.0, d: 1.4 }, { t: this.dur, x: 975, y: 560, s: 1.03, d: this.dur - W('Подать') - .3, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t); N5.render(t);
+    M.op(S.ded, 1 - .7 * M.p(t, S.tGone, .8));
+  }
+};
+
+</script>
+</body></html>

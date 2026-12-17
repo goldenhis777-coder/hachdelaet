@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n5_b12 — образ «на пальцах»: инфляция — пандус (цены ползут +7,5 % в год); 1 января — ступенька, через которую протащат всех; перешагнуть можно только до 31.12; 2 января — поздно (ф5)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Смотрите.", "t": 0.02}, {"w": "Обычная", "t": 0.82}, {"w": "инфляция", "t": 1.34}, {"w": "это", "t": 2.06}, {"w": "пандус:", "t": 2.34}, {"w": "цены", "t": 3.06}, {"w": "ползут", "t": 3.42}, {"w": "вверх,", "t": 3.78}, {"w": "и", "t": 4.26}, {"w": "с", "t": 4.34}, {"w": "него", "t": 4.42}, {"w": "не", "t": 4.74}, {"w": "сойдёшь.", "t": 4.9}, {"w": "А", "t": 5.78}, {"w": "первое", "t": 5.94}, {"w": "января", "t": 6.34}, {"w": "ступенька,", "t": 6.98}, {"w": "через", "t": 7.7}, {"w": "которую", "t": 7.94}, {"w": "протащат", "t": 8.38}, {"w": "всех", "t": 8.98}, {"w": "разом.", "t": 9.38}, {"w": "Перешагнуть", "t": 10.05}, {"w": "её", "t": 10.58}, {"w": "можно", "t": 10.9}, {"w": "только", "t": 11.14}, {"w": "заранее,", "t": 11.5}, {"w": "до", "t": 12.26}, {"w": "тридцать", "t": 12.42}, {"w": "первого.", "t": 12.86}, {"w": "Второго", "t": 13.46}, {"w": "января", "t": 13.94}, {"w": "уже", "t": 14.5}, {"w": "поздно.", "t": 14.82}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// образ «на пальцах»: инфляция — пандус (цены ползут +7,5 % в год); 1 января — ступенька, через которую протащат всех; перешагнуть можно только до 31.12; 2 января — поздно (ф5)
+const X0 = 140, Y0 = 930, XS = 1150, YS = 690, YT = 450, X1 = 1800;
+const ry = x => Y0 + (x - X0) * (YS - Y0) / (XS - X0);
+const SCENE = {
+  dur: 16.15,
+  keys() { return { k1: 0, k2: 4.2, k3: 7.6, k4: 9.2, k5: 11.6, k6: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    // пандус уже нарисован
+    S_(world, q => R.line(X0, Y0, XS, YS, { seed: q, j: .5 }), { t: -9, dur: .1, w: 8 });
+    CK.hatch(world, X0, YS, XS - X0, Y0 - YS + 40, { t: -9, dur: .01, color: GR, gap: 24, sw: 3, op: .25, rx: 0, clip: `M${X0},${Y0} L${XS},${YS} L${XS},${Y0 + 40} L${X0},${Y0 + 40} Z` });
+    CK.heading(world, 'ИНФЛЯЦИЯ — ПАНДУС', { x: X0, y: 200, size: 84, anchor: 'start', t: -1.0, stag: .025 });
+    CK.write(world, 'с него не сойдёшь', { x: X0 + 4, y: 280, size: 62, color: GR, t: W('не') - .2, dur: .7 });
+    // ценник ползёт по пандусу
+    S.tag = M.el('g', {}, world);
+    N4.tag(S.tag, 0, -120, 420, 100, { t: W('цены') - .3 });
+    CK.life(N3.mont(S.tag, '+7,5 % В ГОД', { x: 66, y: -51, size: 52, color: OR, weight: 900 }), W('цены') - .1, 1e9, .25);
+    S.tTag = [W('цены') - .3, W('ступенька') - .4];
+    // ступенька «1 ЯНВАРЯ»
+    S.step = M.el('g', {}, world);
+    const ts = W('ступенька') - .15;
+    S_(S.step, q => R.poly([[XS, YS], [XS, YT], [X1, YT]], { seed: q, j: .5 }), { t: ts, dur: .55, w: 8 });
+    CK.life(M.el('rect', { x: XS, y: YT, width: X1 - XS, height: Y0 + 40 - YT, fill: '#1b1c20' }, S.step), ts + .3, 1e9, .3);
+    CK.hatch(S.step, XS, YT, X1 - XS, Y0 + 40 - YT, { t: ts + .3, dur: .5, color: GR, gap: 24, sw: 3, op: .25, rx: 0 });
+    CK.heading(S.step, '1 ЯНВАРЯ', { x: XS + 60, y: YT + 120, size: 76, anchor: 'start', color: OR, t: ts + .2, stag: .03 });
+    CK.write(world, 'ступенька', { x: XS + 64, y: YT + 200, size: 62, color: GR, t: ts + .5, dur: .5 });
+    // толпа у ступеньки
+    S.crowd = [0, 1, 2, 3].map(i => ({ f: N5.fig(world, { s: .72, color: CH }), x: 880 + i * 65, ph: i * 1.3 }));
+    S.crowd.forEach(c => CK.life(c.f.g, -9));
+    S.tDrag = W('протащат') - .1;
+    CK.arrow(world, 900, ry(900) - 190, XS + 150, YT - 40, { t: S.tDrag, color: OR, w: 7, head: 24, dur: .5, bend: -60 });
+    CK.write(world, 'всех разом', { x: 980, y: ry(980) - 250, size: 62, color: OR, t: W('всех') - .1, dur: .5 });
+    // тот, кто перешагнул заранее
+    S.me = N5.fig(world, { s: .8, color: OR, w: 7 });
+    CK.life(S.me.g, W('Перешагнуть') - .3);
+    S.sign = M.el('g', {}, world);
+    M.el('rect', { x: -135, y: -72, width: 270, height: 80, rx: 8, fill: '#2a1c10', stroke: OR, 'stroke-width': 4 }, S.sign);
+    N3.mont(S.sign, 'ДО 31.12', { x: 0, y: -13, size: 54, anchor: 'middle', color: OR, weight: 900 });
+    CK.life(S.sign, W('до') - .1, 1e9, .25);
+    S.tMe = [W('Перешагнуть') - .2, W('заранее') + .1];
+    // 2 января — поздно
+    S.tLate = W('Второго') - .1;
+    S_(world, q => R.line(XS + 6, YS + 6, XS + 6, YT - 6, { seed: q }), { t: S.tLate, dur: .25, w: 16, color: RED, dbl: false, filt: false });
+    CK.heading(world, '2 ЯНВАРЯ — ПОЗДНО', { x: X0, y: 420, size: 80, anchor: 'start', color: RED, t: S.tLate, stag: .03 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 800, y: 530, s: 1.08 }, { t: W('ступенька') + .5, x: 970, y: 560, s: 1.0, d: 1.6 }, { t: this.dur, x: 990, y: 570, s: 1.04, d: this.dur - W('ступенька') - .5, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t); N5.render(t);
+    // ценник: ползёт вверх, на ступеньке — прыжок
+    const u = M.p(t, S.tTag[0], S.tTag[1] - S.tTag[0], 'inOutSine');
+    let tx = M.lerp(200, 440, u), ty = ry(tx + 210);
+    const j = M.p(t, W('ступенька') + .3, .5, 'outBack'), k = 1 - .3 * j;
+    tx = M.lerp(tx, XS + 30, j); ty = M.lerp(ty, YT, j);
+    S.tag.setAttribute('transform', `translate(${M.f1(tx)},${M.f1(ty)}) scale(${k.toFixed(3)}) rotate(${M.f1(-13 * (1 - j))} 210 -70)`);
+    // толпа: стоят, при «протащат» тянутся к ступеньке, на «второго» — их закидывает наверх
+    const drag = M.p(t, S.tDrag, .6), up = M.p(t, S.tLate + .2, .7, 'outBack');
+    S.crowd.forEach((c, i) => {
+      let x = c.x + drag * 30, y = ry(x);
+      const xu = XS + 460 + i * 62; x = M.lerp(x, xu, up); y = M.lerp(y, YT, up) - Math.sin(up * Math.PI) * 120;
+      CK.pose(c.f, x, y, t * 2 + c.ph, { amp: .08 + drag * .1, lean: drag * .35 * (1 - up), armUp: drag * (1 - up) * .8 });
+    });
+    // «я»: идёт к ступеньке и перешагивает до 31.12
+    const w = M.p(t, S.tMe[0], S.tMe[1] - S.tMe[0], 'inOutSine'), h = M.p(t, S.tMe[1], .55, 'inOutCubic');
+    let mx = M.lerp(560, XS - 40, w), my = ry(mx);
+    mx = M.lerp(mx, XS + 360, h); my = M.lerp(my, YT, h) - Math.sin(h * Math.PI) * 150;
+    const walking = (t > S.tMe[0] && t < S.tMe[1]);
+    const P = CK.pose(S.me, mx, my, walking ? t * 9 : 0, { amp: walking ? .5 : .05, armUp: .9 });
+    S.sign.setAttribute('transform', `translate(${M.f1(P.hd[0])},${M.f1(P.hd[1] - 40)})`);
+  }
+};
+
+</script>
+</body></html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n5_k38 — реплика 38 (вопрос зрителям, на всю реплику ведущего): «ЧТО ВЫ ОТКЛАДЫВАЛИ „НА ПОСЛЕ ПРАЗДНИКОВ“?» — машину, ноутбук, ремонт; напишите в комментариях, что горит сильнее</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Кстати,", "t": 0.01}, {"w": "вопрос", "t": 0.59}, {"w": "к", "t": 0.94}, {"w": "вам.", "t": 0.99}, {"w": "Что", "t": 1.55}, {"w": "вы", "t": 1.79}, {"w": "сами", "t": 1.95}, {"w": "откладывали", "t": 2.27}, {"w": "«на", "t": 2.95}, {"w": "после", "t": 3.23}, {"w": "праздников»?", "t": 3.59}, {"w": "Машину,", "t": 4.47}, {"w": "ноутбук,", "t": 5.18}, {"w": "ремонт?", "t": 5.95}, {"w": "Напишите", "t": 6.59}, {"w": "в", "t": 7.02}, {"w": "комментариях", "t": 7.07}, {"w": "интересно,", "t": 7.79}, {"w": "что", "t": 8.51}, {"w": "у", "t": 8.7}, {"w": "людей", "t": 8.75}, {"w": "горит", "t": 9.15}, {"w": "сильнее", "t": 9.51}, {"w": "всего.", "t": 9.83}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// реплика 38 (вопрос зрителям, на всю реплику ведущего): «ЧТО ВЫ ОТКЛАДЫВАЛИ „НА ПОСЛЕ ПРАЗДНИКОВ“?» — машину, ноутбук, ремонт; напишите в комментариях, что горит сильнее
+const OX = [440, 960, 1480], OY = 640;
+const SCENE = {
+  dur: 10.68,
+  keys() { return { k1: 0, k2: 3.6, k3: 6.3, k4: 9.6, k5: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    CK.write(world, 'кстати, вопрос к вам', { x: 960, y: 150, size: 84, color: OR, anchor: 'middle', t: -.8, dur: .7 });
+    CK.heading(world, 'ЧТО ВЫ ОТКЛАДЫВАЛИ', { x: 960, y: 270, size: 92, t: W('Что') - .15, stag: .025 });
+    CK.heading(world, '«НА ПОСЛЕ ПРАЗДНИКОВ»?', { x: 960, y: 380, size: 84, color: OR, t: W('после') - .25, stag: .025 });
+    const tt = [W('Машину') - .2, W('ноутбук') - .2, W('ремонт') - .2], lab = ['МАШИНУ', 'НОУТБУК', 'РЕМОНТ'];
+    N5.auto(world, OX[0], OY + 50, .42, { t: tt[0], dur: .6, w: 5 });
+    N4.laptop(world, OX[1] - 120, OY - 110, 240, 150, { t: tt[1], sw: 5 });
+    // ремонт: валик
+    const rx = OX[2];
+    S_(world, q => R.rect(rx - 100, OY - 110, 200, 70, { seed: q }), { t: tt[2], dur: .35, w: 5, color: CH, dbl: false });
+    S_(world, q => R.poly([[rx + 100, OY - 75], [rx + 130, OY - 75], [rx + 130, OY - 15], [rx, OY - 15], [rx, OY + 50]], { seed: q }), { t: tt[2] + .25, dur: .35, w: 5, color: CH, dbl: false });
+    S_(world, q => R.rect(rx - 12, OY + 50, 24, 60, { seed: q }), { t: tt[2] + .5, dur: .2, w: 5, color: OR, dbl: false });
+    lab.forEach((s, i) => CK.heading(world, s, { x: OX[i], y: OY + 180, size: 64, t: tt[i] + .15, stag: .03 }));
+    // огоньки — «что горит сильнее»
+    S.fl = [0, 1, 2].map(i => N5.flame(world, OX[i] + 120, OY - 60, [.55, .7, .5][i], { t: W('горит') - .1 + i * .12 }));
+    N4.bubble(world, 520, 880, 880, 105, { t: W('Напишите') - .3, tail: 'l', color: OR, fill: '#22180f' });
+    CK.write(world, 'напишите в комментариях', { x: 960, y: 952, size: 66, color: CH, anchor: 'middle', t: W('Напишите') - .05, dur: .9 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 320, s: 1.12 }, { t: W('Машину') + .1, x: 960, y: 540, s: 1.0, d: 1.3 }, { t: this.dur, x: 965, y: 555, s: 1.03, d: this.dur - W('Машину') - .1, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t); N5.render(t);
+  }
+};
+
+</script>
+</body></html>

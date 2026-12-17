@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n5_b01 — хук: годовой проездной 24 900 ₽ → со 2 января 27 850 ₽ (+2 950 ₽), лист календаря «31 ДЕКАБРЯ» срывается → «2 ЯНВАРЯ» (ф1)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "А", "t": 0.06}, {"w": "второго", "t": 0.18}, {"w": "января", "t": 0.54}, {"w": "двадцать", "t": 1.37}, {"w": "семь", "t": 1.78}, {"w": "тысяч", "t": 2.06}, {"w": "восемьсот", "t": 2.54}, {"w": "пятьдесят.", "t": 3.1}, {"w": "Тот", "t": 4.14}, {"w": "же", "t": 4.34}, {"w": "билет,", "t": 4.46}, {"w": "те", "t": 5.1}, {"w": "же", "t": 5.26}, {"w": "турникеты.", "t": 5.42}, {"w": "Почти", "t": 6.38}, {"w": "три", "t": 6.86}, {"w": "тысячи", "t": 7.18}, {"w": "просто", "t": 8.01}, {"w": "за", "t": 8.3}, {"w": "то,", "t": 8.46}, {"w": "что", "t": 8.86}, {"w": "купили", "t": 9.02}, {"w": "на", "t": 9.34}, {"w": "пару", "t": 9.5}, {"w": "дней", "t": 9.82}, {"w": "позже.", "t": 10.18}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// хук: годовой проездной 24 900 ₽ → со 2 января 27 850 ₽ (+2 950 ₽), лист календаря «31 ДЕКАБРЯ» срывается → «2 ЯНВАРЯ» (ф1)
+const TX = 170, TY = 250, TW = 840, TH = 430;
+const SCENE = {
+  dur: 11.08,
+  keys() { return { k1: 0, k2: 2.5, k3: 5.0, k4: 7.5, k5: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    // билет (уже нарисован — цену назвали в прошлой реплике)
+    S.tk = M.el('g', {}, world);
+    const r = 46, cy = TY + TH / 2;
+    const d = `M${TX},${TY} L${TX + TW},${TY} L${TX + TW},${cy - r} A${r},${r} 0 0 0 ${TX + TW},${cy + r} L${TX + TW},${TY + TH} L${TX},${TY + TH} L${TX},${cy + r} A${r},${r} 0 0 0 ${TX},${cy - r} Z`;
+    M.el('path', { d, fill: '#1b1c20' }, S.tk);
+    S_(S.tk, () => d, { t: -9, dur: .1, w: 6 });
+    N3.dash(S.tk, TX + 60, TY + 130, TX + TW - 60, { t: -9, dur: .1, w: 3, color: '#5e5a54', seg: 14, gap: 14 });
+    CK.heading(S.tk, 'ПРОЕЗДНОЙ НА ГОД', { x: TX + 60, y: TY + 95, size: 54, anchor: 'start', color: GR, t: -9, weight: 800 });
+    CK.heading(S.tk, '365 ДНЕЙ', { x: TX + 60, y: TY + 250, size: 100, anchor: 'start', t: -9 });
+    CK.heading(S.tk, '24 900 ₽', { x: TX + 60, y: TY + 385, size: 110, anchor: 'start', t: -9 });
+    // календарь: 31 декабря срывается → 2 января
+    N5.tearCal(world, 1260, 250, 400, 380, { t: -9, tTear: W('второго') + .15,
+      front: { top: 'ДЕКАБРЬ', big: '31' }, back: { top: 'ЯНВАРЬ', big: '2', bigColor: OR } });
+    // старая цена зачёркнута, новая — под билетом
+    N4.strike(S.tk, TX + 50, TY + 355, TX + 640, TY + 340, { t: W('двадцать') - .15, w: 11 });
+    CK.arrow(world, TX + 120, TY + TH + 10, TX + 120, TY + TH + 120, { t: W('двадцать') - .05, color: OR, w: 7, head: 22, dur: .3 });
+    N4.countText(world, { x: TX + 190, y: TY + TH + 175, size: 130, color: OR, a: 24900, b: 27850, t: W('двадцать') + .1, dur: 1.6, post: ' ₽' });
+    // «тот же билет, те же турникеты»
+    CK.write(world, 'тот же билет,', { x: TX, y: 170, size: 64, color: GR, t: W('Тот') - .1, dur: .5 });
+    CK.write(world, 'те же турникеты', { x: TX + 360, y: 170, size: 64, color: GR, t: W('те') - .1, dur: .55 });
+    // разница
+    CK.heading(world, 'РАЗНИЦА', { x: 1460, y: 735, size: 56, color: GR, t: W('Почти') - .2, stag: .02, weight: 800 });
+    N4.countText(world, { x: 1460, y: 870, size: 130, color: OR, anchor: 'middle', a: 0, b: 2950, t: W('Почти') - .05, dur: 1.1, pre: '+', post: ' ₽' });
+    CK.write(world, 'на пару дней позже', { x: 1460, y: 965, size: 64, color: CH, anchor: 'middle', t: W('купили') - .1, dur: .9 });
+    CK.under(world, 1470, 985, 1700, 982, { t: W('позже') - .05, w: 9, dur: .35 });
+    S.tp = W('Тот') - .05;
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 900, y: 470, s: 1.06 }, { t: W('Почти') + .3, x: 960, y: 545, s: 1.0, d: 1.4 }, { t: this.dur, x: 975, y: 555, s: 1.025, d: this.dur - W('Почти') - .3, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t); N5.render(t);
+    const k = 1 + .035 * Math.sin(M.clamp((t - S.tp) / .5) * Math.PI);
+    S.tk.setAttribute('transform', `translate(${TX + TW / 2},${TY + TH / 2}) scale(${k.toFixed(4)}) translate(${-TX - TW / 2},${-TY - TH / 2})`);
+  }
+};
+
+</script>
+</body></html>

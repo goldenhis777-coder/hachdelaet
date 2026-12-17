@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n5_b03 — хук: смартфон — с 27.12 техсбор (ярлык падает сверху); прогноз IDC 2.12.2026: средняя цена смартфона в мире в 2027 +16,5 % (ф6, ф7)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Смартфон.", "t": 0.46}, {"w": "С", "t": 1.42}, {"w": "двадцать", "t": 1.54}, {"w": "седьмого", "t": 1.9}, {"w": "декабря", "t": 2.22}, {"w": "на", "t": 2.7}, {"w": "него", "t": 2.78}, {"w": "новый", "t": 3.18}, {"w": "сбор,", "t": 3.5}, {"w": "а", "t": 4.02}, {"w": "на", "t": 4.1}, {"w": "следующий", "t": 4.22}, {"w": "год", "t": 4.7}, {"w": "аналитики", "t": 5.02}, {"w": "ждут,", "t": 5.54}, {"w": "что", "t": 5.82}, {"w": "средняя", "t": 6.06}, {"w": "цена", "t": 6.54}, {"w": "смартфона", "t": 6.78}, {"w": "в", "t": 7.3}, {"w": "мире", "t": 7.42}, {"w": "вырастет", "t": 7.98}, {"w": "на", "t": 8.46}, {"w": "шестнадцать", "t": 8.62}, {"w": "с", "t": 9.18}, {"w": "половиной", "t": 9.26}, {"w": "процентов.", "t": 9.66}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// хук: смартфон — с 27.12 техсбор (ярлык падает сверху); прогноз IDC 2.12.2026: средняя цена смартфона в мире в 2027 +16,5 % (ф6, ф7)
+const PX = 230, PY = 250, PW = 380, PH = 680, CX0 = 780, CY0 = 320, CW = 980, CH0 = 650;
+const SCENE = {
+  dur: 10.92,
+  keys() { return { k1: 0, k2: 2.2, k3: 5.5, k4: 9.0, k5: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    N4.phone(world, PX, PY, PW, PH, { t: -9, sw: 7 });
+    for (let i = 0; i < 3; i++) S_(world, q => R.rect(PX + 50, PY + 120 + i * 150, PW - 100, 110, { seed: q + i, j: .5 }), { t: -9, dur: .1, w: 3.5, color: '#4d4a45', dbl: false });
+    CK.heading(world, 'СМАРТФОН', { x: CX0, y: 225, size: 110, anchor: 'start', t: -1.2, stag: .03 });
+    // ярлык техсбора падает сверху и раскачивается
+    S.tag = M.el('g', {}, world);
+    const tw = 450, th = 180, tx = 195, ty = 430;
+    M.el('rect', { x: tx, y: ty, width: tw, height: th, rx: 12, fill: '#2a1c10' }, S.tag);
+    S_(S.tag, q => R.rect(tx, ty, tw, th, { seed: q + 3, j: .5 }), { t: -9, dur: .1, w: 6, color: OR, dbl: false, filt: false });
+    N3.mont(S.tag, 'С 27.12', { x: tx + tw / 2, y: ty + 78, size: 64, anchor: 'middle', color: OR, weight: 900, ls: 2 });
+    N3.mont(S.tag, 'ТЕХСБОР', { x: tx + tw / 2, y: ty + 150, size: 64, anchor: 'middle', color: OR, weight: 900, ls: 2 });
+    S.tTag = W('двадцать') - .05;
+    CK.write(world, 'новый сбор', { x: 420, y: 1005, size: 62, color: GR, anchor: 'middle', t: W('новый') - .1, dur: .5 });
+    // карточка прогноза
+    const cg = M.el('g', {}, world); S.card = cg;
+    const t0 = W('аналитики') - .25;
+    CK.life(M.el('rect', { x: CX0, y: CY0, width: CW, height: CH0, rx: 18, fill: '#18191d' }, cg), t0, 1e9, .3);
+    S_(cg, q => R.rect(CX0, CY0, CW, CH0, { seed: q, j: .5 }), { t: t0, dur: .5, w: 5, color: '#6f6a63', dbl: false });
+    CK.heading(cg, 'IDC', { x: CX0 + 50, y: CY0 + 105, size: 80, anchor: 'start', t: t0 + .2, stag: .04 });
+    N4.plate(cg, 'prognoz', 'ПРОГНОЗ', { x: CX0 + 230, y: CY0 + 40, t: W('ждут') - .15, size: 52 });
+    CK.write(cg, 'прогноз IDC, 2 декабря 2026', { x: CX0 + 50, y: CY0 + CH0 - 40, size: 56, color: GR, t: t0 + .5, dur: .8 });
+    CK.write(cg, 'средняя цена смартфона в мире, 2027', { x: CX0 + 50, y: CY0 + 215, size: 60, color: CH, t: W('средняя') - .1, dur: 1.0 });
+    CK.arrow(cg, CX0 + 120, CY0 + 510, CX0 + 120, CY0 + 300, { t: W('вырастет') - .1, color: OR, w: 10, head: 34, dur: .45 });
+    const e = N3.mont(cg, '', { x: CX0 + 210, y: CY0 + 480, size: 190, color: OR, weight: 900 });
+    CK.count(e, 0, 16.5, W('шестнадцать') - .1, 1.0, v => '+' + v.toFixed(1).replace('.', ',') + ' %');
+    CK.life(e, W('шестнадцать') - .1, 1e9, .1);
+  },
+  render(t) {
+    const ta = W('аналитики');
+    cam = M.cam([{ t: 0, x: 860, y: 560, s: 1.06 }, { t: ta + .6, x: 960, y: 570, s: 1.0, d: 1.3 }, { t: this.dur, x: 1000, y: 575, s: 1.04, d: this.dur - ta - .6, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t); N5.render(t);
+    // падение ярлыка: сверху, удар, затухающее покачивание
+    const u = M.p(t, S.tTag, .45, 'inCubic'), dy = (1 - u) * -760;
+    const sw = t > S.tTag + .45 ? Math.exp(-(t - S.tTag - .45) * 1.8) * Math.sin((t - S.tTag - .45) * 9) * 5 : 0;
+    S.tag.setAttribute('transform', `translate(0,${M.f1(dy)}) rotate(${M.f1(-6 + sw)} 420 520)`);
+    S.tag.style.visibility = t < S.tTag ? 'hidden' : 'visible';
+  }
+};
+
+</script>
+</body></html>

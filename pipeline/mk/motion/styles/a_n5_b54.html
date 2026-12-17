@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n5_b54 — чего не делать: весы — смартфон 60 000 ₽ в кредит на год, переплата банку ≈ 10 200 ₽ (правая чаша падает) против сбора до 496 ₽ (ф19, ф7 — расчёт)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Смартфон", "t": 0.02}, {"w": "за", "t": 0.5}, {"w": "шестьдесят", "t": 0.66}, {"w": "тысяч", "t": 1.22}, {"w": "в", "t": 1.54}, {"w": "креди́т", "t": 1.62}, {"w": "на", "t": 2.02}, {"w": "год", "t": 2.38}, {"w": "это", "t": 2.66}, {"w": "около", "t": 2.98}, {"w": "десяти", "t": 3.5}, {"w": "тысяч", "t": 4.02}, {"w": "переплаты.", "t": 4.42}, {"w": "А", "t": 5.38}, {"w": "сбор,", "t": 5.62}, {"w": "от", "t": 6.02}, {"w": "которого", "t": 6.18}, {"w": "вы", "t": 6.58}, {"w": "убегали,", "t": 6.74}, {"w": "пятьсот", "t": 7.44}, {"w": "рублей.", "t": 7.78}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// чего не делать: весы — смартфон 60 000 ₽ в кредит на год, переплата банку ≈ 10 200 ₽ (правая чаша падает) против сбора до 496 ₽ (ф19, ф7 — расчёт)
+const PX = 960, PY = 360, L = 470, HANG = 250;
+const SCENE = {
+  dur: 8.76,
+  keys() { return { k1: 0, k2: 2.6, k3: 4.4, k4: 6.6, k5: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    CK.heading(world, 'СМАРТФОН 60 000 ₽ В КРЕДИТ НА ГОД', { x: 960, y: 150, size: 64, t: -1.1, stag: .012 });
+    // стойка
+    S_(world, q => R.poly([[PX, PY], [PX, 930]], { seed: q }), { t: -9, dur: .1, w: 8 });
+    S_(world, q => R.poly([[PX - 170, 940], [PX + 170, 940]], { seed: q }), { t: -9, dur: .1, w: 8 });
+    S_(world, q => R.poly([[PX - 60, PY - 40], [PX, PY], [PX + 60, PY - 40]], { seed: q, closed: true }), { t: -9, dur: .1, w: 6 });
+    // коромысло и чаши (каждый кадр — в render)
+    S.beam = M.el('path', { fill: 'none', stroke: CH, 'stroke-width': 8, 'stroke-linecap': 'round', filter: 'url(#chalk)' }, world);
+    S.pans = [-1, 1].map(sd => {
+      const g = M.el('g', {}, world);
+      M.el('path', { d: `M0,0 L-170,${HANG} M0,0 L170,${HANG}`, fill: 'none', stroke: GR, 'stroke-width': 4, filter: 'url(#chalk)' }, g);
+      M.el('path', { d: `M-200,${HANG} Q0,${HANG + 90} 200,${HANG} Z`, fill: '#1b1c20', stroke: CH, 'stroke-width': 7, 'stroke-linejoin': 'round', filter: 'url(#chalk)' }, g);
+      M.el('circle', { cx: 0, cy: 0, r: 9, fill: CH }, g);
+      return g;
+    });
+    // груз: справа переплата, слева сбор
+    const tR = W('десяти') - .15, tL = W('сбор') - .1;
+    CK.heading(S.pans[1], '≈ 10 200 ₽', { x: 0, y: HANG - 20, size: 76, color: OR, t: tR, stag: .03 });
+    CK.write(S.pans[1], 'переплата банку', { x: 0, y: HANG + 150, size: 62, color: OR, anchor: 'middle', t: W('переплаты') - .2, dur: .7 });
+    CK.heading(S.pans[0], 'до 496 ₽', { x: 0, y: HANG - 20, size: 64, color: CH, t: tL, stag: .03 });
+    CK.write(S.pans[0], 'сбор', { x: 0, y: HANG + 150, size: 62, color: GR, anchor: 'middle', t: W('сбор') + .1, dur: .4 });
+    CK.write(world, 'около 30 % годовых', { x: 960, y: 245, size: 60, color: GR, anchor: 'middle', t: W('кредит') - .1, dur: .8 });
+    S.tR = tR + .25; S.tL = W('пятьсот') - .1;
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 520, s: 1.05 }, { t: this.dur, x: 970, y: 545, s: 1.0, d: this.dur, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t); N5.render(t);
+    // наклон: в tR правая чаша с грохотом вниз (перелёт и затухание), потом лёгкая дрожь на «пятьсот»
+    const u = M.p(t, S.tR, .5, 'inCubic');
+    let a = 15 * u;
+    if (t > S.tR + .5) a += Math.exp(-(t - S.tR - .5) * 4) * Math.sin((t - S.tR - .5) * 20) * 3;
+    if (t > S.tL) a += Math.exp(-(t - S.tL) * 5) * Math.sin((t - S.tL) * 16) * 1.2;
+    a += Math.sin(t * 1.7) * .4;
+    const r = a * Math.PI / 180, dx = Math.cos(r) * L, dy = Math.sin(r) * L;
+    S.beam.setAttribute('d', `M${M.f1(PX - dx)},${M.f1(PY - dy)} L${M.f1(PX + dx)},${M.f1(PY + dy)}`);
+    S.pans[0].setAttribute('transform', `translate(${M.f1(PX - dx)},${M.f1(PY - dy)})`);
+    S.pans[1].setAttribute('transform', `translate(${M.f1(PX + dx)},${M.f1(PY + dy)})`);
+    // встряска камеры при ударе
+    if (t > S.tR + .45 && t < S.tR + .9) { const k = Math.sin((t - S.tR) * 60) * 6 * (1 - (t - S.tR - .45) / .45); world.setAttribute('transform', cam.tf + ` translate(0,${M.f1(k)})`); }
+  }
+};
+
+</script>
+</body></html>

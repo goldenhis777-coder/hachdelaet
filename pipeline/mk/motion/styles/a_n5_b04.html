@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n5_b04 — хук: корзина на зарубежном сайте 50 000 ₽; не оплатили до 31.12 — сверху ложится «+22 % НАЛОГ», итог 61 000 ₽ (ф8, ф8а — расчёт)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Корзина", "t": 0.06}, {"w": "на", "t": 0.58}, {"w": "зарубежном", "t": 0.66}, {"w": "сайте.", "t": 1.26}, {"w": "Не", "t": 1.98}, {"w": "оплатите", "t": 2.14}, {"w": "до", "t": 2.58}, {"w": "тридцать", "t": 2.7}, {"w": "первого", "t": 3.1}, {"w": "сверху", "t": 3.66}, {"w": "ляжет", "t": 4.14}, {"w": "налог,", "t": 4.46}, {"w": "двадцать", "t": 5.1}, {"w": "два", "t": 5.5}, {"w": "процента.", "t": 5.74}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// хук: корзина на зарубежном сайте 50 000 ₽; не оплатили до 31.12 — сверху ложится «+22 % НАЛОГ», итог 61 000 ₽ (ф8, ф8а — расчёт)
+const SCENE = {
+  dur: 6.84,
+  keys() { return { k1: 0, k2: 2.6, k3: 4.5, k4: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    S.cartG = M.el('g', {}, world);
+    const cart = N5.cart(S.cartG, { t: -9, tHead: -9, tRows: [-9, -9, -9], tChk: 1e9, tTotal: -9 });
+    const C = N5.CART;
+    CK.write(world, 'на зарубежном сайте', { x: 1020, y: 230, size: 66, color: GR, t: -.9, dur: .7 });
+    CK.heading(world, 'НЕ ОПЛАТИЛИ', { x: 1020, y: 370, size: 78, anchor: 'start', t: W('Не') - .1, stag: .03 });
+    CK.heading(world, 'ДО 31 ДЕКАБРЯ?', { x: 1020, y: 465, size: 78, anchor: 'start', color: OR, t: W('тридцать') - .1, stag: .03 });
+    // плашка налога падает на телефон
+    S.tax = M.el('g', {}, world);
+    const tx = C.x - 40, ty = C.y + 30, tw = C.w + 80, th = 150;
+    M.el('rect', { x: tx, y: ty, width: tw, height: th, rx: 16, fill: '#2a1c10' }, S.tax);
+    S_(S.tax, q => R.rect(tx, ty, tw, th, { seed: q + 5, j: .5 }), { t: -9, dur: .1, w: 7, color: OR, dbl: false, filt: false });
+    N3.mont(S.tax, '+22 % НАЛОГ', { x: tx + tw / 2, y: ty + th / 2 + 30, size: 84, anchor: 'middle', color: OR, weight: 900, ls: 2 });
+    S.tTax = W('сверху') - .05;
+    // итог
+    const ty2 = cart.ty;
+    N4.strike(S.cartG, C.x + C.w - 330, ty2 - 20, C.x + C.w - 40, ty2 - 26, { t: W('двадцать') - .1, w: 10 });
+    CK.arrow(world, C.x + C.w + 30, ty2 - 30, 1110, 735, { t: W('двадцать') + .05, color: OR, w: 7, head: 24, dur: .35, bend: -40 });
+    N4.countText(world, { x: 1140, y: 790, size: 130, color: OR, a: 50000, b: 61000, t: W('двадцать') + .25, dur: .9, post: ' ₽' });
+    CK.write(world, 'если продавец переложит налог', { x: 1145, y: 875, size: 58, color: GR, t: W('процента') - .2, dur: .9 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 900, y: 540, s: 1.03 }, { t: this.dur, x: 985, y: 545, s: 1.0, d: this.dur, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t); N5.render(t);
+    const u = M.p(t, S.tTax, .4, 'inCubic'), dy = (1 - u) * -700;
+    S.tax.setAttribute('transform', `translate(0,${M.f1(dy)}) rotate(${M.f1(-3 * (1 - u) + 2)} 590 190)`);
+    S.tax.style.visibility = t < S.tTax ? 'hidden' : 'visible';
+    // корзина «приседает» под тяжестью
+    const hit = t > S.tTax + .4 ? Math.exp(-(t - S.tTax - .4) * 4) * Math.sin((t - S.tTax - .4) * 16) : 0;
+    S.cartG.setAttribute('transform', `translate(0,${M.f1(hit * 14)}) rotate(${M.f1(hit * 1.5)} 590 970)`);
+  }
+};
+
+</script>
+</body></html>

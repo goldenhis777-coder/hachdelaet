@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n5_k35 — пункт 4 (вставка в реплику 35 на «Автоваз»): Лада Азимут ≈ +100 000 ₽ в январе? — СЛУХ, АвтоВАЗ молчит; за 10 лет (2017–2026) поднимал цены в январе 8 раз (ф14)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Автова́з", "t": 0.05}, {"w": "официально", "t": 0.69}, {"w": "молчит.", "t": 1.25}, {"w": "Но", "t": 2.0}, {"w": "за", "t": 2.13}, {"w": "последние", "t": 2.25}, {"w": "десять", "t": 2.89}, {"w": "лет", "t": 3.17}, {"w": "он", "t": 3.49}, {"w": "поднимал", "t": 3.65}, {"w": "цены", "t": 4.13}, {"w": "в", "t": 4.41}, {"w": "январе", "t": 4.53}, {"w": "восемь", "t": 5.17}, {"w": "раз.", "t": 5.85}, {"w": "Я", "t": 6.29}, {"w": "бы", "t": 6.41}, {"w": "на", "t": 6.53}, {"w": "чудо", "t": 6.65}, {"w": "не", "t": 6.89}, {"w": "рассчитывал.", "t": 7.01}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// пункт 4 (вставка в реплику 35 на «Автоваз»): Лада Азимут ≈ +100 000 ₽ в январе? — СЛУХ, АвтоВАЗ молчит; за 10 лет (2017–2026) поднимал цены в январе 8 раз (ф14)
+const CX = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => 285 + i * 150), CY = 700;
+const SCENE = {
+  dur: 8.15,
+  keys() { return { k1: 0, k2: 1.6, k3: 4.0, k4: 5.8, k5: this.dur - .05 }; },
+  init() {
+    ({ world, hud } = CK.setup());
+    CK.cfg.minWrite = 56; CK.cfg.dimWrite = GR;
+    CK.heading(world, 'ЛАДА АЗИМУТ', { x: 210, y: 210, size: 92, anchor: 'start', t: -1.1, stag: .03 });
+    N4.plate(world, 'rumor', 'СЛУХ', { x: 210 + N4.measure('ЛАДА АЗИМУТ', 92) + 40, y: 135, t: -.5, size: 56 });
+    CK.heading(world, '≈ +100 000 ₽ В ЯНВАРЕ?', { x: 210, y: 320, size: 72, anchor: 'start', color: OR, t: -.9, stag: .02 });
+    CK.write(world, 'АвтоВАЗ официально молчит', { x: 214, y: 415, size: 64, color: GR, t: W('официально') - .2, dur: .9 });
+    // 10 лет — 10 кружков, 8 загораются
+    CK.heading(world, 'ЯНВАРЬ: ЦЕНЫ ВВЕРХ', { x: 210, y: 560, size: 64, anchor: 'start', t: W('Но') - .05, stag: .02, weight: 800 });
+    CK.write(world, '2017–2026', { x: 210 + N4.measure('ЯНВАРЬ: ЦЕНЫ ВВЕРХ', 64, { weight: 800 }) + 30, y: 557, size: 62, color: GR, t: W('десять') - .1, dur: .5 });
+    const t10 = W('десять') - .15, tUp = W('поднимал') - .05, tEnd = W('восемь') + .1;
+    CX.forEach((x, i) => {
+      S_(world, q => R.ellipse(x, CY, 52, 52, { seed: q + i }), { t: t10 + i * .05, dur: .25, w: 5, color: GR, dbl: false });
+      if (i < 8) {
+        const tt = M.lerp(tUp, tEnd, i / 7);
+        const f = M.el('circle', { cx: x, cy: CY, r: 46, fill: OR }, world); CK.pop(f, tt, x, CY, .35, .1);
+        const a = M.el('g', {}, world);
+        M.el('path', { d: `M${x},${CY + 24} L${x},${CY - 24} M${x - 16},${CY - 8} L${x},${CY - 26} L${x + 16},${CY - 8}`, fill: 'none', stroke: '#1a1410', 'stroke-width': 8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, a);
+        CK.life(a, tt + .1, 1e9, .15);
+      }
+    });
+    CK.heading(world, '8 ИЗ 10', { x: 960, y: 890, size: 120, color: OR, t: W('восемь') - .1, stag: .05 });
+    CK.write(world, 'на чудо не рассчитываю', { x: 960, y: 985, size: 62, color: GR, anchor: 'middle', t: W('чудо') - .2, dur: .8 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 900, y: 360, s: 1.12 }, { t: W('десять') + .3, x: 960, y: 560, s: 1.0, d: 1.4 }, { t: this.dur, x: 975, y: 570, s: 1.03, d: this.dur - W('десять') - .3, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    CK.render(t); N3.render(t); N4.render(t); N5.render(t);
+  }
+};
+
+</script>
+</body></html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n5_p02 — счётчик пункта 2/5 «ТЕХНИКА» + статус «СБОР — ПОСТАНОВЛЕНИЕ / ЦЕНЫ — ПРОГНОЗ» (на всю реплику 18 ведущего)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Второе", "t": 0.02}, {"w": "техника.", "t": 0.98}, {"w": "И", "t": 1.94}, {"w": "тут,", "t": 2.14}, {"w": "по-моему,", "t": 2.45}, {"w": "почти", "t": 3.06}, {"w": "все", "t": 3.38}, {"w": "боятся", "t": 3.66}, {"w": "не", "t": 4.18}, {"w": "того.", "t": 4.3}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// счётчик пункта 2/5 «ТЕХНИКА» + статус «СБОР — ПОСТАНОВЛЕНИЕ / ЦЕНЫ — ПРОГНОЗ» (на всю реплику 18 ведущего)
+const SCENE = {
+  dur: 5.32,
+  keys() { return { k1: 0, k2: 2.6, k3: this.dur - .05 }; },
+  init() {
+    const P = N5.pointCard({ n: 2, title: 'ТЕХНИКА', sub: 'смартфоны · ноутбуки', tSub: W('техника') - .1, kind: 'prognoz', status: 'СБОР — ПОСТАНОВЛЕНИЕ\nЦЕНЫ — ПРОГНОЗ', tPlate: W('И') - .1 });
+    world = P.world;
+    CK.write(world, 'почти все боятся не того', { x: P.X0 + 6, y: P.yEnd + 85, size: 64, color: OR, t: W('почти') - .1, dur: 1.0 });
+    CK.under(world, P.X0 + 6 + N4.measure('почти все боятся ', 64, { family: 'Hand', weight: 700, ls: 0 }), P.yEnd + 100, P.X0 + 12 + N4.measure('почти все боятся не того', 64, { family: 'Hand', weight: 700, ls: 0 }), P.yEnd + 97, { t: W('не') - .05, w: 8, dur: .35 });
+  },
+  render(t) { N5.pointCam(world, t, this.dur); CK.render(t); N3.render(t); N4.render(t); N5.render(t); }
+};
+
+</script>
+</body></html>
