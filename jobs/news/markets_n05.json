@@ -1,0 +1,66 @@
+{
+ "out_dir": "samples/news/markets_n05",
+ "items": [
+  {
+   "id": "infl752",
+   "url": "https://expert.ru/news/godovaya-inflyatsiya-v-rossii-prevysila-75",
+   "highlight": ["ускорилась до 7,52%"]
+  },
+  {
+   "id": "proezd_msk",
+   "url": "https://www.sravni.ru/text/kak-sekonomit-na-proezde-v-moskve-2027/",
+   "highlight": ["будет стоить 84 рубля", "3870", "9450", "27 850"]
+  },
+  {
+   "id": "proezd_regiony",
+   "url": "https://t-j.ru/chto-dorozhaet-2027/",
+   "highlight": ["В Красноярске с 1 января проезд", "В Пермском крае с 1 января", "В Татарстане с 1 января"]
+  },
+  {
+   "id": "tehsbor27",
+   "url": "https://kod.ru/tekhsbor-perenesli-27-dekabrya",
+   "highlight": ["С 27 декабря 2026 года", "производят или ввозят в Россию электронику"]
+  },
+  {
+   "id": "nds_zarubezh",
+   "url": "https://www.retail.ru/news/s-2027-goda-onlayn-pokupki-tovarov-u-inostrannykh-prodavtsov-podpadut-pod-nds-9-dekabrya-2026-285443/",
+   "highlight": ["с 1 января 2027 года", "общая ставка НДС 22%", "маркетплейс в качестве налогового агента"]
+  },
+  {
+   "id": "avto_yanv2026",
+   "url": "https://finance.mail.ru/article/tsenyi-zhmut-na-gaz-69194840/",
+   "highlight": ["в среднем подорожали на 1,5–3%"]
+  },
+  {
+   "id": "azimut",
+   "url": "https://www1.ru/news/2026/12/08/lada-azimut-mozet-podorozat-na-100-tysiac-rublei-uze-v-ianvare-prodavcy-zdut-novye-ceny.html",
+   "highlight": ["может подорожать на 100 тысяч рублей", "Официального подтверждения этой информации пока не последовало", "Январское повышение цен для АвтоВАЗа не станет необычным шагом"]
+  },
+  {
+   "id": "iis5",
+   "url": "https://www.vbr.ru/novosti/investicii/2026/12/15/iis-lycse-otkrit-do-31-dekabrya/",
+   "highlight": ["можно будет через пять лет", "то уже через шесть", "к 2031 году вырастет до 10"]
+  },
+  {
+   "id": "pds36",
+   "url": "https://finuslugi.ru/navigator/investirovat/stat_36-000-72-000-ili-144-000-skolko-vnesti-v-pds-do-kontsa-2026-goda",
+   "highlight": ["36 000 ₽ при среднемесячном доходе до 80 000 ₽ включительно"]
+  },
+  {
+   "id": "vychet2023",
+   "url": "https://buh.ru/news/istekaet-srok-dlya-polucheniya-sotsialnykh-nalogovykh-vychetov-za-2023-god.html",
+   "highlight": ["социальных налоговых вычетов за 2023 год", "31 декабря 2026 года истекает срок подачи декларации"]
+  },
+  {
+   "id": "kredit30",
+   "url": "https://www.sberometer.ru/rvn/228136/stavki-po-kreditam-mogut-pochti-ne-izmenitsya-posle-dekabrskogo-zasedaniya",
+   "highlight": ["кредитов наличными в двадцати крупнейших банках", "30,11% годовых"]
+  },
+  {
+   "id": "vklady145",
+   "url": "https://finuslugi.ru/navigator/nakopit-i-sohranit/stat_novogodnie-vklady-v-dekabre-2026-goda-kakie-banki-zapustili-aktsii-i-skolko-mozhno-zarabotat",
+   "highlight": ["до 14,5% годовых"]
+  }
+ ],
+ "note": "№5: IDC (реплики 3 и 21) — англоязычный источник, не скриншотом: карточка-анимация «IDC · 2 декабря 2026»"
+}
