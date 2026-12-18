@@ -1,0 +1,35 @@
+{
+ "out_dir": "samples/music/markets_n06",
+ "tracks": [
+  {
+   "id": "hook_a",
+   "prompt": "Tense investigative news intro about banks freezing card transfers and the tax office watching: 118 BPM pulsing dark synth bass, glitchy digital data ticks, cold suspense pads, rising risers building pressure, sits under a narrator, ends on one massive low impact hit, no vocals",
+   "ms": 100000
+  },
+  {
+   "id": "hook_b",
+   "prompt": "Dark cyber-surveillance countdown music for a money explainer: 112 BPM gritty pulse, scanning beeps, eerie minor piano motif, growing tension, restrained under voiceover, final big braam impact at the very end, no vocals",
+   "ms": 100000
+  },
+  {
+   "id": "mid_a",
+   "prompt": "Confident modern explainer groove about money rules: 92 BPM hip-hop beat, warm bass, muted keys, light plucks, short intro then a clear drum drop into a steady groove for narration, no vocals",
+   "ms": 90000
+  },
+  {
+   "id": "mid_b",
+   "prompt": "Smooth lo-fi business underscore: 95 BPM drums, round bass, mellow Rhodes, engaging and calm, brief intro then strong drum drop, even energy under voiceover, no vocals",
+   "ms": 90000
+  },
+  {
+   "id": "outro_a",
+   "prompt": "Warm reassuring documentary ending: soft piano growing into gentle strings and light pulse, calm confidence, builds to an emotional final chord near the end and rings out, no vocals",
+   "ms": 60000
+  },
+  {
+   "id": "outro_b",
+   "prompt": "Uplifting cozy outro with a winter glow: warm pads, bright piano arpeggios, soft drums to an optimistic climax, clean resolved final chord ringing out, no vocals",
+   "ms": 60000
+  }
+ ]
+}
