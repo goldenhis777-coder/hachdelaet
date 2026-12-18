@@ -349,7 +349,8 @@ def propose(ep, mdir, write=False, mid=None, mid_drop=None, mid_fake_end=False, 
     late = [q for q in h["impacts"] if q[0] > h["dur"] * 0.8]                      # финальный удар — в последних 20 % трека
     # удар, а не начало райзера: после него громко (≥ интегральной громкости трека); из таких — самый поздний (№3: hook_b 84.0, а не 89.8)
     loud = [q for q in late if q[3] >= h["lufs"]] or late
-    hit = onset_at(hf, (max(loud, key=lambda q: q[0]) if loud else max((q for q in h["impacts"] if q[0] > h["dur"] * 0.5), key=lambda q: q[1]))[0])
+    # нет ударов в последних 20 % → last_hit (№6: impacts не увидели удар 91.5 после провала, фолбэк брал средний удар 56.4 — хук играл до 120 с)
+    hit = onset_at(hf, max(loud, key=lambda q: q[0])[0] if loud else last_hit(hf))
     st0 = round(sting["t0"], 2)
     # конец — когда хвост удара затих (на 12 LU ниже интегральной), а не конец файла: дальше в треке может быть ещё райзер
     mo = h["mom"]; k = next((i for i in range(int((hit + 1.0) / HOP), len(mo)) if mo[i] < h["lufs"] - 12), len(mo))
