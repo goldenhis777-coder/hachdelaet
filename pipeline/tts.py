@@ -196,10 +196,14 @@ def run_groups_eleven(ep_dir, lines, ov, settings):
     texts = [" ".join(l[2:].strip() for l in lines[a:b + 1]) for a, b in ov["groups"]]
     for gi, text in enumerate(texts):
         d = os.path.join(root, f"{gi:02d}"); keep.add(os.path.basename(d))
-        h = hashlib.sha256((text + json.dumps(settings, sort_keys=True)).encode()).hexdigest()
+        # тот же голос, расшаренный на другой аккаунт, получает другой voice_id: "hash_voice_id" — прежний id
+        # для хеша, чтобы уже озвученные главы не переозвучивались (Рынки №6, 18.12)
+        hs = dict(settings)
+        if "hash_voice_id" in hs: hs["voice_id"] = hs.pop("hash_voice_id")
+        h = hashlib.sha256((text + json.dumps(hs, sort_keys=True)).encode()).hexdigest()
         mp = os.path.join(d, "meta.json")
         if os.path.exists(mp) and json.load(open(mp)).get("hash") == h: continue
-        st = dict(settings)
+        st = {k: v for k, v in settings.items() if k != "hash_voice_id"}
         if gi: st["previous_text"] = texts[gi - 1][-400:]
         if gi + 1 < len(texts): st["next_text"] = texts[gi + 1][:400]
         words = eleven.tts(text, st, d)
