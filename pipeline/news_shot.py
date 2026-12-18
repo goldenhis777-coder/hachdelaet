@@ -5,7 +5,8 @@ job: {"out_dir": "samples/news/<name>", "items": [{"id": "trump", "url": "...", 
 «section»: "Подзаголовок" — длинная статья: оставить заголовок и лид, а всё между лидом и этим подзаголовком (и пустые
 заглушки рекламы) убрать, чтобы нужный раздел встал сразу под лид (17.12: Т—Ж «Что подорожает в 2027» — проезд в регионах).
 «noimg»: true — убрать фото/тизеры с картинками ниже заголовка (чужие лица-стоки, ИИ-портреты; 18.12: news.ru, Т—Ж, РБК).
-«squeeze»: true — схлопнуть пустые блоки ниже заголовка (спрятанная реклама оставляла дыры в тексте; 18.12: finance.mail.ru, МСК1).
+«squeeze»: true — схлопнуть пустые блоки ниже заголовка (спрятанная реклама оставляла дыры в тексте; 18.12: finance.mail.ru, МСК1)
+и убрать комментарии читателей.
 На выходе <id>.png (верх страницы: шапка с логотипом, заголовок, лид; масштаб 2×) и <id>.json:
 прямоугольники заголовка, лида, логотипа и фраз для жёлтого маркера (в пикселях PNG)."""
 import glob, json, os, sys, time, urllib.parse, urllib.request
@@ -186,6 +187,11 @@ JS_SQUEEZE = r"""
       }
       blk.style.setProperty('display', 'none', 'important'); ni++;
     }
+  }
+  if (opt.squeeze) {   // блок комментариев читателей (buh.ru: грубый комментарий попадал в кадр) — кроме контейнера со статьёй
+    const lead = [...document.querySelectorAll('p')].find(p => Y(p)[0] > top && Y(p)[2] > 0 && (p.innerText || '').trim().length > 60);
+    for (const el of document.querySelectorAll('[id*=comment i], [class*=comment i]'))
+      if (!el.contains(h1) && !(lead && el.contains(lead)) && Y(el)[0] >= top && Y(el)[2] > 0) { el.style.setProperty('display', 'none', 'important'); ng++; }
   }
   if (opt.squeeze) {   // пустое место ниже заголовка: спрятанная реклама (visibility: hidden) или блок без текста и видимых картинок выше 60 px
     const empty = el => getComputedStyle(el).visibility === 'hidden' ||
