@@ -4,6 +4,8 @@ job: {"out_dir": "samples/news/<name>", "items": [{"id": "trump", "url": "...", 
 «full»: true — статья целиком до конца текста (а не 6–8 первых абзацев).
 «section»: "Подзаголовок" — длинная статья: оставить заголовок и лид, а всё между лидом и этим подзаголовком (и пустые
 заглушки рекламы) убрать, чтобы нужный раздел встал сразу под лид (17.12: Т—Ж «Что подорожает в 2027» — проезд в регионах).
+«noimg»: true — убрать фото/тизеры с картинками ниже заголовка (чужие лица-стоки, ИИ-портреты; 18.12: news.ru, Т—Ж, РБК).
+«squeeze»: true — схлопнуть пустые блоки ниже заголовка (спрятанная реклама оставляла дыры в тексте; 18.12: finance.mail.ru, МСК1).
 На выходе <id>.png (верх страницы: шапка с логотипом, заголовок, лид; масштаб 2×) и <id>.json:
 прямоугольники заголовка, лида, логотипа и фраз для жёлтого маркера (в пикселях PNG)."""
 import glob, json, os, sys, time, urllib.parse, urllib.request
@@ -165,6 +167,37 @@ JS_SECTION = r"""
   return 'section: убрано блоков ' + kill.length;
 }
 """
+JS_SQUEEZE = r"""
+(opt) => {
+  const vis = el => { const r = el.getBoundingClientRect(); return r.width > 50 && r.height > 10; };
+  let h1 = [...document.querySelectorAll('h1')].filter(vis)[0];
+  if (!h1) h1 = [...document.querySelectorAll('[class*=title], [class*=headline]')].filter(vis).sort((a, b) => parseFloat(getComputedStyle(b).fontSize) - parseFloat(getComputedStyle(a).fontSize))[0];
+  if (!h1) return 'squeeze: нет заголовка';
+  const Y = el => { const r = el.getBoundingClientRect(); return [r.top + scrollY, r.bottom + scrollY, r.height]; };
+  const top = Y(h1)[1];
+  let ni = 0, ng = 0;
+  if (opt.noimg) {   // фото и тизеры: от картинки поднимаемся до блока с короткой подписью (≤ 250 знаков, ≤ 1 абзаца), статью не задеваем
+    for (const im of document.querySelectorAll('img, picture, video, figure')) {
+      const [t, , h] = Y(im); if (h < 80 || t < top - 5) continue;
+      let blk = im;
+      for (let a = im.parentElement; a && a !== document.body; a = a.parentElement) {
+        if (a.contains(h1) || a.querySelectorAll('p').length > 1 || (a.innerText || '').trim().length > 250) break;
+        blk = a;
+      }
+      blk.style.setProperty('display', 'none', 'important'); ni++;
+    }
+  }
+  if (opt.squeeze) {   // пустое место ниже заголовка: спрятанная реклама (visibility: hidden) или блок без текста и видимых картинок выше 60 px
+    const empty = el => getComputedStyle(el).visibility === 'hidden' ||
+      (!(el.innerText || '').trim() && ![...el.querySelectorAll('img, svg, video, picture, canvas')].some(vis));
+    for (const el of document.querySelectorAll('body *')) {
+      const [t, , h] = Y(el); if (h <= 60 || t < top || el.contains(h1) || !empty(el)) continue;
+      el.style.setProperty('display', 'none', 'important'); ng++;
+    }
+  }
+  return 'squeeze: картинок ' + ni + ', пустых блоков ' + ng;
+}
+"""
 JS_SET = r"""(tr) => { tr.forEach((t, i) => { if (t !== null && window.__tn[i]) window.__tn[i].nodeValue = t; }); return true; }"""
 JS_DUMP = r"""() => [...document.querySelectorAll('h1, article p, main p, p, li')].filter(e => e.innerText && e.innerText.trim().length > 20)
   .slice(0, 60).map(e => e.innerText.trim())"""
@@ -228,6 +261,8 @@ def shoot(page, item, out_dir):
     page.wait_for_timeout(3500)
     page.evaluate(JS_PREP); page.wait_for_timeout(800); page.evaluate(JS_PREP)
     if item.get("section"): print(item["id"], page.evaluate(JS_SECTION, item["section"])); page.wait_for_timeout(500)
+    sq = {"noimg": bool(item.get("noimg")), "squeeze": bool(item.get("squeeze"))}
+    if sq["noimg"] or sq["squeeze"]: print(item["id"], page.evaluate(JS_SQUEEZE, sq)); page.wait_for_timeout(500)
     if item.get("translate") == "ru": print(item["id"], "переведено фрагментов:", translate_page(page))
     arg = {"phrases": item.get("highlight", []), "full": bool(item.get("full"))}
     m = page.evaluate(JS_MEASURE, arg)
@@ -237,6 +272,7 @@ def shoot(page, item, out_dir):
     H = int(min(max(ends) + 160, 12000 if item.get("full") else 8000))
     page.set_viewport_size({"width": VIEW["width"], "height": max(VIEW["height"], H)})
     page.evaluate("window.scrollTo(0, 0)"); page.wait_for_timeout(600); page.evaluate(JS_PREP)
+    if sq["noimg"] or sq["squeeze"]: page.evaluate(JS_SQUEEZE, sq)   # после смены размера окна могли догрузиться картинки/реклама
     m = page.evaluate(JS_MEASURE, arg)           # пересчёт после смены размера окна
     png = os.path.join(out_dir, item["id"] + ".png")
     page.screenshot(path=png, clip={"x": 0, "y": 0, "width": VIEW["width"], "height": H})

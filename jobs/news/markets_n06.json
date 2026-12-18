@@ -1,37 +1,142 @@
 {
  "out_dir": "samples/news/markets_n06",
  "items": [
-  {"id": "zakon_cb", "url": "https://interfax.ru/business/1131025",
-   "highlight": ["подключении ЦБ к налоговому контролю за доходами граждан"]},
-  {"id": "citata_sys", "url": "https://kod.ru/cb-fns-perevody-zakon",
-   "highlight": ["обладают признаками систематического получения доходов от иных физических лиц"]},
-  {"id": "kriterii", "url": "https://msk1.ru/text/economics/2026/12/02/76805919/",
-   "highlight": ["по каким именно критериям", "зафиксировать отдельным соглашением"]},
-  {"id": "inn_sbp", "url": "https://tass.ru/ekonomika/27059065",
-   "highlight": ["указывать ИНН при переводах через СБП"]},
-  {"id": "priznaki_vyp", "url": "https://news.ru/economics/kakie-perevody-budet-otslezhivat-fns-s-1-yanvarya-2027-goda-podrobnosti",
-   "highlight": ["регулярные поступления от большого числа разных отправителей", "„оплата“, „заказ“, „аренда“, „услуга“"]},
-  {"id": "priznaki12", "url": "https://ppt.ru/news/plateji/tsb-obnovil-perechen-priznakov-moshennichestva-pri-perevodakh",
-   "highlight": ["вступает в силу с 1 января 2026 года", "расширил до 12 пунктов"]},
-  {"id": "droppery", "url": "https://t-j.ru/news/dropper-doljen-sidet-v-turme/",
-   "highlight": ["лишением свободы до трех лет", "лишение свободы до шести лет"]},
-  {"id": "razblok_sroki", "url": "https://finance.mail.ru/article/yurist-obyasnil-chto-delat-pri-blokirovke-bankovskoj-karty-69226923/",
-   "highlight": ["до 10 рабочих дней", "до 20 рабочих дней"]},
-  {"id": "baza_cb", "url": "https://www.cbr.ru/contactbr/161-fz/",
-   "highlight": ["Исключить данные из базы данных Банка России", "Авторизация заявителя через Госуслуги обязательна", "В течение 15 рабочих дней"]},
-  {"id": "net_naloga", "url": "https://finance.mail.ru/article/ekonomist-rasskazal-pridetsya-li-rossiyanam-platit-nalog-za-perevody-rodstvennikam-v-2027-godu-69237949/",
-   "highlight": ["никакой налог на переводы не вводится"]},
-  {"id": "rodnye", "url": "https://tass.ru/ekonomika/28346817",
-   "highlight": ["от близких родственников, в том числе частые"]},
-  {"id": "limit30", "url": "https://ppt.ru/news/115-fz/podozritelnym-klientam-bankov-ogranichat-perevody-do-30-000-rubley-v-mesyats",
-   "highlight": ["внесён законопроект", "Вступить в силу поправки должны с 1 марта 2028 года"]},
-  {"id": "roditeli", "url": "https://t-j.ru/otslezhivanie-perevodov/",
-   "highlight": ["председатели родительских комитетов", "о риске ложных срабатываний"],
-   "section": "Кто может ошибочно попасть под подозрения"},
-  {"id": "npd", "url": "https://npd.nalog.ru/",
-   "highlight": ["занимает несколько минут"]},
-  {"id": "naznachenie", "url": "https://www.rbc.ru/life/news/68ba74b39a79471d44b819a9",
-   "highlight": ["указывать назначение платежа"]}
+  {
+   "id": "zakon_cb",
+   "url": "https://interfax.ru/business/1131025",
+   "highlight": [
+    "подключении ЦБ к налоговому контролю за доходами граждан"
+   ]
+  },
+  {
+   "id": "citata_sys",
+   "url": "https://kod.ru/cb-fns-perevody-zakon",
+   "highlight": [
+    "обладают признаками систематического получения доходов от иных физических лиц"
+   ]
+  },
+  {
+   "id": "kriterii",
+   "url": "https://msk1.ru/text/economics/2026/12/02/76805919/",
+   "highlight": [
+    "по каким именно критериям",
+    "зафиксировать отдельным соглашением"
+   ],
+   "squeeze": true,
+   "retake": 1
+  },
+  {
+   "id": "inn_sbp",
+   "url": "https://buh.ru/news/banki-budut-ukazyvat-inn-klientov-pri-perevodakh-cherez-sbp-.html",
+   "highlight": [
+    "указывать ИНН клиентов при переводах через СБП"
+   ],
+   "retake": 1
+  },
+  {
+   "id": "priznaki_vyp",
+   "url": "https://news.ru/economics/kakie-perevody-budet-otslezhivat-fns-s-1-yanvarya-2027-goda-podrobnosti",
+   "highlight": [
+    "регулярные поступления от большого числа разных отправителей",
+    "„оплата“, „заказ“, „аренда“, „услуга“"
+   ],
+   "section": "Какие переводы могут подпасть под особый контроль",
+   "noimg": true,
+   "squeeze": true,
+   "retake": 1
+  },
+  {
+   "id": "priznaki12",
+   "url": "https://ppt.ru/news/plateji/tsb-obnovil-perechen-priznakov-moshennichestva-pri-perevodakh",
+   "highlight": [
+    "вступает в силу с 1 января 2026 года",
+    "расширил до 12 пунктов"
+   ]
+  },
+  {
+   "id": "droppery",
+   "url": "https://t-j.ru/news/dropper-doljen-sidet-v-turme/",
+   "highlight": [
+    "лишением свободы до трех лет",
+    "лишение свободы до шести лет"
+   ],
+   "noimg": true,
+   "squeeze": true,
+   "retake": 1
+  },
+  {
+   "id": "razblok_sroki",
+   "url": "https://finance.mail.ru/article/yurist-obyasnil-chto-delat-pri-blokirovke-bankovskoj-karty-69226923/",
+   "highlight": [
+    "до 10 рабочих дней",
+    "до 20 рабочих дней"
+   ],
+   "squeeze": true,
+   "retake": 1
+  },
+  {
+   "id": "baza_cb",
+   "url": "https://www.cbr.ru/contactbr/161-fz/",
+   "highlight": [
+    "Исключить данные из базы данных Банка России",
+    "Авторизация заявителя через Госуслуги обязательна",
+    "В течение 15 рабочих дней"
+   ]
+  },
+  {
+   "id": "net_naloga",
+   "url": "https://finance.mail.ru/article/ekonomist-rasskazal-pridetsya-li-rossiyanam-platit-nalog-za-perevody-rodstvennikam-v-2027-godu-69237949/",
+   "highlight": [
+    "никакой налог на переводы не вводится"
+   ]
+  },
+  {
+   "id": "rodnye",
+   "url": "https://buh.ru/news/tsb-rf-ne-budet-informirovat-fns-o-denezhnykh-perevodakh-mezhdu-rodstvennikami.html",
+   "highlight": [
+    "В Минфине в связи с этим отметили",
+    "от близких родственников, в том числе частые"
+   ],
+   "retake": 1
+  },
+  {
+   "id": "limit30",
+   "url": "https://ppt.ru/news/115-fz/podozritelnym-klientam-bankov-ogranichat-perevody-do-30-000-rubley-v-mesyats",
+   "highlight": [
+    "внесён законопроект",
+    "Вступить в силу поправки должны с 1 марта 2028 года"
+   ]
+  },
+  {
+   "id": "roditeli",
+   "url": "https://t-j.ru/otslezhivanie-perevodov/",
+   "highlight": [
+    "председатели родительских комитетов",
+    "о риске ложных срабатываний"
+   ],
+   "section": "Кто может ошибочно попасть под подозрения"
+  },
+  {
+   "id": "npd",
+   "url": "https://npd.nalog.ru/",
+   "highlight": [
+    "занимает несколько минут"
+   ],
+   "section": "Как стать налогоплательщиком налога на профессиональный доход",
+   "noimg": true,
+   "retake": 1
+  },
+  {
+   "id": "naznachenie",
+   "url": "https://www.rbc.ru/life/news/68ba74b39a79471d44b819a9",
+   "highlight": [
+    "указывать назначение платежа"
+   ],
+   "noimg": true,
+   "squeeze": true,
+   "retake": 1
+  }
  ],
- "note": "№6, реплики по beats.json (с 0): 4 zakon_cb · 11 citata_sys (внутри video) · 13 kriterii · 14 inn_sbp (внутри card) · 19 priznaki_vyp · 29 priznaki12 · 40 droppery · 47 razblok_sroki · 49 baza_cb · 52 net_naloga · 54 rodnye (внутри video) · 56 limit30 · 58 roditeli · 61 npd · 63 naznachenie"
+ "note": "№6, реплики по beats.json (с 0): 4 zakon_cb · 11 citata_sys (внутри video) · 13 kriterii · 14 inn_sbp (внутри card) · 19 priznaki_vyp · 29 priznaki12 · 40 droppery · 47 razblok_sroki · 49 baza_cb · 52 net_naloga · 54 rodnye (внутри video) · 56 limit30 · 58 roditeli · 61 npd · 63 naznachenie",
+ "retake": "18.12: inn_sbp, rodnye — tass.ru не открылся в Actions («не нашёл заголовок»), те же новости buh.ru (НСПК 09.04.2026; Минфин 24.11.2026) | priznaki_vyp — на news.ru ИИ-портрет, фото сотрудницы ФНС, тизер «Силуанов…» с лицом: раздел «Какие переводы могут подпасть…» сразу под лид + noimg | droppery — сток Getty с лицом и серая заглушка: noimg+squeeze | razblok_sroki, kriterii — дыры от спрятанной рекламы: squeeze | npd — сетка фото людей на лендинге, маркер на 13-м экране: section «Как стать налогоплательщиком…» + noimg | naznachenie — тизер с лицом прямо под маркером, пустая полоса рекламы: noimg+squeeze"
 }
