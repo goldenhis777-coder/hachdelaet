@@ -501,14 +501,17 @@ def r_anim(p, ep_name, spec):
     rd.close()
 
 
-def r_seq(p, res, ep_name, NEWS, TVD):
+def r_seq(p, res, ep_name, NEWS, TVD, host=None, plan=None, still=False):
     seq = p["spec"]["seq"]; starts = seq_starts(p, res); prev = None
     for k, el in enumerate(seq):
         t0 = starts[k]; t1 = starts[k + 1] if k + 1 < len(seq) else p["dur"]
         if t1 - t0 < 0.3: continue
         sub = dict(p, dur=t1 - t0, spec=el, leak_in=False)
         nn = round(t1 * FPS) - round(t0 * FPS)
-        if el.get("anim"): gen = r_anim(sub, ep_name, el)
+        if el.get("host"):                                # №6: ведущий внутри реплики (реплика kind=host, дальше вставка по слову)
+            gen = r_host(dict(sub, v0=p["v0"] + t0, v1=p["v0"] + t1, leak_in=p.get("leak_in") and k == 0), res, host, plan,
+                         still or not host.video)
+        elif el.get("anim"): gen = r_anim(sub, ep_name, el)
         elif el.get("video"): gen = r_video(sub, ep_name, el)
         elif el.get("id"): gen = r_news(sub, NEWS)
         elif el.get("rec"): gen = r_tv(sub, TVD)
@@ -536,7 +539,7 @@ GRADE_BY_KIND = {"host": 100, "tg_c": 100, "news": 30, "tg": 30}
 _PLATE_PNG = "/tmp/_tg_plate.png"
 
 
-def encoder(path, kind=None):
+def encoder(path, kind=None, plate_until=None):
     vf = []
     inputs = ["-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-"]
     if GRADE and kind:
@@ -548,7 +551,8 @@ def encoder(path, kind=None):
                 Image.fromarray(X.plate_rgba()).save(_PLATE_PNG)
             inputs += ["-i", _PLATE_PNG]
             x, y = 16, 16                                  # как X.with_plate
-            vf = ["-filter_complex", f"[0:v]{g}[b];[b][1:v]overlay={x}:{y}:format=auto[v]", "-map", "[v]"]
+            en = f":enable='lte(t,{plate_until:.3f})'" if plate_until is not None else ""     # seq ведущий → вставка: плашка только на ведущем
+            vf = ["-filter_complex", f"[0:v]{g}[b];[b][1:v]overlay={x}:{y}:format=auto{en}[v]", "-map", "[v]"]
         else:
             vf = ["-vf", g]
     return subprocess.Popen(["ffmpeg", "-v", "error", "-y"] + inputs + vf +
@@ -574,10 +578,14 @@ def render(ep, od, only=None, still=False):
         path = os.path.join(od, f"p_{k:03d}.mp4"); n = p["n"]; cnt = 0
         if prev_last is None and k > 0 and os.path.exists(os.path.join(od, f"p_{k - 1:03d}.mp4")):
             prev_last = last_frame(os.path.join(od, f"p_{k - 1:03d}.mp4"))
-        enc = encoder(path, p["kind"] if p["v0"] is not None else p["spec"]["kind"])
+        pu = None
+        if p["v0"] is not None and p["kind"] in ("host", "tg_c") and p["spec"].get("seq"):
+            sq = p["spec"]["seq"]; st = seq_starts(p, res)
+            pu = next((st[j] for j in range(len(sq)) if not sq[j].get("host")), p["dur"])
+        enc = encoder(path, p["kind"] if p["v0"] is not None else p["spec"]["kind"], pu)
         kind = p["kind"]
         if p["v0"] is None: gen = r_pre(p)
-        elif p["spec"].get("seq"): gen = r_seq(p, res, name, NEWS, TVD)
+        elif p["spec"].get("seq"): gen = r_seq(p, res, name, NEWS, TVD, host, plan, still)
         elif p["spec"].get("anim"): gen = r_anim(p, name, p["spec"])
         elif p["spec"].get("video"): gen = r_video(p, name, p["spec"])
         elif kind in ("host", "tg_c"):
