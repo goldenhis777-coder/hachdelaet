@@ -120,7 +120,9 @@ JS_MEASURE = r"""
       const loc = pos => { for (let k = nodes.length - 1; k >= 0; k--) if (nodes[k][1] <= pos) return [nodes[k][0], pos - nodes[k][1]]; };
       const [sn, so] = loc(map[i]), [en, eo] = loc(map[i + q.length - 1] + 1);
       const rg = document.createRange(); rg.setStart(sn, so); rg.setEnd(en, Math.min(eo, en.nodeValue.length));
-      for (const r of rg.getClientRects()) if (r.width > 2) out.marks.push({phrase: ph, ...R(r)});
+      // правка 18.12: ссылка/span целиком внутри фразы даёт свой прямоугольник поверх текстового — одинаковые не дублируем (иначе двойная заливка)
+      for (const r of rg.getClientRects()) { const b = R(r);
+        if (r.width > 2 && !out.marks.some(o => o.phrase === ph && Math.abs(o.x - b.x) < 1.5 && Math.abs(o.y - b.y) < 1.5 && Math.abs(o.w - b.w) < 1.5)) out.marks.push({phrase: ph, ...b}); }
       done = true;
     }
   }

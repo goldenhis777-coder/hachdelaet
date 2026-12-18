@@ -81,14 +81,16 @@
     "Исключить данные из базы данных Банка России",
     "Авторизация заявителя через Госуслуги обязательна",
     "В течение 15 рабочих дней"
-   ]
+   ],
+   "retake": 1
   },
   {
    "id": "net_naloga",
    "url": "https://finance.mail.ru/article/ekonomist-rasskazal-pridetsya-li-rossiyanam-platit-nalog-za-perevody-rodstvennikam-v-2027-godu-69237949/",
    "highlight": [
     "никакой налог на переводы не вводится"
-   ]
+   ],
+   "retake": 1
   },
   {
    "id": "rodnye",
@@ -140,5 +142,5 @@
   }
  ],
  "note": "№6, реплики по beats.json (с 0): 4 zakon_cb · 11 citata_sys (внутри video) · 13 kriterii · 14 inn_sbp (внутри card) · 19 priznaki_vyp · 29 priznaki12 · 40 droppery · 47 razblok_sroki · 49 baza_cb · 52 net_naloga · 54 rodnye (внутри video) · 56 limit30 · 58 roditeli · 61 npd · 63 naznachenie",
- "retake": "18.12: inn_sbp, rodnye — tass.ru не открылся в Actions («не нашёл заголовок»), те же новости buh.ru (НСПК 09.04.2026; Минфин 24.11.2026) | priznaki_vyp — на news.ru ИИ-портрет, фото сотрудницы ФНС, тизер «Силуанов…» с лицом: раздел «Какие переводы могут подпасть…» сразу под лид + noimg | droppery — сток Getty с лицом и серая заглушка: noimg+squeeze | razblok_sroki, kriterii — дыры от спрятанной рекламы: squeeze | npd — сетка фото людей на лендинге, маркер на 13-м экране: section «Как стать налогоплательщиком…» + noimg | naznachenie — тизер с лицом прямо под маркером, пустая полоса рекламы: noimg+squeeze | rodnye (buh.ru) — сток-портрет женщины и грубый комментарий читателя в кадре: noimg+squeeze (squeeze теперь убирает и комментарии)"
+ "retake": "18.12: inn_sbp, rodnye — tass.ru не открылся в Actions («не нашёл заголовок»), те же новости buh.ru (НСПК 09.04.2026; Минфин 24.11.2026) | priznaki_vyp — на news.ru ИИ-портрет, фото сотрудницы ФНС, тизер «Силуанов…» с лицом: раздел «Какие переводы могут подпасть…» сразу под лид + noimg | droppery — сток Getty с лицом и серая заглушка: noimg+squeeze | razblok_sroki, kriterii — дыры от спрятанной рекламы: squeeze | npd — сетка фото людей на лендинге, маркер на 13-м экране: section «Как стать налогоплательщиком…» + noimg | naznachenie — тизер с лицом прямо под маркером, пустая полоса рекламы: noimg+squeeze | rodnye (buh.ru) — сток-портрет женщины и грубый комментарий читателя в кадре: noimg+squeeze (squeeze теперь убирает и комментарии) | baza_cb, net_naloga — двойная заливка (прямоугольник ссылки поверх текста): news_shot не дублирует одинаковые прямоугольники"
 }
