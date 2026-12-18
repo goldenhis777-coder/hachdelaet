@@ -664,7 +664,7 @@ def synth(kind, dur):
     if kind == "drone":                                   # тихий тональный гул под заставкой главы
         x = np.sin(2 * np.pi * 55 * t) + 0.6 * np.sin(2 * np.pi * 82.4 * t) + 0.3 * np.sin(2 * np.pi * 110 * t + 0.4 * np.sin(2 * np.pi * 0.7 * t))
         env = np.minimum(1, t / 0.25) * np.minimum(1, (dur - t) / 0.35)
-        return (x / 1.9 * env * 0.35).astype(np.float32)
+        return (x / 1.9 * env * 0.175).astype(np.float32)          # №6 приёмка звука: гул был на 4 LU тише голоса → −6 дБ
     raise ValueError(kind)
 
 
@@ -780,7 +780,7 @@ def voice_track(ep, out, res):
         if s is None: return
         a = int(at * SR); s = s[:len(sfx) - a]; sfx[a:a + len(s)] += s * vol
     for k, p in enumerate(out):
-        a = int(p["t0"] * SR)
+        a = int(round(p["t0"] * SR))                                   # №6 приёмка звука: round, иначе дыра/нахлёст в 1 отсчёт на стыках
         name, vol = TR.SFX.get(styles[k], (None, 0))
         if name: put(name, max(0, p["t0"] - 0.08), vol)               # звук перехода чуть раньше картинки
         if p["v0"] is not None and p["spec"].get("seq"):              # связки внутри реплики — тоже со звуком
@@ -792,7 +792,8 @@ def voice_track(ep, out, res):
             if styles[k] == "cut": put("pop_soft", p["t0"] + 0.25, 0.30)
             else: put("pop_soft", p["t0"] + 0.6, 0.2)                 # после вжуха перехода — позже и тише (приёмка 13.12)
         if p["v0"] is not None:
-            seg = v[int(p["v0"] * SR):int(p["v1"] * SR)]; mix[a:a + len(seg)] += seg
+            v0 = int(round(p["v0"] * SR)); nn = int(round((p["t0"] + p["v1"] - p["v0"]) * SR)) - a
+            seg = v[v0:v0 + nn]; mix[a:a + len(seg)] += seg
         else:
             k2 = p["spec"]["kind"]
             if k2 == "sting": s = synth("hit", p["dur"]); sfx[a:a + len(s)] += s * 0.9
