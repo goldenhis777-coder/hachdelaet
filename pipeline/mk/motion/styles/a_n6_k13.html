@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n6_k13 — кинетика (вставка в реплику 13 на «его», после статьи МСК1.ру): «ПРИЗНАКИ — В СОГЛАШЕНИИ ЦБ И ФНС · ЕГО ПОКА НЕТ»; на «ориентир» — «2,4 МЛН ₽ В ГОД?» — ориентир Минфина, не закон (ф2)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "его", "t": 0.05}, {"w": "пока", "t": 0.25}, {"w": "никто", "t": 0.69}, {"w": "не", "t": 1.05}, {"w": "видел.", "t": 1.17}, {"w": "Есть", "t": 1.97}, {"w": "только", "t": 2.21}, {"w": "ориентир", "t": 2.61}, {"w": "от", "t": 3.17}, {"w": "Минфи́на,", "t": 3.29}, {"w": "к", "t": 3.97}, {"w": "нему", "t": 4.05}, {"w": "вернёмся,", "t": 4.29}, {"w": "когда", "t": 4.77}, {"w": "будем", "t": 5.09}, {"w": "считать.", "t": 5.33}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// кинетика (вставка в реплику 13 на «его», после статьи МСК1.ру): «ПРИЗНАКИ — В СОГЛАШЕНИИ ЦБ И ФНС · ЕГО ПОКА НЕТ»; на «ориентир» — «2,4 МЛН ₽ В ГОД?» — ориентир Минфина, не закон (ф2)
+const SCENE = {
+  dur: 6.39,
+  init() {
+    ({ world, hud } = N6.setup());
+    CK.heading(world, 'ПРИЗНАКИ —', { x: 200, y: 290, size: 96, anchor: 'start', t: -9 });
+    CK.heading(world, 'В СОГЛАШЕНИИ ЦБ И ФНС', { x: 200, y: 400, size: 96, anchor: 'start', t: -9 });
+    CK.heading(world, 'ЕГО ПОКА НЕТ', { x: 200, y: 545, size: 116, anchor: 'start', color: OR, t: W('пока') - .1, stag: .035 });
+    CK.under(world, 200, 592, 1080, 588, { t: W('видел') - .05, w: 11 });
+    const tO = W('ориентир') - .15;
+    S_(world, q => R.line(200, 650, 1720, 652, { seed: q, j: .5 }), { t: W('Есть') - .1, dur: .5, w: 4, color: DIM, dbl: false });
+    CK.heading(world, '2,4 МЛН ₽ В ГОД?', { x: 200, y: 790, size: 84, anchor: 'start', t: tO, stag: .03 });
+    CK.write(world, 'ориентир Минфина, не закон', { x: 205, y: 885, size: 64, color: GR, t: W('Минфина') - .1, dur: .9 });
+    CK.arrow(world, 1090, 765, 1270, 765, { t: W('вернёмся') - .1, color: OR, w: 7, head: 24, dur: .35 });
+    CK.write(world, 'вернёмся к нему', { x: 1295, y: 790, size: 66, color: OR, t: W('вернёмся') + .1, dur: .7 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 900, y: 430, s: 1.06 }, { t: W('Есть') + .8, x: 960, y: 560, s: 1.0, d: 1.3 }, { t: this.dur, x: 970, y: 565, s: 1.02, d: this.dur - W('Есть') - .8, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    N6.all(t);
+  }
+};
+
+</script>
+</body></html>

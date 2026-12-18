@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n6_k19 — выписка мелом (вставка в реплику 19 на «комментариях», после статьи news.ru): строки «+ ₽ / − ₽» подсвечиваются по словам — «от разных людей», «каждую неделю», «„оплата“ · „заказ“ · „аренда“», «пришло → сразу ушло», «сняли наличными» (ф6 — мнение банкира)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "В", "t": -0.02}, {"w": "комментариях", "t": 0.05}, {"w": "«оплата»,", "t": 0.87}, {"w": "«заказ»,", "t": 1.65}, {"w": "«аренда».", "t": 2.45}, {"w": "А", "t": 3.33}, {"w": "что", "t": 3.45}, {"w": "пришло,", "t": 3.73}, {"w": "тут", "t": 4.37}, {"w": "же", "t": 4.57}, {"w": "уходит", "t": 4.81}, {"w": "дальше", "t": 5.29}, {"w": "или", "t": 5.85}, {"w": "снимается", "t": 6.09}, {"w": "наличными.", "t": 6.65}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// выписка мелом (вставка в реплику 19 на «комментариях», после статьи news.ru): строки «+ ₽ / − ₽» подсвечиваются по словам — «от разных людей», «каждую неделю», «„оплата“ · „заказ“ · „аренда“», «пришло → сразу ушло», «сняли наличными» (ф6 — мнение банкира)
+const DX = 180, DY = 140, DW = 1560, DH = 800, RX = DX + 55, RY0 = 345, RS = 118;
+const row = (i, amt, amtColor, txt, tA, tHi, txtColor = CH) => {
+  const y = RY0 + i * RS;
+  const hi = M.el('rect', { x: DX + 30, y: y - 62, width: 0, height: 84, rx: 10, fill: OR, opacity: .22 }, world);
+  CK.items.push({ k: 'write', el: hi, w: DW - 80, t: tHi, dur: .45, ease: 'inOutSine' });
+  CK.heading(world, amt, { x: RX, y, size: 56, anchor: 'start', color: amtColor, t: tA, stag: .02 });
+  if (txt) CK.heading(world, txt, { x: RX + 190, y, size: 56, anchor: 'start', color: txtColor, t: tA + .1, stag: .015, weight: 800 });
+};
+const SCENE = {
+  dur: 7.87,
+  init() {
+    ({ world, hud } = N6.setup());
+    CK.doc(world, DX, DY, DW, DH, { t: -9, lines: 0 });
+    CK.heading(world, 'ВЫПИСКА', { x: RX, y: 235, size: 84, anchor: 'start', t: -1.0, stag: .03 });
+    CK.write(world, 'что видит банк', { x: RX + 540, y: 232, size: 64, color: GR, t: -.6, dur: .5 });
+    row(0, '+ ₽', GRN, 'ОТ РАЗНЫХ ЛЮДЕЙ', -9, -9);
+    row(1, '+ ₽', GRN, 'КАЖДУЮ НЕДЕЛЮ', -9, -9);
+    row(2, '+ ₽', GRN, null, -.3, W('оплата') - .2);
+    N4.row(world, [{ s: '«ОПЛАТА»', t: W('оплата') - .1 }, { s: '·', t: W('заказ') - .2, color: GR }, { s: '«ЗАКАЗ»', t: W('заказ') - .1 }, { s: '·', t: W('аренда') - .2, color: GR }, { s: '«АРЕНДА»', t: W('аренда') - .1 }],
+      { x: RX + 190, y: RY0 + 2 * RS, size: 54, gap: 14, weight: 800 });
+    row(3, '− ₽', RED, 'ПРИШЛО → СРАЗУ УШЛО', W('пришло') - .15, W('уходит') - .1);
+    row(4, '− ₽', RED, 'СНЯЛИ НАЛИЧНЫМИ', W('или') - .1, W('наличными') - .2);
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 930, y: 520, s: 1.035 }, { t: W('пришло') + .5, x: 960, y: 560, s: 1.03, d: 1.5 }, { t: this.dur, x: 960, y: 560, s: 1.0, d: this.dur - W('пришло') - .5, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    N6.all(t);
+  }
+};
+
+</script>
+</body></html>

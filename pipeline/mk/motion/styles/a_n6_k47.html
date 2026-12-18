@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n6_k47 — лесенка разблокировки (вставка в реплику 47 на «Банк», после статьи «Финансы Mail»): «банк · до 10 раб. дней» → «комиссия при ЦБ · до 20 раб. дней» → «суд — в самом конце» (ф21)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Банк", "t": 0.05}, {"w": "всё", "t": 0.37}, {"w": "равно", "t": 0.53}, {"w": "отказал", "t": 0.85}, {"w": "можно", "t": 1.81}, {"w": "жаловаться", "t": 1.97}, {"w": "в", "t": 2.53}, {"w": "межведомственную", "t": 2.61}, {"w": "комиссию", "t": 3.61}, {"w": "при", "t": 4.13}, {"w": "Центробанке,", "t": 4.25}, {"w": "там", "t": 5.22}, {"w": "до", "t": 5.53}, {"w": "двадцати", "t": 5.65}, {"w": "рабочих", "t": 6.25}, {"w": "дней.", "t": 6.65}, {"w": "Суд", "t": 7.25}, {"w": "в", "t": 7.79}, {"w": "самом", "t": 7.85}, {"w": "конце.", "t": 8.25}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// лесенка разблокировки (вставка в реплику 47 на «Банк», после статьи «Финансы Mail»): «банк · до 10 раб. дней» → «комиссия при ЦБ · до 20 раб. дней» → «суд — в самом конце» (ф21)
+const ST = [[180, 830, 460], [640, 620, 690], [1330, 400, 380]];
+const SCENE = {
+  dur: 9.27,
+  init() {
+    ({ world, hud } = N6.setup());
+    CK.heading(world, 'ЕСЛИ ОТКАЗАЛИ', { x: 200, y: 222, size: 84, anchor: 'start', t: -1.0, stag: .025 });
+    // ступени
+    const pts = [[140, 910], [180, 910], [180, 830], [640, 830], [640, 620], [1330, 620], [1330, 400], [1710, 400]];
+    S_(world, q => R.poly(pts, { seed: q, j: .5 }), { t: -.8, dur: 1.0, w: 6, color: GR, dbl: false });
+    S.hl = ST.map(([x, y, w], i) => S_(world, q => R.line(x + 6, y, x + w - 6, y + 1, { seed: q + i }), { t: [-.3, W('комиссию') - .2, W('Суд') - .2][i], dur: .4, w: 11, color: OR, dbl: false, filt: false }));
+    // 1
+    CK.heading(world, 'БАНК', { x: 210, y: 690, size: 72, anchor: 'start', t: -9 });
+    CK.write(world, 'до 10 рабочих дней', { x: 212, y: 760, size: 60, color: GR, t: -9, dur: .1 });
+    CK.write(world, 'отказал?', { x: 212, y: 600, size: 64, color: RED, t: W('отказал') - .15, dur: .5 });
+    // 2
+    CK.heading(world, 'КОМИССИЯ ПРИ ЦБ', { x: 670, y: 480, size: 56, anchor: 'start', t: W('межведомственную') - .1, stag: .02 });
+    CK.write(world, 'межведомственная', { x: 672, y: 405, size: 60, color: GR, t: W('межведомственную') + .2, dur: .8 });
+    N4.countText(world, { x: 670, y: 548, size: 60, color: OR, a: 0, b: 20, t: W('двадцати') - .15, dur: .5, pre: 'ДО ', post: ' РАБ. ДНЕЙ' });
+    // 3
+    CK.heading(world, 'СУД', { x: 1360, y: 265, size: 96, anchor: 'start', t: W('Суд') - .1, stag: .04 });
+    CK.write(world, 'в самом конце', { x: 1362, y: 340, size: 62, color: GR, t: W('самом') - .1, dur: .6 });
+    S.dot = M.el('circle', { r: 16, fill: OR }, world);
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 920, y: 560, s: 1.03 }, { t: W('Суд') + .5, x: 940, y: 545, s: 1.0, d: W('Суд') + .5, e: 'inOutSine' }, { t: this.dur, x: 940, y: 545, s: 1.01, d: this.dur - W('Суд') - .5, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    N6.all(t);
+    const k = M.p(t, W('комиссию') - .3, .5, 'inOutCubic') + M.p(t, W('Суд') - .3, .5, 'inOutCubic');
+    const i = Math.min(2, Math.floor(k)), f = k - i, a = ST[i], b = ST[Math.min(2, i + 1)];
+    const x = M.lerp(a[0] + a[2] - 50, b[0] + b[2] - 50, f), y = M.lerp(a[1], b[1], f) - 22 - Math.sin(f * Math.PI) * 120;
+    M.set(S.dot, { cx: M.f1(x), cy: M.f1(y) });
+  }
+};
+
+</script>
+</body></html>

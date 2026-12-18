@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n6_p56 — статус-плашка (начало реплики 56, до «Речь»; потом статья ППТ.ру): «ВСЕМ ОГРАНИЧАТ ПЕРЕВОДЫ 30 000 ₽ В МЕСЯЦ?» → «ЗАКОНОПРОЕКТ · НЕ ПРИНЯТ» (ф26)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "«Всем", "t": 0.03}, {"w": "ограничат", "t": 0.41}, {"w": "переводы", "t": 0.97}, {"w": "тридцатью", "t": 1.53}, {"w": "тысячами", "t": 2.17}, {"w": "в", "t": 2.69}, {"w": "месяц».", "t": 2.81}, {"w": "Это", "t": 3.77}, {"w": "пока", "t": 3.97}, {"w": "законопроект,", "t": 4.25}, {"w": "его", "t": 5.29}, {"w": "не", "t": 5.53}, {"w": "приняли.", "t": 5.65}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// статус-плашка (начало реплики 56, до «Речь»; потом статья ППТ.ру): «ВСЕМ ОГРАНИЧАТ ПЕРЕВОДЫ 30 000 ₽ В МЕСЯЦ?» → «ЗАКОНОПРОЕКТ · НЕ ПРИНЯТ» (ф26)
+const SCENE = {
+  dur: 6.6,
+  init() {
+    ({ world, hud } = N6.setup());
+    CK.heading(world, '«ВСЕМ ОГРАНИЧАТ', { x: 260, y: 330, size: 100, anchor: 'start', t: -.7, stag: .025 });
+    CK.heading(world, 'ПЕРЕВОДЫ 30 000 ₽', { x: 260, y: 450, size: 100, anchor: 'start', t: W('переводы') - .3, stag: .025 });
+    CK.heading(world, 'В МЕСЯЦ»', { x: 260, y: 570, size: 100, anchor: 'start', t: W('в') - .1, stag: .025 });
+    N4.strike(world, 250, 300, 560, 290, { t: W('Это') - .1, w: 11 });
+    N4.plate(world, 'plan', 'ЗАКОНОПРОЕКТ', { x: 260, y: 660, t: W('законопроект') - .15, size: 64 });
+    CK.heading(world, 'НЕ ПРИНЯТ', { x: 260, y: 860, size: 92, anchor: 'start', color: OR, t: W('приняли') - .2, stag: .03 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 880, y: 470, s: 1.06 }, { t: this.dur, x: 960, y: 560, s: 1.0, d: this.dur, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    N6.all(t);
+  }
+};
+
+</script>
+</body></html>

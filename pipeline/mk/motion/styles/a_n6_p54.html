@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n6_p54 — статус-плашка (начало реплики 54, до «В»; потом видео Минфина и статья ТАСС): «МАМЕ ПЕРЕВОДИТЬ НЕЛЬЗЯ?» → «МОЖНО» · «ЗАЯВЛЕНИЕ МИНФИНА» (ф24)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "«Маме", "t": 0.02}, {"w": "больше", "t": 0.46}, {"w": "переводить", "t": 0.82}, {"w": "нельзя».", "t": 1.3}, {"w": "Можно.", "t": 2.38}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// статус-плашка (начало реплики 54, до «В»; потом видео Минфина и статья ТАСС): «МАМЕ ПЕРЕВОДИТЬ НЕЛЬЗЯ?» → «МОЖНО» · «ЗАЯВЛЕНИЕ МИНФИНА» (ф24)
+const SCENE = {
+  dur: 3.33,
+  init() {
+    ({ world, hud } = N6.setup());
+    CK.heading(world, '«МАМЕ БОЛЬШЕ', { x: 300, y: 380, size: 100, anchor: 'start', t: -.7, stag: .03 });
+    CK.heading(world, 'ПЕРЕВОДИТЬ НЕЛЬЗЯ»', { x: 300, y: 510, size: 100, anchor: 'start', t: -.5, stag: .025 });
+    N4.strike(world, 980, 476, 1600, 470, { t: W('Можно') - .2, w: 13 });
+    CK.heading(world, 'МОЖНО', { x: 300, y: 700, size: 140, anchor: 'start', color: GRN, t: W('Можно') - .1, stag: .04 });
+    N4.plate(world, 'half', 'ЗАЯВЛЕНИЕ МИНФИНА', { x: 300, y: 760, t: W('Можно') + .3, size: 58 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 920, y: 480, s: 1.05 }, { t: this.dur, x: 960, y: 570, s: 1.0, d: this.dur, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    N6.all(t);
+  }
+};
+
+</script>
+</body></html>

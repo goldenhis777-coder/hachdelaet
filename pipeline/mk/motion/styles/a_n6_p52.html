@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n6_p52 — статус-плашка (начало реплики 52, до «Налога»; потом статья «Финансы Mail»): «13 % СО ВСЕХ ПЕРЕВОДОВ» — плашка «СЛУХ», на «Нет» перечёркивается (ф22)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "«С", "t": 0.02}, {"w": "января", "t": 0.14}, {"w": "тринадцать", "t": 0.86}, {"w": "процентов", "t": 1.5}, {"w": "со", "t": 2.06}, {"w": "всех", "t": 2.22}, {"w": "переводов».", "t": 2.54}, {"w": "Нет.", "t": 3.74}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// статус-плашка (начало реплики 52, до «Налога»; потом статья «Финансы Mail»): «13 % СО ВСЕХ ПЕРЕВОДОВ» — плашка «СЛУХ», на «Нет» перечёркивается (ф22)
+const SCENE = {
+  dur: 4.53,
+  init() {
+    ({ world, hud } = N6.setup());
+    CK.write(world, 'говорят:', { x: 300, y: 300, size: 72, color: GR, t: -.6, dur: .4 });
+    CK.heading(world, '«С ЯНВАРЯ — 13 %', { x: 300, y: 450, size: 110, anchor: 'start', t: -.5, stag: .025 });
+    CK.heading(world, 'СО ВСЕХ ПЕРЕВОДОВ»', { x: 300, y: 580, size: 110, anchor: 'start', t: W('со') - .2, stag: .025 });
+    N4.plate(world, 'rumor', [['СЛУХ', CH], [' · ', GR], ['НЕПРАВДА', RED]], { x: 300, y: 660, t: W('переводов') + .1, size: 60 });
+    N4.strike(world, 280, 415, 1250, 410, { t: W('Нет') - .1, w: 12 });
+    N4.strike(world, 280, 545, 1520, 540, { t: W('Нет') + .1, w: 12 });
+    CK.heading(world, 'НЕТ', { x: 1380, y: 860, size: 150, color: RED, t: W('Нет') - .05, stag: .05 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 900, y: 500, s: 1.06 }, { t: this.dur, x: 960, y: 560, s: 1.0, d: this.dur, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    N6.all(t);
+  }
+};
+
+</script>
+</body></html>

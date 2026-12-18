@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n6_b38 — база Центробанка: на «видят все банки» стрелки к пяти одинаковым банкам без названий; карты и онлайн-банк могут отключить; ниже — «если не отключили: переводы ≤ 100 000 ₽/мес», «магазины ✓ коммуналка ✓» (ф18)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Эту", "t": 0.06}, {"w": "базу", "t": 0.3}, {"w": "видят", "t": 0.62}, {"w": "все", "t": 1.02}, {"w": "банки.", "t": 1.34}, {"w": "Карты", "t": 2.06}, {"w": "и", "t": 2.62}, {"w": "онла́йн-банк", "t": 2.86}, {"w": "могут", "t": 3.62}, {"w": "отключить.", "t": 3.98}, {"w": "А", "t": 5.02}, {"w": "если", "t": 5.18}, {"w": "не", "t": 5.42}, {"w": "отключили", "t": 5.5}, {"w": "переводить", "t": 6.42}, {"w": "и", "t": 6.94}, {"w": "себе,", "t": 7.1}, {"w": "и", "t": 7.55}, {"w": "другим", "t": 7.62}, {"w": "можно", "t": 8.22}, {"w": "не", "t": 8.62}, {"w": "больше", "t": 8.78}, {"w": "ста", "t": 9.18}, {"w": "тысяч", "t": 9.5}, {"w": "в", "t": 9.86}, {"w": "месяц.", "t": 9.98}, {"w": "Магазины", "t": 10.78}, {"w": "и", "t": 11.42}, {"w": "коммуналку", "t": 11.66}, {"w": "платить", "t": 12.26}, {"w": "можно.", "t": 12.98}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// база Центробанка: на «видят все банки» стрелки к пяти одинаковым банкам без названий; карты и онлайн-банк могут отключить; ниже — «если не отключили: переводы ≤ 100 000 ₽/мес», «магазины ✓ коммуналка ✓» (ф18)
+const Y0 = 1080;
+const SCENE = {
+  dur: 13.68,
+  init() {
+    ({ world, hud } = N6.setup());
+    S.A = M.el('g', {}, world);
+    CK.heading(S.A, 'БАЗА ЦЕНТРОБАНКА', { x: 200, y: 205, size: 84, anchor: 'start', t: -1.1, stag: .025 });
+    // цилиндр-база
+    const cx = 370, top = 300, bot = 520, rx = 150, ry = 40;
+    CK.life(M.el('path', { d: `M${cx - rx},${top} L${cx - rx},${bot} A${rx},${ry} 0 0 0 ${cx + rx},${bot} L${cx + rx},${top} Z`, fill: '#1c1d21' }, S.A), -9, 1e9, .1);
+    S_(S.A, q => R.ellipse(cx, top, rx, ry, { seed: q }), { t: -.8, dur: .4, w: 6, color: CH, dbl: false });
+    S_(S.A, q => `M${cx - rx},${top} L${cx - rx},${bot} A${rx},${ry} 0 0 0 ${cx + rx},${bot} L${cx + rx},${top}`, { t: -.6, dur: .5, w: 6, color: CH, dbl: false });
+    [1, 2].forEach(i => S_(S.A, q => `M${cx - rx},${top + i * 73} A${rx},${ry} 0 0 0 ${cx + rx},${top + i * 73}`, { t: -.3 + i * .1, dur: .3, w: 4, color: OR, dbl: false }));
+    const bxs = [880, 1080, 1280, 1480, 1680], tb = W('видят') - .1;
+    bxs.forEach((x, i) => {
+      N6.bankIco(S.A, x, 420, .66, { t: tb + .15 + i * .12 });
+      CK.arrow(S.A, cx + rx + 15, 470, x, 445, { t: tb + i * .12, color: OR, w: 5, head: 18, dur: .35, bend: 25 + i * 18 });
+    });
+    CK.write(S.A, 'видят все банки', { x: 1280, y: 580, size: 66, color: GR, anchor: 'middle', t: W('все') - .1, dur: .7 });
+    // карты и онлайн-банк
+    const tk = W('Карты') - .15;
+    N6.card(S.A, 640, 660, 290, 180, { t: tk });
+    N4.laptop(S.A, 1050, 670, 270, 160, { t: W('онлайн') - .2 });
+    CK.cross(S.A, 785, 750, 70, { t: W('отключить') - .1 });
+    CK.cross(S.A, 1185, 750, 70, { t: W('отключить') + .1 });
+    CK.write(S.A, 'могут отключить', { x: 1400, y: 780, size: 66, color: RED, t: W('могут') - .05, dur: .7 });
+    // если не отключили
+    CK.heading(world, 'ЕСЛИ НЕ ОТКЛЮЧИЛИ', { x: 260, y: Y0 + 215, size: 76, anchor: 'start', t: W('если') - .1, stag: .025 });
+    S.wl = M.el('g', {}, world); N5.wallet(S.wl, 260, Y0 + 300, 470, 320, { t: W('переводить') - .4 }); CK.life(S.wl, W('переводить') - .4, 1e9, .2);
+    [0, 1, 2].forEach(i => N6.coin(world, 380 + i * 80, Y0 + 470 - (i % 2) * 30, 42, { t: W('себе') - .2 + i * .2 }));
+    CK.write(world, 'переводы', { x: 860, y: Y0 + 350, size: 66, color: GR, t: W('переводить') - .1, dur: .5 });
+    CK.write(world, 'и себе, и другим', { x: 1150, y: Y0 + 350, size: 66, color: CH, t: W('себе') - .1, dur: .7 });
+    CK.heading(world, '≤ 100 000 ₽ / МЕС', { x: 860, y: Y0 + 480, size: 92, anchor: 'start', color: OR, t: W('больше') - .1, stag: .03 });
+    CK.under(world, 860, Y0 + 508, 1700, Y0 + 504, { t: W('месяц') - .05, w: 10 });
+    CK.heading(world, 'МАГАЗИНЫ', { x: 920, y: Y0 + 660, size: 72, anchor: 'start', t: W('Магазины') - .1, stag: .025 });
+    N4.check(world, 875, Y0 + 636, 1.1, { t: W('Магазины') + .2, color: GRN, w: 10 });
+    CK.heading(world, 'КОММУНАЛКА', { x: 920, y: Y0 + 770, size: 72, anchor: 'start', t: W('коммуналку') - .1, stag: .025 });
+    N4.check(world, 875, Y0 + 746, 1.1, { t: W('коммуналку') + .2, color: GRN, w: 10 });
+    CK.write(world, 'платить можно', { x: 925, y: Y0 + 860, size: 66, color: GRN, t: W('платить') - .1, dur: .6 });
+  },
+  render(t) {
+    const a = W('А');
+    cam = M.cam([{ t: 0, x: 900, y: 470, s: 1.06 }, { t: W('Карты') + .5, x: 960, y: 545, s: 1.0, d: 1.2 }, { t: a + 1.1, x: 960, y: Y0 + 520, s: 1.0, d: 1.2 },
+      { t: this.dur, x: 975, y: Y0 + 530, s: 1.02, d: this.dur - a - 1.1, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    N6.all(t);
+    M.op(S.A, 1 - M.p(t, a - .1, .6));
+  }
+};
+
+</script>
+</body></html>

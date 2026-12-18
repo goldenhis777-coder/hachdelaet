@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n6_b21 — расчёт репетитора: 10 учеников × 3 000 ₽ = 30 000 ₽/нед. × 36 недель = 1 080 000 ₽ → налог на доходы 13 % = 140 400 ₽ / самозанятость 4 % = 43 200 ₽; плашка «НАШ РАСЧЁТ» (ф7)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Берём", "t": 0.02}, {"w": "нашего", "t": 0.38}, {"w": "репетитора.", "t": 0.74}, {"w": "Тридцать", "t": 1.74}, {"w": "тысяч", "t": 2.18}, {"w": "в", "t": 2.46}, {"w": "неделю,", "t": 2.54}, {"w": "в", "t": 3.22}, {"w": "учебном", "t": 3.26}, {"w": "году", "t": 3.74}, {"w": "примерно", "t": 3.98}, {"w": "тридцать", "t": 4.54}, {"w": "шесть", "t": 4.94}, {"w": "недель", "t": 5.14}, {"w": "выходит", "t": 5.93}, {"w": "миллион", "t": 6.38}, {"w": "восемьдесят", "t": 7.02}, {"w": "тысяч.", "t": 7.66}, {"w": "Налог", "t": 8.54}, {"w": "на", "t": 8.82}, {"w": "доходы", "t": 8.94}, {"w": "тринадцать", "t": 9.58}, {"w": "процентов,", "t": 10.06}, {"w": "это", "t": 10.86}, {"w": "сто", "t": 11.34}, {"w": "сорок", "t": 11.5}, {"w": "тысяч", "t": 11.9}, {"w": "четыреста.", "t": 12.42}, {"w": "А", "t": 13.38}, {"w": "будь", "t": 13.5}, {"w": "он", "t": 13.69}, {"w": "самозанятым", "t": 13.78}, {"w": "четыре", "t": 14.7}, {"w": "процента,", "t": 15.1}, {"w": "сорок", "t": 15.9}, {"w": "три", "t": 16.22}, {"w": "двести.", "t": 16.62}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// расчёт репетитора: 10 учеников × 3 000 ₽ = 30 000 ₽/нед. × 36 недель = 1 080 000 ₽ → налог на доходы 13 % = 140 400 ₽ / самозанятость 4 % = 43 200 ₽; плашка «НАШ РАСЧЁТ» (ф7)
+const SCENE = {
+  dur: 17.75,
+  init() {
+    ({ world, hud } = N6.setup());
+    CK.heading(world, 'РЕПЕТИТОР: СЧИТАЕМ', { x: 200, y: 200, size: 90, anchor: 'start', t: -1.1, stag: .03 });
+    CK.heading(world, '10 УЧЕНИКОВ × 3 000 ₽', { x: 200, y: 330, size: 66, anchor: 'start', color: GR, t: -.4, stag: .02 });
+    CK.heading(world, '= 30 000 ₽ / НЕД.', { x: 200, y: 425, size: 74, anchor: 'start', t: W('тысяч') - .1, stag: .025 });
+    CK.heading(world, '× 36 НЕДЕЛЬ', { x: 200, y: 530, size: 74, anchor: 'start', t: W('тридцать', 1) - .15, stag: .025 });
+    CK.write(world, 'учебный год', { x: 770, y: 528, size: 64, color: GR, t: W('учебном') - .1, dur: .6 });
+    S_(world, q => R.line(190, 575, 940, 577, { seed: q, j: .5 }), { t: W('выходит') - .3, dur: .4, w: 5, color: DIM, dbl: false });
+    N4.countText(world, { x: 200, y: 680, size: 96, color: OR, a: 0, b: 1080000, t: W('миллион') - .15, dur: 1.2, pre: '= ', post: ' ₽' });
+    N4.plate(world, 'prognoz', 'НАШ РАСЧЁТ', { x: 200, y: 755, t: W('Налог') - 1.0, size: 54 });
+    // ветки
+    const tN = W('Налог') - .2, tS = W('самозанятым') - .2;
+    CK.arrow(world, 1010, 640, 1085, 475, { t: tN, color: CH, w: 6, head: 22, dur: .35 });
+    CK.heading(world, 'НАЛОГ НА ДОХОДЫ', { x: 1100, y: 410, size: 58, anchor: 'start', color: GR, t: tN + .2, stag: .02, weight: 800 });
+    CK.heading(world, '13 %', { x: 1100, y: 505, size: 76, anchor: 'start', t: W('тринадцать') - .1, stag: .03 });
+    CK.arrow(world, 1280, 480, 1370, 480, { t: W('это') - .1, color: CH, w: 6, head: 20, dur: .25 });
+    N4.countText(world, { x: 1395, y: 505, size: 72, color: RED, a: 0, b: 140400, t: W('сто') - .15, dur: 1.0, post: ' ₽' });
+    CK.arrow(world, 1010, 690, 1085, 760, { t: tS, color: CH, w: 6, head: 22, dur: .35 });
+    CK.heading(world, 'САМОЗАНЯТОСТЬ', { x: 1100, y: 740, size: 58, anchor: 'start', color: GR, t: tS + .2, stag: .02, weight: 800 });
+    CK.heading(world, '4 %', { x: 1100, y: 835, size: 76, anchor: 'start', t: W('четыре') - .1, stag: .03 });
+    CK.arrow(world, 1240, 810, 1370, 810, { t: W('процента') - .05, color: CH, w: 6, head: 20, dur: .25 });
+    N4.countText(world, { x: 1395, y: 835, size: 72, color: GRN, a: 0, b: 43200, t: W('сорок', 1) - .15, dur: .8, post: ' ₽' });
+    CK.under(world, 1390, 862, 1690, 859, { t: W('двести') + .1, w: 10, color: GRN });
+  },
+  render(t) {
+    const a = W('Налог');
+    cam = M.cam([{ t: 0, x: 700, y: 470, s: 1.08 }, { t: a + .6, x: 960, y: 540, s: 1.0, d: 1.4 }, { t: this.dur, x: 975, y: 550, s: 1.02, d: this.dur - a - .6, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    N6.all(t);
+  }
+};
+
+</script>
+</body></html>

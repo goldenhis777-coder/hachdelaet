@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n6_b53 — слух «налог сам спишется с карты» — стрелка «СПИСАТЬ» от налоговой к карте перечёркнута; вместо неё конверт «объясните: от кого и за что?» → «объяснили ✓ вопрос закрыт» (ф23)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "«Налог", "t": 0.01}, {"w": "сам", "t": 0.55}, {"w": "спишется", "t": 0.91}, {"w": "с", "t": 1.31}, {"w": "карты».", "t": 1.51}, {"w": "Тоже", "t": 2.35}, {"w": "нет.", "t": 2.67}, {"w": "Сначала", "t": 3.21}, {"w": "налоговая", "t": 3.71}, {"w": "попросит", "t": 4.15}, {"w": "объяснить,", "t": 4.67}, {"w": "от", "t": 5.39}, {"w": "кого", "t": 5.55}, {"w": "и", "t": 6.07}, {"w": "за", "t": 6.19}, {"w": "что", "t": 6.35}, {"w": "деньги.", "t": 6.67}, {"w": "Объяснили", "t": 7.39}, {"w": "вопрос", "t": 8.35}, {"w": "закрыт.", "t": 8.71}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// слух «налог сам спишется с карты» — стрелка «СПИСАТЬ» от налоговой к карте перечёркнута; вместо неё конверт «объясните: от кого и за что?» → «объяснили ✓ вопрос закрыт» (ф23)
+const SCENE = {
+  dur: 9.93,
+  init() {
+    ({ world, hud } = N6.setup());
+    CK.heading(world, '«НАЛОГ САМ СПИШЕТСЯ С КАРТЫ»', { x: 960, y: 205, size: 76, t: -1.1, stag: .018 });
+    N4.plate(world, 'rumor', [['СЛУХ', CH], [' · ', GR], ['НЕПРАВДА', RED]], { x: 960, y: 250, anchor: 'middle', t: W('Тоже') - .1, size: 52 });
+    N6.card(world, 180, 430, 400, 250, { t: -.6 });
+    S.of = M.el('g', {}, world);
+    N4.bank(S.of, 1620, 690, 260, 250, { t: -.5, label: null });
+    CK.heading(S.of, 'НАЛОГОВАЯ', { x: 1620, y: 770, size: 52, t: -.3, stag: .02, weight: 800 });
+    // «списать» — перечёркнуто
+    S.sp = M.el('g', {}, world);
+    CK.arrow(S.sp, 1460, 560, 620, 560, { t: W('сам') - .1, color: RED, w: 7, head: 26, dur: .5, dash: true });
+    CK.heading(S.sp, 'СПИСАТЬ', { x: 1000, y: 525, size: 64, color: RED, t: W('спишется') - .1, stag: .03 });
+    N4.strike(S.sp, 830, 470, 1170, 600, { t: W('нет') - .1, w: 12 });
+    // конверт
+    S.env = CK.envelope(world, 790, 420, 280, 180, { t: W('попросит') - .4 });
+    S.ask = M.el('g', {}, world);
+    CK.heading(S.ask, 'ОБЪЯСНИТЕ:', { x: 930, y: 730, size: 60, t: W('объяснить') - .1, stag: .02 });
+    CK.heading(S.ask, 'ОТ КОГО И ЗА ЧТО?', { x: 930, y: 815, size: 60, color: OR, t: W('от') - .1, stag: .02 });
+    S.ok = M.el('g', {}, world);
+    CK.heading(S.ok, 'ОБЪЯСНИЛИ', { x: 900, y: 730, size: 68, color: GRN, t: W('Объяснили') - .05, stag: .025 });
+    N4.check(S.ok, 1185, 702, 1.2, { t: W('Объяснили') + .4, color: GRN, w: 11 });
+    CK.heading(S.ok, 'ВОПРОС ЗАКРЫТ', { x: 930, y: 825, size: 66, t: W('вопрос') - .1, stag: .025 });
+    S.tE = W('попросит') - .4; S.tO = W('Объяснили') - .2;
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 500, s: 1.05 }, { t: this.dur, x: 965, y: 560, s: 1.0, d: this.dur, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    N6.all(t);
+    M.op(S.sp, 1 - M.p(t, W('Сначала') - .3, .5));
+    const u = M.p(t, S.tE, .8, 'outCubic');
+    S.env.g.setAttribute('transform', `translate(${M.f1(560 * (1 - u))},${M.f1(-Math.sin(u * Math.PI) * 60)})`);
+    M.op(S.ask, 1 - M.p(t, S.tO, .3));
+  }
+};
+
+</script>
+</body></html>

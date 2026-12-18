@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n6_k25 — календарь (вставка в реплику 25 на «Декларацию», после видео ФНС): «2027 — доход» → «30 апреля 2028 — декларация»; вопросы; на «потрачены» пустой кошелёк (ф9)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Декларацию", "t": 0.05}, {"w": "за", "t": 0.69}, {"w": "двадцать", "t": 0.81}, {"w": "седьмой", "t": 1.17}, {"w": "год", "t": 1.57}, {"w": "сдают", "t": 1.89}, {"w": "до", "t": 2.33}, {"w": "тридцатого", "t": 2.45}, {"w": "апреля", "t": 3.09}, {"w": "двадцать", "t": 3.49}, {"w": "восьмого.", "t": 3.85}, {"w": "Вот", "t": 4.73}, {"w": "тогда", "t": 4.97}, {"w": "и", "t": 5.41}, {"w": "пойдут", "t": 5.53}, {"w": "вопросы", "t": 5.89}, {"w": "когда", "t": 6.59}, {"w": "деньги", "t": 6.89}, {"w": "давно", "t": 7.37}, {"w": "потрачены.", "t": 7.65}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// календарь (вставка в реплику 25 на «Декларацию», после видео ФНС): «2027 — доход» → «30 апреля 2028 — декларация»; вопросы; на «потрачены» пустой кошелёк (ф9)
+const SCENE = {
+  dur: 8.91,
+  init() {
+    ({ world, hud } = N6.setup());
+    CK.heading(world, 'КОГДА СПРОСЯТ', { x: 960, y: 195, size: 88, t: -1.1, stag: .03 });
+    N5.sheet(world, 220, 330, 400, 380, { t: -.5, top: 'ГОД', big: '2027' });
+    CK.heading(world, 'ДОХОД', { x: 420, y: 790, size: 64, t: W('седьмой') - .1, stag: .03 });
+    CK.arrow(world, 650, 520, 800, 520, { t: W('сдают') - .1, color: OR, w: 7, head: 24, dur: .35 });
+    N5.sheet(world, 830, 330, 480, 380, { t: W('до') - .2, top: 'АПРЕЛЬ 2028', big: '30', bigColor: OR });
+    CK.heading(world, 'ДЕКЛАРАЦИЯ', { x: 1070, y: 790, size: 64, color: OR, t: W('апреля') - .1, stag: .025 });
+    CK.write(world, 'до', { x: 800, y: 300, size: 64, color: GR, anchor: 'middle', t: W('до') - .1, dur: .3 });
+    S.q = [0, 1].map(i => { const g = M.el('g', {}, world); M.txt(g, '?', { x: 1350 + i * 70, y: 360 + i * 40, fill: OR, style: 'font-family:Hand;font-weight:700;font-size:130px' }); CK.pop(g, W('вопросы') - .2 + i * .15, 1370 + i * 70, 320 + i * 40, .45, .2); return g; });
+    S.wl = M.el('g', {}, world); N5.wallet(S.wl, 1450, 430, 300, 210, { t: W('деньги') - .3 }); CK.life(S.wl, W('деньги') - .3, 1e9, .2);
+    CK.write(world, 'деньги давно', { x: 1600, y: 730, size: 64, color: CH, anchor: 'middle', t: W('деньги') - .05, dur: .6 });
+    CK.write(world, 'потрачены', { x: 1600, y: 800, size: 64, color: RED, anchor: 'middle', t: W('потрачены') - .1, dur: .5 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 760, y: 520, s: 1.07 }, { t: W('Вот') + .3, x: 960, y: 540, s: 1.0, d: 1.6 }, { t: this.dur, x: 975, y: 545, s: 1.02, d: this.dur - W('Вот') - .3, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    N6.all(t);
+    S.q.forEach((g, i) => { if (t > W('вопросы')) { const a = Math.sin((t + i) * 4) * 6; g.setAttribute('transform', (g.getAttribute('transform') || '') + ` rotate(${M.f1(a)} ${1370 + i * 70} ${320 + i * 40})`); } });
+  }
+};
+
+</script>
+</body></html>

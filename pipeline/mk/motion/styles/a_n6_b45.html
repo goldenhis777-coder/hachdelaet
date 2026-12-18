@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n6_b45 — та же доска с тремя дверями: у первой двери — «банк пишет, в чём дело», «подтвердили ✓ / или повторили ✓ → банк обязан провести», дверь открывается; «спорить с роботом смысла нет» (ф12)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "С", "t": 0.02}, {"w": "паузой", "t": 0.1}, {"w": "всё", "t": 0.5}, {"w": "просто.", "t": 0.74}, {"w": "Банк", "t": 1.43}, {"w": "сам", "t": 1.82}, {"w": "пишет,", "t": 2.18}, {"w": "в", "t": 2.47}, {"w": "чём", "t": 2.58}, {"w": "дело.", "t": 2.82}, {"w": "Перевод", "t": 3.41}, {"w": "ваш", "t": 3.78}, {"w": "подтвердите", "t": 4.38}, {"w": "или", "t": 5.14}, {"w": "повторите,", "t": 5.38}, {"w": "и", "t": 6.15}, {"w": "банк", "t": 6.26}, {"w": "обязан", "t": 6.66}, {"w": "его", "t": 7.22}, {"w": "провести.", "t": 7.54}, {"w": "Спорить", "t": 8.34}, {"w": "с", "t": 8.74}, {"w": "роботом", "t": 8.82}, {"w": "смысла", "t": 9.38}, {"w": "нет.", "t": 10.14}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// та же доска с тремя дверями: у первой двери — «банк пишет, в чём дело», «подтвердили ✓ / или повторили ✓ → банк обязан провести», дверь открывается; «спорить с роботом смысла нет» (ф12)
+const DX = [420, 960, 1500], DW = 260, DH = 420, DY = 330;
+const LB = [['ПЕРЕВОД', 'НА ПАУЗЕ'], ['БАНК ПРОСИТ', 'ДОКУМЕНТЫ'], ['ВЫ В БАЗЕ', 'ЦЕНТРОБАНКА']];
+const SCENE = {
+  dur: 10.76,
+  init() {
+    ({ world, hud } = N6.setup());
+    S.grp = []; S.doors = [];
+    DX.forEach((cx, i) => {
+      const g = M.el('g', {}, world); S.grp.push(g);
+      const d = N6.door(g, cx - DW / 2, DY, DW, DH, { t: -9 }); S.doors.push(d);
+      CK.heading(d.leaf, String(i + 1), { x: cx, y: DY + 160, size: 120, color: OR, t: -9 });
+      CK.heading(g, LB[i][0], { x: cx, y: DY + DH + 80, size: 54, t: -9, weight: 800 });
+      CK.heading(g, LB[i][1], { x: cx, y: DY + DH + 145, size: 54, t: -9, weight: 800, color: i === 2 ? OR : CH });
+    });
+    CK.heading(world, 'ВЫХОД ИЗ ПЕРВОЙ', { x: 960, y: 222, size: 84, t: -1.0, stag: .025 });
+    const X = 690;
+    CK.write(world, 'банк сам пишет, в чём дело', { x: X, y: 380, size: 66, color: GR, t: W('сам') - .2, dur: 1.0 });
+    CK.heading(world, 'ПОДТВЕРДИЛИ', { x: X + 70, y: 500, size: 74, anchor: 'start', t: W('подтвердите') - .15, stag: .02 });
+    N4.check(world, X + 20, 476, 1.0, { t: W('подтвердите') + .3, color: GRN, w: 9 });
+    CK.heading(world, 'ИЛИ ПОВТОРИЛИ', { x: X + 70, y: 600, size: 74, anchor: 'start', t: W('повторите') - .2, stag: .02 });
+    N4.check(world, X + 20, 576, 1.0, { t: W('повторите') + .3, color: GRN, w: 9 });
+    CK.heading(world, '→ БАНК ОБЯЗАН', { x: X, y: 735, size: 88, anchor: 'start', color: OR, t: W('обязан') - .2, stag: .025 });
+    CK.heading(world, 'ПРОВЕСТИ', { x: X + 95, y: 830, size: 88, anchor: 'start', color: OR, t: W('провести') - .15, stag: .03 });
+    CK.write(world, 'спорить с роботом — смысла нет', { x: X, y: 935, size: 64, color: GR, t: W('Спорить') - .1, dur: 1.1 });
+    S.tO = W('провести');
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 560, s: 1.0 }, { t: W('пишет') + .6, x: 1000, y: 570, s: 1.02, d: 1.6 }, { t: this.dur, x: 990, y: 570, s: 1.03, d: this.dur - W('пишет') - .6, e: 'inOutSine' }], t, { drift: 3, driftS: .002 });
+    world.setAttribute('transform', cam.tf);
+    N6.all(t);
+    M.op(S.grp[1], 1 - M.p(t, .6, .5)); M.op(S.grp[2], 1 - M.p(t, .7, .5));
+    S.doors[0].open(.2 * M.p(t, 0, .6) + .5 * M.p(t, S.tO, .7, 'outBack'));
+  }
+};
+
+</script>
+</body></html>

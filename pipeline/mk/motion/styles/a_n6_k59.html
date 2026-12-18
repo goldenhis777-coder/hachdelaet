@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n6_k59 — назначение платежа (вставка в реплику ведущего 59 на «назначении»): в поле печатается «СБОР НА ПОДАРОК · 5 „Б“»; список, кто сдал, — в общий чат; чек — туда же (ф27 — практика)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "назначении", "t": 0.05}, {"w": "«сбор", "t": 1.13}, {"w": "на", "t": 1.41}, {"w": "подарок,", "t": 1.57}, {"w": "такой-то", "t": 2.1}, {"w": "класс».", "t": 2.69}, {"w": "Список,", "t": 3.33}, {"w": "кто", "t": 3.78}, {"w": "сдал,", "t": 4.05}, {"w": "в", "t": 4.58}, {"w": "общий", "t": 4.61}, {"w": "чат.", "t": 5.17}, {"w": "Купили", "t": 5.46}, {"w": "чек", "t": 6.21}, {"w": "туда", "t": 6.45}, {"w": "же.", "t": 6.97}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// назначение платежа (вставка в реплику ведущего 59 на «назначении»): в поле печатается «СБОР НА ПОДАРОК · 5 „Б“»; список, кто сдал, — в общий чат; чек — туда же (ф27 — практика)
+const SCENE = {
+  dur: 7.94,
+  init() {
+    ({ world, hud } = N6.setup());
+    CK.heading(world, 'НАЗНАЧЕНИЕ ПЛАТЕЖА', { x: 260, y: 215, size: 80, anchor: 'start', t: -.9, stag: .022 });
+    CK.life(M.el('rect', { x: 260, y: 270, width: 1400, height: 150, rx: 18, fill: '#1c1d21' }, world), -9, 1e9, .1);
+    S_(world, q => R.rect(260, 270, 1400, 150, { seed: q, j: .5 }), { t: -9, dur: .1, w: 5, color: GR, dbl: false });
+    N3.type(world, 'СБОР НА ПОДАРОК · 5 «Б»', { x: 310, y: 370, size: 76, color: OR, t: W('сбор') - .1, dur: 1.7 });
+    S.cur = M.el('rect', { x: 0, y: 305, width: 6, height: 80, fill: CH }, world);
+    // чат класса
+    N4.bubble(world, 260, 520, 700, 300, { t: W('Список') - .2 });
+    CK.heading(world, 'КТО СДАЛ', { x: 310, y: 600, size: 60, anchor: 'start', t: W('кто') - .1, stag: .02, weight: 800 });
+    [0, 1, 2].forEach(i => {
+      S_(world, q => R.line(380, 660 + i * 50, 560 + (i % 2) * 120, 660 + i * 50, { seed: q + i, j: .4 }), { t: W('сдал') - .1 + i * .12, dur: .2, w: 5, color: GR, dbl: false });
+      N4.check(world, 340, 652 + i * 50, .6, { t: W('сдал') + .1 + i * .12, color: GRN, w: 7 });
+    });
+    N4.bubble(world, 1060, 520, 600, 300, { t: W('Купили') - .2, tail: 'r' });
+    N4.receipt(world, 1110, 560, 150, 210, { t: W('Купили') });
+    CK.heading(world, 'ЧЕК', { x: 1300, y: 690, size: 84, anchor: 'start', color: OR, t: W('чек') - .1, stag: .03 });
+    CK.write(world, 'всё — в общий чат класса', { x: 960, y: 930, size: 68, color: GR, anchor: 'middle', t: W('общий') - .2, dur: 1.0 });
+    S.tc = W('сбор') - .1;
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 420, s: 1.1 }, { t: W('Список') + .6, x: 960, y: 560, s: 1.0, d: 1.3 }, { t: this.dur, x: 965, y: 565, s: 1.02, d: this.dur - W('Список') - .6, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    N6.all(t);
+    const u = M.p(t, S.tc, 1.7, 'inOutSine'), w = N4.measure('СБОР НА ПОДАРОК · 5 «Б»', 76, { weight: 900, ls: 1 });
+    S.cur.setAttribute('x', M.f1(312 + w * u + 8));
+    M.op(S.cur, (Math.floor(t * 2.4) % 2 ? .2 : 1) * (1 - M.p(t, W('Список'), .3)));
+  }
+};
+
+</script>
+</body></html>

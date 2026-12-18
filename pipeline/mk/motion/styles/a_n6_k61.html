@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n6_k61 — телефон мелом (вставка в реплику 61 на «Ставки», после сайта npd.nalog.ru): «4 % от людей · 6 % от компаний · до 2,4 млн»; на «бонус» падает монетка «10 000 ₽ → ставка 3 %»; «оформитесь до 1 января — весь год белый»; счётчик 1/6 (ф28)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Ставки", "t": 0.05}, {"w": "на", "t": 0.53}, {"w": "двадцать", "t": 0.69}, {"w": "седьмой", "t": 1.01}, {"w": "год", "t": 1.53}, {"w": "те", "t": 1.81}, {"w": "же:", "t": 2.21}, {"w": "четыре", "t": 2.61}, {"w": "процента", "t": 2.85}, {"w": "с", "t": 3.33}, {"w": "людей,", "t": 3.41}, {"w": "шесть", "t": 4.13}, {"w": "с", "t": 4.49}, {"w": "компаний.", "t": 4.65}, {"w": "А", "t": 5.41}, {"w": "на", "t": 5.49}, {"w": "старте", "t": 5.65}, {"w": "бонус", "t": 6.29}, {"w": "десять", "t": 6.85}, {"w": "тысяч", "t": 7.25}, {"w": "пока", "t": 7.86}, {"w": "не", "t": 8.09}, {"w": "кончится,", "t": 8.21}, {"w": "ставка", "t": 8.85}, {"w": "три", "t": 9.41}, {"w": "процента.", "t": 9.57}, {"w": "Оформи́тесь", "t": 10.5}, {"w": "до", "t": 11.09}, {"w": "первого", "t": 11.29}, {"w": "и", "t": 11.85}, {"w": "весь", "t": 11.97}, {"w": "год", "t": 12.29}, {"w": "у", "t": 12.57}, {"w": "вас", "t": 12.69}, {"w": "белый", "t": 13.01}, {"w": "с", "t": 13.57}, {"w": "первого", "t": 13.73}, {"w": "дня.", "t": 14.13}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// телефон мелом (вставка в реплику 61 на «Ставки», после сайта npd.nalog.ru): «4 % от людей · 6 % от компаний · до 2,4 млн»; на «бонус» падает монетка «10 000 ₽ → ставка 3 %»; «оформитесь до 1 января — весь год белый»; счётчик 1/6 (ф28)
+const PH = { x: 240, y: 170, w: 470, h: 790 };
+const SCENE = {
+  dur: 15.11,
+  init() {
+    ({ world, hud } = N6.setup());
+    N4.counter(world, 1, 6, { x: 1590, y: 380, t: -9, size: 170, label: 'пункт' });
+    N4.phone(world, PH.x, PH.y, PH.w, PH.h, { t: -9 });
+    CK.heading(world, 'МОЙ НАЛОГ', { x: PH.x + PH.w / 2, y: PH.y + 130, size: 58, t: -9, weight: 800 });
+    S_(world, q => R.line(PH.x + 40, PH.y + 165, PH.x + PH.w - 40, PH.y + 166, { seed: q }), { t: -9, dur: .1, w: 4, color: DIM, dbl: false });
+    CK.heading(world, 'СТАВКИ 2027', { x: 820, y: 250, size: 84, anchor: 'start', t: -.3, stag: .025 });
+    CK.write(world, 'те же', { x: 830, y: 322, size: 60, color: GR, t: W('те') - .1, dur: .4 });
+    CK.heading(world, '4 %', { x: PH.x + 60, y: PH.y + 290, size: 96, anchor: 'start', color: OR, t: W('четыре') - .1, stag: .04 });
+    CK.heading(world, 'ОТ ЛЮДЕЙ', { x: 820, y: 400, size: 72, anchor: 'start', t: W('людей') - .2, stag: .02 });
+    CK.arrow(world, PH.x + 260, PH.y + 255, 790, 375, { t: W('людей') - .3, color: GR, w: 5, head: 16, dur: .3 });
+    CK.heading(world, '6 %', { x: PH.x + 60, y: PH.y + 430, size: 96, anchor: 'start', t: W('шесть') - .1, stag: .04 });
+    CK.heading(world, 'ОТ КОМПАНИЙ', { x: 820, y: 530, size: 72, anchor: 'start', t: W('компаний') - .2, stag: .02 });
+    CK.arrow(world, PH.x + 260, PH.y + 395, 790, 505, { t: W('компаний') - .3, color: GR, w: 5, head: 16, dur: .3 });
+    CK.heading(world, 'ДО 2,4 МЛН ₽', { x: PH.x + 50, y: PH.y + 560, size: 56, anchor: 'start', color: GR, t: W('компаний') + .3, stag: .015, weight: 800 });
+    CK.write(world, 'дохода в год', { x: PH.x + 55, y: PH.y + 635, size: 58, color: GR, t: W('компаний') + .6, dur: .5 });
+    // бонус
+    S.coin = M.el('g', {}, world);
+    N6.coin(S.coin, 1100, 700, 62, { t: W('бонус') - .4 });
+    S.tB = W('бонус') - .4;
+    N4.row(world, [{ s: '10 000 ₽', t: W('десять') - .1, color: OR }, { s: '→', t: W('кончится') - .1, color: GR }, { s: 'СТАВКА 3 %', t: W('ставка') - .1 }], { x: 820, y: 860, size: 72, gap: 22 });
+    CK.write(world, 'бонус на старте', { x: 1190, y: 720, size: 66, color: GR, t: W('бонус') - .05, dur: .6 });
+    // оформитесь до первого
+    S.fin = M.el('g', {}, world);
+    M.el('rect', { x: 780, y: 600, width: 1000, height: 330, rx: 20, fill: '#17181b' }, S.fin);
+    CK.heading(S.fin, 'ДО 1 ЯНВАРЯ', { x: 820, y: 720, size: 96, anchor: 'start', color: OR, t: W('Оформитесь') - .05, stag: .03 });
+    CK.write(S.fin, 'и весь 2027 год — белый', { x: 825, y: 840, size: 76, color: CH, t: W('весь') - .1, dur: 1.0 });
+    CK.under(S.fin, 820, 870, 1580, 866, { t: W('первого', 1) - .1, w: 10 });
+    S.tF = W('Оформитесь') - .3;
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 540, s: 1.02 }, { t: this.dur, x: 975, y: 560, s: 1.0, d: this.dur, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    N6.all(t);
+    const u = M.p(t, S.tB, .6, 'inCubic'), b = t > S.tB + .6 ? Math.exp(-(t - S.tB - .6) * 5) * Math.sin((t - S.tB - .6) * 18) * 14 : 0;
+    S.coin.setAttribute('transform', `translate(0,${M.f1(-500 * (1 - u) - Math.abs(b))})`);
+    M.op(S.coin, M.p(t, S.tB + .3, .15)); M.op(S.fin, M.p(t, S.tF, .35)); S.fin.style.visibility = t < S.tF ? 'hidden' : 'visible';
+  }
+};
+
+</script>
+</body></html>

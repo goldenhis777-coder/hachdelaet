@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n6_k15 — пазл (вставка в реплику 15 на «данные», после видео Росфинмониторинга): второй кусок «01.09.2026 · Росфинмониторинг: „Мир“, СБП, QR — напрямую» (ф4), третий на «налоговая» — «01.01.2027 · налоговая: данные от Центробанка» (ф1)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "данные", "t": 0.05}, {"w": "по", "t": 0.45}, {"w": "картам", "t": 0.57}, {"w": "«Мир»", "t": 1.0}, {"w": "и", "t": 1.29}, {"w": "быстрым", "t": 1.37}, {"w": "платежам", "t": 1.81}, {"w": "напрямую.", "t": 2.41}, {"w": "А", "t": 3.4}, {"w": "с", "t": 3.49}, {"w": "января", "t": 3.61}, {"w": "и", "t": 4.23}, {"w": "налоговая,", "t": 4.33}, {"w": "через", "t": 5.13}, {"w": "Центробанк.", "t": 5.41}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// пазл (вставка в реплику 15 на «данные», после видео Росфинмониторинга): второй кусок «01.09.2026 · Росфинмониторинг: „Мир“, СБП, QR — напрямую» (ф4), третий на «налоговая» — «01.01.2027 · налоговая: данные от Центробанка» (ф1)
+const P = N6.PZ;
+const SCENE = {
+  dur: 6.71,
+  init() {
+    ({ world, hud } = N6.setup());
+    CK.heading(world, 'ПАЗЛ ИЗ ТРЁХ КУСОЧКОВ', { x: 960, y: 186, size: 80, t: -9 });
+    S.slots = [1, 2].map(i => N6.slot(world, P.x, P.ys[i], P.w, P.h, { t: -9, T: P.TB[i][0], B: P.TB[i][1] }));
+    N6.pz(world, 0, { t: -9 });
+    N6.pz(world, 1, { t: .0, dx: 900, dy: 40, tLine: W('картам') - .1 });
+    N6.pz(world, 2, { t: W('налоговая') - .2, dx: -900, dy: 60, tLine: W('через') - .1 });
+    // собранный пазл — оранжевая обводка вспыхивает
+    S.glow = M.el('g', {}, world);
+    [0, 1, 2].forEach(i => M.el('path', { d: N6.stripPath(P.x, P.ys[i], P.w, P.h, P.TB[i][0], P.TB[i][1]), fill: 'none', stroke: OR, 'stroke-width': 7, 'stroke-linejoin': 'round', filter: 'url(#chalk)' }, S.glow));
+    S.tG = W('Центробанк') + .1;
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 540, s: 1.0 }, { t: this.dur, x: 965, y: 555, s: 1.02, d: this.dur, e: 'inOutSine' }], t, { drift: 3, driftS: .002 });
+    world.setAttribute('transform', cam.tf);
+    N6.all(t);
+    M.op(S.slots[0], 1 - M.p(t, .4, .3)); M.op(S.slots[1], 1 - M.p(t, W('налоговая') + .3, .3));
+    M.op(S.glow, M.p(t, S.tG, .35) * (.55 + .45 * Math.sin((t - S.tG) * 5) ** 2)); S.glow.style.visibility = t < S.tG ? 'hidden' : 'visible';
+  }
+};
+
+</script>
+</body></html>

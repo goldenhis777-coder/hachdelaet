@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n6_k42 — кинетика на всю реплику 42 (вопрос зрителям): «ВАМ ЗАДЕРЖИВАЛИ ПЕРЕВОД?» → «ДА / НЕТ — в комментариях» → «на чём споткнулись?»</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "А", "t": 0.02}, {"w": "вам", "t": 0.14}, {"w": "банк", "t": 0.5}, {"w": "хоть", "t": 0.74}, {"w": "раз", "t": 0.9}, {"w": "задерживал", "t": 1.14}, {"w": "перевод?", "t": 1.78}, {"w": "Напиши́те", "t": 2.5}, {"w": "в", "t": 2.93}, {"w": "комментариях", "t": 2.98}, {"w": "просто", "t": 3.62}, {"w": "«да»", "t": 4.31}, {"w": "или", "t": 4.66}, {"w": "«нет».", "t": 5.09}, {"w": "А", "t": 5.51}, {"w": "если", "t": 5.62}, {"w": "да", "t": 6.14}, {"w": "на", "t": 6.42}, {"w": "чём", "t": 6.58}, {"w": "споткнулись.", "t": 6.74}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// кинетика на всю реплику 42 (вопрос зрителям): «ВАМ ЗАДЕРЖИВАЛИ ПЕРЕВОД?» → «ДА / НЕТ — в комментариях» → «на чём споткнулись?»
+const SCENE = {
+  dur: 8.03,
+  init() {
+    ({ world, hud } = N6.setup());
+    CK.heading(world, 'ВАМ ЗАДЕРЖИВАЛИ', { x: 960, y: 330, size: 110, t: -1.0, stag: .03 });
+    CK.heading(world, 'ПЕРЕВОД?', { x: 960, y: 460, size: 130, color: OR, t: W('перевод') - .3, stag: .04 });
+    N4.bubble(world, 520, 560, 360, 170, { t: W('Напишите') - .2 });
+    CK.heading(world, 'ДА', { x: 700, y: 675, size: 100, color: GRN, t: W('да') - .15, stag: .05 });
+    N4.bubble(world, 1040, 560, 360, 170, { t: W('Напишите') - .05, tail: 'r' });
+    CK.heading(world, 'НЕТ', { x: 1220, y: 675, size: 100, color: RED, t: W('нет') - .15, stag: .05 });
+    CK.write(world, 'в комментариях', { x: 960, y: 830, size: 70, color: GR, anchor: 'middle', t: W('комментариях') - .1, dur: .7 });
+    CK.write(world, 'если да — на чём споткнулись?', { x: 960, y: 930, size: 70, color: CH, anchor: 'middle', t: W('если') - .1, dur: 1.0 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 420, s: 1.12 }, { t: W('Напишите') + .5, x: 960, y: 560, s: 1.0, d: 1.4 }, { t: this.dur, x: 960, y: 570, s: 1.02, d: this.dur - W('Напишите') - .5, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    N6.all(t);
+  }
+};
+
+</script>
+</body></html>

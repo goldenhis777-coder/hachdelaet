@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n6_b46 — у второй двери — стопка листов по словам: «договор продажи», «расписка», «переписка», «справка о зарплате», сверху «откуда деньги — письменно» (ф21)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Со", "t": 0.02}, {"w": "сто", "t": 0.18}, {"w": "пятна́дцатым", "t": 0.34}, {"w": "законом", "t": 0.98}, {"w": "сложнее.", "t": 1.7}, {"w": "Сначала", "t": 2.66}, {"w": "спросите", "t": 3.14}, {"w": "у", "t": 3.58}, {"w": "банка,", "t": 3.7}, {"w": "какие", "t": 4.1}, {"w": "именно", "t": 4.74}, {"w": "документы", "t": 5.14}, {"w": "нужны,", "t": 5.7}, {"w": "не", "t": 6.34}, {"w": "гадайте.", "t": 6.54}, {"w": "Договор", "t": 7.38}, {"w": "продажи,", "t": 7.98}, {"w": "расписка,", "t": 8.5}, {"w": "переписка", "t": 9.38}, {"w": "с", "t": 9.82}, {"w": "покупателем,", "t": 9.9}, {"w": "справка", "t": 10.82}, {"w": "о", "t": 11.18}, {"w": "зарплате.", "t": 11.26}, {"w": "И", "t": 12.26}, {"w": "пара", "t": 12.58}, {"w": "строк", "t": 12.82}, {"w": "письменно:", "t": 13.26}, {"w": "откуда", "t": 13.86}, {"w": "деньги.", "t": 14.38}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// у второй двери — стопка листов по словам: «договор продажи», «расписка», «переписка», «справка о зарплате», сверху «откуда деньги — письменно» (ф21)
+const DX = [420, 960, 1500], DW = 260, DH = 420, DY = 330;
+const LB = [['ПЕРЕВОД', 'НА ПАУЗЕ'], ['БАНК ПРОСИТ', 'ДОКУМЕНТЫ'], ['ВЫ В БАЗЕ', 'ЦЕНТРОБАНКА']];
+const SX = 1180, SW = 800, SH = 92;
+const sheet = (i, str, t, color = CH, accent = GR) => {
+  const y = 820 - i * 105, o = M.el('g', {}, world), g = M.el('g', {}, o);
+  M.el('rect', { x: SX + (i % 2) * 14, y: y - SH, width: SW, height: SH, rx: 8, fill: '#1c1d21' }, g);
+  M.el('rect', { x: SX + (i % 2) * 14, y: y - SH, width: SW, height: SH, rx: 8, fill: 'none', stroke: accent, 'stroke-width': 4, filter: 'url(#chalk)' }, g);
+  N3.mont(g, str, { x: SX + 40 + (i % 2) * 14, y: y - SH / 2 + 21, size: 54, color, weight: 800 });
+  N6.fx.push(tt => { const u = M.p(tt, t, .5, 'outBack'); g.setAttribute('transform', `translate(0,${M.f1(-260 * (1 - u))})`); M.op(o, M.p(tt, t, .2)); o.style.visibility = tt < t ? 'hidden' : 'visible'; });
+};
+const SCENE = {
+  dur: 15.39,
+  init() {
+    ({ world, hud } = N6.setup());
+    S.grp = [];
+    DX.forEach((cx, i) => {
+      const g = M.el('g', {}, world); S.grp.push(g);
+      const d = N6.door(g, cx - DW / 2, DY, DW, DH, { t: -9 });
+      CK.heading(d.leaf, String(i + 1), { x: cx, y: DY + 160, size: 120, color: OR, t: -9 });
+      CK.heading(g, LB[i][0], { x: cx, y: DY + DH + 80, size: 54, t: -9, weight: 800 });
+      CK.heading(g, LB[i][1], { x: cx, y: DY + DH + 145, size: 54, t: -9, weight: 800, color: i === 2 ? OR : CH });
+      if (i === 1) S.d2 = d;
+    });
+    S.top = M.el('g', {}, world);
+    CK.heading(S.top, 'ВЫХОД ИЗО ВТОРОЙ', { x: 960, y: 222, size: 84, t: -1.0, stag: .025 });
+    CK.heading(world, '115-Й ЗАКОН', { x: SX, y: 228, size: 76, anchor: 'start', t: W('законом') - .3, stag: .03 });
+    S.q = M.el('g', {}, world);
+    CK.write(S.q, 'спросите у банка,', { x: SX, y: 340, size: 64, color: GR, t: W('Сначала') - .1, dur: .8 });
+    CK.write(S.q, 'какие именно нужны', { x: SX, y: 415, size: 64, color: GR, t: W('какие') - .1, dur: .8 });
+    S.q2 = CK.write(world, 'не гадайте', { x: SX, y: 500, size: 70, color: OR, t: W('гадайте') - .2, dur: .5 });
+    sheet(0, 'ДОГОВОР ПРОДАЖИ', W('Договор') - .15);
+    sheet(1, 'РАСПИСКА', W('расписка') - .15);
+    sheet(2, 'ПЕРЕПИСКА', W('переписка') - .15);
+    sheet(3, 'СПРАВКА О ЗАРПЛАТЕ', W('справка') - .15);
+    sheet(4, 'ОТКУДА ДЕНЬГИ', W('откуда') - .3, OR, OR);
+    CK.write(world, 'пара строк письменно', { x: SX + 20, y: 300, size: 64, color: OR, t: W('пара') - .1, dur: .9 });
+    S.tS = W('Договор') - .4;
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 560, s: 1.0 }, { t: 2.2, x: 1260, y: 560, s: 1.0, d: 1.6 }, { t: this.dur, x: 1275, y: 565, s: 1.03, d: this.dur - 2.2, e: 'inOutSine' }], t, { drift: 3, driftS: .002 });
+    world.setAttribute('transform', cam.tf);
+    N6.all(t);
+    M.op(S.grp[0], 1 - M.p(t, .4, .6)); M.op(S.grp[2], 1 - M.p(t, .4, .6)); M.op(S.top, 1 - M.p(t, .9, .5));
+    M.op(S.q, 1 - M.p(t, S.tS, .4)); M.op(S.q2, 1 - M.p(t, S.tS, .4));
+    S.d2.open(.3 * M.p(t, 0, .6) + .25 * M.p(t, W('откуда'), .6, 'outBack'));
+  }
+};
+
+</script>
+</body></html>

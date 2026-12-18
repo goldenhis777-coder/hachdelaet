@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n6_b27 — «заблокировали карту» — три двери: 1 · перевод на паузе, 2 · банк просит документы, 3 · вы в базе Центробанка; на «выход из каждой свой» двери приоткрываются, камера подъезжает к первой</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "«Заблокировали", "t": 0.37}, {"w": "карту»", "t": 1.25}, {"w": "за", "t": 2.21}, {"w": "этим", "t": 2.37}, {"w": "могут", "t": 2.66}, {"w": "стоять", "t": 3.01}, {"w": "три", "t": 3.45}, {"w": "совсем", "t": 3.65}, {"w": "разные", "t": 4.29}, {"w": "истории.", "t": 4.73}, {"w": "И", "t": 5.49}, {"w": "выход", "t": 5.73}, {"w": "из", "t": 6.09}, {"w": "каждой", "t": 6.21}, {"w": "свой.", "t": 6.57}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// «заблокировали карту» — три двери: 1 · перевод на паузе, 2 · банк просит документы, 3 · вы в базе Центробанка; на «выход из каждой свой» двери приоткрываются, камера подъезжает к первой
+const DX = [420, 960, 1500], DW = 260, DH = 420, DY = 330;
+const LB = [['ПЕРЕВОД', 'НА ПАУЗЕ'], ['БАНК ПРОСИТ', 'ДОКУМЕНТЫ'], ['ВЫ В БАЗЕ', 'ЦЕНТРОБАНКА']];
+const SCENE = {
+  dur: 7.95,
+  init() {
+    ({ world, hud } = N6.setup());
+    S.top = M.el('g', {}, world);
+    CK.heading(S.top, '«ЗАБЛОКИРОВАЛИ КАРТУ»', { x: 960, y: 195, size: 84, t: -1.1, stag: .025 });
+    S.card = M.el('g', {}, world);
+    N6.card(S.card, 720, 380, 480, 300, { t: .05 });
+    const lk = M.el('g', {}, S.card); N6.lock(lk, 1200, 560, .75, { t: W('карту') - .3, body: RED });
+    CK.pop(lk, W('карту') - .3, 1200, 600, .45, .3);
+    CK.write(S.card, 'за этим —', { x: 960, y: 780, size: 66, color: GR, anchor: 'middle', t: W('за') - .1, dur: .5 });
+    S.doors = []; S.grp = [];
+    const tD = W('три') - .25;
+    DX.forEach((cx, i) => {
+      const g = M.el('g', {}, world); S.grp.push(g);
+      const d = N6.door(g, cx - DW / 2, DY, DW, DH, { t: tD + i * .18 });
+      S.doors.push(d);
+      const n = CK.heading(d.leaf, String(i + 1), { x: cx, y: DY + 160, size: 120, color: OR, t: tD + .3 + i * .18, stag: .03 });
+      const tl = W('разные') - .2 + i * .3;
+      CK.heading(g, LB[i][0], { x: cx, y: DY + DH + 80, size: 54, t: tl, stag: .015, weight: 800 });
+      CK.heading(g, LB[i][1], { x: cx, y: DY + DH + 145, size: 54, t: tl + .1, stag: .015, weight: 800, color: i === 2 ? OR : CH });
+    });
+    S.tO = W('выход') - .1; S.tC = W('каждой');
+  },
+  render(t) {
+    const cu = M.p(t, W('три') - .5, .45); M.op(S.card, 1 - cu); S.card.style.visibility = cu >= 1 ? 'hidden' : 'visible';
+    cam = M.cam([{ t: 0, x: 960, y: 520, s: 1.0 }, { t: W('три'), x: 960, y: 540, s: 1.0, d: 1 }, { t: S.tC + .2, x: 960, y: 560, s: 1.03, d: S.tC + .2 - W('три'), e: 'inOutSine' },
+      { t: this.dur, x: 450, y: 600, s: 1.3, d: this.dur - S.tC - .2, e: 'inOutCubic' }], t, { drift: 3, driftS: .002 });
+    world.setAttribute('transform', cam.tf);
+    N6.all(t);
+    S.doors.forEach((d, i) => d.open(.38 * M.p(t, S.tO + i * .15, .6, 'outBack')));
+    const f = M.p(t, S.tC + .1, .5);
+    M.op(S.grp[1], 1 - f); M.op(S.grp[2], 1 - f); M.op(S.top, 1 - f);
+  }
+};
+
+</script>
+</body></html>

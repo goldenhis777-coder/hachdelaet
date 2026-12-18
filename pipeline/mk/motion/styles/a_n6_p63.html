@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n6_p63 — пункт «3/6 НАЗНАЧЕНИЕ ПЛАТЕЖА» (начало реплики 63, до «Центробанк»; потом статья РБК): по-человечески и честно — «маме на продукты», «долг за ужин» (ф29)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Назначение", "t": 0.01}, {"w": "платежа", "t": 0.63}, {"w": "пишите", "t": 1.15}, {"w": "по-человечески", "t": 1.59}, {"w": "и", "t": 2.59}, {"w": "честно:", "t": 2.75}, {"w": "«маме", "t": 3.53}, {"w": "на", "t": 3.99}, {"w": "продукты»,", "t": 4.11}, {"w": "«долг", "t": 4.89}, {"w": "за", "t": 5.39}, {"w": "ужин».", "t": 5.63}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// пункт «3/6 НАЗНАЧЕНИЕ ПЛАТЕЖА» (начало реплики 63, до «Центробанк»; потом статья РБК): по-человечески и честно — «маме на продукты», «долг за ужин» (ф29)
+const SCENE = {
+  dur: 6.42,
+  init() {
+    const o = N6.pointCard({ n: 3, title: 'НАЗНАЧЕНИЕ', title2: 'ПЛАТЕЖА', title2Color: OR, sub: 'по-человечески и честно', tSub: W('по-человечески') - .2 });
+    world = o.world;
+    N4.bubble(world, 830, 650, 560, 110, { t: W('маме') - .3 });
+    CK.write(world, '«маме на продукты»', { x: 865, y: 725, size: 64, color: CH, t: W('маме') - .1, dur: .8 });
+    N4.bubble(world, 1010, 800, 470, 110, { t: W('долг') - .3, tail: 'r' });
+    CK.write(world, '«долг за ужин»', { x: 1045, y: 875, size: 64, color: CH, t: W('долг') - .1, dur: .7 });
+  },
+  render(t) { N5.pointCam(world, t, this.dur); N6.all(t); }
+};
+
+</script>
+</body></html>

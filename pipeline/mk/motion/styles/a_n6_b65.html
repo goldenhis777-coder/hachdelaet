@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n6_b65 — пункт 5/6: под крупные деньги — бумага; папка «ДОКУМЕНТЫ»: договор · расписка; фото в телефоне, на «ответ уже есть» галочка на экране (ф29 — практика)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Под", "t": 0.03}, {"w": "крупные", "t": 0.17}, {"w": "деньги", "t": 0.65}, {"w": "бумага.", "t": 1.21}, {"w": "Договор,", "t": 2.01}, {"w": "расписка,", "t": 2.73}, {"w": "хоть", "t": 3.53}, {"w": "от", "t": 3.69}, {"w": "руки.", "t": 3.85}, {"w": "Сфотографируйте", "t": 4.49}, {"w": "и", "t": 5.49}, {"w": "держите", "t": 5.61}, {"w": "в", "t": 6.05}, {"w": "телефоне:", "t": 6.19}, {"w": "банк", "t": 7.01}, {"w": "спросит", "t": 7.29}, {"w": "ответ", "t": 7.85}, {"w": "уже", "t": 8.33}, {"w": "есть.", "t": 8.65}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// пункт 5/6: под крупные деньги — бумага; папка «ДОКУМЕНТЫ»: договор · расписка; фото в телефоне, на «ответ уже есть» галочка на экране (ф29 — практика)
+const SCENE = {
+  dur: 9.47,
+  init() {
+    ({ world, hud } = N6.setup());
+    N4.counter(world, 5, 6, { x: 1590, y: 380, t: -9, size: 170, label: 'пункт' });
+    CK.heading(world, 'КРУПНЫЕ ДЕНЬГИ — БУМАГА', { x: 200, y: 220, size: 76, anchor: 'start', t: -1.0, stag: .02 });
+    S.f = N6.folder(world, 200, 330, 560, 460, { t: -.4, label: 'ДОКУМЕНТЫ', labelSize: 64 });
+    CK.doc(S.f.papers, 250, 300, 220, 280, { t: W('Договор') - .3, lines: 4 });
+    CK.doc(S.f.papers, 500, 310, 220, 280, { t: W('расписка') - .3, lines: 4, seed: 13 });
+    N4.row(world, [{ s: 'ДОГОВОР', t: W('Договор') - .1 }, { s: '·', t: W('расписка') - .2, color: GR }, { s: 'РАСПИСКА', t: W('расписка') - .1 }], { x: 200, y: 880, size: 56, gap: 16 });
+    CK.write(world, 'хоть от руки', { x: 205, y: 960, size: 62, color: GR, t: W('хоть') - .1, dur: .5 });
+    // телефон
+    N4.phone(world, 1060, 330, 300, 600, { t: W('Сфотографируйте') - .4 });
+    S.shot = M.el('g', {}, world);
+    M.el('rect', { x: 1085, y: 420, width: 250, height: 330, rx: 10, fill: '#2a2b30' }, S.shot);
+    CK.doc(S.shot, 1115, 445, 190, 270, { t: W('Сфотографируйте') + .2, lines: 4, seed: 17 });
+    CK.life(S.shot, W('Сфотографируйте') + .1, 1e9, .15);
+    S.flash = M.el('rect', { x: 1070, y: 345, width: 280, height: 570, rx: 30, fill: '#fff', opacity: 0 }, world);
+    S.tF = W('Сфотографируйте') + .1;
+    CK.write(world, 'банк спросит —', { x: 1400, y: 640, size: 62, color: GR, t: W('банк') - .1, dur: .6 });
+    N4.check(world, 1210, 830, 1.4, { t: W('ответ') - .05, color: GRN, w: 12 });
+    CK.write(world, 'ответ уже есть', { x: 1400, y: 730, size: 62, color: GRN, t: W('ответ') + .05, dur: .7 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 940, y: 540, s: 1.03 }, { t: this.dur, x: 970, y: 560, s: 1.0, d: this.dur, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    N6.all(t);
+    S.f.open(M.p(t, W('Договор') - .5, .5));
+    S.f.papers.setAttribute('transform', `translate(0,${M.f1(-M.p(t, W('Договор') - .3, .6, 'outBack') * 30)})`);
+    S.flash.setAttribute('opacity', (.6 * Math.max(0, 1 - Math.abs(t - S.tF) / .15)).toFixed(3));
+  }
+};
+
+</script>
+</body></html>

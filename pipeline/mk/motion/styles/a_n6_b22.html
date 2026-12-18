@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n6_b22 — та же доска расчёта: к ветке «140 400» дописывается «+ штраф 20 % = 28 080» → «168 480 ₽», «+ пени за каждый день», «статья 122 Налогового кодекса» (ф7, ф8)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "А", "t": 0.01}, {"w": "если", "t": 0.11}, {"w": "не", "t": 0.43}, {"w": "платить", "t": 0.67}, {"w": "и", "t": 1.11}, {"w": "ждать,", "t": 1.23}, {"w": "пока", "t": 1.53}, {"w": "налоговая", "t": 1.79}, {"w": "найдёт", "t": 2.27}, {"w": "сама,", "t": 2.67}, {"w": "сверху", "t": 3.39}, {"w": "штраф", "t": 3.87}, {"w": "двадцать", "t": 4.43}, {"w": "процентов.", "t": 4.95}, {"w": "Ещё", "t": 5.71}, {"w": "двадцать", "t": 6.27}, {"w": "восемь", "t": 6.67}, {"w": "тысяч.", "t": 6.99}, {"w": "Итого", "t": 7.82}, {"w": "сто", "t": 8.43}, {"w": "шестьдесят", "t": 8.67}, {"w": "восемь", "t": 9.23}, {"w": "с", "t": 9.63}, {"w": "лишним.", "t": 9.79}, {"w": "И", "t": 10.51}, {"w": "пе́ни", "t": 10.67}, {"w": "за", "t": 11.15}, {"w": "каждый", "t": 11.31}, {"w": "день.", "t": 11.71}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// та же доска расчёта: к ветке «140 400» дописывается «+ штраф 20 % = 28 080» → «168 480 ₽», «+ пени за каждый день», «статья 122 Налогового кодекса» (ф7, ф8)
+const SCENE = {
+  dur: 12.57,
+  init() {
+    ({ world, hud } = N6.setup());
+    S.A = M.el('g', {}, world); S.B2 = M.el('g', {}, world);
+    CK.heading(S.A, 'РЕПЕТИТОР: СЧИТАЕМ', { x: 200, y: 200, size: 90, anchor: 'start', t: -9 });
+    CK.heading(S.A, '10 УЧЕНИКОВ × 3 000 ₽', { x: 200, y: 330, size: 66, anchor: 'start', color: GR, t: -9 });
+    CK.heading(S.A, '= 30 000 ₽ / НЕД.', { x: 200, y: 425, size: 74, anchor: 'start', t: -9 });
+    CK.heading(S.A, '× 36 НЕДЕЛЬ', { x: 200, y: 530, size: 74, anchor: 'start', t: -9 });
+    CK.write(S.A, 'учебный год', { x: 770, y: 528, size: 64, color: GR, t: -9, dur: .1 });
+    S_(S.A, q => R.line(190, 575, 940, 577, { seed: q, j: .5 }), { t: -9, dur: .1, w: 5, color: DIM, dbl: false });
+    CK.heading(S.A, '= 1 080 000 ₽', { x: 200, y: 680, size: 96, anchor: 'start', color: OR, t: -9 });
+    N4.plate(S.A, 'prognoz', 'НАШ РАСЧЁТ', { x: 200, y: 755, t: -9, size: 54 });
+    CK.arrow(S.A, 1010, 640, 1085, 475, { t: -9, color: CH, w: 6, head: 22, dur: .1 });
+    CK.arrow(S.B2, 1010, 690, 1085, 760, { t: -9, color: CH, w: 6, head: 22, dur: .1 });
+    CK.heading(S.B2, 'САМОЗАНЯТОСТЬ', { x: 1100, y: 740, size: 58, anchor: 'start', color: GR, t: -9, weight: 800 });
+    CK.heading(S.B2, '4 %', { x: 1100, y: 835, size: 76, anchor: 'start', t: -9 });
+    CK.arrow(S.B2, 1240, 810, 1370, 810, { t: -9, color: CH, w: 6, head: 20, dur: .1 });
+    CK.heading(S.B2, '43 200 ₽', { x: 1395, y: 835, size: 72, anchor: 'start', color: GRN, t: -9 });
+    CK.under(S.B2, 1390, 862, 1690, 859, { t: -9, w: 10, color: GRN });
+    // ветка налога остаётся
+    CK.heading(world, 'НАЛОГ НА ДОХОДЫ', { x: 1100, y: 410, size: 58, anchor: 'start', color: GR, t: -9, weight: 800 });
+    CK.heading(world, '13 %', { x: 1100, y: 505, size: 76, anchor: 'start', t: -9 });
+    CK.arrow(world, 1280, 480, 1370, 480, { t: -9, color: CH, w: 6, head: 20, dur: .1 });
+    CK.heading(world, '140 400 ₽', { x: 1395, y: 505, size: 72, anchor: 'start', color: RED, t: -9 });
+    // новое
+    CK.write(world, 'если налоговая найдёт сама', { x: 1100, y: 300, size: 66, color: OR, t: W('налоговая') - .4, dur: 1.0 });
+    CK.write(world, 'штраф 20 %', { x: 1100, y: 612, size: 68, color: CH, t: W('штраф') - .1, dur: .6 });
+    N4.countText(world, { x: 1430, y: 615, size: 72, color: RED, a: 0, b: 28080, t: W('двадцать', 1) - .15, dur: .7, pre: '+ ', post: ' ₽' });
+    S_(world, q => R.line(1090, 660, 1790, 662, { seed: q, j: .5 }), { t: W('Итого') - .3, dur: .4, w: 5, color: DIM, dbl: false });
+    CK.write(world, 'итого', { x: 1100, y: 760, size: 66, color: GR, t: W('Итого') - .1, dur: .4 });
+    N4.countText(world, { x: 1300, y: 770, size: 104, color: RED, a: 140400, b: 168480, t: W('сто') - .15, dur: 1.0, pre: '', post: ' ₽' });
+    CK.write(world, '+ пени за каждый день', { x: 1300, y: 860, size: 66, color: OR, t: W('пени') - .25, dur: .9 });
+    CK.write(world, 'статья 122 Налогового кодекса', { x: 1100, y: 945, size: 58, color: GR, t: W('каждый') + .1, dur: .9 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 550, s: 1.02 }, { t: 1.9, x: 1430, y: 560, s: 1.25, d: 1.6 }, { t: W('Итого') + .2, x: 1440, y: 612, s: 1.22, d: 1.2 },
+      { t: this.dur, x: 1445, y: 612, s: 1.23, d: this.dur - W('Итого') - .2, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    N6.all(t);
+    M.op(S.A, 1 - M.p(t, .2, .6)); M.op(S.B2, 1 - M.p(t, .4, .6));
+  }
+};
+
+</script>
+</body></html>

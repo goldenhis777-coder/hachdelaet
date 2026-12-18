@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n6_b01 — хук: 250 000 ₽ с карты «БАНК 1» себе на «БАНК 2» → вечером брату → поперёк стрелки падает шлагбаум, «ПАУЗА · 2 ДНЯ» (ф12, ф13)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Перекинули", "t": 0.06}, {"w": "их", "t": 0.62}, {"w": "себе,", "t": 0.74}, {"w": "в", "t": 1.26}, {"w": "другой", "t": 1.38}, {"w": "банк,", "t": 1.9}, {"w": "а", "t": 2.46}, {"w": "вечером", "t": 2.62}, {"w": "отправили", "t": 3.18}, {"w": "брату", "t": 3.66}, {"w": "он", "t": 4.38}, {"w": "давно", "t": 4.54}, {"w": "просил", "t": 4.78}, {"w": "в", "t": 5.1}, {"w": "долг.", "t": 5.18}, {"w": "И", "t": 5.9}, {"w": "перевод", "t": 6.06}, {"w": "встал.", "t": 6.46}, {"w": "На", "t": 7.18}, {"w": "двое", "t": 7.34}, {"w": "суток.", "t": 7.66}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// хук: 250 000 ₽ с карты «БАНК 1» себе на «БАНК 2» → вечером брату → поперёк стрелки падает шлагбаум, «ПАУЗА · 2 ДНЯ» (ф12, ф13)
+const C1 = { x: 150, y: 430, w: 460, h: 280 }, C2 = { x: 770, y: 430, w: 460, h: 280 }, AY = 570, BX = 1290;
+const SCENE = {
+  dur: 8.84,
+  init() {
+    ({ world, hud } = N6.setup());
+    N6.card(world, C1.x, C1.y, C1.w, C1.h, { t: -9, label: 'БАНК 1' });
+    S.m1 = M.el('g', {}, world);
+    CK.heading(S.m1, '250 000 ₽', { x: C1.x + C1.w / 2, y: 360, size: 84, t: -1.2, stag: .03 });
+    // себе → второй банк
+    CK.arrow(world, C1.x + C1.w + 12, AY, C2.x - 14, AY, { t: W('Перекинули') + .05, color: OR, w: 7, head: 24, dur: .4 });
+    CK.write(world, 'себе', { x: (C1.x + C1.w + C2.x) / 2, y: AY - 40, size: 64, color: OR, anchor: 'middle', t: W('себе') - .1, dur: .4 });
+    N6.card(world, C2.x, C2.y, C2.w, C2.h, { t: W('другой') - .15, label: 'БАНК 2' });
+    CK.heading(world, '250 000 ₽', { x: C2.x + C2.w / 2, y: 360, size: 84, color: OR, t: W('банк') - .1, stag: .03 });
+    S.tMove = W('банк');
+    // вечером — брату
+    CK.write(world, 'вечером', { x: 1415, y: AY - 40, size: 60, color: GR, anchor: 'middle', t: W('вечером') - .1, dur: .5 });
+    CK.arrow(world, C2.x + C2.w + 14, AY, 1500, AY, { t: W('отправили') - .05, color: CH, w: 7, head: 24, dur: .5 });
+    S.bro = N6.person(world, 1610, 760, .95, { t: W('брату') - .25 });
+    CK.heading(world, 'БРАТ', { x: 1610, y: 850, size: 64, t: W('брату') + .05, stag: .03 });
+    CK.write(world, 'просил в долг', { x: 1590, y: 935, size: 60, color: GR, anchor: 'middle', t: W('просил') - .1, dur: .7 });
+    // шлагбаум поперёк стрелки
+    S.bar = M.el('g', {}, world);
+    const y1 = AY - 170, y2 = AY + 150, n = 6;
+    M.el('rect', { x: BX - 17, y: y1, width: 34, height: y2 - y1, rx: 8, fill: '#1b1c20' }, S.bar);
+    for (let i = 0; i < n; i += 2) M.el('rect', { x: BX - 14, y: y1 + 4 + i * (y2 - y1 - 8) / n, width: 28, height: (y2 - y1 - 8) / n, fill: OR }, S.bar);
+    M.el('rect', { x: BX - 17, y: y1, width: 34, height: y2 - y1, rx: 8, fill: 'none', stroke: CH, 'stroke-width': 5, filter: 'url(#chalk)' }, S.bar);
+    M.el('path', { d: `M${BX - 60},${y2 + 4} L${BX + 60},${y2 + 4}`, stroke: CH, 'stroke-width': 7, 'stroke-linecap': 'round', filter: 'url(#chalk)' }, S.bar);
+    S.tBar = W('встал') - .12;
+    CK.heading(world, 'ПАУЗА · 2 ДНЯ', { x: 960, y: 215, size: 104, color: OR, t: W('На') - .1, stag: .03 });
+    CK.under(world, 640, 245, 1280, 242, { t: W('суток') - .05, w: 10, dur: .4 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 540, y: 530, s: 1.14 }, { t: W('банк') + .6, x: 760, y: 540, s: 1.04, d: 1.6 },
+      { t: W('отправили') + .7, x: 960, y: 545, s: 1.0, d: 1.4 }, { t: this.dur, x: 975, y: 545, s: 1.015, d: this.dur - W('отправили') - .7, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    let tf = cam.tf;
+    if (t > S.tBar + .25 && t < S.tBar + .7) tf += ` translate(0,${M.f1(Math.sin((t - S.tBar) * 60) * 7 * (1 - (t - S.tBar - .25) / .45))})`;
+    world.setAttribute('transform', tf);
+    N6.all(t);
+    M.op(S.m1, 1 - .65 * M.p(t, S.tMove, .5));
+    const u = M.p(t, S.tBar, .32, 'inCubic');
+    S.bar.setAttribute('transform', `translate(0,${M.f1(-700 * (1 - u))})`);
+    M.op(S.bar, t < S.tBar ? 0 : 1);
+  }
+};
+
+</script>
+</body></html>

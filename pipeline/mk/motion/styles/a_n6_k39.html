@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n6_k39 — кинетика (вставка в реплику 39 на «Подработка», после видео ленты объявлений): объявление «ПОДРАБОТКА — принимаете на карту — переводите дальше — % ваш» → «это схема дроппера»</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "«Подработка.", "t": 0.05}, {"w": "Принимаете", "t": 0.96}, {"w": "платежи", "t": 1.49}, {"w": "на", "t": 1.81}, {"w": "карту,", "t": 1.97}, {"w": "переводите", "t": 2.56}, {"w": "дальше,", "t": 3.05}, {"w": "процент", "t": 3.73}, {"w": "ваш».", "t": 4.13}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// кинетика (вставка в реплику 39 на «Подработка», после видео ленты объявлений): объявление «ПОДРАБОТКА — принимаете на карту — переводите дальше — % ваш» → «это схема дроппера»
+const SCENE = {
+  dur: 5.15,
+  init() {
+    ({ world, hud } = N6.setup());
+    S.p = M.el('g', {}, world);
+    M.el('rect', { x: 380, y: 190, width: 1160, height: 700, rx: 10, fill: '#1c1d21' }, S.p);
+    S_(S.p, q => R.rect(380, 190, 1160, 700, { seed: q, j: .6 }), { t: -9, dur: .1, w: 5, color: GR, dbl: false });
+    [[420, 228], [1500, 228]].forEach(([x, y]) => M.el('circle', { cx: x, cy: y, r: 12, fill: OR }, S.p));
+    CK.write(S.p, 'объявление', { x: 960, y: 275, size: 62, color: GR, anchor: 'middle', t: -9, dur: .1 });
+    CK.heading(S.p, '«ПОДРАБОТКА»', { x: 960, y: 405, size: 116, t: -.7, stag: .035 });
+    CK.heading(S.p, 'ПРИНИМАЕТЕ НА КАРТУ', { x: 960, y: 535, size: 70, t: W('Принимаете') - .1, stag: .018 });
+    CK.heading(S.p, 'ПЕРЕВОДИТЕ ДАЛЬШЕ', { x: 960, y: 640, size: 70, t: W('переводите') - .1, stag: .018 });
+    CK.heading(S.p, '% ВАШ', { x: 960, y: 775, size: 104, color: OR, t: W('процент') - .1, stag: .04 });
+    CK.arrow(S.p, 960, 555, 960, 590, { t: W('переводите') - .25, color: GR, w: 5, head: 14, dur: .15 });
+    CK.write(world, 'это схема дроппера', { x: 960, y: 965, size: 70, color: RED, anchor: 'middle', t: W('ваш') + .1, dur: .7 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 520, s: 1.06 }, { t: this.dur, x: 960, y: 550, s: 1.0, d: this.dur, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    N6.all(t);
+  }
+};
+
+</script>
+</body></html>

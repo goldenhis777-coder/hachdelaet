@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n6_b30 — сценка из хука и три галочки: «себе из другого банка > 200 000 ₽», «< 24 часов», «ему не переводили 6 месяцев» → «СТОП» (ф13)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Наша", "t": 0.06}, {"w": "история", "t": 0.46}, {"w": "с", "t": 0.78}, {"w": "машиной", "t": 0.86}, {"w": "как", "t": 1.47}, {"w": "раз", "t": 1.66}, {"w": "оттуда.", "t": 1.82}, {"w": "Себе", "t": 2.86}, {"w": "из", "t": 3.18}, {"w": "другого", "t": 3.3}, {"w": "банка", "t": 3.74}, {"w": "по", "t": 4.14}, {"w": "быстрым", "t": 4.38}, {"w": "платежам", "t": 4.82}, {"w": "пришло", "t": 5.26}, {"w": "больше", "t": 5.74}, {"w": "двухсот", "t": 6.06}, {"w": "тысяч.", "t": 6.62}, {"w": "Не", "t": 7.5}, {"w": "прошло", "t": 7.66}, {"w": "и", "t": 7.98}, {"w": "су́ток", "t": 8.14}, {"w": "и", "t": 8.75}, {"w": "вы", "t": 8.94}, {"w": "отправляете", "t": 9.1}, {"w": "деньги", "t": 9.71}, {"w": "человеку,", "t": 9.98}, {"w": "которому", "t": 10.66}, {"w": "полгода", "t": 11.18}, {"w": "ничего", "t": 11.86}, {"w": "не", "t": 12.18}, {"w": "переводили.", "t": 12.3}, {"w": "Три", "t": 13.34}, {"w": "галочки", "t": 13.58}, {"w": "стоп.", "t": 14.38}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// сценка из хука и три галочки: «себе из другого банка > 200 000 ₽», «< 24 часов», «ему не переводили 6 месяцев» → «СТОП» (ф13)
+const RY = [610, 760, 890];
+const SCENE = {
+  dur: 15.48,
+  init() {
+    ({ world, hud } = N6.setup());
+    CK.heading(world, 'ИСТОРИЯ С МАШИНОЙ', { x: 200, y: 200, size: 80, anchor: 'start', t: -1.1, stag: .025 });
+    // мини-сценка: БАНК 1 → БАНК 2 → брат, шлагбаум
+    N6.card(world, 200, 270, 350, 190, { t: -9, label: 'БАНК 1' });
+    CK.arrow(world, 565, 365, 650, 365, { t: -9, color: OR, w: 6, head: 20, dur: .1 });
+    N6.card(world, 665, 270, 350, 190, { t: -9, label: 'БАНК 2' });
+    CK.arrow(world, 1030, 365, 1200, 365, { t: -9, color: CH, w: 6, head: 20, dur: .1 });
+    N6.person(world, 1270, 470, .66, { t: -9 });
+    const bx = 1110; S.bar = M.el('g', {}, world);
+    M.el('rect', { x: bx - 12, y: 278, width: 24, height: 175, rx: 6, fill: '#1b1c20' }, S.bar);
+    for (let i = 0; i < 5; i += 2) M.el('rect', { x: bx - 10, y: 281 + i * 34, width: 20, height: 34, fill: OR }, S.bar);
+    M.el('rect', { x: bx - 12, y: 278, width: 24, height: 175, rx: 6, fill: 'none', stroke: CH, 'stroke-width': 4, filter: 'url(#chalk)' }, S.bar);
+    // три галочки
+    const rows = [['СЕБЕ ИЗ ДРУГОГО БАНКА > 200 000 ₽', 'Себе', 'тысяч'], ['МЕНЬШЕ 24 ЧАСОВ', 'Не', 'суток'], ['ЕМУ НЕ ПЕРЕВОДИЛИ 6 МЕСЯЦЕВ', 'человеку', 'переводили']];
+    S.chk = [];
+    rows.forEach(([s, a, c], i) => {
+      const y = RY[i];
+      N4.box(world, 200, y - 52, 62, { t: W(a) - .3, w: 5, seed: 3 + i });
+      CK.heading(world, s, { x: 300, y, size: 58, anchor: 'start', t: W(a) - .15, stag: .015, weight: 800 });
+      const g = M.el('g', {}, world); S.chk.push(g);
+      N4.check(g, 233, y - 26, 1.25, { t: W(c) + .05, color: OR, w: 11 });
+    });
+    CK.write(world, 'по быстрым платежам', { x: 300, y: RY[0] + 62, size: 56, color: GR, t: W('быстрым') - .1, dur: .7 });
+    CK.heading(world, 'СТОП', { x: 1530, y: 830, size: 150, color: OR, t: W('стоп') - .15, stag: .04 });
+    S.tT = W('Три') - .05;
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 860, y: 450, s: 1.07 }, { t: W('Себе') + .6, x: 960, y: 545, s: 1.0, d: 1.6 }, { t: W('Три'), x: 975, y: 550, s: 1.02, d: W('Три') - W('Себе') - .6, e: 'inOutSine' },
+      { t: this.dur, x: 960, y: 540, s: 1.0, d: this.dur - W('Три'), e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    N6.all(t);
+    S.chk.forEach((g, i) => { const k = 1 + .25 * Math.sin(M.clamp((t - S.tT - i * .2) / .35) * Math.PI); g.setAttribute('transform', `translate(233,${RY[i] - 26}) scale(${k.toFixed(3)}) translate(-233,${-(RY[i] - 26)})`); });
+    const k = 1 + .04 * Math.sin(t * 9) * M.p(t, W('стоп'), .2) * (1 - M.p(t, W('стоп') + .6, .4));
+    S.bar.setAttribute('transform', `translate(1110,365) scale(${k.toFixed(3)}) translate(-1110,-365)`);
+  }
+};
+
+</script>
+</body></html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n6_p04 — статус-плашка (вставка в реплику 4 на «сведения», после статьи Интерфакса): «ЗАКОН · 363-ФЗ» — с 1 января 2027 Центробанк → налоговая: о тех, кому регулярно платят разные люди (ф1)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "сведения", "t": 0.05}, {"w": "о", "t": 0.61}, {"w": "тех,", "t": 0.77}, {"w": "кому", "t": 1.37}, {"w": "регулярно", "t": 1.73}, {"w": "платят", "t": 2.37}, {"w": "разные", "t": 2.89}, {"w": "люди.", "t": 3.25}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// статус-плашка (вставка в реплику 4 на «сведения», после статьи Интерфакса): «ЗАКОН · 363-ФЗ» — с 1 января 2027 Центробанк → налоговая: о тех, кому регулярно платят разные люди (ф1)
+const SCENE = {
+  dur: 4.11,
+  init() {
+    ({ world, hud } = N6.setup());
+    CK.heading(world, 'С 1 ЯНВАРЯ 2027', { x: 260, y: 300, size: 96, anchor: 'start', color: OR, t: -9 });
+    N4.row(world, [{ s: 'ЦЕНТРОБАНК', t: -.8 }, { s: '→', t: -.6, color: OR }, { s: 'НАЛОГОВАЯ', t: -.5 }], { x: 260, y: 440, size: 84, gap: 26 });
+    N4.plate(world, 'law', 'ЗАКОН · 363-ФЗ', { x: 260, y: 510, t: -.3, size: 62 });
+    CK.write(world, 'сведения о тех, кому', { x: 265, y: 740, size: 72, color: GR, t: W('о') - .3, dur: .8 });
+    CK.write(world, 'регулярно платят разные люди', { x: 265, y: 830, size: 72, color: CH, t: W('регулярно') - .1, dur: 1.2 });
+    CK.under(world, 265, 855, 640, 852, { t: W('разные') - .05, w: 10 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 900, y: 500, s: 1.05 }, { t: this.dur, x: 960, y: 560, s: 1.0, d: this.dur, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    N6.all(t);
+  }
+};
+
+</script>
+</body></html>

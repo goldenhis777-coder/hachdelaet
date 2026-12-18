@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n6_b24 — шкала 0–3 млн: черта «ориентир Минфина 2 400 000 ₽ в год = 200 000 ₽/мес», плашка «ЗАЯВЛЕНИЕ МИНФИНА · ТАСС 23.11.2026»; репетитор с 1 080 000 ₽ ниже черты; «в законе цифры нет» — черта пунктиром; «НАЛОГ — С ЛЮБОГО ДОХОДА» (ф2, ф7)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Теперь", "t": 0.02}, {"w": "честно", "t": 0.38}, {"w": "попадёт", "t": 1.0}, {"w": "ли", "t": 1.54}, {"w": "он", "t": 1.74}, {"w": "в", "t": 1.9}, {"w": "этот", "t": 1.98}, {"w": "список.", "t": 2.3}, {"w": "Минфи́н", "t": 3.1}, {"w": "называет", "t": 3.54}, {"w": "ориентир:", "t": 4.14}, {"w": "больше", "t": 4.94}, {"w": "двух", "t": 5.42}, {"w": "и", "t": 5.7}, {"w": "четырёх", "t": 5.82}, {"w": "миллионов", "t": 6.3}, {"w": "в", "t": 6.82}, {"w": "год,", "t": 6.94}, {"w": "это", "t": 7.42}, {"w": "двести", "t": 7.82}, {"w": "тысяч", "t": 8.22}, {"w": "в", "t": 8.66}, {"w": "месяц.", "t": 8.78}, {"w": "С", "t": 9.5}, {"w": "миллионом", "t": 9.62}, {"w": "наш", "t": 10.22}, {"w": "репетитор", "t": 10.46}, {"w": "до", "t": 11.02}, {"w": "него", "t": 11.22}, {"w": "не", "t": 11.38}, {"w": "дотягивает.", "t": 11.5}, {"w": "Но", "t": 12.46}, {"w": "это", "t": 12.7}, {"w": "слова", "t": 13.1}, {"w": "министерства.", "t": 13.54}, {"w": "В", "t": 14.51}, {"w": "законе", "t": 14.58}, {"w": "этой", "t": 15.18}, {"w": "цифры", "t": 15.42}, {"w": "нет,", "t": 15.98}, {"w": "признаки", "t": 16.3}, {"w": "ещё", "t": 16.86}, {"w": "пишут.", "t": 17.14}, {"w": "А", "t": 17.79}, {"w": "налог", "t": 17.9}, {"w": "он", "t": 18.38}, {"w": "должен", "t": 18.5}, {"w": "в", "t": 18.9}, {"w": "любом", "t": 19.06}, {"w": "случае.", "t": 19.42}, {"w": "С", "t": 20.06}, {"w": "первого", "t": 20.14}, {"w": "рубля.", "t": 20.54}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// шкала 0–3 млн: черта «ориентир Минфина 2 400 000 ₽ в год = 200 000 ₽/мес», плашка «ЗАЯВЛЕНИЕ МИНФИНА · ТАСС 23.11.2026»; репетитор с 1 080 000 ₽ ниже черты; «в законе цифры нет» — черта пунктиром; «НАЛОГ — С ЛЮБОГО ДОХОДА» (ф2, ф7)
+const AX0 = 170, AX1 = 1410, AY = 620, X = v => AX0 + v / 3e6 * (AX1 - AX0), LX = X(2.4e6);
+const SCENE = {
+  dur: 21.44,
+  init() {
+    ({ world, hud } = N6.setup());
+    CK.heading(world, 'ПОПАДЁТ ЛИ ОН В СПИСОК?', { x: 900, y: 200, size: 80, t: -1.2, stag: .022 });
+    S_(world, q => R.line(AX0 - 20, AY, AX1 + 40, AY + 1, { seed: q, j: .4 }), { t: -.8, dur: .6, w: 6 });
+    [[0, '0'], [1e6, '1 МЛН'], [2e6, '2 МЛН'], [3e6, '3 МЛН']].forEach(([v, s], i) => {
+      S_(world, q => R.line(X(v), AY - 14, X(v), AY + 14, { seed: q + i }), { t: -.6 + i * .08, dur: .1, w: 5, color: GR, dbl: false });
+      CK.heading(world, s, { x: X(v), y: AY + 75, size: 52, t: -.5 + i * .08, stag: .02, color: GR, weight: 800 });
+    });
+    // ориентир Минфина
+    const tO = W('ориентир') - .2;
+    S.solid = S_(world, q => R.line(LX, 300, LX, AY, { seed: q }), { t: tO, dur: .45, w: 8, color: OR, dbl: false });
+    S.dash = M.el('path', { d: `M${LX},300 L${LX},${AY}`, stroke: OR, 'stroke-width': 8, 'stroke-dasharray': '18 18', 'stroke-linecap': 'round', fill: 'none' }, world);
+    CK.heading(world, 'ОРИЕНТИР', { x: LX + 30, y: 345, size: 58, anchor: 'start', t: W('ориентир'), stag: .02 });
+    CK.heading(world, 'МИНФИНА', { x: LX + 30, y: 405, size: 58, anchor: 'start', t: W('ориентир') + .15, stag: .02 });
+    CK.heading(world, '2 400 000 ₽', { x: LX + 30, y: 482, size: 66, anchor: 'start', color: OR, t: W('двух') - .15, stag: .025 });
+    CK.write(world, 'в год', { x: LX + 32, y: 538, size: 60, color: CH, t: W('год') - .1, dur: .35 });
+    CK.heading(world, '= 200 000 ₽/МЕС', { x: LX + 30, y: 596, size: 52, anchor: 'start', color: GR, t: W('двести') - .1, stag: .02, weight: 800 });
+    N4.plate(world, 'half', 'ЗАЯВЛЕНИЕ МИНФИНА · ТАСС 23.11.2026', { x: AX0, y: 740, t: W('Минфин') - .1, size: 52 });
+    // репетитор
+    const tR = W('миллионом') - .2;
+    S.fig = N6.person(world, X(1.08e6), AY, .85, { t: -.4 });
+    CK.heading(world, '1 080 000 ₽', { x: X(1.08e6), y: 300, size: 56, t: tR, stag: .02 });
+    CK.arrow(world, X(1.08e6) + 70, 440, LX - 20, 440, { t: W('дотягивает') - .3, color: CH, w: 6, head: 22, dur: .45 });
+    CK.write(world, 'не дотягивает', { x: (X(1.08e6) + LX) / 2 + 30, y: 410, size: 62, color: GR, anchor: 'middle', t: W('дотягивает') - .1, dur: .7 });
+    // в законе цифры нет
+    S.tD = W('законе') - .1;
+    CK.write(world, 'в законе цифры нет', { x: LX + 30, y: 278, size: 60, color: RED, t: W('цифры') - .15, dur: .8 });
+    // налог — с любого дохода
+    S.tN = W('налог') - .15;
+    S.axo = S_(world, q => R.line(AX0, AY, AX1, AY + 1, { seed: q + 5 }), { t: W('первого') - .1, dur: .5, w: 11, color: OR, dbl: false, filt: false });
+    CK.heading(world, 'НАЛОГ — С ЛЮБОГО ДОХОДА', { x: 900, y: 930, size: 76, color: OR, t: S.tN, stag: .022 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 540, s: 1.03 }, { t: W('миллионом') + .5, x: 950, y: 545, s: 1.0, d: 2.0 },
+      { t: W('законе') + .8, x: 970, y: 520, s: 1.02, d: 1.6 }, { t: this.dur, x: 960, y: 555, s: 1.0, d: this.dur - W('законе') - .8, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    N6.all(t);
+    const u = M.p(t, S.tD, .5);
+    M.op(S.solid, 1 - u); M.op(S.dash, u); S.dash.style.visibility = t < S.tD ? 'hidden' : 'visible';
+    // репетитор «примеряется» к черте: на «дотягивает» тянется вверх
+    const j = Math.sin(M.clamp((t - W('дотягивает') + .2) / .6) * Math.PI) * 18;
+    S.fig.setAttribute('transform', `translate(0,${M.f1(-j)})`);
+  }
+};
+
+</script>
+</body></html>

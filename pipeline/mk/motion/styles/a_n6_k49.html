@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n6_k49 — кинетика (вставка в реплику 49 на «Рассматривают», после страницы ЦБ): «15 РАБОЧИХ ДНЕЙ» — заявление об исключении из базы (ф18)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Рассматривают", "t": 0.05}, {"w": "пятнадцать", "t": 0.89}, {"w": "рабочих", "t": 1.49}, {"w": "дней.", "t": 1.97}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// кинетика (вставка в реплику 49 на «Рассматривают», после страницы ЦБ): «15 РАБОЧИХ ДНЕЙ» — заявление об исключении из базы (ф18)
+const SCENE = {
+  dur: 2.79,
+  init() {
+    ({ world, hud } = N6.setup());
+    CK.heading(world, 'РАССМАТРИВАЮТ', { x: 960, y: 330, size: 84, color: GR, t: -.8, stag: .025 });
+    N4.countText(world, { x: 960, y: 640, size: 280, color: OR, anchor: 'middle', a: 1, b: 15, t: W('пятнадцать') - .4, dur: .9 });
+    CK.heading(world, 'РАБОЧИХ ДНЕЙ', { x: 960, y: 800, size: 96, t: W('рабочих') - .15, stag: .025 });
+    CK.write(world, 'заявление об исключении из базы', { x: 960, y: 910, size: 62, color: GR, anchor: 'middle', t: W('дней') - .1, dur: .7 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 520, s: 1.08 }, { t: this.dur, x: 960, y: 560, s: 1.0, d: this.dur, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    N6.all(t);
+  }
+};
+
+</script>
+</body></html>

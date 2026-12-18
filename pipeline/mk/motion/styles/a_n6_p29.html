@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n6_p29 — статус-плашка (вставка в реплику 29 на «Сработал», после статьи ППТ.ру): «12 ПРИЗНАКОВ» · «ПРИКАЗ ЦЕНТРОБАНКА» → «1 признак → пауза до 2 дней», банк пишет почему (ф12)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Сработал", "t": 0.05}, {"w": "хоть", "t": 0.53}, {"w": "один", "t": 0.81}, {"w": "перевод", "t": 1.44}, {"w": "на", "t": 1.77}, {"w": "паузе", "t": 1.97}, {"w": "до", "t": 2.37}, {"w": "двух", "t": 2.53}, {"w": "дней,", "t": 2.85}, {"w": "и", "t": 3.41}, {"w": "банк", "t": 3.65}, {"w": "пишет", "t": 3.97}, {"w": "вам", "t": 4.25}, {"w": "почему.", "t": 4.45}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// статус-плашка (вставка в реплику 29 на «Сработал», после статьи ППТ.ру): «12 ПРИЗНАКОВ» · «ПРИКАЗ ЦЕНТРОБАНКА» → «1 признак → пауза до 2 дней», банк пишет почему (ф12)
+const SCENE = {
+  dur: 5.87,
+  init() {
+    ({ world, hud } = N6.setup());
+    CK.heading(world, '12 ПРИЗНАКОВ', { x: 200, y: 270, size: 110, anchor: 'start', t: -9 });
+    N4.plate(world, 'gov', 'ПРИКАЗ ЦЕНТРОБАНКА', { x: 200, y: 320, t: -9, size: 52 });
+    S_(world, q => R.line(200, 470, 1250, 472, { seed: q, j: .5 }), { t: -.5, dur: .4, w: 4, color: DIM, dbl: false });
+    CK.heading(world, 'СРАБОТАЛ ХОТЬ ОДИН', { x: 200, y: 590, size: 68, anchor: 'start', color: GR, t: W('Сработал') - .1, stag: .02 });
+    CK.arrow(world, 220, 640, 220, 720, { t: W('перевод') - .2, color: OR, w: 7, head: 22, dur: .25 });
+    N4.row(world, [{ s: 'ПАУЗА', t: W('паузе') - .15, color: OR }, { s: 'ДО 2 ДНЕЙ', t: W('двух') - .15 }], { x: 200, y: 815, size: 100, gap: 34 });
+    // телефон: банк пишет почему
+    N4.phone(world, 1380, 300, 320, 600, { t: -.4 });
+    N4.bubble(world, 1415, 420, 250, 170, { t: W('банк') - .15 });
+    [0, 1, 2].forEach(i => S_(world, q => R.line(1445, 470 + i * 40, 1445 + [190, 170, 120][i], 470 + i * 40, { seed: q + i, j: .4 }), { t: W('пишет') - .1 + i * .1, dur: .2, w: 5, color: GR, dbl: false }));
+    CK.write(world, 'почему', { x: 1540, y: 700, size: 76, color: OR, anchor: 'middle', t: W('почему') - .15, dur: .5 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 900, y: 520, s: 1.04 }, { t: this.dur, x: 975, y: 560, s: 1.0, d: this.dur, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    N6.all(t);
+  }
+};
+
+</script>
+</body></html>

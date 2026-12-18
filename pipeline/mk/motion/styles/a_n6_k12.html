@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n6_k12 — раньше выписка — только при проверке (замок на папке «ВЫПИСКА»), теперь замок отщёлкивается, папка открывается сама — хватит запроса в банк (ф1); вставка в реплику 12 на «Раньше»</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Раньше,", "t": 0.05}, {"w": "чтобы", "t": 0.53}, {"w": "залезть", "t": 0.89}, {"w": "в", "t": 1.25}, {"w": "ваш", "t": 1.3}, {"w": "счёт,", "t": 1.62}, {"w": "налоговой", "t": 1.97}, {"w": "нужна", "t": 2.45}, {"w": "была", "t": 2.77}, {"w": "проверка.", "t": 3.05}, {"w": "А", "t": 3.89}, {"w": "теперь", "t": 4.01}, {"w": "по", "t": 4.49}, {"w": "таким", "t": 4.57}, {"w": "людям", "t": 4.93}, {"w": "хватит", "t": 5.25}, {"w": "запроса", "t": 5.65}, {"w": "в", "t": 6.13}, {"w": "банк.", "t": 6.21}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// раньше выписка — только при проверке (замок на папке «ВЫПИСКА»), теперь замок отщёлкивается, папка открывается сама — хватит запроса в банк (ф1); вставка в реплику 12 на «Раньше»
+const FX = 560, FY = 300, FW = 600, FH = 520;
+const SCENE = {
+  dur: 7.19,
+  init() {
+    ({ world, hud } = N6.setup());
+    CK.heading(world, 'РАНЬШЕ', { x: 560, y: 205, size: 96, anchor: 'start', t: -1.1, stag: .035 });
+    S.f = N6.folder(world, FX, FY, FW, FH, { t: -9, label: 'ВЫПИСКА', labelSize: 70 });
+    S.papers = M.el('g', {}, S.f.papers);
+    [0, 1].forEach(i => { const x = FX + 60 + i * 90, y = FY + 90 + i * 30; CK.doc(S.papers, x, y, 400, 380, { t: -9, lines: 6, seed: 11 + i }); });
+    S.lockG = M.el('g', {}, world);
+    S.lock = N6.lock(S.lockG, FX + FW + 40, 600, 1.0, { t: -.6 });
+    S.cap = CK.write(world, 'только при проверке', { x: 1250, y: 820, size: 66, color: GR, t: W('чтобы') - .1, dur: .9 });
+    CK.under(world, 1250, 845, 1760, 842, { t: W('проверка') - .05, w: 9 });
+    const tN = W('теперь') - .1; S.tN = tN;
+    N4.strike(world, 545, 172, 985, 168, { t: tN - .1, w: 10 });
+    CK.heading(world, 'ТЕПЕРЬ', { x: 1060, y: 205, size: 96, anchor: 'start', color: OR, t: tN, stag: .035 });
+    CK.life(S.cap, -9, tN + .3, .01, .4);
+    CK.write(world, 'хватит запроса в банк', { x: 1250, y: 820, size: 66, color: OR, t: W('хватит') - .15, dur: .9 });
+    CK.write(world, 'по таким людям', { x: 1250, y: 735, size: 60, color: GR, t: W('таким') - .15, dur: .6 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 900, y: 520, s: 1.06 }, { t: this.dur, x: 1010, y: 545, s: 1.0, d: this.dur, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    N6.all(t);
+    const tN = S.tN;
+    S.lock.open(M.p(t, tN, .35, 'outCubic'));
+    const fall = M.p(t, tN + .45, .6, 'inCubic');
+    S.lockG.setAttribute('transform', `translate(0,${M.f1(fall * 260)}) rotate(${M.f1(fall * 25)} ${FX + FW + 40} 600)`);
+    M.op(S.lockG, 1 - M.p(t, tN + .7, .35));
+    if (t < tN) { const k = Math.sin(t * 18) * Math.max(0, Math.sin(t * 2.2)) * 1.2; S.lockG.setAttribute('transform', `rotate(${M.f1(k)} ${FX + FW + 40} 520)`); }
+    S.f.open(M.p(t, tN + .5, .7, 'outBack'));
+    S.papers.setAttribute('transform', `translate(0,${M.f1(-M.p(t, tN + .7, .8, 'outBack') * 110)})`);
+  }
+};
+
+</script>
+</body></html>

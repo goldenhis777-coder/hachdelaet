@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n6_k33 — дробление (вставка в реплику ведущего 33 на «пять»): «20 000 ₽ × 5 подряд» подозрительнее, чем «100 000 ₽ × 1»; плашка «ПРИМЕР» — иллюстрация, не норма (ф15 — мнение эксперта)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "пять", "t": 0.05}, {"w": "переводов", "t": 0.29}, {"w": "по", "t": 0.77}, {"w": "двадцать", "t": 0.89}, {"w": "тысяч", "t": 1.29}, {"w": "подряд", "t": 1.61}, {"w": "для", "t": 2.33}, {"w": "них", "t": 2.49}, {"w": "обычно", "t": 2.65}, {"w": "подозрительнее,", "t": 3.05}, {"w": "чем", "t": 4.05}, {"w": "один", "t": 4.25}, {"w": "на", "t": 4.57}, {"w": "сто.", "t": 4.89}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// дробление (вставка в реплику ведущего 33 на «пять»): «20 000 ₽ × 5 подряд» подозрительнее, чем «100 000 ₽ × 1»; плашка «ПРИМЕР» — иллюстрация, не норма (ф15 — мнение эксперта)
+const SCENE = {
+  dur: 5.75,
+  init() {
+    ({ world, hud } = N6.setup());
+    CK.heading(world, 'ДРОБЛЕНИЕ', { x: 240, y: 210, size: 92, anchor: 'start', t: -1.0, stag: .03 });
+    N4.plate(world, 'half', 'ПРИМЕР, НЕ НОРМА', { x: 960, y: 140, t: -.6, size: 52 });
+    const ts = [W('пять'), W('переводов'), W('по'), W('двадцать'), W('тысяч')];
+    ts.forEach((tt, i) => {
+      const y = 360 + i * 105;
+      CK.arrow(world, 250, y - 22, 360, y - 22, { t: tt - .1, color: CH, w: 6, head: 18, dur: .2 });
+      CK.heading(world, '20 000 ₽', { x: 390, y, size: 70, anchor: 'start', t: tt - .05, stag: .02 });
+    });
+    CK.write(world, '× 5 подряд', { x: 395, y: 900, size: 72, color: OR, t: W('подряд') - .1, dur: .6 });
+    // предупреждение
+    S.warn = M.el('g', {}, world);
+    S_(S.warn, q => R.poly([[880, 470], [800, 610], [960, 610]], { seed: q, closed: true }), { t: W('подозрительнее') - .2, dur: .4, w: 8, color: RED, dbl: false, filt: false });
+    M.txt(S.warn, '!', { x: 880, y: 595, 'text-anchor': 'middle', fill: RED, style: 'font-family:Mont;font-weight:900;font-size:90px' });
+    CK.pop(S.warn, W('подозрительнее') - .2, 880, 560, .45, .3);
+    CK.heading(world, '>', { x: 1050, y: 600, size: 160, color: OR, t: W('чем') - .2, stag: .02 });
+    CK.arrow(world, 1150, 538, 1250, 538, { t: W('один') - .1, color: GR, w: 7, head: 20, dur: .25 });
+    CK.heading(world, '100 000 ₽', { x: 1275, y: 560, size: 84, anchor: 'start', color: GR, t: W('один'), stag: .025 });
+    CK.write(world, '× 1', { x: 1280, y: 660, size: 72, color: GR, t: W('сто') - .1, dur: .3 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 860, y: 520, s: 1.08 }, { t: W('чем') + .4, x: 960, y: 545, s: 1.0, d: 1.4 }, { t: this.dur, x: 970, y: 550, s: 1.01, d: this.dur - W('чем') - .4, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    N6.all(t);
+    if (t > W('подозрительнее')) S.warn.setAttribute('transform', `rotate(${M.f1(Math.sin(t * 14) * 4 * Math.exp(-(t - W('подозрительнее')) * 1.5))} 880 560)`);
+  }
+};
+
+</script>
+</body></html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n6_b14 — пазл: первый кусок «01.07.2026 · ИНН — в каждом переводе по СБП» (ф3); [на «налоговый» — вставка ТАСС]; на «Телефон» мелом перечёркиваются «ТЕЛЕФОН», «КАРТА», остаётся «ИНН · 1 на всю жизнь»</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "И", "t": 0.02}, {"w": "это", "t": 0.18}, {"w": "кусочек", "t": 0.62}, {"w": "пазла.", "t": 1.14}, {"w": "С", "t": 1.94}, {"w": "июля", "t": 2.18}, {"w": "банки", "t": 2.7}, {"w": "в", "t": 3.02}, {"w": "каждом", "t": 3.14}, {"w": "переводе", "t": 3.54}, {"w": "по", "t": 3.98}, {"w": "быстрым", "t": 4.1}, {"w": "платежам", "t": 4.54}, {"w": "передают", "t": 5.06}, {"w": "ваш", "t": 5.62}, {"w": "налоговый", "t": 5.94}, {"w": "номер.", "t": 6.42}, {"w": "Телефон", "t": 7.18}, {"w": "можно", "t": 7.74}, {"w": "сменить,", "t": 7.94}, {"w": "карту", "t": 8.66}, {"w": "перевыпустить,", "t": 9.06}, {"w": "а", "t": 9.94}, {"w": "налоговый", "t": 10.02}, {"w": "номер", "t": 10.54}, {"w": "один", "t": 11.14}, {"w": "на", "t": 11.7}, {"w": "всю", "t": 11.86}, {"w": "жизнь.", "t": 12.1}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// пазл: первый кусок «01.07.2026 · ИНН — в каждом переводе по СБП» (ф3); [на «налоговый» — вставка ТАСС]; на «Телефон» мелом перечёркиваются «ТЕЛЕФОН», «КАРТА», остаётся «ИНН · 1 на всю жизнь»
+const P = N6.PZ;
+const SCENE = {
+  dur: 13.08,
+  init() {
+    ({ world, hud } = N6.setup());
+    CK.heading(world, 'ПАЗЛ ИЗ ТРЁХ КУСОЧКОВ', { x: 960, y: 186, size: 80, t: -1.2, stag: .022 });
+    S.slots = M.el('g', {}, world);
+    [0, 1, 2].forEach(i => N6.slot(S.slots, P.x, P.ys[i], P.w, P.h, { t: -.6 + i * .15, T: P.TB[i][0], B: P.TB[i][1] }));
+    S.p1 = N6.pz(world, 0, { t: W('кусочек') - .1, tLine: W('каждом') - .15 });
+    // после вставки ТАСС (с «Телефон»)
+    S.p2 = M.el('g', {}, world);
+    const tT = W('Телефон') - .1, y = 640;
+    CK.heading(S.p2, 'ТЕЛЕФОН', { x: 330, y, size: 84, anchor: 'start', t: tT, stag: .03 });
+    N4.strike(S.p2, 310, y - 30, 760, y - 36, { t: W('сменить') + .05, w: 11 });
+    CK.heading(S.p2, 'КАРТА', { x: 850, y, size: 84, anchor: 'start', t: W('карту') - .15, stag: .03 });
+    N4.strike(S.p2, 830, y - 30, 1170, y - 36, { t: W('перевыпустить') + .2, w: 11 });
+    CK.heading(S.p2, 'ИНН', { x: 1450, y: y + 20, size: 150, color: OR, t: W('налоговый', 1) - .1, stag: .05 });
+    CK.write(S.p2, 'один на всю жизнь', { x: 1450, y: y + 140, size: 72, color: CH, anchor: 'middle', t: W('один') - .1, dur: .8 });
+    CK.under(S.p2, 1290, y + 186, 1620, y + 182, { t: W('жизнь') - .05, w: 10 });
+    S.tT = tT;
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 540, s: 1.03 }, { t: W('каждом') + 1.5, x: 960, y: 430, s: 1.12, d: 1.7 },
+      { t: S.tT + .1, x: 960, y: 540, s: 1.0, d: .1 }, { t: this.dur, x: 975, y: 545, s: 1.03, d: this.dur - S.tT - .1, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    N6.all(t);
+    M.op(S.slots, 1 - M.p(t, W('каждом') - .2, .6));
+  }
+};
+
+</script>
+</body></html>

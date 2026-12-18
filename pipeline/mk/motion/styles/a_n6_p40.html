@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n6_p40 — статус-плашка (начало реплики 40, до «Отдали»; потом статья Т—Ж): «УГОЛОВНАЯ СТАТЬЯ» · «ЗАКОН · СТАТЬЯ 187 УК» · с июля 2025 (ф19)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "А", "t": 0.06}, {"w": "это", "t": 0.22}, {"w": "с", "t": 0.65}, {"w": "июля", "t": 0.7}, {"w": "двадцать", "t": 1.1}, {"w": "пятого", "t": 1.46}, {"w": "года", "t": 1.82}, {"w": "уголовная", "t": 2.3}, {"w": "статья.", "t": 2.94}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// статус-плашка (начало реплики 40, до «Отдали»; потом статья Т—Ж): «УГОЛОВНАЯ СТАТЬЯ» · «ЗАКОН · СТАТЬЯ 187 УК» · с июля 2025 (ф19)
+const SCENE = {
+  dur: 4.08,
+  init() {
+    ({ world, hud } = N6.setup());
+    CK.heading(world, 'УГОЛОВНАЯ', { x: 300, y: 400, size: 140, anchor: 'start', t: -.7, stag: .03 });
+    CK.heading(world, 'СТАТЬЯ', { x: 300, y: 560, size: 140, anchor: 'start', color: OR, t: -.5, stag: .03 });
+    N4.plate(world, 'law', 'ЗАКОН · СТАТЬЯ 187 УК', { x: 300, y: 640, t: W('июля') - .3, size: 62 });
+    CK.write(world, 'с 5 июля 2025 года', { x: 305, y: 860, size: 72, color: GR, t: W('двадцать') - .2, dur: .9 });
+    CK.under(world, 300, 885, 780, 882, { t: W('статья') - .1, w: 10 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 900, y: 500, s: 1.06 }, { t: this.dur, x: 960, y: 560, s: 1.0, d: this.dur, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    N6.all(t);
+  }
+};
+
+</script>
+</body></html>

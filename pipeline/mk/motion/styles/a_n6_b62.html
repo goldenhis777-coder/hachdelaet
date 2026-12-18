@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n6_b62 — пункт 2/6: две карты «РАБОТА» и «ЛИЧНОЕ»; бухгалтер открывает выписку — в ней две ровные стопки (практика, ф29)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Заведите", "t": 0.02}, {"w": "отдельную", "t": 0.66}, {"w": "карту", "t": 1.3}, {"w": "под", "t": 1.7}, {"w": "доход.", "t": 1.86}, {"w": "Рабочие", "t": 2.58}, {"w": "деньги", "t": 3.06}, {"w": "на", "t": 3.58}, {"w": "одну,", "t": 3.7}, {"w": "личные", "t": 4.34}, {"w": "на", "t": 4.9}, {"w": "другую.", "t": 5.02}, {"w": "Тогда", "t": 5.78}, {"w": "бухгалтер", "t": 6.18}, {"w": "откроет", "t": 6.74}, {"w": "выписку", "t": 7.14}, {"w": "и", "t": 7.7}, {"w": "сразу", "t": 7.86}, {"w": "поймёт,", "t": 8.22}, {"w": "где", "t": 8.74}, {"w": "что.", "t": 9.14}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// пункт 2/6: две карты «РАБОТА» и «ЛИЧНОЕ»; бухгалтер открывает выписку — в ней две ровные стопки (практика, ф29)
+const stack = (cx, base, n, t, color) => {
+  const g = M.el('g', {}, world);
+  for (let i = 0; i < n; i++) {
+    const y = base - i * 28, e = M.el('g', {}, g);
+    M.el('ellipse', { cx, cy: y, rx: 82, ry: 22, fill: '#21180f', stroke: color, 'stroke-width': 5 }, e);
+    CK.pop(e, t + i * .12, cx, y, .35, .3);
+  }
+  return g;
+};
+const SCENE = {
+  dur: 9.95,
+  init() {
+    ({ world, hud } = N6.setup());
+    N4.counter(world, 2, 6, { x: 1590, y: 380, t: -9, size: 170, label: 'пункт' });
+    N4.row(world, [{ s: 'ОТДЕЛЬНАЯ КАРТА', t: -1.0 }, { s: 'ПОД ДОХОД', t: W('доход') - .2, color: OR }], { x: 200, y: 220, size: 70, gap: 24 });
+    N6.card(world, 200, 330, 440, 260, { t: W('отдельную') - .2, label: 'РАБОТА', labelColor: OR });
+    N6.card(world, 200, 650, 440, 260, { t: W('личные') - .3, label: 'ЛИЧНОЕ' });
+    // выписка
+    S.doc = M.el('g', {}, world);
+    CK.doc(S.doc, 770, 320, 560, 600, { t: W('выписку') - .4, lines: 0 });
+    CK.heading(S.doc, 'ВЫПИСКА', { x: 820, y: 400, size: 60, anchor: 'start', color: GR, t: W('выписку') - .1, stag: .02, weight: 800 });
+    stack(920, 760, 5, W('сразу') - .3, OR); stack(1180, 760, 5, W('поймёт') - .3, CH);
+    CK.heading(S.doc, 'РАБОТА', { x: 920, y: 860, size: 52, color: OR, t: W('сразу') - .1, stag: .02, weight: 800 });
+    CK.heading(S.doc, 'ЛИЧНОЕ', { x: 1180, y: 860, size: 52, t: W('поймёт') - .1, stag: .02, weight: 800 });
+    S.acc = N6.person(world, 1560, 900, 1.0, { t: W('Тогда') - .2, kind: 'acc' });
+    CK.write(world, 'сразу понятно', { x: 1560, y: 560, size: 66, color: GRN, anchor: 'middle', t: W('где') - .2, dur: .7 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 940, y: 560, s: 1.04 }, { t: this.dur, x: 970, y: 560, s: 1.0, d: this.dur, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    N6.all(t);
+  }
+};
+
+</script>
+</body></html>

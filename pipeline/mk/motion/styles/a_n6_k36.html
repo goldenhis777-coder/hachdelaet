@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n6_k36 — график мелом (вставка в реплику 36 на «Или», после видео отделения банка): ровная линия «50 000 ₽/мес», пик «500 000» и сразу провал — «ушло»; справа последствия по 115-ФЗ: отказ в операции, онлайн-банк ограничен, пока нет документов (ф17)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Или", "t": 0.05}, {"w": "жили", "t": 0.53}, {"w": "на", "t": 0.81}, {"w": "пятьдесят", "t": 0.93}, {"w": "тысяч", "t": 1.41}, {"w": "в", "t": 1.73}, {"w": "месяц,", "t": 1.89}, {"w": "а", "t": 2.41}, {"w": "тут", "t": 2.53}, {"w": "вдруг", "t": 2.73}, {"w": "пятьсот", "t": 3.01}, {"w": "и", "t": 3.78}, {"w": "сразу", "t": 3.97}, {"w": "дальше.", "t": 4.29}, {"w": "Тогда", "t": 5.25}, {"w": "банк", "t": 5.57}, {"w": "может", "t": 5.89}, {"w": "отказать", "t": 6.29}, {"w": "в", "t": 6.73}, {"w": "операции", "t": 6.89}, {"w": "и", "t": 7.49}, {"w": "ограничить", "t": 7.73}, {"w": "онла́йн-банк,", "t": 8.37}, {"w": "пока", "t": 9.29}, {"w": "вы", "t": 9.57}, {"w": "не", "t": 9.69}, {"w": "принесёте", "t": 9.81}, {"w": "документы.", "t": 10.45}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// график мелом (вставка в реплику 36 на «Или», после видео отделения банка): ровная линия «50 000 ₽/мес», пик «500 000» и сразу провал — «ушло»; справа последствия по 115-ФЗ: отказ в операции, онлайн-банк ограничен, пока нет документов (ф17)
+const BX = 170, BY = 840, X1 = 1000;
+const SCENE = {
+  dur: 11.62,
+  init() {
+    ({ world, hud } = N6.setup());
+    CK.heading(world, 'БАНК СМОТРИТ НА ВЕСЬ СЧЁТ', { x: BX, y: 215, size: 70, anchor: 'start', t: -9 });
+    S_(world, q => R.line(BX, BY, X1, BY + 1, { seed: q }), { t: -.6, dur: .4, w: 5, color: GR, dbl: false });
+    S_(world, q => R.line(BX, BY, BX + 1, 300, { seed: q + 1 }), { t: -.5, dur: .4, w: 5, color: GR, dbl: false });
+    // ровная линия — зарплата
+    const ly = 720;
+    S_(world, q => R.poly([[BX + 20, ly], [330, ly - 6], [470, ly + 4], [610, ly - 4], [760, ly + 2]], { seed: q, j: .5 }), { t: W('жили') - .1, dur: 1.4, w: 7, color: CH, dbl: false, ease: 'lin' });
+    CK.heading(world, '50 000 ₽/МЕС', { x: BX + 40, y: ly - 50, size: 56, anchor: 'start', t: W('пятьдесят') - .1, stag: .02, weight: 800 });
+    // пик и провал
+    S_(world, q => R.poly([[760, ly + 2], [820, 340]], { seed: q, j: .3 }), { t: W('пятьсот') - .15, dur: .3, w: 8, color: OR, dbl: false });
+    CK.heading(world, '500 000 ₽', { x: 820, y: 300, size: 66, color: OR, t: W('пятьсот') + .05, stag: .025 });
+    S_(world, q => R.poly([[820, 340], [880, BY - 20]], { seed: q, j: .3 }), { t: W('сразу') - .1, dur: .3, w: 8, color: RED, dbl: false });
+    CK.write(world, 'ушло', { x: 900, y: 600, size: 72, color: RED, t: W('дальше') - .15, dur: .4 });
+    // последствия
+    S_(world, q => R.line(1100, 300, 1102, 880, { seed: q, j: .5 }), { t: W('Тогда') - .2, dur: .4, w: 4, color: DIM, dbl: false });
+    const rows = [['ОТКАЗ', 'В ОПЕРАЦИИ', 'отказать'], ['ОНЛАЙН-БАНК', 'ОГРАНИЧЕН', 'ограничить'], ['ПОКА НЕТ', 'ДОКУМЕНТОВ', 'пока']];
+    rows.forEach(([a, b, w], i) => {
+      const y = 380 + i * 190, tt = W(w) - .2;
+      N4.check(world, 1165, y - 20, 1.0, { t: tt, color: OR, w: 9 }).style.display = 'none';
+      CK.heading(world, a, { x: 1150, y, size: 66, anchor: 'start', color: i === 2 ? OR : CH, t: tt, stag: .02 });
+      CK.heading(world, b, { x: 1150, y: y + 75, size: 66, anchor: 'start', color: i === 2 ? OR : CH, t: tt + .15, stag: .02 });
+    });
+    N6.folder(world, 1665, 700, 120, 100, { t: W('документы') - .3 });
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 720, y: 560, s: 1.05 }, { t: W('Тогда') + .5, x: 960, y: 550, s: 1.0, d: 1.4 }, { t: this.dur, x: 975, y: 555, s: 1.02, d: this.dur - W('Тогда') - .5, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
+    world.setAttribute('transform', cam.tf);
+    N6.all(t);
+  }
+};
+
+</script>
+</body></html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n6_b16 — пазл собран → «банки разные, карты разные» — значки банков и карт без названий, стрелки сходятся к одному человечку «ВЫ · ИНН»; на «смотрит» над ним — охранник (банк) и бухгалтер (налоговая)</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Получается,", "t": 0.06}, {"w": "банки", "t": 0.86}, {"w": "разные,", "t": 1.22}, {"w": "карты", "t": 1.98}, {"w": "разные,", "t": 2.3}, {"w": "а", "t": 2.99}, {"w": "человек", "t": 3.1}, {"w": "за", "t": 3.58}, {"w": "ними", "t": 3.74}, {"w": "для", "t": 4.06}, {"w": "системы", "t": 4.22}, {"w": "один.", "t": 4.86}, {"w": "И", "t": 5.66}, {"w": "смотрит", "t": 5.82}, {"w": "на", "t": 6.26}, {"w": "него", "t": 6.5}, {"w": "уже", "t": 6.78}, {"w": "не", "t": 7.02}, {"w": "только", "t": 7.22}, {"w": "банк.", "t": 7.58}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// пазл собран → «банки разные, карты разные» — значки банков и карт без названий, стрелки сходятся к одному человечку «ВЫ · ИНН»; на «смотрит» над ним — охранник (банк) и бухгалтер (налоговая)
+const P = N6.PZ, Y0 = 1150;
+const SCENE = {
+  dur: 8.99,
+  init() {
+    ({ world, hud } = N6.setup());
+    S.pz = M.el('g', {}, world);
+    CK.heading(S.pz, 'ПАЗЛ ИЗ ТРЁХ КУСОЧКОВ', { x: 960, y: 186, size: 80, t: -9 });
+    [0, 1, 2].forEach(i => { N6.pz(S.pz, i, { t: -9 }); M.el('path', { d: N6.stripPath(P.x, P.ys[i], P.w, P.h, P.TB[i][0], P.TB[i][1]), fill: 'none', stroke: OR, 'stroke-width': 7, filter: 'url(#chalk)' }, S.pz); });
+    const Y = y => Y0 + y;
+    S.you = N6.person(world, 960, Y(800), 1.15, { t: .55 });
+    N4.row(world, [{ s: 'ВЫ', t: .7 }, { s: '·', t: .8, color: GR }, { s: 'ИНН', t: .9, color: OR }], { x: 960, y: Y(925), anchor: 'middle', size: 80, gap: 22 });
+    const tb = W('банки') - .15, tc = W('карты') - .15;
+    N6.bankIco(world, 330, Y(460), 1.0, { t: tb }); N6.bankIco(world, 330, Y(810), 1.0, { t: tb + .25 });
+    N6.card(world, 1440, Y(250), 300, 190, { t: tc }); N6.card(world, 1440, Y(610), 300, 190, { t: tc + .25 });
+    CK.write(world, 'банки разные', { x: 330, y: Y(200), size: 62, color: GR, anchor: 'middle', t: W('разные') - .1, dur: .6 });
+    CK.write(world, 'карты разные', { x: 1590, y: Y(200), size: 62, color: GR, anchor: 'middle', t: W('разные', 1) - .1, dur: .6 });
+    const ta = W('человек') - .2;
+    CK.arrow(world, 470, Y(380), 860, Y(570), { t: ta, color: OR, w: 6, head: 22, dur: .4, bend: -30 });
+    CK.arrow(world, 470, Y(740), 860, Y(650), { t: ta + .1, color: OR, w: 6, head: 22, dur: .4, bend: 20 });
+    CK.arrow(world, 1430, Y(330), 1060, Y(560), { t: ta + .2, color: OR, w: 6, head: 22, dur: .4, bend: 30 });
+    CK.arrow(world, 1430, Y(710), 1060, Y(640), { t: ta + .3, color: OR, w: 6, head: 22, dur: .4, bend: -20 });
+    S_(world, q => R.ellipse(960, Y(640), 150, 205, { seed: q + 2 }), { t: W('один') - .2, dur: .5, w: 7, color: OR, dbl: false });
+    // над ним — оба контролёра
+    S.g = N6.person(world, 1150, Y(410), .78, { t: W('него') - .45, kind: 'guard' });
+    S.a = N6.person(world, 760, Y(410), .78, { t: W('не') - .25, kind: 'acc' });
+    CK.arrow(world, 1120, Y(420), 1010, Y(470), { t: W('него') + .1, color: CH, w: 6, head: 18, dur: .3, dash: true });
+    CK.arrow(world, 800, Y(420), 910, Y(470), { t: W('только') - .05, color: CH, w: 6, head: 18, dur: .3, dash: true });
+    S.tA = W('банки') - .9;
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 545, s: 1.0 }, { t: 1.2, x: 960, y: Y0 + 560, s: 1.0, d: 1.0, e: 'inOutCubic' },
+      { t: this.dur, x: 960, y: Y0 + 550, s: 1.02, d: this.dur - 1.2, e: 'inOutSine' }], t, { drift: 3, driftS: .002 });
+    world.setAttribute('transform', cam.tf);
+    N6.all(t);
+    M.op(S.pz, 1 - M.p(t, .1, .45));
+  }
+};
+
+</script>
+</body></html>

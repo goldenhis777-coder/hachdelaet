@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n6_b69 — финал: доска главы 1 — бухгалтер и охранник; на «понятно» охранник поднимает шлагбаум, на «честно» бухгалтер ставит галочку в папке</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "В", "t": 0.02}, {"w": "общем,", "t": 0.13}, {"w": "охраннику", "t": 0.58}, {"w": "от", "t": 1.3}, {"w": "вас", "t": 1.42}, {"w": "нужно,", "t": 1.62}, {"w": "чтобы", "t": 1.94}, {"w": "с", "t": 2.22}, {"w": "деньгами", "t": 2.3}, {"w": "всё", "t": 2.9}, {"w": "было", "t": 3.14}, {"w": "понятно.", "t": 3.5}, {"w": "Бухгалтеру", "t": 4.34}, {"w": "чтобы", "t": 5.06}, {"w": "доход", "t": 5.42}, {"w": "был", "t": 5.78}, {"w": "показан", "t": 5.98}, {"w": "честно.", "t": 6.58}, {"w": "Сделаете", "t": 7.46}, {"w": "и", "t": 8.02}, {"w": "то", "t": 8.3}, {"w": "и", "t": 8.46}, {"w": "другое", "t": 8.58}, {"w": "и", "t": 9.4}, {"w": "этот", "t": 9.54}, {"w": "закон", "t": 9.78}, {"w": "вас,", "t": 10.14}, {"w": "по", "t": 10.42}, {"w": "большому", "t": 10.58}, {"w": "счёту,", "t": 10.94}, {"w": "не", "t": 11.49}, {"w": "заденет.", "t": 11.66}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
+// финал: доска главы 1 — бухгалтер и охранник; на «понятно» охранник поднимает шлагбаум, на «честно» бухгалтер ставит галочку в папке
+const SCENE = {
+  dur: 12.8,
+  init() {
+    ({ world, hud } = N6.setup());
+    S_(world, q => R.line(960, 150, 962, 880, { seed: q, j: .5 }), { t: -9, dur: .1, w: 4, color: DIM, dbl: false });
+    const Lg = M.el('g', {}, world), Rg = M.el('g', {}, world); S.L = Lg; S.Rr = Rg; world = Rg;
+    CK.heading(Rg, 'БАНК', { x: 1440, y: 240, size: 96, t: -9 });
+    CK.heading(Lg, 'НАЛОГОВАЯ', { x: 480, y: 240, size: 96, t: -9 });
+    S.guard = N6.person(world, 1180, 860, 1.15, { t: -9, kind: 'guard' });
+    S.bar = N6.barrier(world, 1400, 700, 860, 270, { t: -9, a0: 0 });
+    CK.write(world, 'охраннику —', { x: 1440, y: 340, size: 66, color: GR, anchor: 'middle', t: W('охраннику') - .1, dur: .6 });
+    CK.write(world, 'чтобы было понятно', { x: 1440, y: 420, size: 66, color: CH, anchor: 'middle', t: W('чтобы') - .1, dur: .9 });
+    CK.under(world, 1330, 445, 1640, 442, { t: W('понятно') - .05, w: 9 });
+    world = S.L;
+    S.acc = N6.person(world, 470, 860, 1.15, { t: -9, kind: 'acc' });
+    CK.write(world, 'бухгалтеру —', { x: 480, y: 340, size: 66, color: GR, anchor: 'middle', t: W('Бухгалтеру') - .1, dur: .6 });
+    CK.write(world, 'чтобы честно', { x: 480, y: 420, size: 66, color: CH, anchor: 'middle', t: W('чтобы', 1) - .1, dur: .7 });
+    CK.under(world, 380, 445, 600, 442, { t: W('честно') - .05, w: 9 });
+    // галочка в папке бухгалтера: папка — в правой руке (470 + 42·1.15 …)
+    const fx0 = 470 + 42 * 1.15, fy0 = 860 - 225 * 1.15;
+    N4.check(world, fx0 + 52, fy0 + 70, 1.0, { t: W('честно') + .05, color: GRN, w: 10 });
+    world = S.Rr; N6.coinFlow(world, 1800, 1190, 610, { t0: W('понятно') + .3, n: 4, sp: 280 });
+    world = document.getElementById('world');
+    CK.heading(world, 'ПОНЯТНО + ЧЕСТНО', { x: 960, y: 945, size: 72, color: OR, t: W('Сделаете') - .1, stag: .02 });
+    S.tU = W('понятно') - .1;
+  },
+  render(t) {
+    cam = M.cam([{ t: 0, x: 960, y: 540, s: 1.0 }, { t: W('Бухгалтеру') - .2, x: 990, y: 545, s: 1.03, d: W('Бухгалтеру') - .2, e: 'inOutSine' },
+      { t: W('честно') + .3, x: 930, y: 545, s: 1.03, d: 1.3 }, { t: this.dur, x: 960, y: 550, s: 1.0, d: this.dur - W('честно') - .3, e: 'inOutSine' }], t, { drift: 3, driftS: .002 });
+    document.getElementById('world').setAttribute('transform', cam.tf);
+    N6.all(t);
+    S.bar.set(-70 * M.p(t, S.tU, .7, 'outBack'));
+    const a = W('охраннику') - .2, b = W('Бухгалтеру') - .2, c = W('Сделаете') - .2;
+    M.op(S.L, 1 - .55 * M.p(t, a, .4) + .55 * M.p(t, b, .4)); M.op(S.Rr, 1 - .55 * M.p(t, b, .4) + .55 * M.p(t, c, .4));
+  }
+};
+
+</script>
+</body></html>
