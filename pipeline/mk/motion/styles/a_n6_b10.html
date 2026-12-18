@@ -18,15 +18,15 @@ const SCENE = {
     S_(world, q => R.line(960, 150, 962, 930, { seed: q, j: .5 }), { t: -9, dur: .1, w: 4, color: DIM, dbl: false });
     S.L = M.el('g', {}, world); S.Rg = M.el('g', {}, world);
     CK.heading(S.L, 'НАЛОГОВАЯ', { x: 480, y: 240, size: 96, t: -1.2, stag: .03 });
-    S.acc = N6.person(S.L, 470, 860, 1.15, { t: .05, kind: 'acc' });
+    S.acc = N6.person(S.L, 470, 860, 1.15, { t: -.45, kind: 'acc' });
     CK.write(S.L, 'бухгалтер', { x: 250, y: 930, size: 64, color: OR, anchor: 'middle', t: W('бухгалтер') + .1, dur: .5 });
     CK.write(S.L, 'сколько за год', { x: 480, y: 330, size: 64, color: GR, anchor: 'middle', t: W('сколько') - .1, dur: .7 });
     CK.write(S.L, 'и от кого', { x: 480, y: 410, size: 64, color: CH, anchor: 'middle', t: W('от') - .1, dur: .5 });
     S.under = CK.under(S.L, 300, 265, 660, 262, { t: W('бухгалтера') - .1, w: 11, dur: .4 });
     CK.heading(S.Rg, 'БАНК', { x: 1440, y: 240, size: 96, t: W('Второй') + .1, stag: .03 });
-    S.guard = N6.person(S.Rg, 1190, 860, 1.15, { t: W('банк') - .1, kind: 'guard' });
+    S.guard = N6.person(S.Rg, 1190, 860, 1.15, { t: W('Второй') + .25, kind: 'guard' });
     CK.write(S.Rg, 'охранник', { x: 1190, y: 930, size: 64, color: OR, anchor: 'middle', t: W('охранник') + .15, dur: .5 });
-    S.ts = N6.turnstile(S.Rg, 1330, 860, { t: W('охранник') - .1, s: 1.1 });
+    S.ts = N6.turnstile(S.Rg, 1330, 860, { t: W('Второй') + .7, s: 1.1 });
     CK.write(S.Rg, 'налоги?', { x: 1430, y: 505, size: 64, color: GR, anchor: 'middle', t: W('налоги') - .15, dur: .45 });
     N4.strike(S.Rg, 1330, 488, 1530, 478, { t: W('нет') - .05, w: 8 });
     CK.write(S.Rg, 'всё равно', { x: 1555, y: 505, size: 60, color: CH, anchor: 'start', t: W('нет') + .25, dur: .5 });

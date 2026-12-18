@@ -16,7 +16,7 @@ const SCENE = {
   dur: 19.27,
   init() {
     ({ world, hud } = N6.setup());
-    N6.bottomNote(hud, 'Не является налоговой или юридической консультацией', -.3, 1500);
+    N6.bottomNote(hud, 'Не является налоговой или юридической консультацией', -.3, 1720);
     S.head = M.el('g', {}, world);
     CK.heading(S.head, 'ДАТЫ НА СЛЕДУЮЩИЙ ГОД', { x: 260, y: 220, size: 80, anchor: 'start', t: -1.1, stag: .022 });
     S_(world, q => R.line(200, LY, 4300, LY + 2, { seed: q, j: .4 }), { t: -.6, dur: 1.2, w: 6, color: GR, dbl: false });
@@ -40,7 +40,7 @@ const SCENE = {
     ];
     CK.heading(world, '2028', { x: 3020, y: LY + 60, size: 52, color: GR, t: W('восьмого') - .2, stag: .02, weight: 800 });
     S.acc = N6.person(world, 4000, 820, .85, { t: W('бухгалтер') - .3, kind: 'acc' });
-    CK.write(world, 'сядет считать', { x: 4000, y: 440, size: 64, color: OR, anchor: 'middle', t: W('сядет') - .1, dur: .6 });
+    CK.write(world, 'сядет считать', { x: 4000, y: 375, size: 64, color: OR, anchor: 'middle', t: W('сядет') - .1, dur: .6 });
   },
   render(t) {
     const k1 = W('марта'), k2 = W('сентября'), k3 = W('весной'), k4 = W('бухгалтер');

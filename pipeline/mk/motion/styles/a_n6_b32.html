@@ -28,16 +28,16 @@ const SCENE = {
   init() {
     ({ world, hud } = N6.setup());
     CK.heading(world, 'ЕЩЁ ПРИЗНАКИ', { x: 240, y: 215, size: 86, anchor: 'start', t: -1.1, stag: .03 });
-    S.sub = CK.write(world, 'на них спотыкаются честные люди', { x: 240, y: 440, size: 70, color: GR, t: W('спотыкаются') - .3, dur: 1.0 });
+    S.sub = CK.write(world, 'на них спотыкаются честные люди', { x: 240, y: 292, size: 64, color: GR, t: W('спотыкаются') - .3, dur: 1.0 });
     CK.life(S.sub, -9, W('Поменяли') - .4, .01, .3);
-    const t1 = W('Поменяли') - .3, t2 = W('Или') - .3, t3 = W('писали') - .2;
+    const t1 = W('признаки') + .2, tP = W('Поменяли') - .2, t2 = W('Или') - .3, t3 = W('писали') - .2;
     // 1
     const a = card(t1, t2);
     N4.phone(a, PX + 90, PY + 70, 240, 420, { t: t1 + .2 });
-    CK.heading(a, '+7 ···', { x: PX + 210, y: PY + 250, size: 54, color: GR, t: t1 + .5, stag: .02, weight: 800 });
+    CK.heading(a, '+7 ···', { x: PX + 210, y: PY + 250, size: 54, color: GR, t: tP + .2, stag: .02, weight: 800 });
     CK.arrow(a, PX + 150, PY + 320, PX + 270, PY + 320, { t: W('номер') - .1, color: OR, w: 6, head: 18, dur: .25 });
     CK.heading(a, 'НОВЫЙ', { x: PX + 210, y: PY + 400, size: 52, color: OR, t: W('телефона') - .1, stag: .02, weight: 800 });
-    CK.heading(a, 'СМЕНИЛИ НОМЕР', { x: PX + 420, y: PY + 140, size: 76, anchor: 'start', t: t1 + .25, stag: .02 });
+    CK.heading(a, 'СМЕНИЛИ НОМЕР', { x: PX + 420, y: PY + 140, size: 76, anchor: 'start', t: tP, stag: .02 });
     CK.heading(a, 'ДЛЯ ВХОДА В БАНК', { x: PX + 420, y: PY + 225, size: 76, anchor: 'start', t: W('входа') - .2, stag: .02 });
     CK.heading(a, '→ 48 ЧАСОВ', { x: PX + 420, y: PY + 380, size: 120, anchor: 'start', color: OR, t: W('двое') - .15, stag: .035 });
     CK.write(a, 'переводы под подозрением', { x: PX + 430, y: PY + 480, size: 66, color: GR, t: W('переводы') - .1, dur: .9 });

@@ -37,7 +37,7 @@ const SCENE = {
       CK.heading(world, a, { x: 1150, y, size: 66, anchor: 'start', color: i === 2 ? OR : CH, t: tt, stag: .02 });
       CK.heading(world, b, { x: 1150, y: y + 75, size: 66, anchor: 'start', color: i === 2 ? OR : CH, t: tt + .15, stag: .02 });
     });
-    N6.folder(world, 1665, 700, 120, 100, { t: W('документы') - .3 });
+    N6.folder(world, 1690, 660, 120, 100, { t: W('документы') - .3 });
   },
   render(t) {
     cam = M.cam([{ t: 0, x: 720, y: 560, s: 1.05 }, { t: W('Тогда') + .5, x: 960, y: 550, s: 1.0, d: 1.4 }, { t: this.dur, x: 975, y: 555, s: 1.02, d: this.dur - W('Тогда') - .5, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });

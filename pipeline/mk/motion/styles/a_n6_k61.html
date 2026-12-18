@@ -16,7 +16,7 @@ const SCENE = {
   dur: 15.11,
   init() {
     ({ world, hud } = N6.setup());
-    N4.counter(world, 1, 6, { x: 1590, y: 380, t: -9, size: 170, label: 'пункт' });
+    N4.counter(world, 1, 6, { x: 1650, y: 370, t: -9, size: 170, label: 'пункт' });
     N4.phone(world, PH.x, PH.y, PH.w, PH.h, { t: -9 });
     CK.heading(world, 'МОЙ НАЛОГ', { x: PH.x + PH.w / 2, y: PH.y + 130, size: 58, t: -9, weight: 800 });
     S_(world, q => R.line(PH.x + 40, PH.y + 165, PH.x + PH.w - 40, PH.y + 166, { seed: q }), { t: -9, dur: .1, w: 4, color: DIM, dbl: false });
@@ -28,17 +28,17 @@ const SCENE = {
     CK.heading(world, '6 %', { x: PH.x + 60, y: PH.y + 430, size: 96, anchor: 'start', t: W('шесть') - .1, stag: .04 });
     CK.heading(world, 'ОТ КОМПАНИЙ', { x: 820, y: 530, size: 72, anchor: 'start', t: W('компаний') - .2, stag: .02 });
     CK.arrow(world, PH.x + 260, PH.y + 395, 790, 505, { t: W('компаний') - .3, color: GR, w: 5, head: 16, dur: .3 });
-    CK.heading(world, 'ДО 2,4 МЛН ₽', { x: PH.x + 50, y: PH.y + 560, size: 56, anchor: 'start', color: GR, t: W('компаний') + .3, stag: .015, weight: 800 });
+    CK.heading(world, 'ДО 2,4 МЛН ₽', { x: PH.x + 34, y: PH.y + 560, size: 52, anchor: 'start', color: GR, t: W('компаний') + .3, stag: .015, weight: 800 });
     CK.write(world, 'дохода в год', { x: PH.x + 55, y: PH.y + 635, size: 58, color: GR, t: W('компаний') + .6, dur: .5 });
     // бонус
-    S.coin = M.el('g', {}, world);
+    S.bon = M.el('g', {}, world);
+    S.coin = M.el('g', {}, S.bon);
     N6.coin(S.coin, 1100, 700, 62, { t: W('бонус') - .4 });
     S.tB = W('бонус') - .4;
-    N4.row(world, [{ s: '10 000 ₽', t: W('десять') - .1, color: OR }, { s: '→', t: W('кончится') - .1, color: GR }, { s: 'СТАВКА 3 %', t: W('ставка') - .1 }], { x: 820, y: 860, size: 72, gap: 22 });
-    CK.write(world, 'бонус на старте', { x: 1190, y: 720, size: 66, color: GR, t: W('бонус') - .05, dur: .6 });
+    N4.row(S.bon, [{ s: '10 000 ₽', t: W('десять') - .1, color: OR }, { s: '→', t: W('кончится') - .1, color: GR }, { s: 'СТАВКА 3 %', t: W('ставка') - .1 }], { x: 820, y: 860, size: 72, gap: 22 });
+    CK.write(S.bon, 'бонус на старте', { x: 1190, y: 720, size: 66, color: GR, t: W('бонус') - .05, dur: .6 });
     // оформитесь до первого
     S.fin = M.el('g', {}, world);
-    M.el('rect', { x: 780, y: 600, width: 1000, height: 330, rx: 20, fill: '#17181b' }, S.fin);
     CK.heading(S.fin, 'ДО 1 ЯНВАРЯ', { x: 820, y: 720, size: 96, anchor: 'start', color: OR, t: W('Оформитесь') - .05, stag: .03 });
     CK.write(S.fin, 'и весь 2027 год — белый', { x: 825, y: 840, size: 76, color: CH, t: W('весь') - .1, dur: 1.0 });
     CK.under(S.fin, 820, 870, 1580, 866, { t: W('первого', 1) - .1, w: 10 });
@@ -50,7 +50,7 @@ const SCENE = {
     N6.all(t);
     const u = M.p(t, S.tB, .6, 'inCubic'), b = t > S.tB + .6 ? Math.exp(-(t - S.tB - .6) * 5) * Math.sin((t - S.tB - .6) * 18) * 14 : 0;
     S.coin.setAttribute('transform', `translate(0,${M.f1(-500 * (1 - u) - Math.abs(b))})`);
-    M.op(S.coin, M.p(t, S.tB + .3, .15)); M.op(S.fin, M.p(t, S.tF, .35)); S.fin.style.visibility = t < S.tF ? 'hidden' : 'visible';
+    M.op(S.coin, M.p(t, S.tB + .3, .15)); M.op(S.fin, M.p(t, S.tF + .2, .35)); M.op(S.bon, 1 - M.p(t, S.tF - .1, .3)); S.fin.style.visibility = t < S.tF ? 'hidden' : 'visible';
   }
 };
 

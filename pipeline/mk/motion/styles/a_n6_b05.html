@@ -49,7 +49,7 @@ const SCENE = {
     S.tR = W('семьдесят') - .1;
   },
   render(t) {
-    cam = M.cam([{ t: 0, x: 820, y: 545, s: 1.06 }, { t: W('Но') + .9, x: 960, y: 545, s: 1.0, d: 1.5 },
+    cam = M.cam([{ t: 0, x: 900, y: 545, s: 1.06 }, { t: W('Но') + .9, x: 960, y: 545, s: 1.0, d: 1.5 },
       { t: this.dur, x: 975, y: 540, s: 1.01, d: this.dur - W('Но') - .9, e: 'inOutSine' }], t, { drift: 4, driftS: .003 });
     let tf = cam.tf;
     if (t > S.tR + .45 && t < S.tR + .9) tf += ` translate(0,${M.f1(Math.sin((t - S.tR) * 60) * 7 * (1 - (t - S.tR - .45) / .45))})`;

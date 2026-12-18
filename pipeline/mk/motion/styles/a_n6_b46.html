@@ -13,7 +13,7 @@ let world, hud, cam; const S = {}; const S_ = CK.stroke, R = M.rough;
 // у второй двери — стопка листов по словам: «договор продажи», «расписка», «переписка», «справка о зарплате», сверху «откуда деньги — письменно» (ф21)
 const DX = [420, 960, 1500], DW = 260, DH = 420, DY = 330;
 const LB = [['ПЕРЕВОД', 'НА ПАУЗЕ'], ['БАНК ПРОСИТ', 'ДОКУМЕНТЫ'], ['ВЫ В БАЗЕ', 'ЦЕНТРОБАНКА']];
-const SX = 1180, SW = 800, SH = 92;
+const SX = 1240, SW = 800, SH = 92;
 const sheet = (i, str, t, color = CH, accent = GR) => {
   const y = 820 - i * 105, o = M.el('g', {}, world), g = M.el('g', {}, o);
   M.el('rect', { x: SX + (i % 2) * 14, y: y - SH, width: SW, height: SH, rx: 8, fill: '#1c1d21' }, g);
@@ -35,7 +35,7 @@ const SCENE = {
       if (i === 1) S.d2 = d;
     });
     S.top = M.el('g', {}, world);
-    CK.heading(S.top, 'ВЫХОД ИЗО ВТОРОЙ', { x: 960, y: 222, size: 84, t: -1.0, stag: .025 });
+    CK.heading(S.top, 'ВЫХОД ИЗ ВТОРОЙ', { x: 960, y: 222, size: 84, t: -1.0, stag: .025 });
     CK.heading(world, '115-Й ЗАКОН', { x: SX, y: 228, size: 76, anchor: 'start', t: W('законом') - .3, stag: .03 });
     S.q = M.el('g', {}, world);
     CK.write(S.q, 'спросите у банка,', { x: SX, y: 340, size: 64, color: GR, t: W('Сначала') - .1, dur: .8 });
@@ -46,7 +46,7 @@ const SCENE = {
     sheet(2, 'ПЕРЕПИСКА', W('переписка') - .15);
     sheet(3, 'СПРАВКА О ЗАРПЛАТЕ', W('справка') - .15);
     sheet(4, 'ОТКУДА ДЕНЬГИ', W('откуда') - .3, OR, OR);
-    CK.write(world, 'пара строк письменно', { x: SX + 20, y: 300, size: 64, color: OR, t: W('пара') - .1, dur: .9 });
+    CK.write(world, 'пара строк письменно', { x: SX + 20, y: 280, size: 64, color: OR, t: W('пара') - .1, dur: .9 });
     S.tS = W('Договор') - .4;
   },
   render(t) {

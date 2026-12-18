@@ -25,7 +25,7 @@ const SCENE = {
   init() {
     ({ world, hud } = N6.setup());
     N4.counter(world, 2, 6, { x: 1590, y: 380, t: -9, size: 170, label: 'пункт' });
-    N4.row(world, [{ s: 'ОТДЕЛЬНАЯ КАРТА', t: -1.0 }, { s: 'ПОД ДОХОД', t: W('доход') - .2, color: OR }], { x: 200, y: 220, size: 70, gap: 24 });
+    N4.row(world, [{ s: 'ОТДЕЛЬНАЯ КАРТА', t: -1.0 }, { s: 'ПОД ДОХОД', t: W('доход') - .2, color: OR }], { x: 200, y: 220, size: 62, gap: 22 });
     N6.card(world, 200, 330, 440, 260, { t: W('отдельную') - .2, label: 'РАБОТА', labelColor: OR });
     N6.card(world, 200, 650, 440, 260, { t: W('личные') - .3, label: 'ЛИЧНОЕ' });
     // выписка

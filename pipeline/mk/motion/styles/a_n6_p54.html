@@ -16,8 +16,9 @@ const SCENE = {
   init() {
     ({ world, hud } = N6.setup());
     CK.heading(world, '«МАМЕ БОЛЬШЕ', { x: 300, y: 380, size: 100, anchor: 'start', t: -.7, stag: .03 });
-    CK.heading(world, 'ПЕРЕВОДИТЬ НЕЛЬЗЯ»', { x: 300, y: 510, size: 100, anchor: 'start', t: -.5, stag: .025 });
-    N4.strike(world, 980, 476, 1600, 470, { t: W('Можно') - .2, w: 13 });
+    const L2 = CK.heading(world, 'ПЕРЕВОДИТЬ НЕЛЬЗЯ»', { x: 300, y: 510, size: 100, anchor: 'start', t: -.5, stag: .025 });
+    const sx = 300 + N4.measure('ПЕРЕВОДИТЬ ', 100) - 6;
+    N4.strike(world, sx, 476, 300 + L2.width + 10, 470, { t: W('Можно') - .2, w: 13 });
     CK.heading(world, 'МОЖНО', { x: 300, y: 700, size: 140, anchor: 'start', color: GRN, t: W('Можно') - .1, stag: .04 });
     N4.plate(world, 'half', 'ЗАЯВЛЕНИЕ МИНФИНА', { x: 300, y: 760, t: W('Можно') + .3, size: 58 });
   },

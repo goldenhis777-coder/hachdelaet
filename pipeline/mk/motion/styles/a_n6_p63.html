@@ -16,9 +16,9 @@ const SCENE = {
   init() {
     const o = N6.pointCard({ n: 3, title: 'НАЗНАЧЕНИЕ', title2: 'ПЛАТЕЖА', title2Color: OR, sub: 'по-человечески и честно', tSub: W('по-человечески') - .2 });
     world = o.world;
-    N4.bubble(world, 830, 650, 560, 110, { t: W('маме') - .3 });
+    N4.bubble(world, 830, 650, 640, 110, { t: W('маме') - .3 });
     CK.write(world, '«маме на продукты»', { x: 865, y: 725, size: 64, color: CH, t: W('маме') - .1, dur: .8 });
-    N4.bubble(world, 1010, 800, 470, 110, { t: W('долг') - .3, tail: 'r' });
+    N4.bubble(world, 1010, 800, 520, 110, { t: W('долг') - .3, tail: 'r' });
     CK.write(world, '«долг за ужин»', { x: 1045, y: 875, size: 64, color: CH, t: W('долг') - .1, dur: .7 });
   },
   render(t) { N5.pointCam(world, t, this.dur); N6.all(t); }
