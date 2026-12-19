@@ -37,6 +37,21 @@
    "highlight": [
     "уважительными"
    ]
+  },
+  {
+   "id": "vs_prichiny2",
+   "url": "https://www.advgazeta.ru/novosti/vs-napomnil-kakie-prichiny-yavlyayutsya-uvazhitelnymi-dlya-vosstanovleniya-propushchennogo-sroka-pri/",
+   "highlight": [
+    "не являются уважительными"
+   ]
+  },
+  {
+   "id": "ukaz_p16b",
+   "url": "https://pravo.ppt.ru/ukaz/359509",
+   "highlight": [
+    "не применяются"
+   ],
+   "squeeze": true
   }
  ],
  "note": "19.12: reestr пересъёмка"

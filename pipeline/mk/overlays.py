@@ -135,6 +135,7 @@ class Item:
         s = self.s
         if self.kind == "tezis":
             im = tezis_img(s["text"], s.get("px", 96)); e = _ease(u / 0.28)
+            if im.shape[1] > 1640: im = _scaled(im, 1640 / im.shape[1])     # приёмка №7: тезис шире кадра — уменьшаем, края не режем
             im = _scaled(im, 0.94 + 0.06 * e); h, w = im.shape[:2]
             y = s.get("y", H - 205) - (1 - e) * 22
             return _over(f, im, (W - w) / 2 + s.get("dx", 0), y - h / 2, e * out)

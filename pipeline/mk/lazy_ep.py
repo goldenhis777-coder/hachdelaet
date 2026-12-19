@@ -244,7 +244,9 @@ def r_host(p, res, host, plan, still):
         if CAM: f = camera_look(f, vt)
         if still: f = X.zoom(f, 1 + 0.02 * j / max(n, 1))
         if bw: g = cv2.cvtColor(f, cv2.COLOR_RGB2GRAY); f = np.dstack([g, g, g])
-        if side is not None: f = X.pop(f, side, j / FPS, cx=W * 0.22, cy=H * 0.58, z1=0.0)
+        if side is not None:                                   # приёмка №7: карточка Telegram — с её повода (слово tg_at), не с первого кадра
+            ts = OV.word_time(res["words"], p["v0"], p["spec"]["tg_at"]) if p["spec"].get("tg_at") else 0.0
+            if ts is not None and j / FPS >= ts - 0.1: f = X.pop(f, side, j / FPS - (ts - 0.1), cx=W * 0.22, cy=H * 0.58, z1=0.0)
         if not GRADE: f = X.with_plate(f)              # с цветом плашку кладёт ffmpeg поверх, после LUT (не красим текст)
         if p.get("leak_in"): f = X.leak(f, X.leak_env(j / FPS))
         yield f
@@ -316,11 +318,13 @@ def r_news_spot(p, NEWS, res):
     rects = [(m["x"], m["y"], m["x"] + m["w"], m["y"] + m["h"]) for m in meta.get("marks", []) if want is None or any(w in m["phrase"] for w in want)]
     h1 = dict(meta.get("h1") or {"x": 200, "y": 300, "w": img.shape[1] - 400, "h": 200})
     if spec.get("col"): h1["x"], h1["w"] = spec["col"]
-    cw = int(min(img.shape[1], max(1400, h1["w"] + 240))); cx0 = int(max(0, min(img.shape[1] - cw, h1["x"] - 120))); ch = int(cw * 9 / 16)
+    cw = int(min(img.shape[1], (h1["w"] + 160) if spec.get("col_h1") else max(1400, h1["w"] + 240)))   # col_h1: только колонка статьи
+    cx0 = int(max(0, min(img.shape[1] - cw, h1["x"] - (80 if spec.get("col_h1") else 120)))); ch = int(cw * 9 / 16)
+    pt = spec.get("pad_top", 120)                                         # сколько страницы над заголовком (меню сайта не нужно)
     if rects:
         ry0 = min(r[1] for r in rects); ry1 = max(r[3] for r in rects)
-        y = ry0 - ch * 0.45 if spec.get("no_title") else max(min(h1["y"] - 120, ry0 - ch * 0.62), ry1 - ch * 0.80)
-    else: y = h1["y"] - 120
+        y = ry0 - ch * 0.45 if spec.get("no_title") else max(min(h1["y"] - pt, ry0 - ch * 0.62), ry1 - ch * 0.80)
+    else: y = h1["y"] - pt
     y = int(min(max(0, y), max(0, img.shape[0] - ch)))
     crop = img[y:y + ch, cx0:cx0 + cw]
     if crop.shape[0] < ch: crop = np.vstack([crop, np.full((ch - crop.shape[0], cw, 3), 255, np.uint8)])
