@@ -102,6 +102,9 @@ def wait(oid):
 
 def run_dialogue(ep_dir):
     """dialogue.txt: строки «A: текст» (главный) / «B: текст» (спрашивает). Каждая реплика — свой заказ, кэш по хэшу."""
+    if os.path.basename(ep_dir.rstrip("/")).startswith("markets_") and not os.path.exists(os.path.join(ep_dir, "voice.json")):
+        print(f"::notice::{ep_dir}: нет voice.json — «Рынки» построчно голосом по умолчанию не озвучиваем (пропуск)")
+        return None
     lines = [l.strip() for l in open(os.path.join(ep_dir, "dialogue.txt"), encoding="utf-8") if l.strip() and l[:2] in ("A:", "B:")]
     sets = {"A": cfg["tts_settings"], "B": cfg["dialogue"]["B"]["tts_settings"]}
     prov = {"A": cfg.get("provider", "lumean"), "B": cfg["dialogue"]["B"].get("provider", "lumean")}
