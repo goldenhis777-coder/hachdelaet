@@ -333,7 +333,7 @@ def r_news_spot(p, NEWS, res):
     m = cv2.GaussianBlur(m, (0, 0), 22)
     if loc:
         bx0 = min(r[0] for r in loc) * sc; bx1 = max(r[2] for r in loc) * sc; by0 = min(r[1] for r in loc) * sc; by1 = max(r[3] for r in loc) * sc
-        fcx, fcy = (bx0 + bx1) / 2, (by0 + by1) / 2; zt = max(1.06, min(1.30, 1700 / max(1.0, bx1 - bx0)))
+        fcx, fcy = (bx0 + bx1) / 2, (by0 + by1) / 2; zt = max(1.0, min(1.30, 1640 / max(1.0, bx1 - bx0)))
     else: fcx, fcy, zt = W / 2, H / 2, 1.08
     if spec.get("at"):
         ts = OV.word_time(res["words"], p["v0"], spec["at"], spec.get("at_n", 1))
@@ -346,6 +346,7 @@ def r_news_spot(p, NEWS, res):
         if e > 0: base = (base * (1 - e + e * dark)).astype(np.uint8)
         z = (1.0 + 0.025 * min(t, ts) / max(ts, 0.1)) * (1 + (zt - 1) * ez) * (1 + 0.012 * max(0.0, t - ts - 0.9))
         cx = (W / 2 + (fcx - W / 2) * ez); cy = (H / 2 + (fcy - H / 2) * ez)
+        cx = min(max(cx, W / (2 * z)), W - W / (2 * z)); cy = min(max(cy, H / (2 * z)), H - H / (2 * z))   # без края за кадром
         Mx = np.float32([[z, 0, W / 2 - z * cx], [0, z, H / 2 - z * cy]])
         f = cv2.warpAffine(base, Mx, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
         if p.get("leak_in"): f = X.leak(f, X.leak_env(t))

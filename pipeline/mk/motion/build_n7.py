@@ -136,7 +136,8 @@ S["b49"] = (49, """
     N3.mont(r, 'БАНК ' + (k + 1), { x: 845, y: y + 47, size: 30, color: CH, weight: 800 });
     N3.mont(r, k === 3 ? '2009' : ['2014', '2018', '2021'][k], { x: 1075, y: y + 47, size: 28, color: '#9a9ba0', anchor: 'end', weight: 700 });
     CK.life(r, W('все') + k * .2, 1e9, .25); CK.pop(r, W('все') + k * .2, 960, y + 37, .3, .8); });
-  N7.label(world, 'ДАЖЕ ЗАБЫТЫЕ', 1450, 820, { t: W('забыл') - .2, color: OR, size: 56 });
+  N7.label(world, 'ДАЖЕ ЗАБЫТЫЕ', 470, 560, { t: W('забыл') - .2, color: OR, size: 56 });
+  N7.icon(world, 'magnifying_glass_tilted_left', 1450, 520, 200, { t: W('все') - .1 });
 """)
 S["b50"] = (50, """
   [330, 540, 750].forEach((y, k) => N7.icon(world, 'credit_card', 470, y, 170, { t: W('Банки') + k * .15 }));
@@ -166,6 +167,11 @@ S["b57"] = (57, """
 """)
 
 
+# доезд к центру в финале — по отчёту layout_check (допуск 20/30 px)
+FIX = {"b05": (-26, 0), "b10": (0, -34), "b11": (26, 0), "b12": (0, -74), "b13": (66, 70), "b21": (-26, -34), "b29": (-65, -36),
+       "b36": (0, -72), "b42": (0, 32), "b46": (-62, 25), "b50": (-50, -54), "b55": (49, -62), "b57": (32, -28)}
+
+
 def words(i):
     import lazy_ep as L
     out, beats, res = L.timeline(EP)
@@ -191,7 +197,7 @@ const SCENE = {{
   init() {{ ({{ world, hud }} = N6.setup());
 {body}
   }},
-  render(t) {{ N7.cam(world, t, this.dur); N7.all(t); }}
+  render(t) {{ const e = M.p(t, this.dur - 2.6, 1.6, 'inOutSine'); N7.cam(world, t, this.dur, 1.0, 1.05, {fdx} * e, {fdy} * e); N7.all(t); }}
 }};
 </script>
 </body></html>
@@ -201,7 +207,8 @@ const SCENE = {{
 def build(sid, render=True):
     i, body = S[sid]; ws, dur = words(i)
     path = os.path.join(HERE, "styles", f"a_n7_{sid}.html")
-    open(path, "w", encoding="utf-8").write(HTML.format(sid=sid, words=json.dumps(ws, ensure_ascii=False), dur=dur, body=body))
+    fdx, fdy = FIX.get(sid, (0, 0))
+    open(path, "w", encoding="utf-8").write(HTML.format(sid=sid, words=json.dumps(ws, ensure_ascii=False), dur=dur, body=body, fdx=fdx, fdy=fdy))
     if render:
         os.makedirs(OUT, exist_ok=True)
         subprocess.run([sys.executable, os.path.join(HERE, "render.py"), path, "--crf", "16", "--out", os.path.join(OUT, f"n7_{sid}.mp4")], check=True)

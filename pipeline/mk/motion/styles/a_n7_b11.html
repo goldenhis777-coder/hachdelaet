@@ -22,7 +22,7 @@ const SCENE = {
   N3.mont(world, 'И', { x: 300, y: 565, size: 96, color: OR, anchor: 'middle', weight: 900 });
 
   },
-  render(t) { N7.cam(world, t, this.dur); N7.all(t); }
+  render(t) { const e = M.p(t, this.dur - 2.6, 1.6, 'inOutSine'); N7.cam(world, t, this.dur, 1.0, 1.05, 26 * e, 0 * e); N7.all(t); }
 };
 </script>
 </body></html>

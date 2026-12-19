@@ -26,7 +26,7 @@ const SCENE = {
   CK.under(world, 300, 790, 1620, 786, { t: W('банке') - .1, color: OR, w: 10, dur: .5 });
 
   },
-  render(t) { N7.cam(world, t, this.dur); N7.all(t); }
+  render(t) { const e = M.p(t, this.dur - 2.6, 1.6, 'inOutSine'); N7.cam(world, t, this.dur, 1.0, 1.05, 0 * e, -34 * e); N7.all(t); }
 };
 </script>
 </body></html>
