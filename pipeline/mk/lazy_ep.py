@@ -570,8 +570,8 @@ def r_anim(p, ep_name, spec):
             still = still + 1 if prev_small is not None and np.abs(sm - prev_small).mean() < 0.6 else 0
             prev_small = sm
         last = f
-        if still > 6: z += 0.0011 * min(1.0, (still - 6) / 15)              # ≈ +3,3 % за секунду стоянки, мягкий разгон
-        yield X.zoom(f, z) if z > 1.0005 else f
+        # владелец 19.12: «что оно вперёд двигается — не нужная херня, не надо чтоб зумилось» — наезд на стоящую анимацию убран
+        yield f
     rd.close()
 
 
@@ -650,10 +650,9 @@ def endscreen(gen, start_dim, cont=False):
         elif cont: yield f; continue                       # куска с ведущим в этом прогоне не было — держим его последний кадр как есть
         t = j / FPS; e = min(1.0, start_dim + t / 0.8); e = e * e * (3 - 2 * e)
         _END["raw"] = np.ascontiguousarray(f[..., :3]); _END["t"] = t_off + t
-        g = X.zoom(_END["raw"], 1.0 + 0.012 * (t_off + t))
+        g = _END["raw"]                                    # владелец 19.12: без наезда и без надписи «СЛЕДУЮЩИЙ РОЛИК» («кринжово»)
         k = (1 - e * (0.38 + 0.42 * side))[None, :, None]
-        g = (g * k).astype(np.uint8)
-        yield X.over(g, lab, 96, 90, alpha=e)
+        yield (g * k).astype(np.uint8)
 
 
 @functools.lru_cache(1)

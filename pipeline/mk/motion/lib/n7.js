@@ -51,7 +51,7 @@
   };
   // камера: лёгкий наезд, к концу — центр кадра (финальный кадр по центру)
   N7.cam = (world, t, dur, s0 = 1.0, s1 = 1.05, dx = 0, dy = 0) => {
-    const c = M.cam([{ t: 0, x: 960, y: 540, s: s0 }, { t: dur, x: 960, y: 540, s: s1, d: dur, e: 'inOutSine' }], t, { drift: 3, driftS: .003 });
+    const c = M.cam([{ t: 0, x: 960, y: 540, s: s0 }, { t: dur, x: 960, y: 540, s: s1, d: dur, e: 'inOutSine' }], t, { drift: 0, driftS: .003 });
     world.setAttribute('transform', `translate(${M.f1(dx)},${M.f1(dy)}) ` + c.tf);   // dx/dy — доезд к центру в финале (layout_check)
   };
 })();

@@ -63,6 +63,27 @@ def tezis_img(text, px=96):
 
 
 @functools.lru_cache(64)
+def tezis_words(text, px=96):
+    """Тезис по словам (владелец 19.12: «выходило под текст плавно, а не разом весь текст»): [(rgba слова, x), ...], общая ширина, высота."""
+    f = _font("Montserrat-VF.ttf", px, 900); toks = []
+    for s_, c in _parts(text):
+        for w in re.findall(r"\S+\s*", s_): toks.append((w, c))
+    sp = f.getlength(" "); x = 0; out = []; pad = 60
+    for w, c in toks:
+        ww = w.rstrip(); wl = f.getlength(ww)
+        im = Image.new("RGBA", (int(wl) + 2 * pad, px + 2 * pad), (0, 0, 0, 0))
+        sh = Image.new("L", im.size, 0); ImageDraw.Draw(sh).text((pad, pad), ww, font=f, fill=200)
+        sh = sh.filter(ImageFilter.GaussianBlur(18)); im.paste((0, 0, 0, 255), (0, 6), sh.point(lambda v: min(255, int(v * 1.25))))
+        ImageDraw.Draw(im).text((pad, pad), ww, font=f, fill=c + (255,), stroke_width=2, stroke_fill=(20, 16, 12, 255))
+        out.append((np.asarray(im), x)); x += wl + (sp if w != ww else 0)
+    return out, x, px + 2 * pad
+
+
+def tezis_plain_words(text):
+    return [w.strip("*") for w in re.sub(r"\*", "", text).split()]
+
+
+@functools.lru_cache(64)
 def ruka_parts(num, cap):
     fn = _font("Caveat.ttf", 150, 700); fc = _font("Caveat.ttf", 74, 700)
     def txt(s, f, col):
@@ -122,8 +143,8 @@ class RGBAReader:
 
 
 class Item:
-    def __init__(self, spec, t0, t1, ep_name):
-        self.s, self.t0, self.t1 = spec, t0, t1; self.kind = spec.get("type", "tezis"); self.rd = None
+    def __init__(self, spec, t0, t1, ep_name, wt=None):
+        self.s, self.t0, self.t1 = spec, t0, t1; self.kind = spec.get("type", "tezis"); self.rd = None; self.wt = wt or []
         if self.kind == "anim":
             self.rd = RGBAReader(os.path.join("samples/anim", ep_name, spec["name"] + ".mov"))
 
@@ -133,12 +154,15 @@ class Item:
         if u < 0 or u > d: return f
         out = min(1.0, max(0.0, (d - u) / 0.25))
         s = self.s
-        if self.kind == "tezis":
-            im = tezis_img(s["text"], s.get("px", 96)); e = _ease(u / 0.28)
-            if im.shape[1] > 1640: im = _scaled(im, 1640 / im.shape[1])     # приёмка №7: тезис шире кадра — уменьшаем, края не режем
-            im = _scaled(im, 0.94 + 0.06 * e); h, w = im.shape[:2]
-            y = s.get("y", H - 140) - (1 - e) * 22
-            return _over(f, im, (W - w) / 2 + s.get("dx", 0), y - h / 2, e * out)
+        if self.kind == "tezis":                         # слова появляются по очереди, под речь (self.wt — время слова от начала тезиса)
+            words, tw, th = tezis_words(s["text"], s.get("px", 96)); k = min(1.0, 1640 / max(tw, 1))
+            x0 = (W - tw * k) / 2 + s.get("dx", 0) - 60 * k; yc = s.get("y", H - 140)
+            for (im, x), wt in zip(words, self.wt):
+                e = _ease((u - wt) / 0.25)
+                if e <= 0: continue
+                im2 = _scaled(im, k) if k < 0.999 else im
+                f = _over(f, im2, x0 + x * k, yc - im2.shape[0] / 2 - (1 - e) * 14, e * out)
+            return f
         if self.kind == "plashka":
             im = plashka_img(s["text"]); e = _ease(u / 0.25); h, w = im.shape[:2]
             return _over(f, im, s.get("x", W - w - 40), s.get("y", 40) - (1 - e) * 10, e * out)
@@ -186,6 +210,25 @@ def word_time(words, v0, key, nth=1, end=False):
     return None
 
 
+def word_times(text, p, res, t0, t1):
+    """Время появления каждого слова тезиса (от начала тезиса): по созвучному слову речи после t0, иначе — между соседними."""
+    tw = tezis_plain_words(text); spoken = [(w["start"] - p["v0"], _norm(w["word"])) for w in res["words"] if t0 - 0.05 <= w["start"] - p["v0"] <= t1]
+    out = [None] * len(tw); j = 0
+    for i, w in enumerate(tw):
+        k = _norm(w)
+        if len(k) < 2: continue
+        for jj in range(j, len(spoken)):
+            if spoken[jj][1][:max(3, min(5, len(k)))] == k[:max(3, min(5, len(k)))]: out[i] = spoken[jj][0] - t0; j = jj + 1; break
+    out[0] = 0.0 if out[0] is None else min(out[0], 0.0) if out[0] < 0 else 0.0
+    last = 0.0
+    for i in range(len(out)):                        # пропуски — равномерно, не чаще 0,2 с, только вперёд
+        if out[i] is None:
+            nxt = next((out[q] for q in range(i + 1, len(out)) if out[q] is not None), None)
+            out[i] = last + 0.3 if nxt is None else last + max(0.2, (nxt - last) / 2)
+        out[i] = max(out[i], last + (0.0 if i == 0 else 0.2)); last = out[i]
+    return out
+
+
 def items_for(p, res, ep_name):
     """Наложения реплики со временем (секунды от начала реплики)."""
     out = []
@@ -206,7 +249,8 @@ def items_for(p, res, ep_name):
 
 
 def apply(gen, p, res, ep_name):
-    its = [Item(s, a, b, ep_name) for s, a, b in items_for(p, res, ep_name)]
+    its = [Item(s, a, b, ep_name, word_times(s["text"], p, res, a, b) if s.get("type", "tezis") == "tezis" else None)
+           for s, a, b in items_for(p, res, ep_name)]
     if not its:
         yield from gen; return
     try:

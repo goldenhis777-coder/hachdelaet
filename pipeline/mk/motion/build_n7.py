@@ -198,7 +198,7 @@ const SCENE = {{
   init() {{ ({{ world, hud }} = N6.setup());
 {body}
   }},
-  render(t) {{ const e = M.p(t, this.dur - 2.6, 1.6, 'inOutSine'); N7.cam(world, t, this.dur, 1.0, 1.05, {fdx} * e, {fdy} * e); N7.all(t); }}
+  render(t) {{ N7.cam(world, t, this.dur, 1.0, 1.0, {fdx}, {fdy}); N7.all(t); }}   // владелец 19.12: без наезда камеры, композиция сразу по центру
 }};
 </script>
 </body></html>
