@@ -134,7 +134,7 @@ def record(page, it, od):
     mp4 = os.path.join(od, rid + ".mp4")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", os.path.join(d, "f_%05d.jpg"), "-c:v", "libx264", "-preset", "slow",
                     "-crf", "14", "-pix_fmt", "yuv420p", mp4], check=True)
-    meta = {**it, "fps": FPS, "scale": SCALE, "clip_css": clip, "frames": R.n, "cursor": R.cur, "log": R.log}
+    meta = {**it, "t_unix": round(time.time(), 1), "fps": FPS, "scale": SCALE, "clip_css": clip, "frames": R.n, "cursor": R.cur, "log": R.log}
     json.dump(meta, open(os.path.join(od, rid + ".json"), "w"), ensure_ascii=False)
     print(f"::notice::{rid}: {R.n} кадров ({R.n / FPS:.1f} с), шаги: " + "; ".join(json.dumps(x, ensure_ascii=False)[:160] for x in R.log if "toolbar" not in x))
 
@@ -154,7 +154,7 @@ def main():
                                      user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36")
                 page = ctx.new_page()
                 try:
-                    cfg = {"autosize": True, "symbol": it["symbol"], "interval": it.get("interval", "D"), "timezone": "Europe/Moscow",
+                    cfg = {"autosize": True, "symbol": it["symbol"], "interval": it.get("interval", "D"), "timezone": it.get("timezone", "Europe/Moscow"),
                            "theme": it.get("theme", "dark"), "style": str(it.get("style", "1")), "locale": it.get("locale", "ru"), "allow_symbol_change": False,
                            "hide_side_toolbar": False, "hide_volume": True, "calendar": False, "save_image": False, "withdateranges": False,
                            "support_host": "https://www.tradingview.com"}

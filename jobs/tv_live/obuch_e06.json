@@ -1,0 +1,10 @@
+{
+ "out_dir": "samples/tv_live/obuch_e06",
+ "items": [
+  {"id": "btc_d1", "symbol": "BYBIT:BTCUSDT.P", "interval": "D", "theme": "dark", "locale": "ru", "timezone": "Etc/UTC", "script": ["zoom"]},
+  {"id": "btc_d1b", "symbol": "BYBIT:BTCUSDT.P", "interval": "D", "theme": "dark", "locale": "ru", "timezone": "Etc/UTC", "script": []},
+  {"id": "btc_m15", "symbol": "BYBIT:BTCUSDT.P", "interval": "15", "theme": "dark", "locale": "ru", "timezone": "Etc/UTC", "script": ["zoom"]},
+  {"id": "btc_m15b", "symbol": "BYBIT:BTCUSDT.P", "interval": "15", "theme": "dark", "locale": "ru", "timezone": "Etc/UTC", "script": []},
+  {"id": "btc_m5", "symbol": "BYBIT:BTCUSDT.P", "interval": "5", "theme": "dark", "locale": "ru", "timezone": "Etc/UTC", "script": ["zoom"]}
+ ]
+}
