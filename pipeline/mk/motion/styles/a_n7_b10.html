@@ -23,7 +23,7 @@ const SCENE = {
   CK.under(world, 300, 790, 1620, 786, { t: W('банке') - .1, color: OR, w: 10, dur: .5 });
 
   },
-  render(t) { const e = M.p(t, this.dur - 2.6, 1.6, 'inOutSine'); N7.cam(world, t, this.dur, 1.0, 1.05, -6 * e, -40 * e); N7.all(t); }
+  render(t) { N7.cam(world, t, this.dur, 1.0, 1.0, -6, -40); N7.all(t); }   // владелец 19.12: без наезда камеры, композиция сразу по центру
 };
 </script>
 </body></html>

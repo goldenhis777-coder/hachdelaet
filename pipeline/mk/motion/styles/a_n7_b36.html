@@ -11,7 +11,7 @@ const WORDS = [{"w": "Был", "t": 0.06}, {"w": "случай:", "t": 0.3}, {"w
 const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
 let world, hud;
 const SCENE = {
-  dur: 15.36,
+  dur: 14.98,
   init() { ({ world, hud } = N6.setup());
 
   N7.icon(world, 'man', 560, 430, 220, { t: W('сын') - .1 });
@@ -23,7 +23,7 @@ const SCENE = {
   N7.label(world, 'СРОК НЕ ВОССТАНОВИЛИ', 960, 950, { t: W('отменил') - .05, color: OR, size: 56 });
 
   },
-  render(t) { const e = M.p(t, this.dur - 2.6, 1.6, 'inOutSine'); N7.cam(world, t, this.dur, 1.0, 1.05, 0 * e, -66 * e); N7.all(t); }
+  render(t) { N7.cam(world, t, this.dur, 1.0, 1.0, 0, -66); N7.all(t); }   // владелец 19.12: без наезда камеры, композиция сразу по центру
 };
 </script>
 </body></html>

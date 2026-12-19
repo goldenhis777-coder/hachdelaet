@@ -25,7 +25,7 @@ const SCENE = {
   N7.label(world, 'СЧЁТ — В СПИСОК', 960, 850, { t: W('списо') - .2, size: 66 });
 
   },
-  render(t) { const e = M.p(t, this.dur - 2.6, 1.6, 'inOutSine'); N7.cam(world, t, this.dur, 1.0, 1.05, 0 * e, -12 * e); N7.all(t); }
+  render(t) { N7.cam(world, t, this.dur, 1.0, 1.0, 0, -12); N7.all(t); }   // владелец 19.12: без наезда камеры, композиция сразу по центру
 };
 </script>
 </body></html>

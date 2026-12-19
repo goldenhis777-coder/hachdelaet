@@ -11,7 +11,7 @@ const WORDS = [{"w": "Третья.", "t": 0.06}, {"w": "Родители", "t":
 const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
 let world, hud;
 const SCENE = {
-  dur: 4.96,
+  dur: 4.58,
   init() { ({ world, hud } = N6.setup());
 
   const xs = [240, 720, 1200], w = 440, y = 330, h = 260;
@@ -19,7 +19,7 @@ const SCENE = {
   N7.label(world, '5 МИНУТ', 1420, 760, { t: W('пять') - .1, color: OR, size: 84 });
 
   },
-  render(t) { const e = M.p(t, this.dur - 2.6, 1.6, 'inOutSine'); N7.cam(world, t, this.dur, 1.0, 1.05, 22 * e, -2 * e); N7.all(t); }
+  render(t) { N7.cam(world, t, this.dur, 1.0, 1.0, 22, -2); N7.all(t); }   // владелец 19.12: без наезда камеры, композиция сразу по центру
 };
 </script>
 </body></html>

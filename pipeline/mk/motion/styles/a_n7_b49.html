@@ -35,7 +35,7 @@ const SCENE = {
   N7.label(world, 'ДАЖЕ ЗАБЫТЫЕ', L + PW + 50, RY(3) + 62, { t: W('забыл') - .2, color: OR, size: 56, anchor: 'start' });
 
   },
-  render(t) { const e = M.p(t, this.dur - 2.6, 1.6, 'inOutSine'); N7.cam(world, t, this.dur, 1.0, 1.05, -1 * e, 12 * e); N7.all(t); }
+  render(t) { N7.cam(world, t, this.dur, 1.0, 1.0, -1, 12); N7.all(t); }   // владелец 19.12: без наезда камеры, композиция сразу по центру
 };
 </script>
 </body></html>

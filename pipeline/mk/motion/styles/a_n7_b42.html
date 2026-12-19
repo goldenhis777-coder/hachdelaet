@@ -19,7 +19,7 @@ const SCENE = {
     N7.card(world, xs[k], y, w, h, s, { t: .1 + k * .18, hiT: k === 0 ? W('Первая') + .1 : 1e9, size: 50 }));
 
   },
-  render(t) { const e = M.p(t, this.dur - 2.6, 1.6, 'inOutSine'); N7.cam(world, t, this.dur, 1.0, 1.05, 24 * e, 32 * e); N7.all(t); }
+  render(t) { N7.cam(world, t, this.dur, 1.0, 1.0, 24, 32); N7.all(t); }   // владелец 19.12: без наезда камеры, композиция сразу по центру
 };
 </script>
 </body></html>
