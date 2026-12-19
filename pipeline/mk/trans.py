@@ -85,7 +85,7 @@ def pick(out):
     for k, p in enumerate(out):
         kind = p["kind"] if p["v0"] is not None else p["spec"]["kind"]
         hostish = ("host", "tg_c")
-        if k == 0 or kind in ("chapter", "sting", "clip") or prev_kind in ("chapter", "sting") or (kind in hostish and prev_kind in hostish):
+        if k == 0 or kind in ("chapter", "sting", "clip", "end") or prev_kind in ("chapter", "sting") or (kind in hostish and prev_kind in hostish):
             s = "leak" if prev_kind in ("chapter", "sting") and kind != "chapter" else "cut"   # глава сразу после заставки канала — без засветки и второго вжуха (приёмка 13.12)
         else:
             s = ROT[r % len(ROT)]; r += 1

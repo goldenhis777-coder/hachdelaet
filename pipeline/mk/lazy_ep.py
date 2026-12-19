@@ -8,13 +8,14 @@
 audio/result_final.json + audio/voice_final.wav (pipeline/group_mix.py), shots.json (что именно показать в каждой вставке),
 heygen.mp4 + heygen_meta.json (pipeline/mk/heygen_ingest.py; до этого ведущий — фото с медленным наездом, --still).
 Время реплики в голосе ↔ время в ролике: перед репликой вставляется её pre (заставка канала / главы / клип со звуком)."""
-import json, math, os, subprocess, sys
+import functools, json, math, os, subprocess, sys
 import numpy as np, cv2
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(__file__)); sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import lazy_fx as X
 import trans as TR
+import overlays as OV
 from lazy_fx import W, H, ORANGE, WHITE, RED, GREEN
 
 FPS = 30; SR = 44100
@@ -36,6 +37,14 @@ def load(ep):
     for i in range(1, len(lines)):
         if beats[i - 1]["kind"] in ("host", "tg_c") and beats[i]["kind"] not in ("host", "tg_c"):
             bnd[i] = min(bnd[i], lines[i - 1]["end"] + 0.10)
+    # владелец 18.12: тишина перед заставкой главы — не дольше 0,4 с (в №6 было 0,8 с, темп проседал). Хвост главы режем до
+    # 0,20 с после последнего слова, начало следующей — за 0,15 с до первого слова; тишина между ними из голоса выпадает.
+    s0 = bnd[:-1].copy(); s1 = bnd[1:].copy()
+    if os.environ.get("CHAPTER_GAP", "1") == "1":
+        for i in range(1, len(lines)):
+            if any(pr.get("kind") == "chapter" for pr in beats[i].get("pre_list", [])):
+                s1[i - 1] = min(s1[i - 1], lines[i - 1]["end"] + 0.20); s0[i] = max(s0[i], lines[i]["start"] - 0.15)
+    load.cuts = (s0, s1)
     return beats, res, shots, lines, bnd, T
 
 
@@ -46,7 +55,10 @@ def timeline(ep):
     for i, b in enumerate(beats):
         for pre in b.get("pre_list", []):
             out.append(dict(kind=pre["kind"], i=i, v0=None, v1=None, dur=pre["dur"], spec=pre))
-        out.append(dict(kind=b["kind"], i=i, v0=bnd[i], v1=bnd[i + 1], dur=bnd[i + 1] - bnd[i], spec=shots.get(str(i), {})))
+        s0, s1 = load.cuts
+        out.append(dict(kind=b["kind"], i=i, v0=s0[i], v1=s1[i], dur=s1[i] - s0[i], spec=shots.get(str(i), {})))
+        if shots.get(str(i), {}).get("tail"):              # владелец 18.12: концовка под заставку YouTube + хвост музыки
+            out.append(dict(kind="end", i=i, v0=None, v1=None, dur=float(shots[str(i)]["tail"]), spec=dict(kind="end")))
     t = 0.0
     for p in out:
         p["t0"] = t; t += p["dur"]
@@ -296,6 +308,50 @@ def r_news(p, NEWS):
         yield f
 
 
+def r_news_spot(p, NEWS, res):
+    """Статья «прожектор» (владелец 18.12): страница прямо на весь экран, сначала вся чёткая и светлая (камера еле наезжает);
+    на ключевом слове ("at") за ~0,5 с всё вокруг уходит в тень, светится только фраза с маркером, камера подъезжает к ней и держит."""
+    spec = p["spec"]; img, meta = page_load(spec, NEWS); n = round(p["dur"] * FPS)
+    want = spec.get("marks")
+    rects = [(m["x"], m["y"], m["x"] + m["w"], m["y"] + m["h"]) for m in meta.get("marks", []) if want is None or any(w in m["phrase"] for w in want)]
+    h1 = dict(meta.get("h1") or {"x": 200, "y": 300, "w": img.shape[1] - 400, "h": 200})
+    if spec.get("col"): h1["x"], h1["w"] = spec["col"]
+    cw = int(min(img.shape[1], max(1400, h1["w"] + 240))); cx0 = int(max(0, min(img.shape[1] - cw, h1["x"] - 120))); ch = int(cw * 9 / 16)
+    if rects:
+        ry0 = min(r[1] for r in rects); ry1 = max(r[3] for r in rects)
+        y = ry0 - ch * 0.45 if spec.get("no_title") else max(min(h1["y"] - 120, ry0 - ch * 0.62), ry1 - ch * 0.80)
+    else: y = h1["y"] - 120
+    y = int(min(max(0, y), max(0, img.shape[0] - ch)))
+    crop = img[y:y + ch, cx0:cx0 + cw]
+    if crop.shape[0] < ch: crop = np.vstack([crop, np.full((ch - crop.shape[0], cw, 3), 255, np.uint8)])
+    loc = [(r[0] - cx0, r[1] - y, r[2] - cx0, r[3] - y) for r in rects]
+    sc = W / cw
+    plain = cv2.resize(crop, (W, H), interpolation=cv2.INTER_AREA)
+    marked = cv2.resize(X.marker_rects(crop, loc, 1.0), (W, H), interpolation=cv2.INTER_AREA) if loc else plain
+    m = np.zeros((H, W), np.float32)
+    for r in loc: cv2.rectangle(m, (int(r[0] * sc) - 26, int(r[1] * sc) - 18), (int(r[2] * sc) + 26, int(r[3] * sc) + 18), 1.0, -1)
+    m = cv2.GaussianBlur(m, (0, 0), 22)
+    if loc:
+        bx0 = min(r[0] for r in loc) * sc; bx1 = max(r[2] for r in loc) * sc; by0 = min(r[1] for r in loc) * sc; by1 = max(r[3] for r in loc) * sc
+        fcx, fcy = (bx0 + bx1) / 2, (by0 + by1) / 2; zt = max(1.06, min(1.30, 1700 / max(1.0, bx1 - bx0)))
+    else: fcx, fcy, zt = W / 2, H / 2, 1.08
+    if spec.get("at"):
+        ts = OV.word_time(res["words"], p["v0"], spec["at"], spec.get("at_n", 1))
+        ts = max(0.8, (ts if ts is not None else p["dur"] * 0.4) - 0.1)
+    else: ts = min(max(1.2, p["dur"] * 0.38), 2.4)
+    dark = (1 - 0.74 * (1 - m))[..., None]
+    for j in range(n):
+        t = j / FPS; e = X.smooth((t - ts) / 0.5); ez = X.smooth((t - ts) / 0.9)
+        base = cv2.addWeighted(marked, e, plain, 1 - e, 0) if e > 0 else plain
+        if e > 0: base = (base * (1 - e + e * dark)).astype(np.uint8)
+        z = (1.0 + 0.025 * min(t, ts) / max(ts, 0.1)) * (1 + (zt - 1) * ez) * (1 + 0.012 * max(0.0, t - ts - 0.9))
+        cx = (W / 2 + (fcx - W / 2) * ez); cy = (H / 2 + (fcy - H / 2) * ez)
+        Mx = np.float32([[z, 0, W / 2 - z * cx], [0, z, H / 2 - z * cy]])
+        f = cv2.warpAffine(base, Mx, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        if p.get("leak_in"): f = X.leak(f, X.leak_env(t))
+        yield f
+
+
 _sh = {}
 def _shadow(w, h):
     if (w, h) not in _sh:
@@ -494,10 +550,19 @@ ANIM = "samples/anim"
 def r_anim(p, ep_name, spec):
     """Готовая моушн-анимация (pipeline/mk/motion, стиль владельца — «Рисовалка»): samples/anim/<ep>/<name>.mp4, на весь экран."""
     rd = Reader(os.path.join(ANIM, ep_name, spec["anim"] + ".mp4"), spec.get("start", 0)); last = None   # start — с какой секунды анимации (повтор-отсылка)
+    # владелец 18.12: «анимации живут до склейки» — как только кадр анимации стоит (дорисовалась или кончилась),
+    # камера медленно наезжает до самой склейки; масштаб только растёт (без рывков, если анимация снова двинется)
+    z = 1.0; still = 0; prev_small = None
     for j in range(round(p["dur"] * FPS)):
         f = rd.get(j)
-        if f is None: f = last
-        last = f; yield f
+        if f is None: f = last; still += 1
+        else:
+            sm = cv2.resize(f, (96, 54), interpolation=cv2.INTER_AREA).astype(np.int16)
+            still = still + 1 if prev_small is not None and np.abs(sm - prev_small).mean() < 0.6 else 0
+            prev_small = sm
+        last = f
+        if still > 6: z += 0.0011 * min(1.0, (still - 6) / 15)              # ≈ +3,3 % за секунду стоянки, мягкий разгон
+        yield X.zoom(f, z) if z > 1.0005 else f
     rd.close()
 
 
@@ -513,7 +578,7 @@ def r_seq(p, res, ep_name, NEWS, TVD, host=None, plan=None, still=False):
                          still or not host.video)
         elif el.get("anim"): gen = r_anim(sub, ep_name, el)
         elif el.get("video"): gen = r_video(sub, ep_name, el)
-        elif el.get("id"): gen = r_news(sub, NEWS)
+        elif el.get("id"): gen = r_news_spot(dict(sub, v0=p["v0"] + t0), NEWS, res) if el.get("spot") else r_news(sub, NEWS)
         elif el.get("rec"): gen = r_tv(sub, TVD)
         else: gen = r_card(sub)
         if k > 0: gen = TR.apply(prev, gen, SEQ_TR[(p["i"] + k) % len(SEQ_TR)])
@@ -559,6 +624,38 @@ def encoder(path, kind=None, plate_until=None):
                             ["-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-pix_fmt", "yuv420p", path], stdin=subprocess.PIPE)
 
 
+def hold(frame, n):
+    for _ in range(n): yield frame
+
+
+_END = {}
+
+
+def endscreen(gen, start_dim, cont=False):
+    """Владелец 18.12: последние ~20 с — под конечную заставку YouTube «1 видео, 1 кнопка Подписаться»: превью слева, подписка справа.
+    Макс по центру, края затемнены (там лягут окна YouTube), сверху слева «СЛЕДУЮЩИЙ РОЛИК»; кадр медленно наезжает."""
+    lab = endscreen_label(); xs = np.abs(np.linspace(-1, 1, W)); side = np.clip((xs - 0.30) / 0.35, 0, 1) ** 1.3
+    t_off = _END.get("t", 0.0) if cont else 0.0
+    for j, f in enumerate(gen):
+        if cont and "raw" in _END: f = _END["raw"]
+        elif cont: yield f; continue                       # куска с ведущим в этом прогоне не было — держим его последний кадр как есть
+        t = j / FPS; e = min(1.0, start_dim + t / 0.8); e = e * e * (3 - 2 * e)
+        _END["raw"] = np.ascontiguousarray(f[..., :3]); _END["t"] = t_off + t
+        g = X.zoom(_END["raw"], 1.0 + 0.012 * (t_off + t))
+        k = (1 - e * (0.38 + 0.42 * side))[None, :, None]
+        g = (g * k).astype(np.uint8)
+        yield X.over(g, lab, 96, 90, alpha=e)
+
+
+@functools.lru_cache(1)
+def endscreen_label():
+    from PIL import ImageDraw
+    f = X.mont(64, "Black"); w = int(f.getlength("СЛЕДУЮЩИЙ РОЛИК")) + 20
+    im = Image.new("RGBA", (w, 100), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.text((8, 8), "СЛЕДУЮЩИЙ", font=f, fill=(255, 255, 255, 255)); d.text((8 + f.getlength("СЛЕДУЮЩИЙ "), 8), "РОЛИК", font=f, fill=(255, 138, 31, 255))
+    return np.asarray(im)
+
+
 def render(ep, od, only=None, still=False):
     out, beats, res = timeline(ep)
     os.makedirs(od, exist_ok=True)
@@ -582,22 +679,26 @@ def render(ep, od, only=None, still=False):
         if p["v0"] is not None and p["kind"] in ("host", "tg_c") and p["spec"].get("seq"):
             sq = p["spec"]["seq"]; st = seq_starts(p, res)
             pu = next((st[j] for j in range(len(sq)) if not sq[j].get("host")), p["dur"])
+        if p["spec"].get("endscreen"): pu = -1.0                # на концовке плашки Telegram нет (там «СЛЕДУЮЩИЙ РОЛИК»)
         enc = encoder(path, p["kind"] if p["v0"] is not None else p["spec"]["kind"], pu)
         kind = p["kind"]
-        if p["v0"] is None: gen = r_pre(p)
+        if p["v0"] is None and p["spec"]["kind"] == "end": gen = endscreen(hold(prev_last, n), 1.0, cont=True)
+        elif p["v0"] is None: gen = r_pre(p)
         elif p["spec"].get("seq"): gen = r_seq(p, res, name, NEWS, TVD, host, plan, still)
         elif p["spec"].get("anim"): gen = r_anim(p, name, p["spec"])
         elif p["spec"].get("video"): gen = r_video(p, name, p["spec"])
         elif kind in ("host", "tg_c"):
             if kind == "tg_c": p["spec"]["tg_card"] = tg_side()
             gen = r_host(p, res, host, plan, still or not host.video)
-        elif kind == "news": gen = r_news(p, NEWS) if p["spec"].get("id") else r_card(p)
+        elif kind == "news": gen = (r_news_spot(p, NEWS, res) if p["spec"].get("spot") else r_news(p, NEWS)) if p["spec"].get("id") else r_card(p)
         elif kind == "tv": gen = r_tv(p, TVD) if os.path.exists(os.path.join(TVD, p["spec"].get("rec", "-") + ".mp4")) else r_card(dict(p, spec=p["spec"]["fallback"]))
         elif kind == "card": gen = r_card(p)
         elif kind == "stock": gen = r_stock(p, ep)
         elif kind == "tg":
             p["spec"]["_img"] = tg_big(); gen = r_card(p)
         else: raise SystemExit(kind)
+        if p["v0"] is not None and p["spec"].get("over"): gen = OV.apply(gen, p, res, name)
+        if p["v0"] is not None and p["spec"].get("endscreen"): gen = endscreen(gen, 0.0)
         gen = TR.apply(prev_last, gen, styles[k])
         for f in gen:
             if cnt >= n: break
@@ -665,6 +766,15 @@ def synth(kind, dur):
         x = np.sin(2 * np.pi * 55 * t) + 0.6 * np.sin(2 * np.pi * 82.4 * t) + 0.3 * np.sin(2 * np.pi * 110 * t + 0.4 * np.sin(2 * np.pi * 0.7 * t))
         env = np.minimum(1, t / 0.25) * np.minimum(1, (dur - t) / 0.35)
         return (x / 1.9 * env * 0.175).astype(np.float32)          # №6 приёмка звука: гул был на 4 LU тише голоса → −6 дБ
+    if kind == "ding":                                    # «дзынь» на цифре «от руки» (монета/колокольчик, синтез — без лицензий)
+        x = (np.sin(2 * np.pi * 1975 * t) * np.exp(-t * 7) + 0.6 * np.sin(2 * np.pi * 2963 * t) * np.exp(-t * 9)
+             + 0.35 * np.sin(2 * np.pi * 5270 * t) * np.exp(-t * 14))
+        x[:int(.003 * SR)] *= np.linspace(0, 1, int(.003 * SR)); return (x / np.max(np.abs(x)) * 0.8).astype(np.float32)
+    if kind == "boom":                                    # низкий «бум» на тяжёлом факте
+        f = 70 * np.exp(-t * 4) + 38
+        x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 2.4)
+        x += rng.normal(0, 1, len(t)) * np.exp(-t * 18) * 0.12
+        x[:int(.005 * SR)] *= np.linspace(0, 1, int(.005 * SR)); return (x / np.max(np.abs(x)) * 0.8).astype(np.float32)
     raise ValueError(kind)
 
 
@@ -788,6 +898,11 @@ def voice_track(ep, out, res):
             for j, st in enumerate(seq_starts(p, res)[1:], 1):
                 if p["t0"] + st - last_t < 1.5: continue                  # приёмка 13.12: не чаще раза в 1,5 с
                 sn, sv = TR.SFX[SEQ_TR[(p["i"] + j) % len(SEQ_TR)]]; put(sn, p["t0"] + st - 0.08, sv); last_t = p["t0"] + st
+        if p["v0"] is not None and p["spec"].get("over"):              # 18.12: звук появления тезиса / цифры «от руки» — по смыслу
+            for nm, at, vol in OV.sounds(p, res, os.path.basename(ep)):
+                if nm in ("ding", "boom"):
+                    s_ = synth(nm, 1.6); a_ = int((p["t0"] + at) * SR); s_ = s_[:len(sfx) - a_]; sfx[a_:a_ + len(s_)] += s_ * vol
+                else: put(nm, p["t0"] + at, vol)
         if p["v0"] is not None and p["kind"] == "card":               # карточки/анимации — звук появления
             if styles[k] == "cut": put("pop_soft", p["t0"] + 0.25, 0.30)
             else: put("pop_soft", p["t0"] + 0.6, 0.2)                 # после вжуха перехода — позже и тише (приёмка 13.12)
