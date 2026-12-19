@@ -1,19 +1,156 @@
-{"out": "samples/broll/markets_n07", "per_query": 3, "max_per_item": 9, "sources": ["pexels", "pixabay"],
+{
+ "out": "samples/broll/markets_n07",
+ "per_query": 3,
+ "max_per_item": 9,
+ "sources": [
+  "pexels",
+  "pixabay"
+ ],
  "items": [
-  {"id": "b03_babushka_okno", "phrase": "Бабушка умерла весной двадцать первого года (пожилая женщина у окна, тёплый свет)", "queries": ["elderly woman looking out window", "old woman sitting by window home", "grandmother window warm light"]},
-  {"id": "b04_karta_vklad", "phrase": "На пенсионной карте сорок тысяч и вклад сто пятьдесят тысяч", "queries": ["old woman holding bank card", "elderly hands bank card", "senior woman counting money at table"]},
-  {"id": "b12_notarius_pechat", "phrase": "через нотариусов проверяют (нотариус ставит печать)", "queries": ["notary stamp document", "stamping document office", "official stamp paper close up"]},
-  {"id": "b14_kassir_kupyury", "phrase": "Валюту банк меняет на рубли (кассир пересчитывает купюры)", "queries": ["bank teller counting money", "cashier counting banknotes", "money counting machine banknotes"]},
-  {"id": "b16_dengi_mnogo", "phrase": "несколько сотен миллиардов рублей (много денег)", "queries": ["stacks of banknotes vault", "pile of money cash", "bank vault money"]},
-  {"id": "b20_notarius_dokumenty", "phrase": "к нотариусу пришёл наследник и дело открылось", "queries": ["person handing documents across desk office", "lawyer client signing documents", "notary office signing papers"]},
-  {"id": "b24_semya_dokumenty", "phrase": "все жили вместе, вроде как всё и так твоё (семья разбирает старые документы)", "queries": ["family looking at old documents kitchen table", "family sorting old papers", "people looking through old photos documents table"]},
-  {"id": "b27_pensiya_bankomat", "phrase": "карту мужа, куда приходила его пенсия", "queries": ["elderly woman atm", "senior withdraw money atm", "old man atm cash"]},
-  {"id": "b28_vklad_melkiy", "phrase": "Старый вклад тысяч на десять, к нотариусу никто не идёт", "queries": ["old savings book", "elderly hands counting small money", "coins and banknotes table close up"]},
-  {"id": "b33_sud_zal", "phrase": "доказать в суде, что фактически приняли наследство", "queries": ["courtroom judge", "court hearing judge desk", "judge gavel court"]},
-  {"id": "b38_ruki_rubli", "phrase": "вернут рубли (руки пересчитывают купюры)", "queries": ["hands counting banknotes close up", "counting cash hands", "hands count money table"]},
-  {"id": "b44_vhod_notarius", "phrase": "Если дела нет, идите к нотариусу", "queries": ["man entering office meeting lawyer", "client sitting down at lawyer desk", "consultation office desk documents"]},
-  {"id": "b47_notarius_komputer", "phrase": "нотариус сам проверяет, были ли кредиты", "queries": ["office worker computer documents printer", "lawyer working on computer", "printing document office"]},
-  {"id": "b51_doch_mama_telefon", "phrase": "Сядьте с мамой и откройте вместе", "queries": ["adult daughter elderly mother smartphone", "daughter helping senior mother phone", "elderly woman and daughter looking at phone"]},
-  {"id": "b58_kvitanciya", "phrase": "долги по налогам — налоговое уведомление на столе", "queries": ["bills on table envelope", "paying bills paperwork table", "tax documents envelope table"]},
-  {"id": "b60_pustoe_kreslo", "phrase": "Вернёмся к той семье (пустое кресло у окна)", "queries": ["empty armchair by window", "empty chair window light room", "empty room armchair sunlight"]}
- ]}
+  {
+   "id": "b03_babushka_okno",
+   "phrase": "Бабушка умерла весной двадцать первого года (пожилая женщина у окна, тёплый свет)",
+   "queries": [
+    "elderly woman looking out window",
+    "old woman sitting by window home",
+    "grandmother window warm light"
+   ]
+  },
+  {
+   "id": "b04_karta_vklad",
+   "phrase": "На пенсионной карте сорок тысяч и вклад сто пятьдесят тысяч",
+   "queries": [
+    "old woman holding bank card",
+    "elderly hands bank card",
+    "senior woman counting money at table"
+   ]
+  },
+  {
+   "id": "b12_notarius_pechat",
+   "phrase": "через нотариусов проверяют (нотариус ставит печать)",
+   "queries": [
+    "notary stamp document",
+    "stamping document office",
+    "official stamp paper close up"
+   ]
+  },
+  {
+   "id": "b14_kassir_kupyury",
+   "phrase": "Валюту банк меняет на рубли (кассир пересчитывает купюры)",
+   "queries": [
+    "bank teller counting money",
+    "cashier counting banknotes",
+    "money counting machine banknotes"
+   ],
+   "pick": "pixabay:51721"
+  },
+  {
+   "id": "b16_dengi_mnogo",
+   "phrase": "несколько сотен миллиардов рублей (много денег)",
+   "queries": [
+    "stacks of banknotes vault",
+    "pile of money cash",
+    "bank vault money"
+   ]
+  },
+  {
+   "id": "b20_notarius_dokumenty",
+   "phrase": "к нотариусу пришёл наследник и дело открылось",
+   "queries": [
+    "person handing documents across desk office",
+    "lawyer client signing documents",
+    "notary office signing papers"
+   ]
+  },
+  {
+   "id": "b24_semya_dokumenty",
+   "phrase": "все жили вместе, вроде как всё и так твоё (семья разбирает старые документы)",
+   "queries": [
+    "family looking at old documents kitchen table",
+    "family sorting old papers",
+    "people looking through old photos documents table"
+   ]
+  },
+  {
+   "id": "b27_pensiya_bankomat",
+   "phrase": "карту мужа, куда приходила его пенсия",
+   "queries": [
+    "elderly woman atm",
+    "senior withdraw money atm",
+    "old man atm cash"
+   ]
+  },
+  {
+   "id": "b28_vklad_melkiy",
+   "phrase": "Старый вклад тысяч на десять, к нотариусу никто не идёт",
+   "queries": [
+    "old savings book",
+    "elderly hands counting small money",
+    "coins and banknotes table close up"
+   ]
+  },
+  {
+   "id": "b33_sud_zal",
+   "phrase": "доказать в суде, что фактически приняли наследство",
+   "queries": [
+    "courtroom judge",
+    "court hearing judge desk",
+    "judge gavel court"
+   ]
+  },
+  {
+   "id": "b38_ruki_rubli",
+   "phrase": "вернут рубли (руки пересчитывают купюры)",
+   "queries": [
+    "hands counting banknotes close up",
+    "counting cash hands",
+    "hands count money table"
+   ]
+  },
+  {
+   "id": "b44_vhod_notarius",
+   "phrase": "Если дела нет, идите к нотариусу",
+   "queries": [
+    "man entering office meeting lawyer",
+    "client sitting down at lawyer desk",
+    "consultation office desk documents"
+   ]
+  },
+  {
+   "id": "b47_notarius_komputer",
+   "phrase": "нотариус сам проверяет, были ли кредиты",
+   "queries": [
+    "office worker computer documents printer",
+    "lawyer working on computer",
+    "printing document office"
+   ]
+  },
+  {
+   "id": "b51_doch_mama_telefon",
+   "phrase": "Сядьте с мамой и откройте вместе",
+   "queries": [
+    "adult daughter elderly mother smartphone",
+    "daughter helping senior mother phone",
+    "elderly woman and daughter looking at phone"
+   ]
+  },
+  {
+   "id": "b58_kvitanciya",
+   "phrase": "долги по налогам — налоговое уведомление на столе",
+   "queries": [
+    "bills on table envelope",
+    "paying bills paperwork table",
+    "tax documents envelope table"
+   ]
+  },
+  {
+   "id": "b60_pustoe_kreslo",
+   "phrase": "Вернёмся к той семье (пустое кресло у окна)",
+   "queries": [
+    "empty armchair by window",
+    "empty chair window light room",
+    "empty room armchair sunlight"
+   ]
+  }
+ ]
+}
