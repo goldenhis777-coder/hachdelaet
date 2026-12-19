@@ -43,7 +43,15 @@
   ]
  },
  "4": {
-  "video": "n7_ruki_kolco",
+  "seq": [
+   {
+    "video": "n7_karta"
+   },
+   {
+    "video": "n7_ruki_kolco",
+    "at": "вклад"
+   }
+  ],
   "over": [
    {
     "type": "ruka",
@@ -52,8 +60,8 @@
     "at": "сорок",
     "x": 200,
     "y": 140,
-    "ax": 760,
-    "ay": 640,
+    "ax": 560,
+    "ay": 430,
     "to": "вклад"
    },
    {
@@ -105,7 +113,15 @@
   ]
  },
  "9": {
-  "video": "n7_pechat",
+  "seq": [
+   {
+    "video": "n7_pechat"
+   },
+   {
+    "video": "n7_pustaya_kvartira",
+    "at": "Выморочное"
+   }
+  ],
   "over": [
    {
     "type": "tezis",
@@ -121,7 +137,16 @@
   "anim": "n7_b11"
  },
  "12": {
-  "anim": "n7_b12"
+  "seq": [
+   {
+    "video": "n7_egorov"
+   },
+   {
+    "anim": "n7_b12",
+    "start": 5.29,
+    "at": "Первый"
+   }
+  ]
  },
  "13": {
   "seq": [
@@ -371,7 +396,7 @@
     "video": "n7_u_yurista"
    },
    {
-    "video": "n7_podpis_stilus",
+    "video": "n7_notarius_stol",
     "at": "Жили"
    }
   ],
@@ -416,15 +441,13 @@
  "51": {
   "seq": [
    {
-    "video": "n7_doch_mama"
+    "video": "n7_telefon_ruki"
    },
    {
-    "video": "n7_babushka_okno",
-    "start": 12,
-    "at": "Ненужное"
+    "video": "n7_bumagi_femida",
+    "at": "выписать"
    }
-  ],
-  "over": []
+  ]
  },
  "52": {
   "over": [
@@ -453,13 +476,8 @@
     "video": "n7_kvitanciya"
    },
    {
-    "video": "n7_kalkulyator",
+    "video": "n7_bumagi_stopka",
     "at": "наследник"
-   },
-   {
-    "video": "n7_noutbuk",
-    "start": 6,
-    "at": "пени"
    }
   ],
   "over": [
