@@ -19,7 +19,7 @@ const SCENE = {
   N7.label(world, 'БЕСПЛАТНО', 1160, 880, { t: W('Бесплатно') - .1, color: OR, size: 64 });
 
   },
-  render(t) { N7.cam(world, t, this.dur); N7.all(t); }
+  render(t) { const e = M.p(t, this.dur - 2.6, 1.6, 'inOutSine'); N7.cam(world, t, this.dur, 1.0, 1.05, 32 * e, -28 * e); N7.all(t); }
 };
 </script>
 </body></html>

@@ -24,7 +24,7 @@ const SCENE = {
   N7.label(world, 'ВСЕ ВАШИ СЧЕТА', 1400, 880, { t: W('все'), color: OR, size: 50 });
 
   },
-  render(t) { N7.cam(world, t, this.dur); N7.all(t); }
+  render(t) { const e = M.p(t, this.dur - 2.6, 1.6, 'inOutSine'); N7.cam(world, t, this.dur, 1.0, 1.05, -50 * e, -54 * e); N7.all(t); }
 };
 </script>
 </body></html>

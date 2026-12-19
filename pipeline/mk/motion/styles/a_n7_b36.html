@@ -24,7 +24,7 @@ const SCENE = {
   N7.label(world, 'СРОК НЕ ВОССТАНОВИЛИ', 960, 960, { t: W('отменил') - .05, color: OR, size: 56 });
 
   },
-  render(t) { N7.cam(world, t, this.dur); N7.all(t); }
+  render(t) { const e = M.p(t, this.dur - 2.6, 1.6, 'inOutSine'); N7.cam(world, t, this.dur, 1.0, 1.05, 0 * e, -72 * e); N7.all(t); }
 };
 </script>
 </body></html>

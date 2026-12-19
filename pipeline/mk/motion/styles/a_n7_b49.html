@@ -28,10 +28,11 @@ const SCENE = {
     N3.mont(r, 'БАНК ' + (k + 1), { x: 845, y: y + 47, size: 30, color: CH, weight: 800 });
     N3.mont(r, k === 3 ? '2009' : ['2014', '2018', '2021'][k], { x: 1075, y: y + 47, size: 28, color: '#9a9ba0', anchor: 'end', weight: 700 });
     CK.life(r, W('все') + k * .2, 1e9, .25); CK.pop(r, W('все') + k * .2, 960, y + 37, .3, .8); });
-  N7.label(world, 'ДАЖЕ ЗАБЫТЫЕ', 1450, 820, { t: W('забыл') - .2, color: OR, size: 56 });
+  N7.label(world, 'ДАЖЕ ЗАБЫТЫЕ', 470, 560, { t: W('забыл') - .2, color: OR, size: 56 });
+  N7.icon(world, 'magnifying_glass_tilted_left', 1450, 520, 200, { t: W('все') - .1 });
 
   },
-  render(t) { N7.cam(world, t, this.dur); N7.all(t); }
+  render(t) { const e = M.p(t, this.dur - 2.6, 1.6, 'inOutSine'); N7.cam(world, t, this.dur, 1.0, 1.05, 0 * e, 0 * e); N7.all(t); }
 };
 </script>
 </body></html>

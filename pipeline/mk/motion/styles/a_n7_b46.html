@@ -21,7 +21,7 @@ const SCENE = {
   N7.label(world, 'ЗАЯВЛЕНИЕ НОТАРИУСУ', 1080, 810, { t: W('заявление') - .1, anchor: 'start', size: 46 });
 
   },
-  render(t) { N7.cam(world, t, this.dur); N7.all(t); }
+  render(t) { const e = M.p(t, this.dur - 2.6, 1.6, 'inOutSine'); N7.cam(world, t, this.dur, 1.0, 1.05, -62 * e, 25 * e); N7.all(t); }
 };
 </script>
 </body></html>
