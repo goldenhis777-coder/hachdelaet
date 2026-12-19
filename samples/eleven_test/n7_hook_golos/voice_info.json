@@ -1,0 +1,75 @@
+{
+ "name": "ТРЕЙДВОКЕР голос",
+ "category": "professional",
+ "fine_tuning": {
+  "is_allowed_to_fine_tune": true,
+  "state": {
+   "eleven_multilingual_v2": "fine_tuned",
+   "eleven_v2_5_flash": "fine_tuned",
+   "eleven_turbo_v2_5_exp": "fine_tuned",
+   "eleven_v4_hq": "fine_tuned",
+   "eleven_multilingual_sts_v2": "fine_tuned",
+   "eleven_turbo_v2_5": "fine_tuned",
+   "eleven_flash_v2_5": "fine_tuned",
+   "eleven_v4_turbo": "fine_tuned",
+   "eleven_v4_exp": "fine_tuned",
+   "eleven_multilingual_v2_exp": "fine_tuned",
+   "eleven_v4_eval": "fine_tuned",
+   "eleven_v4": "fine_tuned",
+   "eleven_v4_post_trained": "fine_tuned",
+   "eleven_flash_v2_5_exp": "fine_tuned",
+   "eleven_v4_turbo_exp": "fine_tuned"
+  },
+  "verification_failures": [],
+  "verification_attempts_count": 0,
+  "manual_verification_requested": false,
+  "language": "ru",
+  "progress": {},
+  "message": {
+   "eleven_multilingual_v2": "",
+   "eleven_v2_5_flash": "",
+   "eleven_turbo_v2_5_exp": "",
+   "eleven_v4_hq": "",
+   "eleven_multilingual_sts_v2": "",
+   "eleven_turbo_v2_5": "",
+   "eleven_flash_v2_5": "",
+   "eleven_v4_turbo": "",
+   "eleven_v4_exp": "",
+   "eleven_multilingual_v2_exp": "",
+   "eleven_v4_eval": "",
+   "eleven_v4": "",
+   "eleven_v4_post_trained": "",
+   "eleven_flash_v2_5_exp": "",
+   "eleven_v4_turbo_exp": ""
+  },
+  "dataset_duration_seconds": null,
+  "verification_attempts": null,
+  "slice_ids": null,
+  "manual_verification": null,
+  "max_verification_attempts": 0,
+  "next_max_verification_attempts_reset_unix_ms": 0
+ },
+ "settings": {
+  "stability": 0.56,
+  "use_speaker_boost": true,
+  "similarity_boost": 0.84,
+  "style": 0.0,
+  "speed": 1.03
+ },
+ "labels": {
+  "gender": "male",
+  "accent": "ru-standard",
+  "language": "ru"
+ },
+ "high_quality_base_model_ids": [
+  "eleven_v4",
+  "eleven_v4_hq",
+  "eleven_v4_post_trained",
+  "eleven_v4_turbo",
+  "eleven_multilingual_v2",
+  "eleven_turbo_v2_5",
+  "eleven_flash_v2_5",
+  "eleven_multilingual_sts_v2"
+ ],
+ "samples": 4
+}
