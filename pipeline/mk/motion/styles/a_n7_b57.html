@@ -14,12 +14,12 @@ const SCENE = {
   dur: 13.52,
   init() { ({ world, hud } = N6.setup());
 
-  N7.icon(world, 'card_file_box', 560, 520, 300, { t: W('сведения') - .2 });
-  ['СЧЁТ', 'ВКЛАД', 'СЧЁТ', 'ВКЛАД'].forEach((s, k) => N7.card(world, 900, 260 + k * 130, 520, 104, s, { t: W('всех') + k * .18, size: 46 }));
-  N7.label(world, 'БЕСПЛАТНО', 1160, 880, { t: W('Бесплатно') - .1, color: OR, size: 64 });
+  N7.icon(world, 'card_file_box', 560, 520, 250, { t: .15 });
+  ['БАНК 1 · КАРТА', 'БАНК 2 · ВКЛАД', 'БАНК 3 · СЧЁТ', 'БАНК 4 · ВКЛАД'].forEach((s, k) => N7.card(world, 860, 260 + k * 130, 560, 104, s, { t: W('всех') + k * .18, size: 40 }));
+  N7.label(world, 'БЕСПЛАТНО', 1140, 880, { t: W('Бесплатно') - .1, color: OR, size: 64 });
 
   },
-  render(t) { const e = M.p(t, this.dur - 2.6, 1.6, 'inOutSine'); N7.cam(world, t, this.dur, 1.0, 1.05, 32 * e, -28 * e); N7.all(t); }
+  render(t) { const e = M.p(t, this.dur - 2.6, 1.6, 'inOutSine'); N7.cam(world, t, this.dur, 1.0, 1.05, 21 * e, -28 * e); N7.all(t); }
 };
 </script>
 </body></html>

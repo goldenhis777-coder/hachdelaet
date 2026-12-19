@@ -14,18 +14,19 @@ const SCENE = {
   dur: 16.17,
   init() { ({ world, hud } = N6.setup());
 
-  N7.icon(world, 'memo', 420, 400, 220, { t: W('Нотариус') - .1 });
-  N7.label(world, 'НОТАРИУС', 420, 610, { t: W('Нотариус') });
-  N7.arrow(world, 560, 400, 1080, { t: W('запрашивает') - .1, bend: -30 });
-  N7.icon(world, 'classical_building', 1220, 400, 220, { t: W('налоговой') - .15 });
-  N7.label(world, '5 РАБОЧИХ ДНЕЙ', 820, 330, { t: W('пять') - .1, color: OR, size: 46 });
-  N7.icon(world, 'coin_rub', 820, 760, 130, { t: W('делят') - .1 });
-  N7.icon(world, 'coin_rub', 1100, 760, 130, { t: W('делят') + .1 });
-  N7.label(world, 'ПО ДОЛЯМ', 960, 900, { t: W('долям') - .1, size: 54 });
-  N7.icon(world, 'credit_card', 1500, 760, 170, { t: W('карту') - .2 });
+  N7.icon(world, 'memo', 480, 380, 220, { t: W('Нотариус') - .1 });
+  N7.label(world, 'НОТАРИУС', 480, 590, { t: W('Нотариус') });
+  N7.arrow(world, 620, 380, 1300, { t: W('запрашивает') - .1, bend: -30 });
+  N7.icon(world, 'classical_building', 1440, 380, 220, { t: W('налоговой') - .15 });
+  N7.label(world, '5 РАБОЧИХ ДНЕЙ', 960, 310, { t: W('пять') - .1, color: OR, size: 46 });
+  N7.icon(world, 'coin_rub', 860, 780, 130, { t: W('делят') - .1 });
+  N7.icon(world, 'coin_rub', 1060, 780, 130, { t: W('делят') + .1 });
+  N7.label(world, 'ПО ДОЛЯМ', 960, 910, { t: W('долям') - .1, size: 54 });
+  N7.arrow(world, 1160, 780, 1320, { t: W('карту') - .35 });
+  N7.icon(world, 'credit_card', 1440, 780, 170, { t: W('карту') - .2 });
 
   },
-  render(t) { const e = M.p(t, this.dur - 2.6, 1.6, 'inOutSine'); N7.cam(world, t, this.dur, 1.0, 1.05, 49 * e, -62 * e); N7.all(t); }
+  render(t) { const e = M.p(t, this.dur - 2.6, 1.6, 'inOutSine'); N7.cam(world, t, this.dur, 1.0, 1.05, 44 * e, -56 * e); N7.all(t); }
 };
 </script>
 </body></html>

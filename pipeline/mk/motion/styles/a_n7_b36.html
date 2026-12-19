@@ -15,16 +15,15 @@ const SCENE = {
   init() { ({ world, hud } = N6.setup());
 
   N7.icon(world, 'man', 560, 430, 220, { t: W('сын') - .1 });
-  N7.label(world, 'СЫН', 560, 640, { t: W('сын') });
   N7.icon(world, 'old_man', 1360, 430, 220, { t: W('отцом') - .1 });
   CK.stroke(world, q => M.rough.line(700, 430, 1220, 431, { seed: q }), { t: W('общался') - .1, dur: .5, w: 6, color: '#7c7d82' });
-  N7.icon(world, 'broken_heart', 960, 420, 110, { t: W('общался') + .3, float: false });
+  N7.icon(world, 'broken_heart', 960, 420, 110, { t: W('общался') + .3, float: false, shadow: false });
   N7.label(world, '+8 МЕСЯЦЕВ', 960, 300, { t: W('восемь') - .1, color: OR, size: 60 });
-  N7.icon(world, 'man_judge', 960, 790, 170, { t: W('Верховный') - .15 });
-  N7.label(world, 'СРОК НЕ ВОССТАНОВИЛИ', 960, 960, { t: W('отменил') - .05, color: OR, size: 56 });
+  N7.icon(world, 'balance_scale', 960, 760, 190, { t: W('Верховный') - .15 });
+  N7.label(world, 'СРОК НЕ ВОССТАНОВИЛИ', 960, 950, { t: W('отменил') - .05, color: OR, size: 56 });
 
   },
-  render(t) { const e = M.p(t, this.dur - 2.6, 1.6, 'inOutSine'); N7.cam(world, t, this.dur, 1.0, 1.05, 0 * e, -72 * e); N7.all(t); }
+  render(t) { const e = M.p(t, this.dur - 2.6, 1.6, 'inOutSine'); N7.cam(world, t, this.dur, 1.0, 1.05, 0 * e, -66 * e); N7.all(t); }
 };
 </script>
 </body></html>

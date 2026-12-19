@@ -319,15 +319,8 @@
   "at": "вернут"
  },
  "33": {
-  "seq": [
-   {
-    "video": "n7_sud_molotok"
-   },
-   {
-    "video": "n7_sudya_chitaet",
-    "at": "Несёте"
-   }
-  ],
+  "video": "n7_bumagi_femida",
+  "start": 13.5,
   "over": [
    {
     "type": "tezis",
@@ -491,7 +484,8 @@
  "60": {
   "seq": [
    {
-    "video": "n7_okno_shtory"
+    "video": "n7_pustaya_kvartira",
+    "start": 8
    },
    {
     "video": "n7_podpis_stilus",

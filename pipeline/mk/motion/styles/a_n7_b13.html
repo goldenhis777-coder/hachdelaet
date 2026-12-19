@@ -14,9 +14,9 @@ const SCENE = {
   dur: 20.48,
   init() { ({ world, hud } = N6.setup());
 
-  N7.icon(world, 'classical_building', 420, 450, 230, { t: W('Росимущество') - .15 });
+  N7.icon(world, 'classical_building', 420, 450, 230, { t: .2 });
   N7.label(world, 'РОСИМУЩЕСТВО', 420, 680, { t: W('Росимущество'), size: 46 });
-  N7.icon(world, 'magnifying_glass_tilted_left', 560, 300, 120, { t: W('проверяют') - .1 });
+  N7.icon(world, 'magnifying_glass_tilted_left', 560, 300, 120, { t: W('проверяют') - .1, shadow: false });
   N7.arrow(world, 600, 450, 830, { t: W('требования') - .3 });
   N7.icon(world, 'credit_card', 960, 450, 230, { t: W('банкам') - .15 });
   N7.label(world, 'БАНК', 960, 680, { t: W('банкам'), size: 46 });

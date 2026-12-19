@@ -14,25 +14,28 @@ const SCENE = {
   dur: 15.36,
   init() { ({ world, hud } = N6.setup());
 
+  const PX = 665, PW = 520, L = PX - PW / 2;       // телефон слева, подпись справа на линии забытого счёта
   const ph = M.el('g', {}, world);
-  M.el('rect', { x: 760, y: 120, width: 400, height: 820, rx: 56, fill: '#0f1013', stroke: CH, 'stroke-width': 7 }, ph);
-  M.el('rect', { x: 790, y: 190, width: 340, height: 700, rx: 18, fill: '#1b1c20' }, ph);
-  N3.mont(ph, 'ЛИЧНЫЙ КАБИНЕТ', { x: 960, y: 260, size: 32, color: CH, anchor: 'middle', weight: 900, ls: 1 });
-  CK.life(ph, .1, 1e9, .35); CK.pop(ph, .1, 960, 530, .5, .85);
+  M.el('rect', { x: L, y: 120, width: PW, height: 820, rx: 60, fill: '#0f1013', stroke: CH, 'stroke-width': 7 }, ph);
+  M.el('rect', { x: L + 30, y: 190, width: PW - 60, height: 700, rx: 18, fill: '#1b1c20' }, ph);
+  N3.mont(ph, 'ЛИЧНЫЙ КАБИНЕТ', { x: PX, y: 266, size: 36, color: CH, anchor: 'middle', weight: 900, ls: 1 });
+  CK.life(ph, .1, 1e9, .35); CK.pop(ph, .1, PX, 530, .5, .85);
   const tile = M.el('g', {}, world);
-  M.el('rect', { x: 820, y: 320, width: 280, height: 110, rx: 16, fill: OR }, tile);
-  N3.mont(tile, 'СЧЕТА', { x: 960, y: 392, size: 50, color: '#1a1206', anchor: 'middle', weight: 900, ls: 2 });
-  CK.pop(tile, W('Счета') - .1, 960, 375, .4, .5); CK.life(tile, W('Счета') - .15, 1e9, .2);
-  [0, 1, 2, 3].forEach(k => { const r = M.el('g', {}, world); const y = 470 + k * 95;
-    M.el('rect', { x: 820, y, width: 280, height: 74, rx: 12, fill: '#24252a' }, r);
-    N3.mont(r, 'БАНК ' + (k + 1), { x: 845, y: y + 47, size: 30, color: CH, weight: 800 });
-    N3.mont(r, k === 3 ? '2009' : ['2014', '2018', '2021'][k], { x: 1075, y: y + 47, size: 28, color: '#9a9ba0', anchor: 'end', weight: 700 });
-    CK.life(r, W('все') + k * .2, 1e9, .25); CK.pop(r, W('все') + k * .2, 960, y + 37, .3, .8); });
-  N7.label(world, 'ДАЖЕ ЗАБЫТЫЕ', 470, 560, { t: W('забыл') - .2, color: OR, size: 56 });
-  N7.icon(world, 'magnifying_glass_tilted_left', 1450, 520, 200, { t: W('все') - .1 });
+  M.el('rect', { x: L + 60, y: 310, width: PW - 120, height: 110, rx: 16, fill: OR }, tile);
+  N3.mont(tile, 'СЧЕТА', { x: PX, y: 384, size: 54, color: '#1a1206', anchor: 'middle', weight: 900, ls: 2 });
+  CK.pop(tile, W('Счета') - .1, PX, 365, .4, .5); CK.life(tile, W('Счета') - .15, 1e9, .2);
+  const RY = k => 450 + k * 104;
+  [0, 1, 2, 3].forEach(k => { const r = M.el('g', {}, world); const y = RY(k);
+    M.el('rect', { x: L + 60, y, width: PW - 120, height: 84, rx: 12, fill: '#24252a' }, r);
+    N3.mont(r, 'БАНК ' + (k + 1), { x: L + 86, y: y + 56, size: 40, color: CH, weight: 800 });
+    N3.mont(r, ['2014', '2018', '2021', '2009'][k], { x: L + PW - 86, y: y + 56, size: 38, color: '#9a9ba0', anchor: 'end', weight: 700 });
+    CK.life(r, W('все') + k * .2, 1e9, .25); CK.pop(r, W('все') + k * .2, PX, y + 42, .3, .8); });
+  const hl = M.el('rect', { x: L + 60, y: RY(3), width: PW - 120, height: 84, rx: 12, fill: 'none', stroke: OR, 'stroke-width': 6 }, world);
+  CK.life(hl, W('забыл') - .25, 1e9, .3);
+  N7.label(world, 'ДАЖЕ ЗАБЫТЫЕ', L + PW + 50, RY(3) + 62, { t: W('забыл') - .2, color: OR, size: 56, anchor: 'start' });
 
   },
-  render(t) { const e = M.p(t, this.dur - 2.6, 1.6, 'inOutSine'); N7.cam(world, t, this.dur, 1.0, 1.05, 0 * e, 0 * e); N7.all(t); }
+  render(t) { const e = M.p(t, this.dur - 2.6, 1.6, 'inOutSine'); N7.cam(world, t, this.dur, 1.0, 1.05, -1 * e, 12 * e); N7.all(t); }
 };
 </script>
 </body></html>

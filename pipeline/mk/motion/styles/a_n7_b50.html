@@ -14,17 +14,17 @@ const SCENE = {
   dur: 12.48,
   init() { ({ world, hud } = N6.setup());
 
+  N7.icon(world, 'classical_building', 1400, 520, 250, { t: .15 });
+  N7.icon(world, 'clipboard', 1400, 300, 120, { t: .45 });
   [330, 540, 750].forEach((y, k) => N7.icon(world, 'credit_card', 470, y, 170, { t: W('Банки') + k * .15 }));
   N7.label(world, 'БАНКИ', 470, 900, { t: W('Банки') });
   N7.arrow(world, 620, 540, 1150, { t: W('сообщать') - .1, bend: -30 });
   N3.type(world, 'ОТКРЫЛ / ЗАКРЫЛ', { x: 885, y: 470, size: 42, color: OR, anchor: 'middle', t: W('открыл') - .1, dur: .5 });
-  N7.icon(world, 'classical_building', 1400, 520, 250, { t: W('налоговой') - .15 });
-  N7.label(world, 'НАЛОГОВАЯ', 1400, 760, { t: W('налоговой') });
-  N7.icon(world, 'file_folder', 1400, 330, 120, { t: W('все') - .1 });
-  N7.label(world, 'ВСЕ ВАШИ СЧЕТА', 1400, 880, { t: W('все'), color: OR, size: 50 });
+  N7.label(world, 'НАЛОГОВАЯ', 1400, 760, { t: W('налоговой'), out: W('все') - .35 });
+  N7.label(world, 'ВСЕ ВАШИ СЧЕТА', 1400, 760, { t: W('все'), color: OR, size: 50 });
 
   },
-  render(t) { const e = M.p(t, this.dur - 2.6, 1.6, 'inOutSine'); N7.cam(world, t, this.dur, 1.0, 1.05, -50 * e, -54 * e); N7.all(t); }
+  render(t) { const e = M.p(t, this.dur - 2.6, 1.6, 'inOutSine'); N7.cam(world, t, this.dur, 1.0, 1.05, -51 * e, -36 * e); N7.all(t); }
 };
 </script>
 </body></html>

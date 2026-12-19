@@ -14,12 +14,12 @@ const SCENE = {
   dur: 4.96,
   init() { ({ world, hud } = N6.setup());
 
-  const xs = [300, 780, 1260], w = 380, y = 330, h = 260;
-  ['УМЕР\nДАВНО', 'УМЕР\nНЕДАВНО', 'РОДИТЕЛИ\nЖИВЫ'].forEach((s, k) => N7.card(world, xs[k], y, w, h, s, { t: -1, hiT: k === 2 ? W('Третья') : 1e9, size: 54 }));
-  N7.label(world, '5 МИНУТ', 1450, 760, { t: W('пять') - .1, color: OR, size: 84 });
+  const xs = [240, 720, 1200], w = 440, y = 330, h = 260;
+  ['УМЕР\nДАВНО', 'УМЕР\nНЕДАВНО', 'РОДИТЕЛИ\nЖИВЫ'].forEach((s, k) => N7.card(world, xs[k], y, w, h, s, { t: -1, hiT: k === 2 ? W('Третья') : 1e9, size: 50 }));
+  N7.label(world, '5 МИНУТ', 1420, 760, { t: W('пять') - .1, color: OR, size: 84 });
 
   },
-  render(t) { N7.cam(world, t, this.dur); N7.all(t); }
+  render(t) { const e = M.p(t, this.dur - 2.6, 1.6, 'inOutSine'); N7.cam(world, t, this.dur, 1.0, 1.05, 22 * e, -2 * e); N7.all(t); }
 };
 </script>
 </body></html>

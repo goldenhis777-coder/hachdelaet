@@ -341,7 +341,7 @@ def r_news_spot(p, NEWS, res):
     m = cv2.GaussianBlur(m, (0, 0), 22)
     if loc:
         bx0 = min(r[0] for r in loc) * sc; bx1 = max(r[2] for r in loc) * sc; by0 = min(r[1] for r in loc) * sc; by1 = max(r[3] for r in loc) * sc
-        fcx, fcy = (bx0 + bx1) / 2, (by0 + by1) / 2; zt = max(1.0, min(1.30, 1640 / max(1.0, bx1 - bx0)))
+        fcx, fcy = (bx0 + bx1) / 2, (by0 + by1) / 2; zt = max(1.0, min(1.30, 1500 / max(1.0, bx1 - bx0)))
     else: fcx, fcy, zt = W / 2, H / 2, 1.08
     if spec.get("at"):
         ts = OV.word_time(res["words"], p["v0"], spec["at"], spec.get("at_n", 1))

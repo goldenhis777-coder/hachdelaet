@@ -17,18 +17,19 @@ const SCENE = {
   CK.stroke(world, q => M.rough.line(240, 560, 1680, 561, { seed: q }), { t: .05, dur: .6, w: 7 });
   [2020, 2021, 2022, 2023].forEach((y, k) => { const x = 420 + k * 360; CK.stroke(world, q => M.rough.line(x, 540, x, 582, { seed: q }), { t: .3 + k * .08, dur: .2, w: 5 });
     N3.mont(world, String(y), { x, y: 650, size: 48, color: CH, anchor: 'middle', weight: 800 }); });
-  const f = M.el('g', {}, world);
-  M.el('rect', { x: 0, y: -170, width: 330, height: 90, rx: 14, fill: OR }, f);
-  N3.mont(f, '1-Й СПИСОК', { x: 165, y: -110, size: 44, color: '#1a1206', anchor: 'middle', weight: 900 });
-  M.el('rect', { x: -3, y: -170, width: 7, height: 170, fill: OR }, f);
-  CK.pop(f, W('декабря') - .1, 0, 0, .4, .3); CK.life(f, W('декабря') - .15, 1e9, .2);
-  const xa = 420 + 360 + 330, xb = xa + 360;
-  N7.fx.push(tt => { const u = M.p(tt, W('сдвинется') - .05, .9, 'inOutCubic'); f.setAttribute('transform', `translate(${M.f1(M.lerp(xa, xb, u))},540)`); });
+  const xa = 1110, xb = 1470;            // граница «умер до декабря 2021» и через год
+  const flag = (x, str, left, t) => { const f = M.el('g', {}, world);
+    M.el('rect', { x: left ? x - 350 : x, y: 370, width: 350, height: 90, rx: 14, fill: OR }, f);
+    M.el('rect', { x: x - 3, y: 370, width: 7, height: 190, fill: OR }, f);
+    N3.mont(f, str, { x: left ? x - 175 : x + 175, y: 429, size: 42, color: '#1a1206', anchor: 'middle', weight: 900 });
+    CK.pop(f, t, x, 560, .4, .3); CK.life(f, t - .05, 1e9, .2); };
   CK.stroke(world, q => M.rough.poly([[240, 556], [xa, 556]], { seed: q }), { t: W('умер') - .05, dur: .6, w: 13, color: OR });
-  N7.label(world, '+1 ГОД', xb + 165, 780, { t: W('сдвинется') + .3, color: OR, size: 60 });
+  flag(xa, '1-Й СПИСОК', true, W('декабря') - .1);
+  CK.stroke(world, q => M.rough.poly([[xa, 556], [xb, 556]], { seed: q }), { t: W('сдвинется') - .05, dur: .6, w: 13, color: '#ffb15c' });
+  flag(xb, '2-Й СПИСОК', false, W('сдвинется') + .45);
 
   },
-  render(t) { const e = M.p(t, this.dur - 2.6, 1.6, 'inOutSine'); N7.cam(world, t, this.dur, 1.0, 1.05, -65 * e, -36 * e); N7.all(t); }
+  render(t) { const e = M.p(t, this.dur - 2.6, 1.6, 'inOutSine'); N7.cam(world, t, this.dur, 1.0, 1.05, -78 * e, 33 * e); N7.all(t); }
 };
 </script>
 </body></html>

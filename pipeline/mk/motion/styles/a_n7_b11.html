@@ -17,9 +17,10 @@ const SCENE = {
   const X0 = 520, ys = [300, 540, 780], sz = 170;
   const rows = [['spiral_calendar', 'УМЕР БОЛЬШЕ 5 ЛЕТ НАЗАД', 'Человек'], ['file_folder', 'ДЕЛО НЕ ОТКРЫВАЛИ', 'Никто'], ['hammer', 'ДОЛГОВ НЕ ВЗЫСКИВАЛИ', 'приставы']];
   rows.forEach(([ic, s, w], k) => { N7.icon(world, ic, X0, ys[k], sz, { t: W(w) - .15 }); N7.label(world, s, X0 + 150, ys[k] + 20, { t: W(w), anchor: 'start', size: 56 }); });
-  const tb = W('все') - .05;
+  const tb = W('три') - .1;
   CK.stroke(world, q => M.rough.poly([[380, 210], [350, 210], [350, 870], [380, 870]], { seed: q }), { t: tb, dur: .5, w: 9, color: OR });
-  N3.mont(world, 'И', { x: 300, y: 565, size: 96, color: OR, anchor: 'middle', weight: 900 });
+  const gi = M.el('g', {}, world); N3.mont(gi, 'И', { x: 300, y: 565, size: 96, color: OR, anchor: 'middle', weight: 900 });
+  CK.life(gi, W('все') - .1, 1e9, .25); CK.pop(gi, W('все') - .1, 300, 530, .35, .6);
 
   },
   render(t) { const e = M.p(t, this.dur - 2.6, 1.6, 'inOutSine'); N7.cam(world, t, this.dur, 1.0, 1.05, 26 * e, 0 * e); N7.all(t); }

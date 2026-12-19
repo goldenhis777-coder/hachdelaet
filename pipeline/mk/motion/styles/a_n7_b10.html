@@ -14,19 +14,16 @@ const SCENE = {
   dur: 7.36,
   init() { ({ world, hud } = N6.setup());
 
-  N7.icon(world, 'coin_rub', 480, 470, 250, { t: W('Рубли') - .1 });
+  N7.icon(world, 'coin_rub', 480, 470, 250, { t: .2 });
   N7.label(world, 'РУБЛИ', 480, 720, { t: W('Рубли') });
-  const v = M.el('g', {}, world);
-  M.el('circle', { cx: 960, cy: 470, r: 118, fill: '#1f3d2c', stroke: '#6fd39a', 'stroke-width': 10 }, v);
-  N3.mont(v, '€ ¥', { x: 960, y: 505, size: 104, color: '#e9fff2', anchor: 'middle', weight: 900, ls: 2 });
-  CK.pop(v, W('валюта') - .1, 960, 470, .45, .3); CK.life(v, W('валюта') - .1, 1e9, .15);
+  N7.icon(world, 'euro_banknote', 960, 470, 250, { t: W('валюта') - .1 });
   N7.label(world, 'ВАЛЮТА', 960, 720, { t: W('валюта') });
   N7.icon(world, 'coin', 1440, 470, 250, { t: W('драгоценные') - .1 });
   N7.label(world, 'МЕТАЛЛЫ', 1440, 720, { t: W('металлы') - .1 });
   CK.under(world, 300, 790, 1620, 786, { t: W('банке') - .1, color: OR, w: 10, dur: .5 });
 
   },
-  render(t) { const e = M.p(t, this.dur - 2.6, 1.6, 'inOutSine'); N7.cam(world, t, this.dur, 1.0, 1.05, 0 * e, -34 * e); N7.all(t); }
+  render(t) { const e = M.p(t, this.dur - 2.6, 1.6, 'inOutSine'); N7.cam(world, t, this.dur, 1.0, 1.05, -6 * e, -40 * e); N7.all(t); }
 };
 </script>
 </body></html>

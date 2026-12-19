@@ -22,10 +22,10 @@ const SCENE = {
   N7.icon(world, 'magnifying_glass_tilted_left', 1420, 440, 90, { t: .5, float: false });
   N3.type(world, 'ИВАНОВА А. П.', { x: 480, y: 458, size: 52, color: CH, t: W('Смотрят') - .1, dur: .6 });
   N7.label(world, 'ДЕЛ НЕ НАЙДЕНО', 960, 610, { t: W('нет') - .1, color: OR, size: 60 });
-  N7.label(world, '→ СЧЁТ В СПИСОК', 960, 850, { t: W('списо') - .2, size: 66 });
+  N7.label(world, 'СЧЁТ — В СПИСОК', 960, 850, { t: W('списо') - .2, size: 66 });
 
   },
-  render(t) { N7.cam(world, t, this.dur); N7.all(t); }
+  render(t) { const e = M.p(t, this.dur - 2.6, 1.6, 'inOutSine'); N7.cam(world, t, this.dur, 1.0, 1.05, 0 * e, -12 * e); N7.all(t); }
 };
 </script>
 </body></html>

@@ -14,15 +14,15 @@ const SCENE = {
   dur: 13.28,
   init() { ({ world, hud } = N6.setup());
 
-  N7.icon(world, 'classical_building', 560, 450, 260, { t: W('Налоговая') - .15 });
+  N7.icon(world, 'classical_building', 560, 450, 260, { t: .15 });
   N7.label(world, 'НАЛОГОВАЯ', 560, 700, { t: W('Налоговая') });
   N7.arrow(world, 730, 450, 1180, { t: W('собирает'), bend: -40 });
   N7.icon(world, 'clipboard', 1360, 450, 260, { t: W('список') - .1 });
-  N7.label(world, '1 ДЕКАБРЯ ✓', 1360, 700, { t: W('декабря') - .1, color: OR });
-  N7.label(world, 'ДАЛЬШЕ — КАЖДЫЙ ГОД К 1 ОКТЯБРЯ', 960, 880, { t: W('каждый') - .1, size: 50 });
+  N7.label(world, 'К 1 ДЕКАБРЯ', 1360, 700, { t: W('декабря') - .1, color: OR });
+  N7.label(world, 'ПОТОМ — К 1 ОКТЯБРЯ', 960, 880, { t: W('каждый') - .1, size: 54 });
 
   },
-  render(t) { const e = M.p(t, this.dur - 2.6, 1.6, 'inOutSine'); N7.cam(world, t, this.dur, 1.0, 1.05, 0 * e, -74 * e); N7.all(t); }
+  render(t) { const e = M.p(t, this.dur - 2.6, 1.6, 'inOutSine'); N7.cam(world, t, this.dur, 1.0, 1.05, -4 * e, -72 * e); N7.all(t); }
 };
 </script>
 </body></html>

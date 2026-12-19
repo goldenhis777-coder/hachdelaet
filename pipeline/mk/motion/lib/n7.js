@@ -9,9 +9,9 @@
   N7.all = t => { N6.all(t); N7.render(t); };
 
   // иконка: всплывает (масштаб от 0.3, лёгкий перелёт) и чуть «дышит»
-  N7.icon = (parent, name, cx, cy, size, { t, dur = .45, float = true, out = 1e9 } = {}) => {
+  N7.icon = (parent, name, cx, cy, size, { t, dur = .45, float = true, out = 1e9, shadow = true } = {}) => {
     const o = M.el('g', {}, parent), g = M.el('g', {}, o);
-    M.el('ellipse', { cx, cy: cy + size * .52, rx: size * .36, ry: size * .07, fill: '#000', opacity: .35 }, g);
+    if (shadow) M.el('ellipse', { cx, cy: cy + size * .52, rx: size * .36, ry: size * .07, fill: '#000', opacity: .35 }, g);
     const im = M.el('image', { href: ICO + name + '.png', x: cx - size / 2, y: cy - size / 2, width: size, height: size }, g);
     fx.push(tt => {
       const u = M.p(tt, t, dur, 'outBack'), v = M.p(tt, out, .3, 'inCubic');
@@ -31,7 +31,7 @@
   // стрелка мелом между иконками
   N7.arrow = (parent, x1, y, x2, { t, color = CH, w = 7, bend = 0 } = {}) => CK.arrow(parent, x1, y, x2, y, { t, color, w, bend, dur: .45, head: 26 });
   // галочка / крестик поверх иконки (Fluent)
-  N7.mark = (parent, ok, cx, cy, size, { t } = {}) => N7.icon(parent, ok ? 'check_mark_button' : 'cross_mark', cx, cy, size, { t, dur: .35, float: false });
+  N7.mark = (parent, ok, cx, cy, size, { t } = {}) => N7.icon(parent, ok ? 'check_mark_button' : 'cross_mark', cx, cy, size, { t, dur: .35, float: false, shadow: false });
   // объект летит по дуге от (x0,y0) к (x1,y1) — для монеты в казну
   N7.fly = (el, x0, y0, x1, y1, { t, dur = .9, h = 160 } = {}) => fx.push(tt => {
     const u = M.p(tt, t, dur, 'inOutCubic');

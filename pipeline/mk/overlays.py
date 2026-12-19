@@ -54,8 +54,8 @@ def tezis_img(text, px=96):
     pad = 60; im = Image.new("RGBA", (tw + 2 * pad, px + 2 * pad), (0, 0, 0, 0))
     sh = Image.new("L", im.size, 0); d = ImageDraw.Draw(sh); x = pad
     for (s, _), w in zip(parts, widths): d.text((x, pad), s, font=f, fill=200); x += w
-    sh = sh.filter(ImageFilter.GaussianBlur(14))
-    im.paste((0, 0, 0, 255), (0, 6), sh.point(lambda v: int(v * 0.85)))
+    sh = sh.filter(ImageFilter.GaussianBlur(18))
+    im.paste((0, 0, 0, 255), (0, 6), sh.point(lambda v: min(255, int(v * 1.25))))
     d = ImageDraw.Draw(im); x = pad
     for (s, c), w in zip(parts, widths):
         d.text((x, pad), s, font=f, fill=c + (255,), stroke_width=2, stroke_fill=(20, 16, 12, 255)); x += w
@@ -77,11 +77,11 @@ def ruka_parts(num, cap):
 
 @functools.lru_cache(16)
 def plashka_img(text):
-    f = _font("Montserrat-VF.ttf", 34, 800)
-    w = int(f.getlength(text)) + 56; h = 64
+    f = _font("Montserrat-VF.ttf", 42, 800)
+    w = int(f.getlength(text)) + 64; h = 76
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     d.rounded_rectangle((0, 0, w - 1, h - 1), radius=14, fill=(18, 18, 20, 225), outline=OR + (255,), width=3)
-    d.text((28, 12), text, font=f, fill=WH + (255,))
+    d.text((32, 13), text, font=f, fill=WH + (255,))
     return np.asarray(im)
 
 
@@ -137,7 +137,7 @@ class Item:
             im = tezis_img(s["text"], s.get("px", 96)); e = _ease(u / 0.28)
             if im.shape[1] > 1640: im = _scaled(im, 1640 / im.shape[1])     # приёмка №7: тезис шире кадра — уменьшаем, края не режем
             im = _scaled(im, 0.94 + 0.06 * e); h, w = im.shape[:2]
-            y = s.get("y", H - 205) - (1 - e) * 22
+            y = s.get("y", H - 140) - (1 - e) * 22
             return _over(f, im, (W - w) / 2 + s.get("dx", 0), y - h / 2, e * out)
         if self.kind == "plashka":
             im = plashka_img(s["text"]); e = _ease(u / 0.25); h, w = im.shape[:2]

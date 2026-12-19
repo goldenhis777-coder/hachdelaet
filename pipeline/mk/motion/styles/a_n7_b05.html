@@ -21,8 +21,8 @@ const SCENE = {
   N7.label(world, 'ДЕЛА НЕТ', 960, 720, { t: W('наследственного') });
   N7.icon(world, 'classical_building', 1440, 470, 250, { t: W('уйдут') - .3 });
   N7.label(world, 'В БЮДЖЕТ', 1440, 720, { t: W('бюджет') - .1, color: OR });
-  const c = N7.icon(world, 'coin_rub', 960, 470, 300, { t: .15, out: W('Пять') - .45 });
-  const c2 = N7.icon(world, 'coin_rub', 960, 260, 110, { t: W('Значит') - .2, float: false });
+  const c = N7.icon(world, 'coin_rub', 960, 470, 240, { t: .15, out: W('Пять') - .45 });
+  const c2 = N7.icon(world, 'coin_rub', 960, 260, 110, { t: W('Значит') - .2, float: false, shadow: false });
   N7.fly(c2, 960, 260, 1440, 420, { t: W('уйдут'), dur: .9, h: 140 });
 
   },
