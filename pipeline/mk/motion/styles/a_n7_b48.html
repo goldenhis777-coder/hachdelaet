@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n7_b48</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script><script src="../lib/n7.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Третья.", "t": 0.06}, {"w": "Родители", "t": 0.86}, {"w": "живы.", "t": 1.5}, {"w": "И", "t": 2.14}, {"w": "вот", "t": 2.26}, {"w": "здесь", "t": 2.46}, {"w": "обещанные", "t": 2.94}, {"w": "пять", "t": 3.74}, {"w": "минут.", "t": 3.98}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud;
+const SCENE = {
+  dur: 4.96,
+  init() { ({ world, hud } = N6.setup());
+
+  const xs = [300, 780, 1260], w = 380, y = 330, h = 260;
+  ['УМЕР\nДАВНО', 'УМЕР\nНЕДАВНО', 'РОДИТЕЛИ\nЖИВЫ'].forEach((s, k) => N7.card(world, xs[k], y, w, h, s, { t: -1, hiT: k === 2 ? W('Третья') : 1e9, size: 54 }));
+  N7.label(world, '5 МИНУТ', 1450, 760, { t: W('пять') - .1, color: OR, size: 84 });
+
+  },
+  render(t) { N7.cam(world, t, this.dur); N7.all(t); }
+};
+</script>
+</body></html>

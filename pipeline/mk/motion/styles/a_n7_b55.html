@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n7_b55</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script><script src="../lib/n7.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Нотариус", "t": 0.01}, {"w": "сам", "t": 0.75}, {"w": "запрашивает", "t": 0.99}, {"w": "у", "t": 1.66}, {"w": "налоговой", "t": 1.71}, {"w": "справку", "t": 2.35}, {"w": "по", "t": 2.83}, {"w": "счёту", "t": 2.99}, {"w": "умершего.", "t": 3.39}, {"w": "Налоговая", "t": 4.27}, {"w": "отвечает", "t": 4.91}, {"w": "за", "t": 5.47}, {"w": "пять", "t": 5.63}, {"w": "рабочих", "t": 5.91}, {"w": "дней.", "t": 6.31}, {"w": "Переплату", "t": 6.91}, {"w": "делят", "t": 7.63}, {"w": "между", "t": 8.07}, {"w": "наследниками", "t": 8.27}, {"w": "по", "t": 9.03}, {"w": "долям.", "t": 9.11}, {"w": "И", "t": 9.87}, {"w": "она", "t": 9.95}, {"w": "приходит", "t": 10.31}, {"w": "на", "t": 10.83}, {"w": "ваш", "t": 10.95}, {"w": "налоговый", "t": 11.23}, {"w": "счёт.", "t": 11.79}, {"w": "Можно", "t": 12.51}, {"w": "оставить", "t": 12.87}, {"w": "в", "t": 13.26}, {"w": "счёт", "t": 13.31}, {"w": "своих", "t": 13.55}, {"w": "налогов,", "t": 13.95}, {"w": "можно", "t": 14.67}, {"w": "вывести", "t": 14.99}, {"w": "на", "t": 15.39}, {"w": "карту.", "t": 15.59}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud;
+const SCENE = {
+  dur: 16.17,
+  init() { ({ world, hud } = N6.setup());
+
+  N7.icon(world, 'memo', 420, 400, 220, { t: W('Нотариус') - .1 });
+  N7.label(world, 'НОТАРИУС', 420, 610, { t: W('Нотариус') });
+  N7.arrow(world, 560, 400, 1080, { t: W('запрашивает') - .1, bend: -30 });
+  N7.icon(world, 'classical_building', 1220, 400, 220, { t: W('налоговой') - .15 });
+  N7.label(world, '5 РАБОЧИХ ДНЕЙ', 820, 330, { t: W('пять') - .1, color: OR, size: 46 });
+  N7.icon(world, 'coin_rub', 820, 760, 130, { t: W('делят') - .1 });
+  N7.icon(world, 'coin_rub', 1100, 760, 130, { t: W('делят') + .1 });
+  N7.label(world, 'ПО ДОЛЯМ', 960, 900, { t: W('долям') - .1, size: 54 });
+  N7.icon(world, 'credit_card', 1500, 760, 170, { t: W('карту') - .2 });
+
+  },
+  render(t) { N7.cam(world, t, this.dur); N7.all(t); }
+};
+</script>
+</body></html>

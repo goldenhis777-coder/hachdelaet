@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n7_b57</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script><script src="../lib/n7.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "По", "t": 0.02}, {"w": "тому", "t": 0.14}, {"w": "же", "t": 0.42}, {"w": "запросу", "t": 0.54}, {"w": "нотариус", "t": 1.22}, {"w": "получит", "t": 1.74}, {"w": "от", "t": 2.18}, {"w": "налоговой", "t": 2.34}, {"w": "сведения", "t": 2.9}, {"w": "обо", "t": 3.54}, {"w": "всех", "t": 3.86}, {"w": "счетах", "t": 4.26}, {"w": "и", "t": 4.78}, {"w": "вкладах", "t": 4.9}, {"w": "умершего.", "t": 5.38}, {"w": "Бесплатно.", "t": 6.26}, {"w": "Так", "t": 7.27}, {"w": "что", "t": 7.46}, {"w": "гадать,", "t": 7.78}, {"w": "в", "t": 8.22}, {"w": "каком", "t": 8.26}, {"w": "банке", "t": 8.7}, {"w": "у", "t": 8.94}, {"w": "бабушки", "t": 9.02}, {"w": "был", "t": 9.5}, {"w": "вклад,", "t": 9.7}, {"w": "больше", "t": 10.18}, {"w": "не", "t": 10.5}, {"w": "придётся.", "t": 10.66}, {"w": "Нотариус", "t": 11.43}, {"w": "это", "t": 12.1}, {"w": "увидит", "t": 12.34}, {"w": "сам.", "t": 12.74}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud;
+const SCENE = {
+  dur: 13.52,
+  init() { ({ world, hud } = N6.setup());
+
+  N7.icon(world, 'card_file_box', 560, 520, 300, { t: W('сведения') - .2 });
+  ['СЧЁТ', 'ВКЛАД', 'СЧЁТ', 'ВКЛАД'].forEach((s, k) => N7.card(world, 900, 260 + k * 130, 520, 104, s, { t: W('всех') + k * .18, size: 46 }));
+  N7.label(world, 'БЕСПЛАТНО', 1160, 880, { t: W('Бесплатно') - .1, color: OR, size: 64 });
+
+  },
+  render(t) { N7.cam(world, t, this.dur); N7.all(t); }
+};
+</script>
+</body></html>

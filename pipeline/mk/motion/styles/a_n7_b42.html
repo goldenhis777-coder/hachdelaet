@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n7_b42</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script><script src="../lib/n7.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Первая.", "t": 0.54}, {"w": "В", "t": 1.34}, {"w": "семье", "t": 1.42}, {"w": "кто-то", "t": 1.9}, {"w": "умер", "t": 2.46}, {"w": "давно,", "t": 2.78}, {"w": "и", "t": 3.46}, {"w": "вы", "t": 3.66}, {"w": "не", "t": 3.9}, {"w": "уверены,", "t": 4.06}, {"w": "открывали", "t": 4.7}, {"w": "ли", "t": 5.26}, {"w": "дело.", "t": 5.42}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud;
+const SCENE = {
+  dur: 6.24,
+  init() { ({ world, hud } = N6.setup());
+
+  const xs = [300, 780, 1260], w = 380, y = 380, h = 260;
+  [['УМЕР\nДАВНО', 'Первая'], ['УМЕР\nНЕДАВНО', null], ['РОДИТЕЛИ\nЖИВЫ', null]].forEach(([s, hw], k) =>
+    N7.card(world, xs[k], y, w, h, s, { t: .1 + k * .18, hiT: k === 0 ? W('Первая') + .1 : 1e9, size: 54 }));
+
+  },
+  render(t) { N7.cam(world, t, this.dur); N7.all(t); }
+};
+</script>
+</body></html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · podpiska v2</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>html,body{background:transparent!important} #stage{background:transparent} #grain,#vignette{display:none}</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Друзья,", "t": 0.06}, {"w": "маленькая", "t": 0.7}, {"w": "просьба.", "t": 1.18}, {"w": "Если", "t": 1.9}, {"w": "ролик", "t": 2.18}, {"w": "для", "t": 2.46}, {"w": "вас", "t": 2.62}, {"w": "полезен,", "t": 2.9}, {"w": "поддержите", "t": 3.5}, {"w": "его", "t": 4.06}, {"w": "лайком", "t": 4.3}, {"w": "и", "t": 4.78}, {"w": "подпишитесь", "t": 5.02}, {"w": "на", "t": 5.66}, {"w": "канал.", "t": 5.82}, {"w": "Это", "t": 6.34}, {"w": "очень", "t": 6.7}, {"w": "сильно", "t": 7.14}, {"w": "помогает", "t": 7.46}, {"w": "продвижению", "t": 7.98}, {"w": "канала,", "t": 8.54}, {"w": "спасибо.", "t": 9.18}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud, cam; const S_ = CK.stroke, R = M.rough;
+// курсор-стрелка (рисованный), двигается в render
+function cursor(parent){ const g=M.el('g',{},parent);
+  const d='M0,0 L0,74 L18,57 L31,86 L44,80 L31,52 L55,52 Z';
+  M.el('path',{d,fill:'#f4efe6',stroke:'#131417','stroke-width':4,'stroke-linejoin':'round'},g); return g; }
+function moveCursor(g,t,keys){ // keys [{t,x,y}], click: scale dip
+  let x=keys[0].x,y=keys[0].y,sc=1,op=0;
+  for(let i=0;i<keys.length-1;i++){const a=keys[i],b=keys[i+1]; if(t>=a.t){const p=M.p(t,a.t,b.t-a.t,'inOutCubic'); x=a.x+(b.x-a.x)*p; y=a.y+(b.y-a.y)*p;}}
+  op=M.p(t,keys[0].t-.3,.3,'outCubic');
+  for(const k of keys) if(k.click!==undefined){const d=t-k.click; if(d>0&&d<.25) sc=1-.25*Math.sin(Math.PI*d/.25);}
+  g.setAttribute('transform',`translate(${M.f1(x)},${M.f1(y)}) scale(${sc.toFixed(3)})`); g.setAttribute('opacity',op.toFixed(3)); }
+// палец вверх (контур), cx,cy — центр, s — масштаб
+function thumbPath(cx,cy,s){ const P=(x,y)=>`${M.f1(cx+x*s)},${M.f1(cy+y*s)}`;
+  return `M${P(-60,-5)} L${P(-60,70)} L${P(-30,70)} L${P(-30,-5)} Z M${P(-22,-5)} L${P(-22,66)} L${P(40,66)} Q${P(62,66)} ${P(64,46)} L${P(70,6)} Q${P(72,-14)} ${P(50,-14)} L${P(14,-14)} L${P(20,-48)} Q${P(22,-72)} ${P(0,-72)} L${P(-22,-5)}`; }
+// В4 «Плашка снизу поверх ведущего»: карточка выезжает снизу, курсор жмёт лайк → подписку → колокольчик; в конце уезжает вниз
+let cur, card, btnRed, btnGrey, bellFill, likeFill;
+const X=430,Y=790,WD=1060,HT=220;
+const SCENE = { dur: 10.02,
+  init(){ ({world,hud}=N6.setup());
+    card=M.el('g',{},world);
+    M.el('rect',{x:X,y:Y,width:WD,height:HT,rx:30,fill:'#15161a',opacity:.94},card);
+    M.el('rect',{x:X,y:Y,width:WD,height:HT,rx:30,fill:'none',stroke:CH,'stroke-width':5},card);
+    const id='av4'; const cp=M.el('clipPath',{id},card); M.el('circle',{cx:X+115,cy:Y+110,r:78},cp);
+    M.el('image',{href:'../../../../assets/channel/markets/maks_avatar_red_1.png',x:X+37,y:Y+32,width:156,height:156,'clip-path':`url(#${id})`},card);
+    M.el('circle',{cx:X+115,cy:Y+110,r:79,fill:'none',stroke:CH,'stroke-width':4},card);
+    N3.mont(card,'МАКС РУБЛЁВ',{x:X+225,y:Y+92,size:64,color:CH,weight:900,ls:2});
+    const bx=X+225,by=Y+118,bw=420,bh=80;
+    btnRed=M.el('g',{},card); M.el('rect',{x:bx,y:by,width:bw,height:bh,rx:40,fill:RED},btnRed);
+    N3.mont(btnRed,'ПОДПИСАТЬСЯ',{x:bx+bw/2,y:by+55,size:40,color:CH,anchor:'middle',weight:900,ls:2});
+    btnGrey=M.el('g',{opacity:0},card); M.el('rect',{x:bx,y:by,width:bw,height:bh,rx:40,fill:'#2e2f35'},btnGrey);
+    N3.mont(btnGrey,'ВЫ ПОДПИСАНЫ',{x:bx+bw/2,y:by+55,size:40,color:CH,anchor:'middle',weight:900,ls:2});
+    const cx=bx+bw+80, cy=by+40;
+    const bell=`M${cx-34},${cy+26} Q${cx-27},${cy+16} ${cx-27},${cy-5} Q${cx-27},${cy-40} ${cx},${cy-42} Q${cx+27},${cy-40} ${cx+27},${cy-5} Q${cx+27},${cy+16} ${cx+34},${cy+26} Z M${cx-11},${cy+33} Q${cx},${cy+46} ${cx+11},${cy+33}`;
+    bellFill=M.el('path',{d:bell,fill:OR,opacity:0},card); M.el('path',{d:bell,fill:'none',stroke:CH,'stroke-width':5,'stroke-linejoin':'round'},card);
+    const tx=X+WD-120, ty=Y+112;
+    likeFill=M.el('path',{d:thumbPath(tx,ty,.95),fill:OR,'fill-rule':'evenodd',opacity:0},card);
+    M.el('path',{d:thumbPath(tx,ty,.95),fill:'none',stroke:CH,'stroke-width':5,'stroke-linejoin':'round'},card);
+    cur=cursor(hud); },
+  render(t){ N6.all(t);
+    const up=M.p(t,0.15,.55,'outBack'), down=M.p(t,9.42,.45,'inCubic');
+    card.setAttribute('transform',`translate(0,${M.f1((1-up)*320+down*320)})`);
+    const tl=W('лайком')+.25, ts=W('подпишитесь')+.4, tb=W('канал')+.35;
+    likeFill.setAttribute('opacity',M.p(t,tl+.05,.2).toFixed(3));
+    btnGrey.setAttribute('opacity',M.p(t,ts+.05,.15).toFixed(3)); btnRed.setAttribute('opacity',(1-M.p(t,ts+.05,.15)).toFixed(3));
+    bellFill.setAttribute('opacity',M.p(t,tb+.05,.2).toFixed(3));
+    moveCursor(cur,t,[{t:W('лайком')-.6,x:1700,y:1060},{t:tl,x:X+WD-110,y:Y+125,click:tl},{t:ts-.05,x:X+500,y:Y+165},{t:ts+.01,x:X+500,y:Y+165,click:ts},{t:tb-.05,x:X+730,y:Y+165},{t:tb+.01,x:X+730,y:Y+165,click:tb},{t:9.32,x:X+760,y:Y+200}]);
+    cur.setAttribute('opacity',(+cur.getAttribute('opacity')*(1-down)).toFixed(3)); } };
+</script>
+</body></html>

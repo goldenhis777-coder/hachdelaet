@@ -57,12 +57,13 @@ class Scene:
             print("JS:", *errs, sep="\n  ", file=sys.stderr)
         self.errs = errs
 
-    def shot(self, t, path=None, fmt="png"):
+    def shot(self, t, path=None, fmt="png", alpha=False):
         n0 = len(self.errs)
         self.page.evaluate("t => M.frame(t)", t)
         if len(self.errs) > n0:
             print(f"JS t={t:.2f}:", *self.errs[n0:], sep="\n  ", file=sys.stderr)
         kw = {"type": fmt}
+        if alpha: kw["omit_background"] = True
         if fmt == "jpeg":
             kw["quality"] = 95
         return self.page.screenshot(path=path, **kw)
@@ -72,14 +73,16 @@ class Scene:
         self._pw.stop()
 
 
-def render_video(sc, t0, t1, fps, out, crf=18):
+def render_video(sc, t0, t1, fps, out, crf=18, alpha=False):
+    """alpha=True — прозрачный фон: out .mov (кодек png, RGBA) для наложения поверх ведущего/видео (lazy_ep "over": anim)."""
     n = int((t1 - t0) * fps + .5)
-    ff = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "image2pipe", "-framerate", str(fps), "-c:v", "png", "-i", "-",
-                           "-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf), "-pix_fmt", "yuv420p", "-r", str(fps),
-                           "-movflags", "+faststart", out], stdin=subprocess.PIPE)
+    enc = (["-c:v", "png", "-pix_fmt", "rgba"] if alpha else
+           ["-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf), "-pix_fmt", "yuv420p", "-movflags", "+faststart"])
+    ff = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "image2pipe", "-framerate", str(fps), "-c:v", "png", "-i", "-"]
+                          + enc + ["-r", str(fps), out], stdin=subprocess.PIPE)
     st = time.time()
     for i in range(n):
-        ff.stdin.write(sc.shot(t0 + i / fps))
+        ff.stdin.write(sc.shot(t0 + i / fps, alpha=alpha))
         if i % 30 == 0:
             print(f"  кадр {i}/{n}  {time.time() - st:.0f} с", flush=True)
     ff.stdin.close()
@@ -100,6 +103,7 @@ def main():
     ap.add_argument("--stills", help="k1,k3,k5 или секунды через запятую")
     ap.add_argument("--outdir", default=".")
     ap.add_argument("--prefix", default=None)
+    ap.add_argument("--alpha", action="store_true", help="прозрачный фон → .mov (png, RGBA)")
     a = ap.parse_args()
     beats = [float(x) for x in a.beats.split(",")]
     sc = Scene(a.style, beats, a.end)
@@ -113,7 +117,7 @@ def main():
                 sc.shot(t, p)
                 print(f"{p}  t={t:.2f}")
         if a.out:
-            render_video(sc, a.t0, a.t1 if a.t1 is not None else sc.end, a.fps, a.out, a.crf)
+            render_video(sc, a.t0, a.t1 if a.t1 is not None else sc.end, a.fps, a.out, a.crf, alpha=a.alpha)
     finally:
         sc.close()
 

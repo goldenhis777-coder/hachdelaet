@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n7_b46</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script><script src="../lib/n7.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Вторая", "t": 0.62}, {"w": "ситуация.", "t": 1.02}, {"w": "Человек", "t": 1.98}, {"w": "умер", "t": 2.54}, {"w": "недавно.", "t": 2.86}, {"w": "Тут", "t": 3.82}, {"w": "правило", "t": 4.14}, {"w": "одно", "t": 4.62}, {"w": "шесть", "t": 5.42}, {"w": "месяцев", "t": 5.9}, {"w": "со", "t": 6.46}, {"w": "дня", "t": 6.58}, {"w": "смерти.", "t": 6.78}, {"w": "За", "t": 7.82}, {"w": "это", "t": 7.94}, {"w": "время", "t": 8.14}, {"w": "надо", "t": 8.51}, {"w": "прийти", "t": 8.86}, {"w": "к", "t": 9.14}, {"w": "нотариусу", "t": 9.22}, {"w": "и", "t": 9.98}, {"w": "написать", "t": 10.14}, {"w": "заявление.", "t": 10.62}, {"w": "Даже", "t": 11.66}, {"w": "если", "t": 12.06}, {"w": "кажется,", "t": 12.3}, {"w": "что", "t": 12.86}, {"w": "наследовать", "t": 13.02}, {"w": "нечего.", "t": 13.66}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud;
+const SCENE = {
+  dur: 14.48,
+  init() { ({ world, hud } = N6.setup());
+
+  const xs = [300, 780, 1260], w = 380, y = 230, h = 220;
+  ['УМЕР\nДАВНО', 'УМЕР\nНЕДАВНО', 'РОДИТЕЛИ\nЖИВЫ'].forEach((s, k) => N7.card(world, xs[k], y, w, h, s, { t: -1, hiT: k === 1 ? W('Вторая') : 1e9, size: 50 }));
+  N7.icon(world, 'hourglass_done', 840, 700, 220, { t: W('шесть') - .15 });
+  N7.label(world, '6 МЕСЯЦЕВ', 1080, 725, { t: W('шесть'), anchor: 'start', color: OR, size: 72 });
+  N7.label(world, 'ЗАЯВЛЕНИЕ НОТАРИУСУ', 1080, 810, { t: W('заявление') - .1, anchor: 'start', size: 46 });
+
+  },
+  render(t) { N7.cam(world, t, this.dur); N7.all(t); }
+};
+</script>
+</body></html>

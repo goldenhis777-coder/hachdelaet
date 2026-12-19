@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n7_b21</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script><script src="../lib/n7.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Квартиры,", "t": 0.06}, {"w": "дома,", "t": 0.9}, {"w": "машины,", "t": 1.54}, {"w": "акции", "t": 2.3}, {"w": "у", "t": 2.7}, {"w": "брокера", "t": 2.82}, {"w": "это", "t": 3.58}, {"w": "всё", "t": 3.74}, {"w": "тоже", "t": 4.06}, {"w": "не", "t": 4.46}, {"w": "про", "t": 4.7}, {"w": "этот", "t": 4.86}, {"w": "указ.", "t": 5.1}, {"w": "Он", "t": 5.82}, {"w": "только", "t": 6.06}, {"w": "про", "t": 6.3}, {"w": "деньги", "t": 6.54}, {"w": "и", "t": 7.1}, {"w": "металл", "t": 7.34}, {"w": "в", "t": 7.78}, {"w": "банке.", "t": 7.9}, {"w": "С", "t": 8.78}, {"w": "недвижимостью", "t": 8.86}, {"w": "всё", "t": 9.74}, {"w": "как", "t": 9.98}, {"w": "было.", "t": 10.14}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud;
+const SCENE = {
+  dur: 10.88,
+  init() { ({ world, hud } = N6.setup());
+
+  N7.icon(world, 'house', 480, 430, 240, { t: W('Квартиры') - .1 });
+  N7.icon(world, 'automobile', 960, 430, 240, { t: W('машины') - .1 });
+  N7.icon(world, 'bar_chart', 1440, 430, 240, { t: W('акции') - .1 });
+  [480, 960, 1440].forEach((x, k) => N7.mark(world, true, x + 90, 330, 100, { t: W('тоже') + k * .15 }));
+  N7.label(world, 'НЕ ПРО ЭТОТ УКАЗ', 960, 700, { t: W('указ') - .1, size: 64 });
+  N7.label(world, 'ТОЛЬКО ДЕНЬГИ В БАНКЕ', 960, 860, { t: W('деньги') - .1, size: 58, color: OR });
+
+  },
+  render(t) { N7.cam(world, t, this.dur); N7.all(t); }
+};
+</script>
+</body></html>

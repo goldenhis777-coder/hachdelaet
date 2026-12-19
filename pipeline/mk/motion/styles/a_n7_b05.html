@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n7_b05</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script><script src="../lib/n7.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Вот", "t": 0.06}, {"w": "как", "t": 0.3}, {"w": "раз", "t": 0.46}, {"w": "такие", "t": 0.66}, {"w": "деньги", "t": 1.18}, {"w": "теперь", "t": 1.58}, {"w": "и", "t": 1.94}, {"w": "попадают", "t": 2.06}, {"w": "под", "t": 2.62}, {"w": "указ.", "t": 2.78}, {"w": "Пять", "t": 3.66}, {"w": "лет", "t": 3.9}, {"w": "прошло,", "t": 4.14}, {"w": "наследственного", "t": 4.86}, {"w": "дела", "t": 5.58}, {"w": "нет.", "t": 5.9}, {"w": "Значит,", "t": 6.54}, {"w": "они", "t": 7.1}, {"w": "уйдут", "t": 7.34}, {"w": "в", "t": 7.62}, {"w": "бюджет.", "t": 7.74}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud;
+const SCENE = {
+  dur: 8.64,
+  init() { ({ world, hud } = N6.setup());
+
+  N7.icon(world, 'spiral_calendar', 480, 470, 250, { t: W('Пять') - .15 });
+  N7.label(world, '5+ ЛЕТ', 480, 720, { t: W('Пять') });
+  N7.icon(world, 'file_folder', 960, 470, 250, { t: W('наследственного') - .15 });
+  N7.mark(world, false, 1030, 400, 120, { t: W('нет') - .05 });
+  N7.label(world, 'ДЕЛА НЕТ', 960, 720, { t: W('наследственного') });
+  N7.icon(world, 'classical_building', 1440, 470, 250, { t: W('уйдут') - .3 });
+  N7.label(world, 'В БЮДЖЕТ', 1440, 720, { t: W('бюджет') - .1, color: OR });
+  const c = N7.icon(world, 'coin_rub', 960, 470, 300, { t: .15, out: W('Пять') - .45 });
+  const c2 = N7.icon(world, 'coin_rub', 960, 260, 110, { t: W('Значит') - .2, float: false });
+  N7.fly(c2, 960, 260, 1440, 420, { t: W('уйдут'), dur: .9, h: 140 });
+
+  },
+  render(t) { N7.cam(world, t, this.dur); N7.all(t); }
+};
+</script>
+</body></html>

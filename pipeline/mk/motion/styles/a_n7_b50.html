@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n7_b50</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script><script src="../lib/n7.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Откуда", "t": 0.06}, {"w": "там", "t": 0.58}, {"w": "этот", "t": 0.78}, {"w": "список.", "t": 1.02}, {"w": "Банки", "t": 2.06}, {"w": "обязаны", "t": 2.66}, {"w": "сообщать", "t": 3.26}, {"w": "налоговой", "t": 3.74}, {"w": "о", "t": 4.3}, {"w": "каждом", "t": 4.46}, {"w": "счёте,", "t": 4.94}, {"w": "который", "t": 5.54}, {"w": "человек", "t": 5.9}, {"w": "открыл", "t": 6.38}, {"w": "или", "t": 7.02}, {"w": "закрыл.", "t": 7.26}, {"w": "Поэтому", "t": 8.14}, {"w": "у", "t": 8.66}, {"w": "налоговой", "t": 8.78}, {"w": "есть", "t": 9.46}, {"w": "все", "t": 9.74}, {"w": "ваши", "t": 10.22}, {"w": "счета́", "t": 10.54}, {"w": "в", "t": 10.91}, {"w": "российских", "t": 11.1}, {"w": "банках.", "t": 11.58}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud;
+const SCENE = {
+  dur: 12.48,
+  init() { ({ world, hud } = N6.setup());
+
+  [330, 540, 750].forEach((y, k) => N7.icon(world, 'credit_card', 470, y, 170, { t: W('Банки') + k * .15 }));
+  N7.label(world, 'БАНКИ', 470, 900, { t: W('Банки') });
+  N7.arrow(world, 620, 540, 1150, { t: W('сообщать') - .1, bend: -30 });
+  N3.type(world, 'ОТКРЫЛ / ЗАКРЫЛ', { x: 885, y: 470, size: 42, color: OR, anchor: 'middle', t: W('открыл') - .1, dur: .5 });
+  N7.icon(world, 'classical_building', 1400, 520, 250, { t: W('налоговой') - .15 });
+  N7.label(world, 'НАЛОГОВАЯ', 1400, 760, { t: W('налоговой') });
+  N7.icon(world, 'file_folder', 1400, 330, 120, { t: W('все') - .1 });
+  N7.label(world, 'ВСЕ ВАШИ СЧЕТА', 1400, 880, { t: W('все'), color: OR, size: 50 });
+
+  },
+  render(t) { N7.cam(world, t, this.dur); N7.all(t); }
+};
+</script>
+</body></html>

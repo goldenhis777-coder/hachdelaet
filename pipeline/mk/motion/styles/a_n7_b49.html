@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n7_b49</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script><script src="../lib/n7.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Есть", "t": 0.06}, {"w": "личный", "t": 0.46}, {"w": "кабинет", "t": 0.86}, {"w": "налогоплательщика,", "t": 1.3}, {"w": "заходят", "t": 2.62}, {"w": "туда", "t": 3.02}, {"w": "через", "t": 3.34}, {"w": "Госуслуги.", "t": 3.66}, {"w": "На", "t": 4.86}, {"w": "главной", "t": 5.02}, {"w": "странице", "t": 5.34}, {"w": "там", "t": 5.94}, {"w": "есть", "t": 6.14}, {"w": "раздел", "t": 6.5}, {"w": "«Счета́».", "t": 7.02}, {"w": "В", "t": 8.06}, {"w": "нём", "t": 8.18}, {"w": "все", "t": 8.62}, {"w": "счета́", "t": 9.02}, {"w": "человека", "t": 9.42}, {"w": "во", "t": 9.98}, {"w": "всех", "t": 10.14}, {"w": "банках,", "t": 10.54}, {"w": "с", "t": 11.22}, {"w": "датами", "t": 11.34}, {"w": "открытия.", "t": 11.74}, {"w": "Даже", "t": 12.62}, {"w": "те,", "t": 12.94}, {"w": "про", "t": 13.26}, {"w": "которые", "t": 13.38}, {"w": "он", "t": 13.82}, {"w": "сам", "t": 14.06}, {"w": "давно", "t": 14.42}, {"w": "забыл.", "t": 14.7}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud;
+const SCENE = {
+  dur: 15.36,
+  init() { ({ world, hud } = N6.setup());
+
+  const ph = M.el('g', {}, world);
+  M.el('rect', { x: 760, y: 120, width: 400, height: 820, rx: 56, fill: '#0f1013', stroke: CH, 'stroke-width': 7 }, ph);
+  M.el('rect', { x: 790, y: 190, width: 340, height: 700, rx: 18, fill: '#1b1c20' }, ph);
+  N3.mont(ph, 'ЛИЧНЫЙ КАБИНЕТ', { x: 960, y: 260, size: 32, color: CH, anchor: 'middle', weight: 900, ls: 1 });
+  CK.life(ph, .1, 1e9, .35); CK.pop(ph, .1, 960, 530, .5, .85);
+  const tile = M.el('g', {}, world);
+  M.el('rect', { x: 820, y: 320, width: 280, height: 110, rx: 16, fill: OR }, tile);
+  N3.mont(tile, 'СЧЕТА', { x: 960, y: 392, size: 50, color: '#1a1206', anchor: 'middle', weight: 900, ls: 2 });
+  CK.pop(tile, W('Счета') - .1, 960, 375, .4, .5); CK.life(tile, W('Счета') - .15, 1e9, .2);
+  [0, 1, 2, 3].forEach(k => { const r = M.el('g', {}, world); const y = 470 + k * 95;
+    M.el('rect', { x: 820, y, width: 280, height: 74, rx: 12, fill: '#24252a' }, r);
+    N3.mont(r, 'БАНК ' + (k + 1), { x: 845, y: y + 47, size: 30, color: CH, weight: 800 });
+    N3.mont(r, k === 3 ? '2009' : ['2014', '2018', '2021'][k], { x: 1075, y: y + 47, size: 28, color: '#9a9ba0', anchor: 'end', weight: 700 });
+    CK.life(r, W('все') + k * .2, 1e9, .25); CK.pop(r, W('все') + k * .2, 960, y + 37, .3, .8); });
+  N7.label(world, 'ДАЖЕ ЗАБЫТЫЕ', 1450, 820, { t: W('забыл') - .2, color: OR, size: 56 });
+
+  },
+  render(t) { N7.cam(world, t, this.dur); N7.all(t); }
+};
+</script>
+</body></html>

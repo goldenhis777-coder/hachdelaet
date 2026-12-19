@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n7_b13</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script><script src="../lib/n7.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Список", "t": 0.06}, {"w": "уходит", "t": 0.62}, {"w": "в", "t": 1.1}, {"w": "Росиму́щество.", "t": 1.22}, {"w": "Там", "t": 2.38}, {"w": "через", "t": 2.78}, {"w": "нотариусов", "t": 3.06}, {"w": "проверяют,", "t": 3.78}, {"w": "нет", "t": 4.54}, {"w": "ли", "t": 4.82}, {"w": "наследственного", "t": 4.94}, {"w": "дела,", "t": 5.74}, {"w": "а", "t": 6.3}, {"w": "через", "t": 6.54}, {"w": "при́ставов", "t": 6.86}, {"w": "нет", "t": 7.58}, {"w": "ли", "t": 7.78}, {"w": "долгов.", "t": 7.9}, {"w": "Потом", "t": 8.7}, {"w": "утверждают", "t": 9.1}, {"w": "перечень", "t": 9.74}, {"w": "и", "t": 10.34}, {"w": "отправляют", "t": 10.46}, {"w": "банкам", "t": 11.1}, {"w": "требования.", "t": 11.5}, {"w": "У", "t": 12.46}, {"w": "банка", "t": 12.62}, {"w": "пятнадцать", "t": 13.1}, {"w": "рабочих", "t": 13.74}, {"w": "дней,", "t": 14.3}, {"w": "чтобы", "t": 14.7}, {"w": "перевести", "t": 15.02}, {"w": "деньги", "t": 15.58}, {"w": "в", "t": 15.9}, {"w": "казну.", "t": 16.1}, {"w": "Когда", "t": 16.7}, {"w": "банкам", "t": 17.02}, {"w": "придут", "t": 17.5}, {"w": "первые", "t": 17.82}, {"w": "требования,", "t": 18.22}, {"w": "пока", "t": 19.06}, {"w": "не", "t": 19.42}, {"w": "сообщали.", "t": 19.58}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud;
+const SCENE = {
+  dur: 20.44,
+  init() { ({ world, hud } = N6.setup());
+
+  N7.icon(world, 'classical_building', 420, 450, 230, { t: W('Росимущество') - .15 });
+  N7.label(world, 'РОСИМУЩЕСТВО', 420, 680, { t: W('Росимущество'), size: 46 });
+  N7.icon(world, 'magnifying_glass_tilted_left', 560, 300, 120, { t: W('проверяют') - .1 });
+  N7.arrow(world, 600, 450, 830, { t: W('требования') - .3 });
+  N7.icon(world, 'credit_card', 960, 450, 230, { t: W('банкам') - .15 });
+  N7.label(world, 'БАНК', 960, 680, { t: W('банкам'), size: 46 });
+  N7.arrow(world, 1090, 450, 1320, { t: W('перевести') - .2 });
+  N7.icon(world, 'coin_rub', 1500, 450, 230, { t: W('казну') - .2 });
+  N7.label(world, 'КАЗНА', 1500, 680, { t: W('казну'), size: 46, color: OR });
+  N7.label(world, '15 РАБОЧИХ ДНЕЙ', 1145, 380, { t: W('пятнадцать') - .05, size: 44, color: OR });
+
+  },
+  render(t) { N7.cam(world, t, this.dur); N7.all(t); }
+};
+</script>
+</body></html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n7_b10</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script><script src="../lib/n7.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Касается", "t": 0.06}, {"w": "он", "t": 0.7}, {"w": "только", "t": 1.02}, {"w": "денег.", "t": 1.42}, {"w": "Рубли,", "t": 2.14}, {"w": "валюта,", "t": 2.78}, {"w": "ну", "t": 3.54}, {"w": "и", "t": 3.66}, {"w": "драгоценные", "t": 3.9}, {"w": "металлы,", "t": 4.54}, {"w": "если", "t": 5.18}, {"w": "они", "t": 5.5}, {"w": "лежат", "t": 5.74}, {"w": "на", "t": 6.02}, {"w": "счёте", "t": 6.14}, {"w": "в", "t": 6.46}, {"w": "банке.", "t": 6.54}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud;
+const SCENE = {
+  dur: 7.36,
+  init() { ({ world, hud } = N6.setup());
+
+  N7.icon(world, 'coin_rub', 480, 470, 250, { t: W('Рубли') - .1 });
+  N7.label(world, 'РУБЛИ', 480, 720, { t: W('Рубли') });
+  const v = M.el('g', {}, world);
+  M.el('circle', { cx: 960, cy: 470, r: 118, fill: '#1f3d2c', stroke: '#6fd39a', 'stroke-width': 10 }, v);
+  N3.mont(v, '€ ¥', { x: 960, y: 505, size: 104, color: '#e9fff2', anchor: 'middle', weight: 900, ls: 2 });
+  CK.pop(v, W('валюта') - .1, 960, 470, .45, .3); CK.life(v, W('валюта') - .1, 1e9, .15);
+  N7.label(world, 'ВАЛЮТА', 960, 720, { t: W('валюта') });
+  N7.icon(world, 'coin', 1440, 470, 250, { t: W('драгоценные') - .1 });
+  N7.label(world, 'МЕТАЛЛЫ', 1440, 720, { t: W('металлы') - .1 });
+  CK.under(world, 300, 790, 1620, 786, { t: W('банке') - .1, color: OR, w: 10, dur: .5 });
+
+  },
+  render(t) { N7.cam(world, t, this.dur); N7.all(t); }
+};
+</script>
+</body></html>

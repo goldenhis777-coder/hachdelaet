@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n7_b36</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script><script src="../lib/n7.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Был", "t": 0.06}, {"w": "случай:", "t": 0.3}, {"w": "сын", "t": 1.02}, {"w": "не", "t": 1.42}, {"w": "общался", "t": 1.62}, {"w": "с", "t": 2.02}, {"w": "отцом", "t": 2.14}, {"w": "и", "t": 2.62}, {"w": "узнал", "t": 2.86}, {"w": "о", "t": 3.26}, {"w": "его", "t": 3.34}, {"w": "смерти", "t": 3.62}, {"w": "только", "t": 4.06}, {"w": "через", "t": 4.3}, {"w": "восемь", "t": 4.7}, {"w": "месяцев.", "t": 5.1}, {"w": "Нижние", "t": 6.22}, {"w": "суды", "t": 6.7}, {"w": "срок", "t": 7.02}, {"w": "ему", "t": 7.34}, {"w": "восстановили,", "t": 7.66}, {"w": "а", "t": 8.7}, {"w": "Верховный", "t": 8.82}, {"w": "суд", "t": 9.42}, {"w": "это", "t": 9.74}, {"w": "отменил.", "t": 10.06}, {"w": "Сказал,", "t": 10.94}, {"w": "что", "t": 11.34}, {"w": "если", "t": 11.74}, {"w": "бы", "t": 12.02}, {"w": "он", "t": 12.14}, {"w": "интересовался", "t": 12.3}, {"w": "отцом,", "t": 13.18}, {"w": "узнал", "t": 13.74}, {"w": "бы", "t": 14.14}, {"w": "вовремя.", "t": 14.26}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud;
+const SCENE = {
+  dur: 15.36,
+  init() { ({ world, hud } = N6.setup());
+
+  N7.icon(world, 'man', 560, 430, 220, { t: W('сын') - .1 });
+  N7.label(world, 'СЫН', 560, 640, { t: W('сын') });
+  N7.icon(world, 'old_man', 1360, 430, 220, { t: W('отцом') - .1 });
+  CK.stroke(world, q => M.rough.line(700, 430, 1220, 431, { seed: q }), { t: W('общался') - .1, dur: .5, w: 6, color: '#7c7d82' });
+  N7.icon(world, 'broken_heart', 960, 420, 110, { t: W('общался') + .3, float: false });
+  N7.label(world, '+8 МЕСЯЦЕВ', 960, 300, { t: W('восемь') - .1, color: OR, size: 60 });
+  N7.icon(world, 'man_judge', 960, 790, 170, { t: W('Верховный') - .15 });
+  N7.label(world, 'СРОК НЕ ВОССТАНОВИЛИ', 960, 960, { t: W('отменил') - .05, color: OR, size: 56 });
+
+  },
+  render(t) { N7.cam(world, t, this.dur); N7.all(t); }
+};
+</script>
+</body></html>
