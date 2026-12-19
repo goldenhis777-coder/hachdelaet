@@ -25,6 +25,18 @@
     "use_speaker_boost": false,
     "speed": 1.0
    }
+  },
+  {
+   "id": "var_11dek_pervye_vypuski",
+   "model_id": "eleven_v4",
+   "language_code": "ru",
+   "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.75,
+    "style": 0.0,
+    "use_speaker_boost": false,
+    "speed": 1.0
+   }
   }
  ]
 }
