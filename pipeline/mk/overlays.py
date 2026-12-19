@@ -218,8 +218,8 @@ def apply(gen, p, res, ep_name):
         for it in its: it.close()
 
 
-SND = {"tezis": ("pop_click", 0.16), "plashka": ("pop_click", 0.12), "ruka": ("ding", 0.32), "anim": ("pop_soft", 0.0)}
-SNDN = {"ding": ("ding", 0.32), "boom": ("boom", 0.42), "marker": ("draw_marker", 0.35), "pop": ("pop_click", 0.18), "none": (None, 0)}
+SND = {"tezis": ("pop_click", 0.26), "plashka": ("pop_click", 0.20), "ruka": ("ding", 0.26), "anim": ("pop_soft", 0.0)}   # приёмка звука №7
+SNDN = {"ding": ("ding", 0.26), "boom": ("boom", 0.30), "marker": ("draw_marker", 0.35), "pop": ("pop_click", 0.18), "none": (None, 0)}
 
 
 def sounds(p, res, ep_name):

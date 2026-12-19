@@ -40,6 +40,10 @@ def load(ep):
     # владелец 18.12: тишина перед заставкой главы — не дольше 0,4 с (в №6 было 0,8 с, темп проседал). Хвост главы режем до
     # 0,20 с после последнего слова, начало следующей — за 0,15 с до первого слова; тишина между ними из голоса выпадает.
     s0 = bnd[:-1].copy(); s1 = bnd[1:].copy()
+    if os.environ.get("JOIN_GAP", "1") == "1":            # приёмка звука №7: тишина на стыке реплик > 0,5 с → ужимаем до ~0,35 с
+        for i in range(1, len(lines)):
+            if lines[i]["start"] - lines[i - 1]["end"] > 0.5:
+                s1[i - 1] = min(s1[i - 1], lines[i - 1]["end"] + 0.20); s0[i] = max(s0[i], lines[i]["start"] - 0.15)
     if os.environ.get("CHAPTER_GAP", "1") == "1":
         for i in range(1, len(lines)):
             if any(pr.get("kind") == "chapter" for pr in beats[i].get("pre_list", [])):
@@ -889,6 +893,8 @@ def voice_track(ep, out, res):
     mix = np.zeros(int(total * SR) + SR, np.float32); sfx = np.zeros_like(mix)
     wh = read_wav("assets/fx/sfx/whoosh.mp3")
     styles = TR.pick(out); cache = {}
+    ov_t = [p["t0"] + at for p in out if p["v0"] is not None and p["spec"].get("over") for _, at, _ in OV.sounds(p, res, os.path.basename(ep))]
+    near_ov = lambda t: any(abs(t - x) < 0.3 for x in ov_t)   # приёмка звука №7: связка/переход рядом со звуком наложения — без своего звука
     def put(name, at, vol):
         if name not in cache: cache[name] = _sfx(name)
         s = cache[name]
@@ -897,11 +903,11 @@ def voice_track(ep, out, res):
     for k, p in enumerate(out):
         a = int(round(p["t0"] * SR))                                   # №6 приёмка звука: round, иначе дыра/нахлёст в 1 отсчёт на стыках
         name, vol = TR.SFX.get(styles[k], (None, 0))
-        if name: put(name, max(0, p["t0"] - 0.08), vol)               # звук перехода чуть раньше картинки
+        if name and not near_ov(p["t0"]): put(name, max(0, p["t0"] - 0.08), vol)   # звук перехода чуть раньше картинки
         if p["v0"] is not None and p["spec"].get("seq"):              # связки внутри реплики — тоже со звуком
             last_t = p["t0"]
             for j, st in enumerate(seq_starts(p, res)[1:], 1):
-                if p["t0"] + st - last_t < 1.5: continue                  # приёмка 13.12: не чаще раза в 1,5 с
+                if p["t0"] + st - last_t < 1.5 or near_ov(p["t0"] + st): continue   # приёмка 13.12: не чаще раза в 1,5 с
                 sn, sv = TR.SFX[SEQ_TR[(p["i"] + j) % len(SEQ_TR)]]; put(sn, p["t0"] + st - 0.08, sv); last_t = p["t0"] + st
         if p["v0"] is not None and p["spec"].get("over"):              # 18.12: звук появления тезиса / цифры «от руки» — по смыслу
             for nm, at, vol in OV.sounds(p, res, os.path.basename(ep)):
