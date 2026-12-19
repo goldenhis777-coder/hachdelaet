@@ -1,14 +1,9 @@
 {
  "0": {
-  "video": "n7_pechat",
-  "end": 6.0,
-  "over": [
-   {
-    "type": "tezis",
-    "text": "УКАЗ *№ 801*",
-    "at": "указ"
-   }
-  ]
+  "id": "ukaz_pnp",
+  "spot": true,
+  "at": "указ",
+  "over": []
  },
  "1": {
   "over": [
@@ -77,9 +72,14 @@
   ]
  },
  "9": {
-  "id": "ukaz_pnp",
-  "spot": true,
-  "at": "восемьсот"
+  "video": "n7_pechat",
+  "over": [
+   {
+    "type": "tezis",
+    "text": "ВЫМОРОЧНОЕ = *НИЧЬЁ*",
+    "at": "ничьё"
+   }
+  ]
  },
  "10": {
   "anim": "n7_b10"
@@ -234,7 +234,9 @@
   ]
  },
  "35": {
-  "video": "n7_vs",
+  "id": "vs_prichiny",
+  "spot": true,
+  "at": "Не",
   "over": [
    {
     "type": "plashka",
@@ -343,6 +345,6 @@
  },
  "64": {
   "endscreen": true,
-  "tail": 13.0
+  "tail": 10.0
  }
 }
