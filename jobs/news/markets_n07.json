@@ -1,0 +1,11 @@
+{
+ "out_dir": "samples/news/markets_n07",
+ "items": [
+  {"id": "ukaz_pnp", "url": "https://www.pnp.ru/economics/putin-utverdil-poryadok-peredachi-gosudarstvu-vymorochnykh-vkladov.html",
+   "highlight": ["Путин утвердил порядок передачи государству выморочных вкладов"]},
+  {"id": "ukaz_p16", "url": "https://pravo.ppt.ru/ukaz/359509",
+   "highlight": ["в размере, равном сумме денежных средств"], "squeeze": true},
+  {"id": "pereplata_sud", "url": "https://finance.rambler.ru/money/56516236-naslednikam-stanet-prosche-poluchit-pereplatu-po-nalogam-umershego/",
+   "highlight": ["исключительно в судебном порядке"]}
+ ]
+}
