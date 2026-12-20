@@ -40,16 +40,40 @@ def load(ep):
     # владелец 18.12: тишина перед заставкой главы — не дольше 0,4 с (в №6 было 0,8 с, темп проседал). Хвост главы режем до
     # 0,20 с после последнего слова, начало следующей — за 0,15 с до первого слова; тишина между ними из голоса выпадает.
     s0 = bnd[:-1].copy(); s1 = bnd[1:].copy()
+    # приёмка звука №8: конец последнего слова реплики в выравнивании бывает позже звука на 0,2–0,7 с («ипотеку.» 1,2 с) →
+    # «пауза 0,47 с» на деле 1,0 с, стык не ужимался, перед главой 0,6–0,9 с тишины. Конец реплики — по громкости голоса.
+    E = _voice_ends(ep, lines) if os.environ.get("REAL_END", "1") == "1" else [l["end"] for l in lines]
     if os.environ.get("JOIN_GAP", "1") == "1":            # приёмка звука №7: тишина на стыке реплик > 0,5 с → ужимаем до ~0,35 с
         for i in range(1, len(lines)):
-            if lines[i]["start"] - lines[i - 1]["end"] > 0.5:
-                s1[i - 1] = min(s1[i - 1], lines[i - 1]["end"] + 0.20); s0[i] = max(s0[i], lines[i]["start"] - 0.15)
+            if lines[i]["start"] - E[i - 1] > 0.5:
+                s1[i - 1] = min(s1[i - 1], E[i - 1] + 0.20); s0[i] = max(s0[i], lines[i]["start"] - 0.15)
     if os.environ.get("CHAPTER_GAP", "1") == "1":
         for i in range(1, len(lines)):
             if any(pr.get("kind") == "chapter" for pr in beats[i].get("pre_list", [])):
-                s1[i - 1] = min(s1[i - 1], lines[i - 1]["end"] + 0.20); s0[i] = max(s0[i], lines[i]["start"] - 0.15)
+                s1[i - 1] = min(s1[i - 1], E[i - 1] + 0.20); s0[i] = max(s0[i], lines[i]["start"] - 0.15)
     load.cuts = (s0, s1)
     return beats, res, shots, lines, bnd, T
+
+
+@functools.lru_cache(4)
+def _voice_rms(src, mtime):
+    v = read_wav(src); k = int(0.01 * SR); n = len(v) // k
+    return 20 * np.log10(np.sqrt((v[:n * k].reshape(n, k) ** 2).mean(axis=1)) + 1e-9)
+
+
+def _voice_ends(ep, lines):
+    """Где голос реплики реально кончился: последний кадр 10 мс громче −35 дБ от громкой речи (тот же порог, что _talk_env),
+    не позже конца по выравниванию."""
+    au = os.path.join(ep, "audio")
+    src = os.path.join(au, "voice_chain.wav") if os.path.exists(os.path.join(au, "voice_chain.wav")) else os.path.join(au, "voice_final.wav")
+    if not os.path.exists(src): return [l["end"] for l in lines]
+    rms = _voice_rms(src, os.path.getmtime(src)); thr = np.percentile(rms[rms > -80], 95) - 35
+    ends = []
+    for l in lines:
+        a, b = int(l["start"] / 0.01), min(len(rms), int((l["end"] + 0.05) / 0.01))
+        on = np.where(rms[a:b] > thr)[0]
+        ends.append(min(l["end"], (a + on[-1] + 1) * 0.01) if len(on) else l["end"])
+    return ends
 
 
 def timeline(ep):
