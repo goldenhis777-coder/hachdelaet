@@ -1,0 +1,47 @@
+{
+ "out_dir": "samples/news/markets_n08",
+ "items": [
+  {
+   "id": "avito_nalog",
+   "url": "https://www.vbr.ru/novosti/nalogi/2026/09/14/avito-s-1-oktyabrya-nalog/",
+   "highlight": [
+    "с 1 октября возьмут налог"
+   ]
+  },
+  {
+   "id": "sravni_10dney",
+   "url": "https://www.sravni.ru/text/nalog-nedvizhimost-pristroyka-egrn-2027/",
+   "highlight": [
+    "Налоговая обязана ответить в течение десяти рабочих дней"
+   ]
+  },
+  {
+   "id": "vs_obzor",
+   "url": "https://pravo.ru/news/264557/",
+   "highlight": [
+    "покупатель знал или должен был знать об этом обмане"
+   ]
+  },
+  {
+   "id": "kommersant_77",
+   "url": "https://kommersant.ru/doc/9091542",
+   "highlight": [
+    "семейной — на 77%"
+   ]
+  },
+  {
+   "id": "ppt_3ndfl",
+   "url": "https://ppt.ru/news/ndfl/za-opozdanie-s-3-ndfl-po-nedvizhimosti-ne-shtrafuyut-dazhe-esli-dokhod-nashla-ifns",
+   "highlight": [
+    "не штрафуют, даже если доход нашла ИФНС"
+   ]
+  },
+  {
+   "id": "tj_04",
+   "url": "https://t-j.ru/news/podeshevelo-izza-semeyki/",
+   "highlight": [
+    "замедлился до 0,4%"
+   ]
+  }
+ ]
+}

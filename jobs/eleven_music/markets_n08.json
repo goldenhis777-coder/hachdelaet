@@ -1,0 +1,35 @@
+{
+ "out_dir": "samples/music/markets_n08",
+ "tracks": [
+  {
+   "id": "hook_a",
+   "prompt": "Restrained tense documentary intro about new property laws and inspectors checking houses and land: 100 BPM soft pulsing low synth bass, muted clock ticks, cold piano notes, slow rising tension under a calm narrator, never loud, ends on one deep low impact hit, no vocals",
+   "ms": 100000
+  },
+  {
+   "id": "hook_b",
+   "prompt": "Quiet suspense underscore for a serious story about real estate taxes: 96 BPM heartbeat-like sub bass, sparse dark piano, airy strings, subtle risers, steady and calm under voiceover, ends on a single heavy low hit, no vocals",
+   "ms": 100000
+  },
+  {
+   "id": "mid_a",
+   "prompt": "Calm modern explainer groove about mortgages and family housing: 90 BPM lo-fi hip-hop drums, warm round bass, mellow Rhodes chords, light plucks, short intro then a clear drum drop into a steady relaxed groove for narration, no vocals",
+   "ms": 90000
+  },
+  {
+   "id": "mid_b",
+   "prompt": "Warm lo-fi business underscore, steady and unobtrusive: 92 BPM soft drums, round bass, muted guitar and keys, gentle and confident, brief intro then drum drop, even energy under voiceover, no vocals",
+   "ms": 90000
+  },
+  {
+   "id": "outro_a",
+   "prompt": "Thoughtful calm ending about the state seeing more of your money: soft piano growing into gentle strings and a light pulse, sober and warm, builds to a warm final chord near the end and rings out naturally for several seconds, no vocals",
+   "ms": 60000
+  },
+  {
+   "id": "outro_b",
+   "prompt": "Gentle winter outro: warm pads, soft piano arpeggios, light drums toward a quiet confident peak, clean resolved final chord with a long natural ring out, no vocals",
+   "ms": 60000
+  }
+ ]
+}
