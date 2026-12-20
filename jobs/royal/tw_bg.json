@@ -1,0 +1,118 @@
+{
+ "out_dir": "samples/royal/tw_bg",
+ "concurrency": 4,
+ "steps": [
+  {
+   "id": "bg_crossed_1",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tw_bg/person.jpg",
+     "samples/royal/tw_bg/scene_silhouette.jpg",
+     "samples/royal/tw_bg/face.jpg"
+    ],
+    "prompt": "Image 1 shows the man: his face must be EXACTLY the same as in image 1 and image 3 — identical face shape, eyes, eyebrows, nose, lips, jaw, skin, stubble, hair and hairline, the same calm slightly serious look straight into the camera, 100% the same person, sharp and detailed. He wears the same black T-shirt as in image 1 with the white puppeteer-hand-over-chart print and the word TRADEVOKER. Image 2 is the room to use exactly as it is: dark brown wall, orange mushroom lamp on a low bookcase on the left, tall dark bookshelves on the right, light wooden desk in front, the same camera angle, framing and warm light. Keep everything outside the grey area of image 2 unchanged. Put the man where the grey silhouette is, sitting centered behind the desk, at the same size as the silhouette. Pose: forearms crossed and resting on the desk, like in image 1. Photorealistic, natural warm light on him matching the room, high detail."
+   }
+  },
+  {
+   "id": "bg_crossed_2",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tw_bg/person.jpg",
+     "samples/royal/tw_bg/scene_silhouette.jpg",
+     "samples/royal/tw_bg/face.jpg"
+    ],
+    "prompt": "Image 1 shows the man: his face must be EXACTLY the same as in image 1 and image 3 — identical face shape, eyes, eyebrows, nose, lips, jaw, skin, stubble, hair and hairline, the same calm slightly serious look straight into the camera, 100% the same person, sharp and detailed. He wears the same black T-shirt as in image 1 with the white puppeteer-hand-over-chart print and the word TRADEVOKER. Image 2 is the room to use exactly as it is: dark brown wall, orange mushroom lamp on a low bookcase on the left, tall dark bookshelves on the right, light wooden desk in front, the same camera angle, framing and warm light. Keep everything outside the grey area of image 2 unchanged. Put the man where the grey silhouette is, sitting centered behind the desk, at the same size as the silhouette. Pose: forearms crossed and resting on the desk, like in image 1. Photorealistic, natural warm light on him matching the room, high detail."
+   }
+  },
+  {
+   "id": "bg_clasped_1",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tw_bg/person.jpg",
+     "samples/royal/tw_bg/scene_silhouette.jpg",
+     "samples/royal/tw_bg/face.jpg"
+    ],
+    "prompt": "Image 1 shows the man: his face must be EXACTLY the same as in image 1 and image 3 — identical face shape, eyes, eyebrows, nose, lips, jaw, skin, stubble, hair and hairline, the same calm slightly serious look straight into the camera, 100% the same person, sharp and detailed. He wears the same black T-shirt as in image 1 with the white puppeteer-hand-over-chart print and the word TRADEVOKER. Image 2 is the room to use exactly as it is: dark brown wall, orange mushroom lamp on a low bookcase on the left, tall dark bookshelves on the right, light wooden desk in front, the same camera angle, framing and warm light. Keep everything outside the grey area of image 2 unchanged. Put the man where the grey silhouette is, sitting centered behind the desk, at the same size as the silhouette. Pose: forearms resting on the desk, hands loosely together in front of him, like the person in image 2. Photorealistic, natural warm light on him matching the room, high detail."
+   }
+  },
+  {
+   "id": "bg_clasped_2",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tw_bg/person.jpg",
+     "samples/royal/tw_bg/scene_silhouette.jpg",
+     "samples/royal/tw_bg/face.jpg"
+    ],
+    "prompt": "Image 1 shows the man: his face must be EXACTLY the same as in image 1 and image 3 — identical face shape, eyes, eyebrows, nose, lips, jaw, skin, stubble, hair and hairline, the same calm slightly serious look straight into the camera, 100% the same person, sharp and detailed. He wears the same black T-shirt as in image 1 with the white puppeteer-hand-over-chart print and the word TRADEVOKER. Image 2 is the room to use exactly as it is: dark brown wall, orange mushroom lamp on a low bookcase on the left, tall dark bookshelves on the right, light wooden desk in front, the same camera angle, framing and warm light. Keep everything outside the grey area of image 2 unchanged. Put the man where the grey silhouette is, sitting centered behind the desk, at the same size as the silhouette. Pose: forearms resting on the desk, hands loosely together in front of him, like the person in image 2. Photorealistic, natural warm light on him matching the room, high detail."
+   }
+  },
+  {
+   "id": "bg_fingers_1",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tw_bg/person.jpg",
+     "samples/royal/tw_bg/scene_silhouette.jpg",
+     "samples/royal/tw_bg/face.jpg"
+    ],
+    "prompt": "Image 1 shows the man: his face must be EXACTLY the same as in image 1 and image 3 — identical face shape, eyes, eyebrows, nose, lips, jaw, skin, stubble, hair and hairline, the same calm slightly serious look straight into the camera, 100% the same person, sharp and detailed. He wears the same black T-shirt as in image 1 with the white puppeteer-hand-over-chart print and the word TRADEVOKER. Image 2 is the room to use exactly as it is: dark brown wall, orange mushroom lamp on a low bookcase on the left, tall dark bookshelves on the right, light wooden desk in front, the same camera angle, framing and warm light. Keep everything outside the grey area of image 2 unchanged. Put the man where the grey silhouette is, sitting centered behind the desk, at the same size as the silhouette. Pose: elbows on the desk, fingers interlaced in front of his chest at chin level, relaxed. Photorealistic, natural warm light on him matching the room, high detail."
+   }
+  },
+  {
+   "id": "bg_fingers_2",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tw_bg/person.jpg",
+     "samples/royal/tw_bg/scene_silhouette.jpg",
+     "samples/royal/tw_bg/face.jpg"
+    ],
+    "prompt": "Image 1 shows the man: his face must be EXACTLY the same as in image 1 and image 3 — identical face shape, eyes, eyebrows, nose, lips, jaw, skin, stubble, hair and hairline, the same calm slightly serious look straight into the camera, 100% the same person, sharp and detailed. He wears the same black T-shirt as in image 1 with the white puppeteer-hand-over-chart print and the word TRADEVOKER. Image 2 is the room to use exactly as it is: dark brown wall, orange mushroom lamp on a low bookcase on the left, tall dark bookshelves on the right, light wooden desk in front, the same camera angle, framing and warm light. Keep everything outside the grey area of image 2 unchanged. Put the man where the grey silhouette is, sitting centered behind the desk, at the same size as the silhouette. Pose: elbows on the desk, fingers interlaced in front of his chest at chin level, relaxed. Photorealistic, natural warm light on him matching the room, high detail."
+   }
+  },
+  {
+   "id": "bg_flat_1",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tw_bg/person.jpg",
+     "samples/royal/tw_bg/scene_silhouette.jpg",
+     "samples/royal/tw_bg/face.jpg"
+    ],
+    "prompt": "Image 1 shows the man: his face must be EXACTLY the same as in image 1 and image 3 — identical face shape, eyes, eyebrows, nose, lips, jaw, skin, stubble, hair and hairline, the same calm slightly serious look straight into the camera, 100% the same person, sharp and detailed. He wears the same black T-shirt as in image 1 with the white puppeteer-hand-over-chart print and the word TRADEVOKER. Image 2 is the room to use exactly as it is: dark brown wall, orange mushroom lamp on a low bookcase on the left, tall dark bookshelves on the right, light wooden desk in front, the same camera angle, framing and warm light. Keep everything outside the grey area of image 2 unchanged. Put the man where the grey silhouette is, sitting centered behind the desk, at the same size as the silhouette. Pose: both forearms on the desk, hands lying flat on the desk shoulder-width apart, relaxed and open. Photorealistic, natural warm light on him matching the room, high detail."
+   }
+  },
+  {
+   "id": "bg_flat_2",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tw_bg/person.jpg",
+     "samples/royal/tw_bg/scene_silhouette.jpg",
+     "samples/royal/tw_bg/face.jpg"
+    ],
+    "prompt": "Image 1 shows the man: his face must be EXACTLY the same as in image 1 and image 3 — identical face shape, eyes, eyebrows, nose, lips, jaw, skin, stubble, hair and hairline, the same calm slightly serious look straight into the camera, 100% the same person, sharp and detailed. He wears the same black T-shirt as in image 1 with the white puppeteer-hand-over-chart print and the word TRADEVOKER. Image 2 is the room to use exactly as it is: dark brown wall, orange mushroom lamp on a low bookcase on the left, tall dark bookshelves on the right, light wooden desk in front, the same camera angle, framing and warm light. Keep everything outside the grey area of image 2 unchanged. Put the man where the grey silhouette is, sitting centered behind the desk, at the same size as the silhouette. Pose: both forearms on the desk, hands lying flat on the desk shoulder-width apart, relaxed and open. Photorealistic, natural warm light on him matching the room, high detail."
+   }
+  }
+ ]
+}
