@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n8_b47</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script><script src="../lib/n7.js"></script><script src="../lib/n8.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Если", "t": 0.02}, {"w": "ипотека", "t": 0.34}, {"w": "у", "t": 0.78}, {"w": "вас", "t": 0.86}, {"w": "уже", "t": 1.14}, {"w": "есть", "t": 1.46}, {"w": "и", "t": 1.78}, {"w": "родился", "t": 1.94}, {"w": "второй", "t": 2.34}, {"w": "ребёнок", "t": 2.78}, {"w": "или", "t": 3.22}, {"w": "следующий,", "t": 3.46}, {"w": "с", "t": 4.34}, {"w": "сентября", "t": 4.39}, {"w": "можно", "t": 5.02}, {"w": "взять", "t": 5.22}, {"w": "каникулы.", "t": 5.58}, {"w": "Платежи", "t": 6.5}, {"w": "на", "t": 6.9}, {"w": "паузе,", "t": 7.14}, {"w": "пока", "t": 7.62}, {"w": "малышу", "t": 7.91}, {"w": "не", "t": 8.34}, {"w": "исполнится", "t": 8.42}, {"w": "полтора", "t": 9.06}, {"w": "года.", "t": 9.46}, {"w": "Справки,", "t": 10.37}, {"w": "что", "t": 10.82}, {"w": "денег", "t": 11.06}, {"w": "стало", "t": 11.3}, {"w": "меньше,", "t": 11.62}, {"w": "не", "t": 12.1}, {"w": "нужны.", "t": 12.22}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud;
+const SCENE = {
+  dur: 13.08,
+  init() { ({ world, hud } = N6.setup());
+
+  N7.icon(world, 'baby', 960, 290, 210, { t: .1 });
+  N7.label(world, 'ВТОРОЙ РЕБЁНОК И ДАЛЬШЕ', 960, 470, { t: W('второй') - .1, size: 48 });
+  const x0 = 360, y = 620, cw = 66;
+  for (let k = 0; k < 18; k++) {
+    const r = M.el('rect', { x: x0 + k * cw + 4, y, width: cw - 8, height: 70, rx: 10, fill: OR }, world);
+    CK.life(r, W('Платежи') + k * .04, 1e9, .2);
+  }
+  N7.label(world, 'ДО 18 МЕСЯЦЕВ ПАУЗЫ', 960, 780, { t: W('полтора') - .1, size: 52, color: OR });
+  N7.label(world, 'СПРАВКИ НЕ НУЖНЫ', 960, 880, { t: W('Справки') - .1, size: 48 });
+
+  },
+  render(t) { N7.cam(world, t, this.dur, 1.0, 1.0, 0, 0); N7.all(t); }   // владелец 19.12: без зума и наезда камеры
+};
+</script>
+</body></html>

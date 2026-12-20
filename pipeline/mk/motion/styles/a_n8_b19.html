@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n8_b19</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script><script src="../lib/n7.js"></script><script src="../lib/n8.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Закажите", "t": 0.02}, {"w": "на", "t": 0.54}, {"w": "Госуслугах", "t": 0.66}, {"w": "выписку", "t": 1.46}, {"w": "из", "t": 2.02}, {"w": "реестра", "t": 2.18}, {"w": "недвижимости", "t": 2.54}, {"w": "и", "t": 3.54}, {"w": "посмотрите,", "t": 3.74}, {"w": "какие", "t": 4.5}, {"w": "там", "t": 4.9}, {"w": "метры", "t": 5.14}, {"w": "и", "t": 5.62}, {"w": "постройки.", "t": 5.74}, {"w": "Если", "t": 6.9}, {"w": "чего-то", "t": 7.18}, {"w": "в", "t": 7.5}, {"w": "документах", "t": 7.58}, {"w": "нет,", "t": 8.42}, {"w": "пока", "t": 8.74}, {"w": "можно", "t": 9.22}, {"w": "оформить", "t": 9.46}, {"w": "по", "t": 9.98}, {"w": "упрощёнке.", "t": 10.1}, {"w": "Для", "t": 11.18}, {"w": "дома", "t": 11.38}, {"w": "это", "t": 11.78}, {"w": "дачная", "t": 12.3}, {"w": "амнистия,", "t": 12.74}, {"w": "до", "t": 13.54}, {"w": "марта", "t": 13.82}, {"w": "тридцать", "t": 14.1}, {"w": "первого", "t": 14.54}, {"w": "года.", "t": 14.86}, {"w": "Для", "t": 15.54}, {"w": "гаража", "t": 15.7}, {"w": "гаражная,", "t": 16.46}, {"w": "до", "t": 17.25}, {"w": "сентября", "t": 17.34}, {"w": "того", "t": 17.9}, {"w": "же", "t": 18.1}, {"w": "года.", "t": 18.26}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud;
+const SCENE = {
+  dur: 18.96,
+  init() { ({ world, hud } = N6.setup());
+
+  const tA = W('упрощёнке') - .35;
+  N7.icon(world, 'mobile_phone', 560, 430, 280, { t: .1, out: tA });
+  N7.label(world, 'ВЫПИСКА ИЗ РЕЕСТРА', 560, 680, { t: W('выписку') - .1, out: tA, size: 48 });
+  N7.icon(world, 'house_with_garden', 1360, 430, 260, { t: W('метры') - .2, out: tA });
+  N7.label(world, 'МЕТРЫ И ПОСТРОЙКИ', 1360, 680, { t: W('метры'), out: tA, size: 48 });
+  N7.icon(world, 'check_mark_button', 1460, 330, 110, { t: W('постройки'), out: tA, float: false, shadow: false });
+  N7.label(world, 'ОФОРМИТЬ ПО УПРОЩЁНКЕ', 960, 330, { t: tA + .3, size: 54 });
+  N7.card(world, 290, 430, 640, 130, 'ДАЧНАЯ АМНИСТИЯ', { t: W('Для') - .1, size: 42, hiT: W('марта') });
+  N7.label(world, 'ДО 1.03.2031', 610, 680, { t: W('марта') - .1, color: OR, size: 60 });
+  N7.card(world, 990, 430, 640, 130, 'ГАРАЖНАЯ АМНИСТИЯ', { t: W('Для', 1) - .1, size: 42, hiT: W('сентября') });
+  N7.label(world, 'ДО 1.09.2031', 1310, 680, { t: W('сентября') - .1, color: OR, size: 60 });
+
+  },
+  render(t) { N7.cam(world, t, this.dur, 1.0, 1.0, 0, 53); N7.all(t); }   // владелец 19.12: без зума и наезда камеры
+};
+</script>
+</body></html>

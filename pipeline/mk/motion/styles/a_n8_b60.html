@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n8_b60</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script><script src="../lib/n7.js"></script><script src="../lib/n8.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Упало", "t": 0.3}, {"w": "другое", "t": 0.94}, {"w": "число", "t": 1.74}, {"w": "сделок.", "t": 2.14}, {"w": "В", "t": 3.1}, {"w": "октябре", "t": 3.18}, {"w": "квадратных", "t": 3.66}, {"w": "метров", "t": 4.22}, {"w": "в", "t": 4.62}, {"w": "новостройках", "t": 4.78}, {"w": "продали", "t": 5.46}, {"w": "на", "t": 5.9}, {"w": "двадцать", "t": 6.06}, {"w": "восемь", "t": 6.54}, {"w": "процентов", "t": 6.94}, {"w": "меньше,", "t": 7.5}, {"w": "чем", "t": 7.98}, {"w": "год", "t": 8.3}, {"w": "назад.", "t": 8.54}, {"w": "А", "t": 9.26}, {"w": "в", "t": 9.34}, {"w": "Москве", "t": 9.42}, {"w": "договоров", "t": 9.98}, {"w": "почти", "t": 10.66}, {"w": "вдвое", "t": 11.1}, {"w": "меньше.", "t": 11.66}, {"w": "Объясняют", "t": 12.54}, {"w": "это", "t": 13.1}, {"w": "в", "t": 13.26}, {"w": "первую", "t": 13.42}, {"w": "очередь", "t": 13.74}, {"w": "той", "t": 14.22}, {"w": "же", "t": 14.46}, {"w": "семейной", "t": 14.7}, {"w": "ипотекой.", "t": 15.26}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud;
+const SCENE = {
+  dur: 16.24,
+  init() { ({ world, hud } = N6.setup());
+
+  const yb = 820, t0 = W('двадцать') - .3;
+  N8.line(world, 460, yb, 1460, yb, { t: t0, color: CH, w: 6 });
+  N7.label(world, 'ПРОДАЖИ НОВОСТРОЕК · ОКТЯБРЬ', 960, 190, { t: t0, size: 48 });
+  N8.bar(world, 560, yb, 220, 480, { t: t0 + .1, color: '#55565c' });
+  N7.label(world, '2025', 670, yb + 70, { t: t0 + .1, size: 44 });
+  N8.bar(world, 820, yb, 220, 345, { t: W('восемь') - .1 });
+  N7.label(world, '−28 %', 930, yb - 380, { t: W('восемь'), size: 60, color: OR });
+  N7.label(world, 'РОССИЯ', 930, yb + 70, { t: W('восемь'), size: 44 });
+  N8.bar(world, 1140, yb, 220, 260, { t: W('Москве') - .1 });
+  N7.label(world, '−46 %', 1250, yb - 295, { t: W('вдвое') - .1, size: 60, color: OR });
+  N7.label(world, 'МОСКВА', 1250, yb + 70, { t: W('Москве'), size: 44 });
+
+  },
+  render(t) { N7.cam(world, t, this.dur, 1.0, 1.0, 0, 0); N7.all(t); }   // владелец 19.12: без зума и наезда камеры
+};
+</script>
+</body></html>

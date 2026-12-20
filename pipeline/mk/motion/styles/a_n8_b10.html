@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n8_b10</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script><script src="../lib/n7.js"></script><script src="../lib/n8.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Есть", "t": 0.02}, {"w": "и", "t": 0.3}, {"w": "ограничитель.", "t": 0.38}, {"w": "У", "t": 1.47}, {"w": "частного", "t": 1.58}, {"w": "собственника", "t": 2.1}, {"w": "налог", "t": 2.78}, {"w": "за", "t": 3.18}, {"w": "год", "t": 3.46}, {"w": "больше", "t": 3.7}, {"w": "чем", "t": 3.98}, {"w": "на", "t": 4.22}, {"w": "десять", "t": 4.42}, {"w": "процентов", "t": 4.7}, {"w": "не", "t": 5.42}, {"w": "вырастет.", "t": 5.58}, {"w": "Сколько", "t": 6.38}, {"w": "бы", "t": 6.78}, {"w": "ни", "t": 6.9}, {"w": "прибавила", "t": 7.06}, {"w": "кадастровая", "t": 7.5}, {"w": "стоимость.", "t": 8.14}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud;
+const SCENE = {
+  dur: 9.12,
+  init() { ({ world, hud } = N6.setup());
+
+  const yb = 820;
+  N8.line(world, 420, yb, 1500, yb, { t: .05, color: CH, w: 6, dur: .4 });
+  N8.bar(world, 1140, yb, 160, 210, { t: .2, dur: .6 });
+  N7.label(world, 'НАЛОГ', 1220, yb + 80, { t: .4, size: 50 });
+  N8.line(world, 1060, yb - 230, 1380, yb - 230, { t: W('ограничитель') + .1, color: OR, w: 10 });
+  N7.label(world, '+10 % В ГОД', 1220, yb - 270, { t: W('десять'), color: OR, size: 56 });
+  N8.bar(world, 620, yb, 160, 520, { t: W('Сколько') - .1, dur: .9, color: CH, op: .9 });
+  N7.label(world, 'КАДАСТР', 700, yb + 80, { t: W('Сколько') + .3, size: 50 });
+
+  },
+  render(t) { N7.cam(world, t, this.dur, 1.0, 1.0, 0, -61); N7.all(t); }   // владелец 19.12: без зума и наезда камеры
+};
+</script>
+</body></html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n8_b13</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script><script src="../lib/n7.js"></script><script src="../lib/n8.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Налог", "t": 0.02}, {"w": "берут", "t": 0.42}, {"w": "с", "t": 0.82}, {"w": "того,", "t": 0.9}, {"w": "что", "t": 1.22}, {"w": "записано", "t": 1.38}, {"w": "в", "t": 1.9}, {"w": "реестре.", "t": 2.06}, {"w": "Но", "t": 2.9}, {"w": "запись", "t": 3.06}, {"w": "поправят", "t": 3.43}, {"w": "и", "t": 4.1}, {"w": "налог", "t": 4.18}, {"w": "посчитают", "t": 4.58}, {"w": "уже", "t": 5.26}, {"w": "со", "t": 5.54}, {"w": "ста", "t": 5.7}, {"w": "тридцати.", "t": 5.94}, {"w": "А", "t": 6.82}, {"w": "ограничитель", "t": 6.9}, {"w": "тут", "t": 7.66}, {"w": "не", "t": 7.98}, {"w": "работает,", "t": 8.1}, {"w": "это", "t": 8.9}, {"w": "в", "t": 9.14}, {"w": "ноябре", "t": 9.22}, {"w": "прямо", "t": 9.74}, {"w": "записали", "t": 9.98}, {"w": "в", "t": 10.5}, {"w": "Налоговый", "t": 10.58}, {"w": "кодекс.", "t": 11.06}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud;
+const SCENE = {
+  dur: 11.64,
+  init() { ({ world, hud } = N6.setup());
+
+  N7.icon(world, 'house', 660, 450, 300, { t: .1 });
+  N7.label(world, '100 М²', 660, 740, { t: W('реестре') - .2, out: W('поправят') });
+  N7.label(world, '130 М²', 660, 740, { t: W('поправят') + .05, color: OR, size: 64 });
+  N7.icon(world, 'memo', 800, 330, 120, { t: W('поправят') - .1, float: false, shadow: false });
+  N7.label(world, '+10 % В ГОД', 1260, 470, { t: W('ограничитель') - .2, size: 60 });
+  N8.line(world, 1040, 449, 1480, 449, { t: W('работает') - .2, color: OR, w: 10 });
+  N7.label(world, 'НЕ ДЕЙСТВУЕТ', 1260, 580, { t: W('работает'), color: OR, size: 52 });
+
+  },
+  render(t) { N7.cam(world, t, this.dur, 1.0, 1.0, -50, 30); N7.all(t); }   // владелец 19.12: без зума и наезда камеры
+};
+</script>
+</body></html>

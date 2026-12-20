@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n8_b15</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script><script src="../lib/n7.js"></script><script src="../lib/n8.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Платят", "t": 0.01}, {"w": "ей", "t": 0.43}, {"w": "из", "t": 0.67}, {"w": "того,", "t": 0.79}, {"w": "что", "t": 1.15}, {"w": "она", "t": 1.51}, {"w": "найдёт.", "t": 1.67}, {"w": "До", "t": 2.51}, {"w": "половины", "t": 2.63}, {"w": "дополнительного", "t": 3.11}, {"w": "налога,", "t": 3.79}, {"w": "который", "t": 4.33}, {"w": "потом", "t": 4.75}, {"w": "придёт", "t": 5.07}, {"w": "в", "t": 5.35}, {"w": "бюджет.", "t": 5.43}, {"w": "Этот", "t": 6.51}, {"w": "закон", "t": 6.75}, {"w": "приняли", "t": 7.23}, {"w": "ещё", "t": 7.71}, {"w": "летом", "t": 8.07}, {"w": "двадцать", "t": 8.35}, {"w": "пятого.", "t": 8.79}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud;
+const SCENE = {
+  dur: 9.61,
+  init() { ({ world, hud } = N6.setup());
+
+  N7.icon(world, 'coin_rub', 520, 460, 260, { t: .1 });
+  N7.label(world, 'ДОП. НАЛОГ', 520, 700, { t: .3 });
+  N7.arrow(world, 690, 460, 1180, { t: W('До') - .1, bend: -40 });
+  N7.label(world, 'ДО 50 %', 935, 360, { t: W('половины') - .1, color: OR, size: 64 });
+  N7.icon(world, 'classical_building', 1380, 460, 240, { t: W('найдёт') - .3 });
+  N7.label(world, 'РОСКАДАСТР', 1380, 700, { t: W('найдёт') - .1 });
+  N7.label(world, 'ЗАКОН С ЛЕТА 2025', 960, 880, { t: W('закон') - .1, size: 50 });
+
+  },
+  render(t) { N7.cam(world, t, this.dur, 1.0, 1.0, 4, -58); N7.all(t); }   // владелец 19.12: без зума и наезда камеры
+};
+</script>
+</body></html>

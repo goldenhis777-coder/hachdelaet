@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n8_b38</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script><script src="../lib/n7.js"></script><script src="../lib/n8.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Отдельного", "t": 0.06}, {"w": "закона", "t": 0.54}, {"w": "на", "t": 1.02}, {"w": "этот", "t": 1.18}, {"w": "случай", "t": 1.38}, {"w": "так", "t": 1.87}, {"w": "и", "t": 2.06}, {"w": "нет.", "t": 2.14}, {"w": "Идею", "t": 2.94}, {"w": "«периода", "t": 3.58}, {"w": "охлаждения»", "t": 4.14}, {"w": "регистрировать", "t": 5.26}, {"w": "сделку", "t": 5.9}, {"w": "только", "t": 6.38}, {"w": "через", "t": 6.62}, {"w": "неделю", "t": 6.9}, {"w": "и", "t": 7.42}, {"w": "запретить", "t": 7.66}, {"w": "наличные", "t": 8.14}, {"w": "Госдума", "t": 9.1}, {"w": "в", "t": 9.58}, {"w": "октябре", "t": 9.66}, {"w": "отклонила.", "t": 10.14}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud;
+const SCENE = {
+  dur: 10.97,
+  init() { ({ world, hud } = N6.setup());
+
+  const tA = W('Идею') - .35;
+  N7.icon(world, 'scroll', 960, 400, 260, { t: .1, out: tA });
+  N7.icon(world, 'cross_mark', 1090, 290, 100, { t: W('нет') - .1, dur: .35, float: false, shadow: false, out: tA });
+  N7.label(world, 'ОТДЕЛЬНОГО ЗАКОНА НЕТ', 960, 660, { t: .3, out: tA, size: 54 });
+  N7.icon(world, 'spiral_calendar', 960, 400, 280, { t: tA + .3 });
+  N7.label(world, 'ПЕРИОД ОХЛАЖДЕНИЯ', 960, 660, { t: W('охлаждения') - .2, size: 58 });
+  N7.label(world, 'РЕГИСТРАЦИЯ ЧЕРЕЗ 7 ДНЕЙ', 960, 750, { t: W('неделю') - .2, size: 44 });
+  N7.icon(world, 'stop_sign', 1100, 290, 130, { t: W('Госдума') - .1, float: false, shadow: false });
+  N7.label(world, 'ОТКЛОНЁН', 960, 880, { t: W('отклонила') - .1, color: OR, size: 66 });
+
+  },
+  render(t) { N7.cam(world, t, this.dur, 1.0, 1.0, 0, 0); N7.all(t); }   // владелец 19.12: без зума и наезда камеры
+};
+</script>
+</body></html>

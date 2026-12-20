@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n8_b27</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script><script src="../lib/n7.js"></script><script src="../lib/n8.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Про", "t": 0.03}, {"w": "переводы", "t": 0.17}, {"w": "у", "t": 0.67}, {"w": "меня", "t": 0.73}, {"w": "был", "t": 1.05}, {"w": "отдельный", "t": 1.29}, {"w": "ролик,", "t": 1.81}, {"w": "ссылка", "t": 2.33}, {"w": "в", "t": 2.65}, {"w": "описании.", "t": 2.75}, {"w": "Здесь", "t": 3.69}, {"w": "коротко:", "t": 4.01}, {"w": "если", "t": 4.81}, {"w": "сдаёте,", "t": 5.13}, {"w": "посмотрите", "t": 5.85}, {"w": "в", "t": 6.38}, {"w": "сторону", "t": 6.49}, {"w": "самозанятости.", "t": 6.89}, {"w": "Там", "t": 8.06}, {"w": "четыре", "t": 8.41}, {"w": "процента", "t": 8.81}, {"w": "вместо", "t": 9.53}, {"w": "тринадцати.", "t": 9.93}, {"w": "С", "t": 11.05}, {"w": "сорока", "t": 11.15}, {"w": "тысяч", "t": 11.53}, {"w": "в", "t": 11.85}, {"w": "месяц", "t": 11.93}, {"w": "это", "t": 12.49}, {"w": "около", "t": 12.81}, {"w": "девятнадцати", "t": 13.21}, {"w": "тысяч", "t": 13.93}, {"w": "за", "t": 14.41}, {"w": "год,", "t": 14.77}, {"w": "а", "t": 15.05}, {"w": "не", "t": 15.13}, {"w": "шестьдесят", "t": 15.33}, {"w": "с", "t": 15.85}, {"w": "лишним.", "t": 15.93}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud;
+const SCENE = {
+  dur: 16.46,
+  init() { ({ world, hud } = N6.setup());
+
+  const yb = 800, t0 = W('Там') - .1;
+  N8.line(world, 460, yb, 1460, yb, { t: t0, color: CH, w: 6 });
+  N7.label(world, 'АРЕНДА 40 000 ₽ / МЕС', 960, 190, { t: W('сорока') - .1, size: 50 });
+  N8.bar(world, 560, yb, 220, 430, { t: W('тринадцати') - .1, dur: .7, color: CH, op: .85 });
+  N7.label(world, 'НДФЛ 13 %', 670, yb + 80, { t: W('тринадцати') - .1, size: 44 });
+  N7.label(world, '62 400 ₽', 670, yb - 460, { t: W('шестьдесят') - .1, size: 52 });
+  N8.bar(world, 1140, yb, 220, 135, { t: W('четыре') - .1, dur: .6 });
+  N7.label(world, 'САМОЗАНЯТОСТЬ 4 %', 1250, yb + 80, { t: W('четыре'), size: 44, color: OR });
+  N7.label(world, '19 200 ₽', 1250, yb - 165, { t: W('девятнадцати') - .1, size: 52, color: OR });
+
+  },
+  render(t) { N7.cam(world, t, this.dur, 1.0, 1.0, -56, 22); N7.all(t); }   // владелец 19.12: без зума и наезда камеры
+};
+</script>
+</body></html>

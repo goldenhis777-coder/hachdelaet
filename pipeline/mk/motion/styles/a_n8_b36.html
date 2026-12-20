@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n8_b36</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script><script src="../lib/n7.js"></script><script src="../lib/n8.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Летом", "t": 0.15}, {"w": "Верховный", "t": 0.63}, {"w": "суд", "t": 1.19}, {"w": "собрал", "t": 1.43}, {"w": "практику", "t": 1.83}, {"w": "по", "t": 2.35}, {"w": "таким", "t": 2.43}, {"w": "делам", "t": 2.79}, {"w": "в", "t": 3.19}, {"w": "один", "t": 3.35}, {"w": "обзор.", "t": 3.59}, {"w": "Если", "t": 4.63}, {"w": "продавца", "t": 4.95}, {"w": "обманули", "t": 5.51}, {"w": "посторонние", "t": 5.99}, {"w": "люди,", "t": 6.71}, {"w": "сделку", "t": 7.35}, {"w": "отменят,", "t": 7.83}, {"w": "только", "t": 8.39}, {"w": "когда", "t": 8.63}, {"w": "покупатель", "t": 8.95}, {"w": "про", "t": 9.59}, {"w": "обман", "t": 9.83}, {"w": "знал", "t": 10.23}, {"w": "или", "t": 10.79}, {"w": "должен", "t": 11.11}, {"w": "был", "t": 11.55}, {"w": "знать.", "t": 11.75}, {"w": "А", "t": 12.51}, {"w": "если", "t": 12.63}, {"w": "продавец", "t": 12.95}, {"w": "думал,", "t": 13.43}, {"w": "будто", "t": 13.95}, {"w": "спасает", "t": 14.23}, {"w": "квартиру", "t": 14.79}, {"w": "от", "t": 15.23}, {"w": "мошенников,", "t": 15.35}, {"w": "это", "t": 16.31}, {"w": "само", "t": 16.55}, {"w": "по", "t": 16.83}, {"w": "себе", "t": 16.95}, {"w": "не", "t": 17.27}, {"w": "причина.", "t": 17.55}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud;
+const SCENE = {
+  dur: 18.57,
+  init() { ({ world, hud } = N6.setup());
+
+  const t0 = W('продавец') - .2;
+  N7.icon(world, 'man', 620, 430, 260, { t: t0 });
+  N7.label(world, 'ПРОДАВЕЦ', 620, 680, { t: t0 + .2, size: 44 });
+  N7.icon(world, 'shield', 1300, 430, 240, { t: W('спасает') - .2 });
+  N7.label(world, '«СПАСАЛ ОТ МОШЕННИКОВ»', 1300, 680, { t: W('мошенников') - .2, size: 44 });
+  N7.label(world, 'НЕ ПРИЧИНА ОТМЕНЯТЬ', 960, 860, { t: W('причина') - .3, color: OR, size: 60 });
+
+  },
+  render(t) { N7.cam(world, t, this.dur, 1.0, 1.0, -112, -51); N7.all(t); }   // владелец 19.12: без зума и наезда камеры
+};
+</script>
+</body></html>

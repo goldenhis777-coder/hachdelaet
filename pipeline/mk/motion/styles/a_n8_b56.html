@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n8_b56</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script><script src="../lib/n7.js"></script><script src="../lib/n8.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "И", "t": 0.15}, {"w": "если", "t": 0.63}, {"w": "продаёте", "t": 0.91}, {"w": "прямо", "t": 1.51}, {"w": "сейчас,", "t": 1.83}, {"w": "смотрите,", "t": 2.71}, {"w": "когда", "t": 3.39}, {"w": "придут", "t": 3.83}, {"w": "деньги.", "t": 4.23}, {"w": "Год", "t": 5.27}, {"w": "дохода", "t": 5.51}, {"w": "считают", "t": 6.15}, {"w": "по", "t": 6.75}, {"w": "этой", "t": 6.95}, {"w": "дате,", "t": 7.27}, {"w": "а", "t": 7.87}, {"w": "не", "t": 7.99}, {"w": "по", "t": 8.19}, {"w": "подписи", "t": 8.31}, {"w": "договора.", "t": 8.79}, {"w": "Подписали", "t": 9.83}, {"w": "в", "t": 10.35}, {"w": "декабре,", "t": 10.47}, {"w": "а", "t": 11.19}, {"w": "деньги", "t": 11.35}, {"w": "пришли", "t": 11.67}, {"w": "в", "t": 11.99}, {"w": "январе", "t": 12.07}, {"w": "налог", "t": 12.95}, {"w": "уже", "t": 13.43}, {"w": "по", "t": 13.75}, {"w": "новым", "t": 13.99}, {"w": "правилам.", "t": 14.31}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud;
+const SCENE = {
+  dur: 15.29,
+  init() { ({ world, hud } = N6.setup());
+
+  N7.icon(world, 'memo', 630, 400, 180, { t: .1 });
+  N7.icon(world, 'coin_rub', 1290, 400, 180, { t: W('деньги') - .2 });
+  N7.label(world, 'ГОД ДОХОДА — ПО ДЕНЬГАМ', 960, 220, { t: W('Год') - .1, size: 56 });
+  N7.card(world, 380, 540, 500, 200, 'ДОГОВОР\n28 ДЕКАБРЯ', { t: W('Подписали') - .1, size: 52 });
+  N7.card(world, 1040, 540, 500, 200, 'ДЕНЬГИ\n12 ЯНВАРЯ', { t: W('деньги', 1) - .2, size: 52, hiT: W('январе') - .1 });
+  N7.label(world, 'НАЛОГ ПО НОВЫМ ПРАВИЛАМ', 960, 850, { t: W('налог') - .1, size: 50, color: OR });
+
+  },
+  render(t) { N7.cam(world, t, this.dur, 1.0, 1.0, 0, 0); N7.all(t); }   // владелец 19.12: без зума и наезда камеры
+};
+</script>
+</body></html>

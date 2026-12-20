@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n8_b11</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script><script src="../lib/n7.js"></script><script src="../lib/n8.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Если", "t": 0.06}, {"w": "кадастровая", "t": 0.34}, {"w": "стоимость", "t": 0.94}, {"w": "участка,", "t": 1.42}, {"w": "по-вашему,", "t": 2.03}, {"w": "завышена,", "t": 2.7}, {"w": "её", "t": 3.66}, {"w": "можно", "t": 3.9}, {"w": "оспорить.", "t": 4.34}, {"w": "В", "t": 5.22}, {"w": "каждом", "t": 5.3}, {"w": "регионе", "t": 5.82}, {"w": "есть", "t": 6.22}, {"w": "бюджетное", "t": 6.5}, {"w": "учреждение", "t": 7.1}, {"w": "кадастровой", "t": 7.86}, {"w": "оценки.", "t": 8.46}, {"w": "Нашли", "t": 9.26}, {"w": "ошибку", "t": 9.58}, {"w": "в", "t": 9.98}, {"w": "расчёте", "t": 10.06}, {"w": "пишете", "t": 10.81}, {"w": "туда.", "t": 11.18}, {"w": "Ошибки", "t": 11.82}, {"w": "нет,", "t": 12.3}, {"w": "но", "t": 12.7}, {"w": "дорого", "t": 12.98}, {"w": "нужен", "t": 13.66}, {"w": "отчёт", "t": 14.06}, {"w": "оценщика.", "t": 14.46}, {"w": "Заявление", "t": 15.58}, {"w": "рассматривают", "t": 16.06}, {"w": "месяц", "t": 16.78}, {"w": "и", "t": 17.42}, {"w": "бесплатно,", "t": 17.58}, {"w": "а", "t": 18.38}, {"w": "оценщик", "t": 18.46}, {"w": "обойдётся", "t": 19.18}, {"w": "в", "t": 19.82}, {"w": "десятки", "t": 19.9}, {"w": "тысяч.", "t": 20.46}, {"w": "Откажут", "t": 21.26}, {"w": "дальше", "t": 22.06}, {"w": "суд.", "t": 22.78}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud;
+const SCENE = {
+  dur: 23.16,
+  init() { ({ world, hud } = N6.setup());
+
+  const t0 = W('бюджетное') - .1;
+  N7.icon(world, 'classical_building', 960, 240, 180, { t: t0 });
+  N7.label(world, 'УЧРЕЖДЕНИЕ КАДАСТРОВОЙ ОЦЕНКИ', 960, 400, { t: t0 + .2, size: 46 });
+  N7.card(world, 290, 480, 600, 130, 'ЗАЯВЛЕНИЕ', { t: W('ошибку') - .1, size: 46 });
+  N7.card(world, 1030, 480, 600, 130, 'ОТЧЁТ ОЦЕНЩИКА', { t: W('отчёт') - .1, size: 46 });
+  N7.label(world, 'МЕСЯЦ, БЕСПЛАТНО', 590, 700, { t: W('месяц') - .1, color: OR, size: 46 });
+  N7.label(world, 'ДЕСЯТКИ ТЫСЯЧ ₽', 1330, 700, { t: W('десятки') - .1, color: OR, size: 46 });
+  N7.icon(world, 'balance_scale', 880, 850, 140, { t: W('Откажут') - .1 });
+  N7.label(world, 'СУД', 980, 870, { t: W('суд') - .15, size: 56, anchor: 'start' });
+
+  },
+  render(t) { N7.cam(world, t, this.dur, 1.0, 1.0, 0, 0); N7.all(t); }   // владелец 19.12: без зума и наезда камеры
+};
+</script>
+</body></html>

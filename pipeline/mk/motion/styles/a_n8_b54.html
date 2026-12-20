@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n8_b54</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script><script src="../lib/n7.js"></script><script src="../lib/n8.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Пример.", "t": 0.15}, {"w": "Зарплата", "t": 1.19}, {"w": "сто", "t": 1.99}, {"w": "тысяч", "t": 2.31}, {"w": "в", "t": 2.63}, {"w": "месяц.", "t": 2.79}, {"w": "Квартиру", "t": 3.51}, {"w": "купили", "t": 4.11}, {"w": "за", "t": 4.63}, {"w": "десять", "t": 4.87}, {"w": "миллионов,", "t": 5.19}, {"w": "через", "t": 6.07}, {"w": "два", "t": 6.31}, {"w": "года", "t": 6.55}, {"w": "продали", "t": 7.03}, {"w": "за", "t": 7.59}, {"w": "пятнадцать.", "t": 7.75}, {"w": "Налог", "t": 8.95}, {"w": "считают", "t": 9.31}, {"w": "с", "t": 9.79}, {"w": "разницы,", "t": 9.95}, {"w": "с", "t": 10.67}, {"w": "пяти", "t": 10.79}, {"w": "миллионов.", "t": 11.03}, {"w": "По", "t": 12.15}, {"w": "новым", "t": 12.31}, {"w": "правилам", "t": 12.63}, {"w": "налога", "t": 13.27}, {"w": "за", "t": 13.75}, {"w": "этот", "t": 13.91}, {"w": "год", "t": 14.15}, {"w": "выйдет", "t": 14.55}, {"w": "примерно", "t": 14.95}, {"w": "на", "t": 15.59}, {"w": "шестьдесят", "t": 15.75}, {"w": "тысяч", "t": 16.39}, {"w": "больше.", "t": 16.87}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud;
+const SCENE = {
+  dur: 17.45,
+  init() { ({ world, hud } = N6.setup());
+
+  const a = W('Квартиру') - .2, b = W('Налог') - .2, c = W('По') - .2, yb = 720;
+  N7.icon(world, 'coin_rub', 960, 400, 220, { t: .1, out: a });
+  N7.label(world, 'ЗАРПЛАТА 100 000 ₽ / МЕС', 960, 640, { t: W('сто') - .1, out: a, size: 56 });
+  N7.icon(world, 'house', 960, 380, 220, { t: a + .1, out: b });
+  N7.label(world, 'КУПИЛИ — 10 МЛН', 960, 600, { t: W('десять') - .1, out: b, size: 56 });
+  N7.label(world, 'ПРОДАЛИ — 15 МЛН', 960, 700, { t: W('продали') - .1, out: b, size: 56, color: OR });
+  N7.label(world, 'НАЛОГ С РАЗНИЦЫ', 960, 420, { t: b + .1, out: c, size: 56 });
+  N7.label(world, '5 МЛН', 960, 600, { t: W('пяти') - .1, out: c, size: 120, color: OR });
+  N8.bar(world, 640, yb, 220, 230, { t: c + .2, color: '#55565c' });
+  N7.label(world, 'СЕЙЧАС', 750, yb + 80, { t: c + .2, size: 44 });
+  N8.bar(world, 1060, yb, 220, 330, { t: W('выйдет') - .1 });
+  N7.label(world, 'С 2027', 1170, yb + 80, { t: W('выйдет'), size: 44, color: OR });
+  N7.label(world, '+60 000 ₽', 1170, yb - 360, { t: W('шестьдесят') - .1, size: 64, color: OR });
+
+  },
+  render(t) { N7.cam(world, t, this.dur, 1.0, 1.0, -20, -18); N7.all(t); }   // владелец 19.12: без зума и наезда камеры
+};
+</script>
+</body></html>

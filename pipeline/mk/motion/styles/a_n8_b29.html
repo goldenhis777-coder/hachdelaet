@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n8_b29</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script><script src="../lib/n7.js"></script><script src="../lib/n8.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "В", "t": 0.15}, {"w": "августе", "t": 0.31}, {"w": "риелторам", "t": 0.95}, {"w": "пришло", "t": 1.59}, {"w": "письмо", "t": 1.91}, {"w": "от", "t": 2.51}, {"w": "Росфинмонито́ринга.", "t": 2.71}, {"w": "Это", "t": 4.31}, {"w": "ведомство,", "t": 4.63}, {"w": "которое", "t": 5.31}, {"w": "следит", "t": 5.67}, {"w": "за", "t": 6.07}, {"w": "отмыванием", "t": 6.31}, {"w": "денег.", "t": 7.03}, {"w": "Там", "t": 7.83}, {"w": "список:", "t": 8.07}, {"w": "что", "t": 8.79}, {"w": "в", "t": 9.07}, {"w": "сделке", "t": 9.15}, {"w": "с", "t": 9.55}, {"w": "жильём", "t": 9.63}, {"w": "должно", "t": 10.07}, {"w": "насторожить.", "t": 10.47}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud;
+const SCENE = {
+  dur: 11.45,
+  init() { ({ world, hud } = N6.setup());
+
+  N7.icon(world, 'classical_building', 480, 430, 240, { t: .1 });
+  N7.icon(world, 'key', 1440, 430, 210, { t: W('риелторам') - .1 });
+  N7.label(world, 'РИЕЛТОРАМ', 1440, 670, { t: W('риелторам') + .1, size: 48 });
+  N7.icon(world, 'envelope', 960, 430, 200, { t: W('письмо') - .1 });
+  N7.arrow(world, 640, 430, 830, { t: W('письмо') });
+  N7.arrow(world, 1090, 430, 1280, { t: W('письмо') + .3 });
+  N7.label(world, 'РОСФИНМОНИТОРИНГ', 480, 670, { t: W('Росфинмонито') - .1, size: 48 });
+  N7.label(world, 'СПИСОК ПРИЗНАКОВ', 960, 880, { t: W('список') - .1, color: OR, size: 58 });
+
+  },
+  render(t) { N7.cam(world, t, this.dur, 1.0, 1.0, 74, -70); N7.all(t); }   // владелец 19.12: без зума и наезда камеры
+};
+</script>
+</body></html>

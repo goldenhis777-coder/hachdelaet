@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n8_b22</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script><script src="../lib/n7.js"></script><script src="../lib/n8.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Закон", "t": 0.02}, {"w": "о", "t": 0.5}, {"w": "платформенной", "t": 0.66}, {"w": "экономике", "t": 1.5}, {"w": "с", "t": 1.97}, {"w": "октября", "t": 2.02}, {"w": "правда", "t": 2.82}, {"w": "работает.", "t": 3.26}, {"w": "Но", "t": 4.02}, {"w": "он", "t": 4.42}, {"w": "про", "t": 4.62}, {"w": "тех,", "t": 4.86}, {"w": "кто", "t": 5.06}, {"w": "торгует", "t": 5.42}, {"w": "или", "t": 6.1}, {"w": "работает", "t": 6.42}, {"w": "через", "t": 7.06}, {"w": "площадку", "t": 7.3}, {"w": "по", "t": 7.9}, {"w": "договору", "t": 8.02}, {"w": "с", "t": 8.58}, {"w": "ней.", "t": 8.66}, {"w": "И", "t": 9.38}, {"w": "данные", "t": 9.54}, {"w": "о", "t": 10.02}, {"w": "них", "t": 10.1}, {"w": "передают", "t": 10.46}, {"w": "только", "t": 10.94}, {"w": "с", "t": 11.3}, {"w": "их", "t": 11.38}, {"w": "согласия.", "t": 11.54}, {"w": "Частных", "t": 12.58}, {"w": "людей,", "t": 12.98}, {"w": "которые", "t": 13.38}, {"w": "не", "t": 13.86}, {"w": "ведут", "t": 14.02}, {"w": "бизнес,", "t": 14.38}, {"w": "закон", "t": 15.06}, {"w": "прямо", "t": 15.66}, {"w": "исключает.", "t": 15.94}, {"w": "Так", "t": 16.87}, {"w": "что", "t": 17.06}, {"w": "объявление", "t": 17.38}, {"w": "о", "t": 18.02}, {"w": "сдаче", "t": 18.1}, {"w": "квартиры,", "t": 18.46}, {"w": "скорее", "t": 19.06}, {"w": "всего,", "t": 19.38}, {"w": "никуда", "t": 19.89}, {"w": "не", "t": 20.26}, {"w": "уйдёт.", "t": 20.42}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud;
+const SCENE = {
+  dur: 21.27,
+  init() { ({ world, hud } = N6.setup());
+
+  N7.icon(world, 'laptop', 480, 420, 240, { t: .1 });
+  N7.label(world, 'ПЛОЩАДКА', 480, 640, { t: .3 });
+  N7.icon(world, 'classical_building', 1440, 420, 240, { t: .5 });
+  N7.label(world, 'НАЛОГОВАЯ', 1440, 640, { t: .7 });
+  N7.label(world, 'ПРОДАВЦЫ ПО ДОГОВОРУ', 480, 720, { t: W('торгует') - .1, size: 42 });
+  N7.arrow(world, 640, 420, 1270, { t: W('передают') - .2 });
+  N7.icon(world, 'locked', 955, 420, 120, { t: W('согласия') - .2, float: false });
+  N7.label(world, 'ТОЛЬКО С СОГЛАСИЯ', 955, 320, { t: W('согласия'), color: OR, size: 44 });
+  N7.icon(world, 'page_facing_up', 740, 850, 130, { t: W('объявление') - .1 });
+  N7.label(world, 'ОБЪЯВЛЕНИЕ', 850, 867, { t: W('объявление'), size: 46, anchor: 'start' });
+  N7.mark(world, false, 795, 800, 70, { t: W('никуда') });
+
+  },
+  render(t) { N7.cam(world, t, this.dur, 1.0, 1.0, 66, -56); N7.all(t); }   // владелец 19.12: без зума и наезда камеры
+};
+</script>
+</body></html>

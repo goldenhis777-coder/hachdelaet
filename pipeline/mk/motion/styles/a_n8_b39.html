@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n8_b39</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script><script src="../lib/n7.js"></script><script src="../lib/n8.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Что", "t": 0.06}, {"w": "можно", "t": 0.38}, {"w": "сделать", "t": 0.7}, {"w": "сейчас.", "t": 1.1}, {"w": "Покупаете", "t": 2.14}, {"w": "платите", "t": 3.18}, {"w": "через", "t": 3.58}, {"w": "аккредити́в", "t": 3.82}, {"w": "или", "t": 4.62}, {"w": "депозит", "t": 4.86}, {"w": "нотариуса", "t": 5.34}, {"w": "и", "t": 6.38}, {"w": "смотрите,", "t": 6.62}, {"w": "сколько", "t": 7.38}, {"w": "раз", "t": 7.66}, {"w": "квартиру", "t": 7.9}, {"w": "перепродавали.", "t": 8.46}, {"w": "Вы", "t": 9.74}, {"w": "собственник", "t": 9.9}, {"w": "через", "t": 10.83}, {"w": "Госуслуги", "t": 11.06}, {"w": "можно", "t": 11.74}, {"w": "поставить", "t": 12.06}, {"w": "отметку,", "t": 12.54}, {"w": "чтобы", "t": 13.3}, {"w": "без", "t": 13.66}, {"w": "вас", "t": 13.9}, {"w": "лично", "t": 14.22}, {"w": "сделки", "t": 14.62}, {"w": "не", "t": 15.1}, {"w": "регистрировали.", "t": 15.37}, {"w": "Пошлины", "t": 16.46}, {"w": "за", "t": 16.94}, {"w": "это", "t": 17.1}, {"w": "нет.", "t": 17.34}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud;
+const SCENE = {
+  dur: 17.78,
+  init() { ({ world, hud } = N6.setup());
+
+  const t0 = W('аккредити') - .2, t1 = W('Вы') - .1;
+  const g1 = M.el('g', {}, world); N8.hide(g1, t1);
+  N7.icon(g1, 'woman', 360, 450, 200, { t: t0 });
+  N7.label(g1, 'ПОКУПАТЕЛЬ', 360, 660, { t: t0 + .1, size: 46 });
+  N7.arrow(g1, 490, 450, 820, { t: t0 + .2 });
+  N7.icon(g1, 'classical_building', 960, 450, 220, { t: t0 + .2 });
+  N7.label(g1, 'АККРЕДИТИВ', 960, 660, { t: t0 + .3, size: 46, color: OR });
+  N7.arrow(g1, 1100, 450, 1430, { t: W('нотариуса') });
+  N7.icon(g1, 'man', 1560, 450, 200, { t: W('нотариуса') + .2 });
+  N7.label(g1, 'ПРОДАВЕЦ', 1560, 660, { t: W('нотариуса') + .3, size: 46 });
+  N7.icon(world, 'mobile_phone', 830, 430, 260, { t: t1 + .25 });
+  N7.icon(world, 'locked', 1110, 430, 200, { t: W('отметку') - .1 });
+  N7.label(world, 'БЕЗ ЛИЧНОГО УЧАСТИЯ — НЕЛЬЗЯ', 960, 680, { t: W('регистрировали') - .3, size: 50 });
+  N7.label(world, 'ПОШЛИНЫ НЕТ', 960, 790, { t: W('Пошлины') - .1, color: OR, size: 56 });
+
+  },
+  render(t) { N7.cam(world, t, this.dur, 1.0, 1.0, 0, 0); N7.all(t); }   // владелец 19.12: без зума и наезда камеры
+};
+</script>
+</body></html>

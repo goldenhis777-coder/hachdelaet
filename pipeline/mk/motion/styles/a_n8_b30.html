@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n8_b30</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script><script src="../lib/n7.js"></script><script src="../lib/n8.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Например,", "t": 0.06}, {"w": "наличные.", "t": 0.7}, {"w": "Цена", "t": 1.74}, {"w": "сильно", "t": 2.22}, {"w": "ниже", "t": 2.7}, {"w": "или", "t": 3.18}, {"w": "выше", "t": 3.5}, {"w": "рынка.", "t": 3.9}, {"w": "За", "t": 4.78}, {"w": "покупателя", "t": 4.94}, {"w": "платит", "t": 5.7}, {"w": "кто-то", "t": 5.98}, {"w": "чужой.", "t": 6.3}, {"w": "Одну", "t": 7.26}, {"w": "квартиру", "t": 7.58}, {"w": "раз", "t": 8.3}, {"w": "за", "t": 8.62}, {"w": "разом", "t": 8.78}, {"w": "перепродают.", "t": 9.18}, {"w": "Ну", "t": 10.46}, {"w": "и", "t": 10.62}, {"w": "покупатель,", "t": 10.78}, {"w": "который", "t": 11.54}, {"w": "по", "t": 11.94}, {"w": "своим", "t": 12.02}, {"w": "доходам", "t": 12.38}, {"w": "такую", "t": 12.86}, {"w": "квартиру", "t": 13.18}, {"w": "явно", "t": 13.9}, {"w": "не", "t": 14.3}, {"w": "потянет.", "t": 14.5}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud;
+const SCENE = {
+  dur: 15.14,
+  init() { ({ world, hud } = N6.setup());
+
+  const it = [['coin_rub', 'НАЛИЧНЫЕ', 'наличные', 420, 330], ['balance_scale', 'НЕ ПО РЫНКУ', 'Цена', 960, 330], ['detective', 'ПЛАТИТ ЧУЖОЙ', 'покупателя', 1500, 330],
+              ['houses', 'ПЕРЕПРОДАЖИ', 'Одну', 690, 700], ['purse', 'НЕ ПО ДОХОДАМ', 'доходам', 1230, 700]];
+  it.forEach(([ic, s, w, x, y], k) => { N7.icon(world, ic, x, y, 190, { t: k ? W(w) - .15 : .1 }); N7.label(world, s, x, y + 175, { t: W(w), size: 44 }); });
+
+  },
+  render(t) { N7.cam(world, t, this.dur, 1.0, 1.0, -29, -22); N7.all(t); }   // владелец 19.12: без зума и наезда камеры
+};
+</script>
+</body></html>

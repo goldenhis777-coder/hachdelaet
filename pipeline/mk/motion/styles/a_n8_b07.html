@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n8_b07</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script><script src="../lib/n7.js"></script><script src="../lib/n8.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Делают", "t": 0.02}, {"w": "это", "t": 0.42}, {"w": "примерно", "t": 0.62}, {"w": "раз", "t": 1.22}, {"w": "в", "t": 1.46}, {"w": "четыре", "t": 1.54}, {"w": "года.", "t": 1.94}, {"w": "В", "t": 2.66}, {"w": "этом", "t": 2.71}, {"w": "году", "t": 3.02}, {"w": "пересчитали", "t": 3.3}, {"w": "землю", "t": 3.94}, {"w": "и", "t": 4.5}, {"w": "участок", "t": 4.66}, {"w": "под", "t": 5.14}, {"w": "домом,", "t": 5.3}, {"w": "и", "t": 5.78}, {"w": "дачные", "t": 6.06}, {"w": "шесть", "t": 6.5}, {"w": "соток.", "t": 6.82}, {"w": "Новая", "t": 7.62}, {"w": "стоимость", "t": 8.02}, {"w": "пойдёт", "t": 8.54}, {"w": "в", "t": 8.85}, {"w": "налог", "t": 8.9}, {"w": "с", "t": 9.38}, {"w": "первого", "t": 9.58}, {"w": "января.", "t": 9.94}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud;
+const SCENE = {
+  dur: 10.8,
+  init() { ({ world, hud } = N6.setup());
+
+  N7.icon(world, 'spiral_calendar', 400, 440, 240, { t: .1 });
+  N7.label(world, 'РАЗ В 4 ГОДА', 400, 680, { t: W('четыре'), size: 46 });
+  N7.icon(world, 'house_with_garden', 960, 440, 260, { t: W('землю') - .2 });
+  N7.label(world, 'ЗЕМЛЯ — 2026', 960, 680, { t: W('землю'), size: 46 });
+  N7.arrow(world, 1110, 440, 1360, { t: W('Новая') - .1 });
+  N7.icon(world, 'receipt', 1520, 440, 230, { t: W('налог') - .2 });
+  N7.label(world, 'НАЛОГ С 2027', 1520, 680, { t: W('первого') - .1, color: OR, size: 46 });
+
+  },
+  render(t) { N7.cam(world, t, this.dur, 1.0, 1.0, 0, 33); N7.all(t); }   // владелец 19.12: без зума и наезда камеры
+};
+</script>
+</body></html>

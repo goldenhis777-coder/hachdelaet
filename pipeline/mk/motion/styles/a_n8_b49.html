@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n8_b49</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script><script src="../lib/n7.js"></script><script src="../lib/n8.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "А", "t": 0.02}, {"w": "если", "t": 0.18}, {"w": "вы", "t": 0.42}, {"w": "только", "t": 0.54}, {"w": "собираете", "t": 0.9}, {"w": "на", "t": 1.46}, {"w": "первый", "t": 1.66}, {"w": "взнос,", "t": 1.86}, {"w": "с", "t": 2.5}, {"w": "января", "t": 2.66}, {"w": "появятся", "t": 3.06}, {"w": "жилищные", "t": 3.7}, {"w": "вклады.", "t": 4.3}, {"w": "Положить", "t": 5.1}, {"w": "деньги", "t": 5.54}, {"w": "нужно", "t": 5.9}, {"w": "минимум", "t": 6.34}, {"w": "на", "t": 6.74}, {"w": "три", "t": 6.9}, {"w": "года,", "t": 7.06}, {"w": "страховка", "t": 7.7}, {"w": "до", "t": 8.38}, {"w": "десяти", "t": 8.5}, {"w": "миллионов,", "t": 8.9}, {"w": "отдельно", "t": 9.62}, {"w": "от", "t": 10.26}, {"w": "обычных", "t": 10.42}, {"w": "вкладов.", "t": 10.82}, {"w": "Тратить", "t": 11.75}, {"w": "только", "t": 12.34}, {"w": "на", "t": 12.66}, {"w": "покупку", "t": 12.82}, {"w": "или", "t": 13.38}, {"w": "стройку", "t": 13.62}, {"w": "жилья.", "t": 14.02}, {"w": "И", "t": 14.79}, {"w": "если", "t": 14.9}, {"w": "вы", "t": 15.18}, {"w": "подходите", "t": 15.3}, {"w": "банку,", "t": 15.98}, {"w": "он", "t": 16.5}, {"w": "обязан", "t": 16.74}, {"w": "предложить", "t": 17.35}, {"w": "вам", "t": 17.82}, {"w": "ипотеку.", "t": 18.02}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud;
+const SCENE = {
+  dur: 18.73,
+  init() { ({ world, hud } = N6.setup());
+
+  const t0 = W('Положить') - .2;
+  N7.icon(world, 'coin_rub', 960, 420, 260, { t: .1, out: t0 - .3 });
+  N7.label(world, 'ПЕРВЫЙ ВЗНОС', 960, 660, { t: W('взнос') - .2, out: t0 - .3, size: 60 });
+  N7.label(world, 'С ЯНВАРЯ — ЖИЛИЩНЫЕ ВКЛАДЫ', 960, 780, { t: W('жилищные') - .2, out: t0 - .3, size: 50, color: OR });
+  N7.icon(world, 'locked', 960, 300, 210, { t: t0 });
+  N7.label(world, 'ЖИЛИЩНЫЙ ВКЛАД', 960, 480, { t: t0 + .2, size: 54 });
+  N7.card(world, 180, 560, 480, 120, 'ОТ 3 ЛЕТ', { t: W('три') - .1, size: 46 });
+  N7.card(world, 720, 560, 480, 120, 'ДО 10 МЛН', { t: W('десяти') - .1, size: 46, hiT: W('десяти') + .2 });
+  N7.card(world, 1260, 560, 480, 120, 'НА ЖИЛЬЁ', { t: W('Тратить') - .1, size: 46 });
+  N7.label(world, 'БАНК ОБЯЗАН ДАТЬ ИПОТЕКУ', 960, 840, { t: W('обязан') - .1, size: 52, color: OR });
+
+  },
+  render(t) { N7.cam(world, t, this.dur, 1.0, 1.0, 0, 0); N7.all(t); }   // владелец 19.12: без зума и наезда камеры
+};
+</script>
+</body></html>

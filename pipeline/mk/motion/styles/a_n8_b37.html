@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n8_b37</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script><script src="../lib/n7.js"></script><script src="../lib/n8.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "А", "t": 0.02}, {"w": "если", "t": 0.14}, {"w": "сделку", "t": 0.42}, {"w": "всё", "t": 0.82}, {"w": "же", "t": 1.02}, {"w": "отменяют,", "t": 1.26}, {"w": "суд", "t": 2.22}, {"w": "должен", "t": 2.5}, {"w": "вернуть", "t": 2.86}, {"w": "всё", "t": 3.22}, {"w": "как", "t": 3.5}, {"w": "было.", "t": 3.74}, {"w": "Квартира", "t": 4.38}, {"w": "продавцу,", "t": 5.04}, {"w": "деньги", "t": 5.82}, {"w": "покупателю.", "t": 6.36}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud;
+const SCENE = {
+  dur: 7.44,
+  init() { ({ world, hud } = N6.setup());
+
+  N7.icon(world, 'man', 420, 400, 220, { t: .1 });
+  N7.label(world, 'ПРОДАВЕЦ', 420, 630, { t: .3, size: 46 });
+  N7.icon(world, 'woman', 1500, 400, 220, { t: .2 });
+  N7.label(world, 'ПОКУПАТЕЛЬ', 1500, 630, { t: .4, size: 46 });
+  N7.icon(world, 'man_judge', 960, 400, 220, { t: W('суд') - .1 });
+  N7.label(world, 'СУД', 960, 630, { t: W('суд') + .1, size: 46 });
+  const h = N7.icon(world, 'house', 960, 830, 150, { t: W('Квартира') - .4, float: false });
+  N7.fly(h, 960, 830, 420, 830, { t: W('Квартира') + .1, dur: .8, h: 60 });
+  const c = N7.icon(world, 'coin_rub', 960, 830, 130, { t: W('деньги') - .4, float: false });
+  N7.fly(c, 960, 830, 1500, 830, { t: W('деньги') + .1, dur: .8, h: 60 });
+
+  },
+  render(t) { N7.cam(world, t, this.dur, 1.0, 1.0, -12, -58); N7.all(t); }   // владелец 19.12: без зума и наезда камеры
+};
+</script>
+</body></html>

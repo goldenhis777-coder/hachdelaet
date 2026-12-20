@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>A · n8_b42</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>#stage { background: radial-gradient(ellipse 80% 75% at 50% 45%, #1c1e22 0%, #131417 60%, #0d0e10 100%); }</style>
+<script src="../lib/motion.js"></script><script src="../lib/chalk.js"></script><script src="../lib/n3.js"></script><script src="../lib/n4.js"></script><script src="../lib/n5.js"></script><script src="../lib/n6.js"></script><script src="../lib/n7.js"></script><script src="../lib/n8.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="world"></g><g id="hud"></g></svg>
+<div id="grain"></div><div id="vignette"></div></div>
+<script>
+const WORDS = [{"w": "Один", "t": 0.02}, {"w": "ребёнок", "t": 0.38}, {"w": "десять", "t": 0.98}, {"w": "процентов,", "t": 1.3}, {"w": "в", "t": 2.07}, {"w": "Москве,", "t": 2.18}, {"w": "Петербурге", "t": 2.66}, {"w": "и", "t": 3.34}, {"w": "их", "t": 3.46}, {"w": "областях", "t": 3.62}, {"w": "двенадцать.", "t": 4.26}, {"w": "Двое", "t": 5.38}, {"w": "восемь", "t": 6.1}, {"w": "и", "t": 6.58}, {"w": "десять.", "t": 6.82}, {"w": "Дальше", "t": 7.66}, {"w": "с", "t": 8.1}, {"w": "каждым", "t": 8.18}, {"w": "ребёнком", "t": 8.62}, {"w": "минус", "t": 9.22}, {"w": "два", "t": 9.58}, {"w": "процента.", "t": 9.78}, {"w": "У", "t": 10.79}, {"w": "кого", "t": 10.9}, {"w": "пятеро", "t": 11.18}, {"w": "два,", "t": 11.83}, {"w": "в", "t": 12.3}, {"w": "столицах", "t": 12.34}, {"w": "четыре.", "t": 13.06}];
+const { CH, DIM, OR, RED, GRN, BG } = CK, W = CK.wt, GR = N3.GR;
+let world, hud;
+const SCENE = {
+  dur: 14.07,
+  init() { ({ world, hud } = N6.setup());
+
+  const xs = [390, 770, 1150, 1530], yb = 800, K = 34;
+  N8.line(world, 200, yb, 1720, yb, { t: .05, color: CH, w: 6 });
+  const lg = (x, col, s, t) => { const r = M.el('rect', { x, y: 175, width: 36, height: 36, rx: 8, fill: col }, world);
+    CK.life(r, t, 1e9, .3); N7.label(world, s, x + 54, 208, { t, size: 40, anchor: 'start' }); };
+  lg(590, OR, 'РЕГИОНЫ', .1); lg(950, CH, 'МОСКВА И СПБ', W('Москве') - .1);
+  const rows = [['1 РЕБЁНОК', 10, 12, W('Один'), W('двенадцать') - .1], ['2 РЕБЁНКА', 8, 10, W('Двое'), W('десять', 1) - .1],
+                ['3 РЕБЁНКА', 6, 8, W('Дальше'), W('Дальше') + .4], ['5 ДЕТЕЙ', 2, 4, W('пятеро'), W('четыре') - .1]];
+  rows.forEach(([n, a, b, ta, tb], k) => {
+    const x = xs[k], ha = a * K, hb = b * K;
+    N8.bar(world, x - 145, yb, 125, ha, { t: ta + .1, dur: .5 });
+    N7.label(world, a + ' %', x - 82, yb - ha - 24, { t: ta + .3, size: 44, color: OR });
+    N8.bar(world, x + 20, yb, 125, hb, { t: tb, dur: .5, color: CH, op: .85 });
+    N7.label(world, b + ' %', x + 82, yb - hb - 24, { t: tb + .2, size: 44 });
+    N7.label(world, n, x, yb + 70, { t: ta, size: 44 });
+  });
+
+  },
+  render(t) { N7.cam(world, t, this.dur, 1.0, 1.0, 0, 0); N7.all(t); }   // владелец 19.12: без зума и наезда камеры
+};
+</script>
+</body></html>
