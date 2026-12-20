@@ -1,0 +1,55 @@
+{
+ "provider": "elevenlabs",
+ "note": "голос Макса — вариант 6 (владелец 18.12: stability 0.55, style 0.1); главами (№8, 19.12): хук, гл.1 (2 части), гл.2, гл.3, гл.4, гл.5, гл.6, финал",
+ "groups": [
+  [
+   0,
+   5
+  ],
+  [
+   6,
+   13
+  ],
+  [
+   14,
+   20
+  ],
+  [
+   21,
+   27
+  ],
+  [
+   28,
+   39
+  ],
+  [
+   40,
+   49
+  ],
+  [
+   50,
+   57
+  ],
+  [
+   58,
+   64
+  ],
+  [
+   65,
+   68
+  ]
+ ],
+ "chain": false,
+ "tts_settings": {
+  "voice_id": "G9CZk7BKVOkHBPVXjmfi",
+  "model_id": "eleven_v4",
+  "language_code": "ru",
+  "voice_settings": {
+   "stability": 0.55,
+   "similarity_boost": 0.6,
+   "style": 0.1,
+   "use_speaker_boost": false,
+   "speed": 1.0
+  }
+ }
+}
