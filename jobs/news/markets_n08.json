@@ -16,13 +16,6 @@
    ]
   },
   {
-   "id": "vs_obzor",
-   "url": "https://pravo.ru/news/264557/",
-   "highlight": [
-    "покупатель знал или должен был знать об этом обмане"
-   ]
-  },
-  {
    "id": "kommersant_77",
    "url": "https://kommersant.ru/doc/9091542",
    "highlight": [
@@ -41,6 +34,13 @@
    "url": "https://t-j.ru/news/podeshevelo-izza-semeyki/",
    "highlight": [
     "замедлился до 0,4%"
+   ]
+  },
+  {
+   "id": "vs_obzor",
+   "url": "https://www.advgazeta.ru/novosti/verkhovnyy-sud-obobshchil-praktiku-po-delam-svyazannym-s-osparivaniem-sdelok-s-zhilem/",
+   "highlight": [
+    "знал или должен был знать об обмане"
    ]
   }
  ]
