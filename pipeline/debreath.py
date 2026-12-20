@@ -12,17 +12,21 @@ raw = subprocess.run(["ffmpeg", "-v", "error", "-i", A.inp, "-f", "f32le", "-aco
 x = np.frombuffer(raw, np.float32).copy()
 hop, win = int(0.01 * SR), int(0.03 * SR)
 n = (len(x) - win) // hop
-idx = np.arange(win)[None] + hop * np.arange(n)[:, None]
-fr = x[idx] * np.hanning(win)[None]
-rms = 20 * np.log10(np.sqrt((fr ** 2).mean(1)) + 1e-9)
+# признаки по кадрам — блоками (длинный файл целиком не влезает в память, №8 20.12)
+f = np.fft.rfftfreq(win, 1 / SR); hw = np.hanning(win).astype(np.float32); lo, hi = int(SR / 400), int(SR / 70)
+rms, cen, voiced = np.empty(n), np.empty(n), np.empty(n)
+for b0 in range(0, n, 4000):
+    b1 = min(n, b0 + 4000)
+    idx = np.arange(win)[None] + hop * np.arange(b0, b1)[:, None]
+    fr = x[idx] * hw[None]
+    rms[b0:b1] = 20 * np.log10(np.sqrt((fr.astype(np.float64) ** 2).mean(1)) + 1e-9)
+    spec = np.abs(np.fft.rfft(fr, axis=1))
+    cen[b0:b1] = (spec * f).sum(1) / (spec.sum(1) + 1e-9)
+    # голосовость: пик нормированной автокорреляции в диапазоне 70–400 Гц
+    ac = np.fft.irfft(np.abs(np.fft.rfft(fr, n=2 * win, axis=1)) ** 2, axis=1)[:, :win]
+    ac /= (ac[:, :1] + 1e-9)
+    voiced[b0:b1] = ac[:, lo:hi].max(1)
 ref = np.percentile(rms[rms > np.percentile(rms, 40)], 80)            # уровень речи
-spec = np.abs(np.fft.rfft(fr, axis=1)); f = np.fft.rfftfreq(win, 1 / SR)
-cen = (spec * f).sum(1) / (spec.sum(1) + 1e-9)
-# голосовость: пик нормированной автокорреляции в диапазоне 70–400 Гц
-ac = np.fft.irfft(np.abs(np.fft.rfft(fr, n=2 * win, axis=1)) ** 2, axis=1)[:, :win]
-ac /= (ac[:, :1] + 1e-9)
-lo, hi = int(SR / 400), int(SR / 70)
-voiced = ac[:, lo:hi].max(1)
 rel = rms - ref
 cand = (voiced < 0.38) & (rel > -42) & (rel < -9) & (cen > 600) & (cen < 4500)
 quiet = rel < -45
