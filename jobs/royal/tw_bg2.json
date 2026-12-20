@@ -1,0 +1,110 @@
+{
+ "out_dir": "samples/royal/tw_bg",
+ "concurrency": 4,
+ "steps": [
+  {
+   "id": "ed_same_1",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tw_bg/person.jpg",
+     "samples/royal/tw_bg/scene.jpg"
+    ],
+    "prompt": "Edit image 1. The man must stay EXACTLY as he is in image 1 — the same head, face, hair, expression, position, size and camera framing, pixel-identical; do not redraw his face or hair at all. Replace the background behind him with the room from image 2: dark brown wall with a warm orange glow, the orange mushroom lamp glowing on a low bookcase full of books on the left, tall dark bookshelves full of books on the right, and the light wooden desk in front of him like in image 2. Remove the black office chair. Warm cinematic light like image 2. Photorealistic, high detail. Keep his pose exactly as in image 1: forearms crossed on the desk, the same black TRADEVOKER T-shirt."
+   }
+  },
+  {
+   "id": "ed_same_2",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tw_bg/person.jpg",
+     "samples/royal/tw_bg/scene.jpg"
+    ],
+    "prompt": "Edit image 1. The man must stay EXACTLY as he is in image 1 — the same head, face, hair, expression, position, size and camera framing, pixel-identical; do not redraw his face or hair at all. Replace the background behind him with the room from image 2: dark brown wall with a warm orange glow, the orange mushroom lamp glowing on a low bookcase full of books on the left, tall dark bookshelves full of books on the right, and the light wooden desk in front of him like in image 2. Remove the black office chair. Warm cinematic light like image 2. Photorealistic, high detail. Keep his pose exactly as in image 1: forearms crossed on the desk, the same black TRADEVOKER T-shirt."
+   }
+  },
+  {
+   "id": "ed_fingers_1",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tw_bg/person.jpg",
+     "samples/royal/tw_bg/scene.jpg"
+    ],
+    "prompt": "Edit image 1. The man must stay EXACTLY as he is in image 1 — the same head, face, hair, expression, position, size and camera framing, pixel-identical; do not redraw his face or hair at all. Replace the background behind him with the room from image 2: dark brown wall with a warm orange glow, the orange mushroom lamp glowing on a low bookcase full of books on the left, tall dark bookshelves full of books on the right, and the light wooden desk in front of him like in image 2. Remove the black office chair. Warm cinematic light like image 2. Photorealistic, high detail. Change only his arms and hands: elbows on the desk, fingers interlaced in front of his chest below the chin. Same black TRADEVOKER T-shirt."
+   }
+  },
+  {
+   "id": "ed_fingers_2",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tw_bg/person.jpg",
+     "samples/royal/tw_bg/scene.jpg"
+    ],
+    "prompt": "Edit image 1. The man must stay EXACTLY as he is in image 1 — the same head, face, hair, expression, position, size and camera framing, pixel-identical; do not redraw his face or hair at all. Replace the background behind him with the room from image 2: dark brown wall with a warm orange glow, the orange mushroom lamp glowing on a low bookcase full of books on the left, tall dark bookshelves full of books on the right, and the light wooden desk in front of him like in image 2. Remove the black office chair. Warm cinematic light like image 2. Photorealistic, high detail. Change only his arms and hands: elbows on the desk, fingers interlaced in front of his chest below the chin. Same black TRADEVOKER T-shirt."
+   }
+  },
+  {
+   "id": "ed_clasped_1",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tw_bg/person.jpg",
+     "samples/royal/tw_bg/scene.jpg"
+    ],
+    "prompt": "Edit image 1. The man must stay EXACTLY as he is in image 1 — the same head, face, hair, expression, position, size and camera framing, pixel-identical; do not redraw his face or hair at all. Replace the background behind him with the room from image 2: dark brown wall with a warm orange glow, the orange mushroom lamp glowing on a low bookcase full of books on the left, tall dark bookshelves full of books on the right, and the light wooden desk in front of him like in image 2. Remove the black office chair. Warm cinematic light like image 2. Photorealistic, high detail. Change only his arms and hands: forearms resting on the desk, hands loosely clasped together in front of him, like the man in image 2. Same black TRADEVOKER T-shirt."
+   }
+  },
+  {
+   "id": "ed_clasped_2",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tw_bg/person.jpg",
+     "samples/royal/tw_bg/scene.jpg"
+    ],
+    "prompt": "Edit image 1. The man must stay EXACTLY as he is in image 1 — the same head, face, hair, expression, position, size and camera framing, pixel-identical; do not redraw his face or hair at all. Replace the background behind him with the room from image 2: dark brown wall with a warm orange glow, the orange mushroom lamp glowing on a low bookcase full of books on the left, tall dark bookshelves full of books on the right, and the light wooden desk in front of him like in image 2. Remove the black office chair. Warm cinematic light like image 2. Photorealistic, high detail. Change only his arms and hands: forearms resting on the desk, hands loosely clasped together in front of him, like the man in image 2. Same black TRADEVOKER T-shirt."
+   }
+  },
+  {
+   "id": "ed_flat_1",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tw_bg/person.jpg",
+     "samples/royal/tw_bg/scene.jpg"
+    ],
+    "prompt": "Edit image 1. The man must stay EXACTLY as he is in image 1 — the same head, face, hair, expression, position, size and camera framing, pixel-identical; do not redraw his face or hair at all. Replace the background behind him with the room from image 2: dark brown wall with a warm orange glow, the orange mushroom lamp glowing on a low bookcase full of books on the left, tall dark bookshelves full of books on the right, and the light wooden desk in front of him like in image 2. Remove the black office chair. Warm cinematic light like image 2. Photorealistic, high detail. Change only his arms and hands: both forearms on the desk, palms lying flat on the desk shoulder-width apart. Same black TRADEVOKER T-shirt."
+   }
+  },
+  {
+   "id": "ed_flat_2",
+   "model": "nano-banana-pro",
+   "input": {
+    "aspect_ratio": "landscape",
+    "resolution": "2k",
+    "reference_image_files": [
+     "samples/royal/tw_bg/person.jpg",
+     "samples/royal/tw_bg/scene.jpg"
+    ],
+    "prompt": "Edit image 1. The man must stay EXACTLY as he is in image 1 — the same head, face, hair, expression, position, size and camera framing, pixel-identical; do not redraw his face or hair at all. Replace the background behind him with the room from image 2: dark brown wall with a warm orange glow, the orange mushroom lamp glowing on a low bookcase full of books on the left, tall dark bookshelves full of books on the right, and the light wooden desk in front of him like in image 2. Remove the black office chair. Warm cinematic light like image 2. Photorealistic, high detail. Change only his arms and hands: both forearms on the desk, palms lying flat on the desk shoulder-width apart. Same black TRADEVOKER T-shirt."
+   }
+  }
+ ]
+}
